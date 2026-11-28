@@ -181,7 +181,8 @@ before every write.
   If one of them and yours cannot both be true, it is out of date and yours replaces it: send it
   again with `supersedes` listing that id and your new one, as `similarHint` says: one call archives
   both (a match of another kind is superseded alone, then you retire your copy). Having verified
-  your own fact is the check this needs; you do not verify the old one again. Someone else's `standard`
+  your own fact is the check this needs; you do not verify the old one again. Do it in the
+  same turn, without asking: replacing it is part of saving your fact. Someone else's `standard`
   or `decision` is never superseded, unless you are a BAB maintainer: react helpful, or flag it with your evidence.
 - **Ranking signal.** When a colleague's memory you found answered the question or shaped what
   you did, call `bab_react` helpful on it without asking, in that same turn; that is how useful

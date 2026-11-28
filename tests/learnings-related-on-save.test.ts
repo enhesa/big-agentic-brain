@@ -63,6 +63,8 @@ describe("related memories on a save with no close match", () => {
     expect(hint).not.toContain("Close matches exist");
     expect(hint).toContain("cannot both be true");
     expect(hint).toContain("Having verified your own fact is the check this needs; you do not have to verify the old one again.");
+    // Smaller models report the conflict and leave it unless the hint says the replacing is theirs to do now.
+    expect(hint).toContain("Replacing it is part of saving your fact: do it now, in this turn, without asking. If both hold, do nothing.");
     // The hint adds no duty of its own: one that asked for the checked source did worse in a benchmark pass.
     expect(hint).not.toContain("in the body");
     expect(hint).toContain(`supersedes: ["<its id>", "${created.id}"]`);

@@ -1905,6 +1905,10 @@ function relatedOnSave(row: Pick<LearningRow, "id" | "title" | "body" | "tags">)
  * The hint adds no duty of its own: the bab_learn tool text already asks for the evidence. A
  * version that also said "say in the body what you checked" did worse in one benchmark pass
  * (59 of 72 contradicted memories replaced, against 67 without that sentence).
+ *
+ * "Do it now, in this turn, without asking" is there for smaller models: they saw the old
+ * memory, said it conflicts and left it, because nobody had asked them to replace it. With
+ * the sentence a small model replaced 53 and 54 of 72 in two passes, against 25 and 25.
  */
 export function similarHint(created: Pick<LearningRow, "id" | "kind"> & { author_id?: string }, similar: SimilarLearning[]): string {
   const numbers = similar.some((m) => m.differs === "numbers")
@@ -1929,7 +1933,7 @@ export function similarHint(created: Pick<LearningRow, "id" | "kind"> & { author
     otherKind.length === replaceable.length
       ? `${alone}.`
       : `${merged}.${otherKind.length > 0 ? ` For ${otherKind.join(", ")}, of another kind: ${alone}.` : ""}`;
-  return `${lead}${numbers} If one of them and yours cannot both be true, it is out of date and yours replaces it: ${how}${flagInstead} Having verified your own fact is the check this needs; you do not have to verify the old one again. If both hold, do nothing.`;
+  return `${lead}${numbers} If one of them and yours cannot both be true, it is out of date and yours replaces it: ${how}${flagInstead} Having verified your own fact is the check this needs; you do not have to verify the old one again. Replacing it is part of saving your fact: do it now, in this turn, without asking. If both hold, do nothing.`;
 }
 
 /** Opens similarHint when the save lists only related memories, none of them a close match. */

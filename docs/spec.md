@@ -503,6 +503,8 @@ the author's check of their own fact is the evidence the replacement needs. Some
 or decision in the list is named as one to flag with evidence, not to replace, and the author's own
 decision as one that needs the user's yes. The hint adds no duty of its own: the tool text
 already asks for the evidence, and a hint that asked for it again did worse in one benchmark pass.
+It does say that the replacing is done now, in the same turn, without asking: smaller models
+otherwise report the conflict and leave the old memory in place.
 
 When a new memory has no close match, `similar` lists its related memories instead
 (`relatedOnSave`): the active learnings and practices a search on its title and body (the first
