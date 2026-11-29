@@ -27,6 +27,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "A question that names the older of two values gets that memory first.",
       "bab_learn lists aliases as required, so agents write them with every memory. Saves without them still work.",
       "Saving and searching stay fast while a new instance fills up. Before, saves slowed down for up to an hour.",
+      "The README and the comparison page show measured results against three other memories, with a capability matrix.",
     ],
   },
   {

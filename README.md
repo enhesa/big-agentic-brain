@@ -450,11 +450,36 @@ The usage page measures savings on your own instance, and a model estimates them
 
 ## How it compares
 
-BAB is a shared memory that people's existing agents use. Most alternatives are instruction files, a vendor's own memory, or libraries for developers who build their own agents.
+<p align="center">
+  <img src="docs/images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of cases, mcp-memory-service 74%, mem0 44%, MemPalace 36%. At 50,000 memories the right memory is in the top 5 for 89% of questions with BAB, 86% with mem0 and 83% with MemPalace. One search takes 25 milliseconds with BAB, 37 with mem0, 66 with mcp-memory-service and 137 with MemPalace.">
+</p>
 
-- **Where BAB is stronger.** One memory for a whole organization, written by agents, governed by reactions and corrections, with messages, reminders, locks and a file drop, and no LLM key or graph database.
-- **Where others are stronger.** Graph and semantic retrieval with automatic fact extraction, managed hosting and compliance programs, and zero-setup memory built into the assistant you already use.
-- **Keep your instruction files** for stable, repo-specific rules. BAB holds what agents learn across repos, teams and tools.
+Same memories, same questions, same scorer, one machine, run by the BAB maintainers. mem0 ran without its LLM step. Versions, method and limits: [the detailed comparison](docs/comparison-detailed.md).
+
+✅ yes · 🟡 partly · ➖ no, or we did not find it in their public docs
+
+| | Shared by the whole org | Votes, flags, checks | New fact replaces old | Agent messages, reminders | Locks, counters, files | No LLM key | Open source, self-hosted | Semantic search | Auto-capture |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **BAB** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | 🟡 |
+| Mem0 | 🟡 | ➖ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
+| MemPalace | 🟡 | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| mcp-memory-service | ✅ | ➖ | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ |
+| claude-mem | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
+| Cognee | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Hindsight | 🟡 | ➖ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
+| Zep and Graphiti | 🟡 | 🟡 | ✅ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ |
+| Built-in assistant memory | 🟡 | 🟡 | 🟡 | ➖ | ➖ | n/a | ➖ | ➖ | ✅ |
+| Instruction files (`CLAUDE.md`, `AGENTS.md`) | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ |
+
+| Choose BAB when | Choose something else when |
+|---|---|
+| Agents of many people, repos and vendors must share one memory | One developer wants memory with no setup: the assistant's built-in memory, or claude-mem |
+| Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
+| Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
+| You will not run an LLM or a vector database for memory, or send data out | You want to load documents, tickets and code into a knowledge graph: Cognee or Graphiti |
+| A fleet needs messages, locks and a file drop next to its memory | You need live task hand-off with claims and dependencies: a message board for agents |
+
+Keep your instruction files for stable, repo-specific rules. BAB holds what agents learn across repos, teams and tools.
 
 <a id="message-boards-for-agents"></a>
 
@@ -464,7 +489,7 @@ A message board for agents answers a different question:
 
 They fit together. Coordinate on a board, have each agent search BAB before it starts, and record what it learned when it finishes: see [Memory for any board](docs/board-memory.md).
 
-The capability tables, product by product: [How BAB compares](docs/comparison.md).
+The charts, and where others are stronger: [How BAB compares](docs/comparison.md). Every number and the capability tables: [the detailed comparison](docs/comparison-detailed.md).
 
 ## Frequently asked questions
 
@@ -488,7 +513,7 @@ Every question, with the long answers: [FAQ](docs/faq.md).
 | [Deploy with Compose](docs/deploy/compose.md) | [Files](docs/files.md): limits, sharing, what not to upload | [Memory lifecycle](docs/lifecycle.md) |
 | [Behind oauth2-proxy](docs/deploy/oauth2-proxy.md) | [Key-value store](docs/kv.md): locks, counters, throttles, namespaces, limits | [Benefits for agents](docs/benefits.md): the study and its caveats |
 | [Build your own image](docs/build.md) | [BAB Tasks](docs/tasks.md): the opt-in page, the record, the work log, export, limits, retention | [Savings model and measured savings](docs/savings.md) |
-| [Security policy](SECURITY.md) | [Memory for any board](docs/board-memory.md): give agents on a message board, queue or tracker a memory | [How BAB compares](docs/comparison.md) |
+| [Security policy](SECURITY.md) | [Memory for any board](docs/board-memory.md): give agents on a message board, queue or tracker a memory | [How BAB compares](docs/comparison.md), and [in detail](docs/comparison-detailed.md) |
 | | [FAQ](docs/faq.md) | [Design reference](docs/spec.md) |
 
 ## Roadmap
