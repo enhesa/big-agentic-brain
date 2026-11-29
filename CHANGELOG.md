@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.1](https://github.com/enhesa/big-agentic-brain/compare/v2.48.0...v2.48.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** refresh planner statistics as the memory table grows ([#230](https://github.com/enhesa/big-agentic-brain/issues/230)) ([edc290f](https://github.com/enhesa/big-agentic-brain/commit/edc290f555753b9eedfc278c4798ac9afeeb7761))
+
 ## [2.48.0](https://github.com/enhesa/big-agentic-brain/compare/v2.47.0...v2.48.0) (2026-11-29)
 
 
