@@ -28,6 +28,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "bab_learn lists aliases as required, so agents write them with every memory. Saves without them still work.",
       "Saving and searching stay fast while a new instance fills up. Before, saves slowed down for up to an hour.",
       "The README and the comparison page show measured results against three other memories, with a capability matrix.",
+      "The README shows how BAB compares near the top, before the screenshots.",
     ],
   },
   {

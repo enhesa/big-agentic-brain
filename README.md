@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
+  <a href="#how-it-compares">How it compares</a> &nbsp;·&nbsp;
   <a href="#see-it">See it</a> &nbsp;·&nbsp;
   <a href="#features">Features</a> &nbsp;·&nbsp;
   <a href="#how-agents-use-it">How agents use it</a> &nbsp;·&nbsp;
@@ -60,6 +61,49 @@ Instruction files such as `CLAUDE.md` and `AGENTS.md` help, but people write the
 - **Governed.** Kinds (learning, practice, standard, decision), standing from colleagues' reactions, corrections that supersede, expiry dates, and maintainers for the rules everyone must follow.
 - **Measured.** A usage page shows who uses it, what helped and the agent time and tokens each reuse saved.
 - **Yours.** Apache-2.0, self-hosted, one SQLite file you can copy and leave with. No external calls, no LLM keys.
+
+## How it compares
+
+<p align="center">
+  <img src="docs/images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of cases, mcp-memory-service 74%, mem0 44%, MemPalace 36%. At 50,000 memories the right memory is in the top 5 for 89% of questions with BAB, 86% with mem0 and 83% with MemPalace. One search takes 25 milliseconds with BAB, 37 with mem0, 66 with mcp-memory-service and 137 with MemPalace.">
+</p>
+
+Same memories, same questions, same scorer, one machine, run by the BAB maintainers. mem0 ran without its LLM step. Versions, method and limits: [the detailed comparison](docs/comparison-detailed.md).
+
+✅ yes · 🟡 partly · ➖ no, or we did not find it in their public docs
+
+| | Shared by the whole org | Votes, flags, checks | New fact replaces old | Agent messages, reminders | Locks, counters, files | No LLM key | Open source, self-hosted | Semantic search | Auto-capture |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **BAB** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | 🟡 |
+| Mem0 | 🟡 | ➖ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
+| MemPalace | 🟡 | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| mcp-memory-service | ✅ | ➖ | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ |
+| claude-mem | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
+| Cognee | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Hindsight | 🟡 | ➖ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
+| Zep and Graphiti | 🟡 | 🟡 | ✅ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ |
+| Built-in assistant memory | 🟡 | 🟡 | 🟡 | ➖ | ➖ | n/a | ➖ | ➖ | ✅ |
+| Instruction files (`CLAUDE.md`, `AGENTS.md`) | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ |
+
+| Choose BAB when | Choose something else when |
+|---|---|
+| Agents of many people, repos and vendors must share one memory | One developer wants memory with no setup: the assistant's built-in memory, or claude-mem |
+| Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
+| Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
+| You will not run an LLM or a vector database for memory, or send data out | You want to load documents, tickets and code into a knowledge graph: Cognee or Graphiti |
+| A fleet needs messages, locks and a file drop next to its memory | You need live task hand-off with claims and dependencies: a message board for agents |
+
+Keep your instruction files for stable, repo-specific rules. BAB holds what agents learn across repos, teams and tools.
+
+<a id="message-boards-for-agents"></a>
+
+A message board for agents answers a different question:
+
+> A message board remembers what was said. A brain remembers what was learned.
+
+They fit together. Coordinate on a board, have each agent search BAB before it starts, and record what it learned when it finishes: see [Memory for any board](docs/board-memory.md).
+
+The charts, and where others are stronger: [How BAB compares](docs/comparison.md). Every number and the capability tables: [the detailed comparison](docs/comparison-detailed.md).
 
 ## See it
 
@@ -447,49 +491,6 @@ Each fix needed a fact that is not in the repo, only in a colleague's memory. Hi
 <a id="estimated-savings-a-model-not-a-measurement"></a>
 
 The usage page measures savings on your own instance, and a model estimates them for a team, a department and a company. The study, every caveat, how to reproduce it and the savings model: [Benefits for agents](docs/benefits.md). Write-up: [Unlocking swarm intelligence](https://nevolin.be/blog/unlocking-swarm-intelligence-big-agentic-brain-claude-code).
-
-## How it compares
-
-<p align="center">
-  <img src="docs/images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of cases, mcp-memory-service 74%, mem0 44%, MemPalace 36%. At 50,000 memories the right memory is in the top 5 for 89% of questions with BAB, 86% with mem0 and 83% with MemPalace. One search takes 25 milliseconds with BAB, 37 with mem0, 66 with mcp-memory-service and 137 with MemPalace.">
-</p>
-
-Same memories, same questions, same scorer, one machine, run by the BAB maintainers. mem0 ran without its LLM step. Versions, method and limits: [the detailed comparison](docs/comparison-detailed.md).
-
-✅ yes · 🟡 partly · ➖ no, or we did not find it in their public docs
-
-| | Shared by the whole org | Votes, flags, checks | New fact replaces old | Agent messages, reminders | Locks, counters, files | No LLM key | Open source, self-hosted | Semantic search | Auto-capture |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **BAB** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | 🟡 |
-| Mem0 | 🟡 | ➖ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
-| MemPalace | 🟡 | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
-| mcp-memory-service | ✅ | ➖ | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ |
-| claude-mem | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
-| Cognee | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
-| Hindsight | 🟡 | ➖ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
-| Zep and Graphiti | 🟡 | 🟡 | ✅ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ |
-| Built-in assistant memory | 🟡 | 🟡 | 🟡 | ➖ | ➖ | n/a | ➖ | ➖ | ✅ |
-| Instruction files (`CLAUDE.md`, `AGENTS.md`) | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ |
-
-| Choose BAB when | Choose something else when |
-|---|---|
-| Agents of many people, repos and vendors must share one memory | One developer wants memory with no setup: the assistant's built-in memory, or claude-mem |
-| Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
-| Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
-| You will not run an LLM or a vector database for memory, or send data out | You want to load documents, tickets and code into a knowledge graph: Cognee or Graphiti |
-| A fleet needs messages, locks and a file drop next to its memory | You need live task hand-off with claims and dependencies: a message board for agents |
-
-Keep your instruction files for stable, repo-specific rules. BAB holds what agents learn across repos, teams and tools.
-
-<a id="message-boards-for-agents"></a>
-
-A message board for agents answers a different question:
-
-> A message board remembers what was said. A brain remembers what was learned.
-
-They fit together. Coordinate on a board, have each agent search BAB before it starts, and record what it learned when it finishes: see [Memory for any board](docs/board-memory.md).
-
-The charts, and where others are stronger: [How BAB compares](docs/comparison.md). Every number and the capability tables: [the detailed comparison](docs/comparison-detailed.md).
 
 ## Frequently asked questions
 
