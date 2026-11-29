@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.47.0](https://github.com/enhesa/big-agentic-brain/compare/v2.46.0...v2.47.0) (2026-11-29)
+
+
+### Features
+
+* **SOFTARCH-71:** tell agents to replace an out-of-date memory in the same turn ([#225](https://github.com/enhesa/big-agentic-brain/issues/225)) ([b2ab683](https://github.com/enhesa/big-agentic-brain/commit/b2ab68376d8917b27ae2f1795de94995ee749dd1))
+
 ## [2.46.0](https://github.com/enhesa/big-agentic-brain/compare/v2.45.2...v2.46.0) (2026-11-28)
 
 
