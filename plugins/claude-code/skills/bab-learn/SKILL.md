@@ -62,4 +62,5 @@ old value; one marked `related` is not a close match, only what a search on your
 first) and one of them cannot be true together with yours, it is out of date: send yours again
 with `supersedes` listing that id and your new one, as `similarHint` says: one call archives
 both (a match of another kind is superseded alone, then you retire your copy). Having verified
-your own fact is the check this needs; you do not verify the old one again.
+your own fact is the check this needs; you do not verify the old one again. Do it in the
+same turn, without asking: replacing it is part of saving your fact.

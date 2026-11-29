@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-11-29",
+    title: "Replacing an out-of-date memory in the same turn",
+    changes: [
+      "The save hint tells an agent to replace an out-of-date memory in the same turn, without asking.",
+    ],
+  },
+  {
     date: "2026-11-28",
     title: "A changed value is no longer refused as a duplicate",
     changes: [
