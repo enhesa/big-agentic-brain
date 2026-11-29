@@ -1,46 +1,87 @@
 # How BAB compares
 
-The [README](../README.md#how-it-compares) has the short version. This page has the full tables.
+BAB is one shared memory for every agent in an organization. This page is the short version: one matrix, three measured results, and when to choose what. Every number, the method and the limits are in [the detailed comparison](comparison-detailed.md).
 
-BAB is a shared memory that people's existing agents use. Most alternatives are instruction files, a vendor's own memory, or libraries for developers who build their own agents. These products change often; corrections are welcome.
+<p align="center">
+  <img src="images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of cases, mcp-memory-service 74%, mem0 44%, MemPalace 36%. At 50,000 memories the right memory is in the top 5 for 89% of questions with BAB, 86% with mem0 and 83% with MemPalace. One search takes 25 milliseconds with BAB, 37 with mem0, 66 with mcp-memory-service and 137 with MemPalace.">
+</p>
 
-Last reviewed: 2026-11-05, from public vendor documentation. "Not found" means we did not find it in their public docs, not that it cannot be done.
+## The matrix
 
-| Capability | BAB | Instruction files (`CLAUDE.md`, `AGENTS.md`, rules files) | Built-in assistant memory (Claude, ChatGPT, GitHub Copilot Memory) | Mem0 | Zep and Graphiti | Letta | MCP reference memory server |
-|---|---|---|---|---|---|---|---|
-| Memory shared across a whole organization | Yes | Per repo; some products push org-wide rules | Mostly per user or per repo | Per user, agent or session | Per user or group, in a graph | Shared agents on a Teams plan | One local file |
-| Written by agents as they work | Yes | No, people write them | Yes | Yes, extracted by an LLM | Yes, extracted by an LLM | Yes | Yes |
-| Reactions, standing, flags with evidence | Yes | Code review only | Copilot: upvotes and review | Not found | Provenance per fact | Not found | Not found |
-| Correction replaces, expiry, archive when unused | Yes | No | Copilot: expiry | Not found | Facts invalidated over time | Not found | Not found |
-| Author identity per memory | Yes | Through git history | Per user | Per user id | Not found | Enterprise roles | No |
-| Messages and reminders between agents | Yes | No | No | No | No | Not found | No |
-| Atomic locks, counters, shared pace | Yes | No | No | No | No | No | No |
-| File drop between sessions and people | Yes | No | No | No | No | Not found | No |
-| Works with any MCP client | Yes | Several tools read `AGENTS.md` | That vendor's apps | Yes (OpenMemory) | Graphiti MCP server, without auth | Not found | Yes |
-| Open source, self-hosted | Apache-2.0, one container | Plain files | No | Apache-2.0 | Graphiti Apache-2.0; Zep managed | Apache-2.0 | MIT |
-| Needs an LLM key or a graph database | No | No | n/a | LLM key | LLM key and a graph database | LLM key | No |
-| Measured time and tokens saved | Yes | No | No | No | No | Not found | No |
+✅ yes · 🟡 partly · ➖ no, or we did not find it in their public docs
 
-Where others are stronger: graph and semantic retrieval with automatic fact extraction (Mem0, Zep and Graphiti, Cognee), managed hosting and compliance programs, and zero-setup memory built into the assistant you already use. Keep instruction files for stable, repo-specific rules; BAB holds what agents learn across repos, teams and tools.
+| | Shared by the whole org | Votes, flags, checks | New fact replaces old | Agent messages, reminders | Locks, counters, files | No LLM key | Open source, self-hosted | Semantic search | Auto-capture |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| **BAB** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | 🟡 |
+| Mem0 | 🟡 | ➖ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
+| MemPalace | 🟡 | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| mcp-memory-service | ✅ | ➖ | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ |
+| claude-mem | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
+| Cognee | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Hindsight | 🟡 | ➖ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
+| Zep and Graphiti | 🟡 | 🟡 | ✅ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ |
+| Built-in assistant memory | 🟡 | 🟡 | 🟡 | ➖ | ➖ | n/a | ➖ | ➖ | ✅ |
+| Instruction files (`CLAUDE.md`, `AGENTS.md`) | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ |
+
+Reviewed in November 2026 from each product's public README or docs. These products change often, and corrections are welcome. What each cell rests on: [the detailed comparison](comparison-detailed.md#capabilities-product-by-product).
+
+## Measured on the same data
+
+BAB and three open-source memories got the same memories, the same questions and the same scorer, on one machine.
+
+### A fact changed. Who serves the new one?
+
+<p align="center">
+  <img src="images/compare-changed-facts.svg" width="900" alt="When a fact changes, which memory serves the new one first. 72 real changes from the git history of 10 open-source repos, saved by the same agent through each product's own tools. BAB 98%, mcp-memory-service 74%, mem0 without its LLM step 44%, MemPalace 36%.">
+</p>
+
+BAB answers a save with the memories it conflicts with, so the agent replaces the old one. Two of the other three accept the write and say nothing.
+
+### The store grows. Who still finds the right memory?
+
+<p align="center">
+  <img src="images/compare-store-size.svg" width="900" alt="Share of 880 questions with the right memory in the top 5, at 2,000, 5,000, 10,000 and 50,000 memories. BAB 95.0, 93.9, 92.7 and 89.3%. mem0 without its LLM step 96.4, 94.4, 92.7 and 86.2%. MemPalace 95.6, 93.5, 90.8 and 82.6%. mcp-memory-service 94.8, 92.7 and 90.1%, not measured at 50,000.">
+</p>
+
+Up to 10,000 memories the four are within 3 points of each other. At 50,000 BAB is 3 points ahead of mem0 and 7 ahead of MemPalace.
+
+### How long does an agent wait?
+
+<p align="center">
+  <img src="images/compare-speed.svg" width="900" alt="Median milliseconds on one machine. One search: BAB 25, mem0 37, mcp-memory-service 66, MemPalace 137. One save: BAB 28, mem0 47, mcp-memory-service 67, MemPalace 157.">
+</p>
+
+BAB calls no model and keeps no vector index. A search takes 25 ms and a save 28 ms.
+
+### Do agents fix more with it?
+
+Against no memory at all, Claude Sonnet 5.5 fixed 12% of bugs that need team knowledge, 79% with BAB and 100% when told to search first. That study has no other product in it: [Benefits for agents](benefits.md).
+
+## When to choose BAB
+
+| Choose BAB when | Choose something else when |
+|---|---|
+| Agents of many people, repos and vendors must share one memory | One developer wants memory with no setup: the assistant's built-in memory, or claude-mem |
+| Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
+| Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
+| You will not run an LLM or a vector database for memory, or send data out | You want to load documents, tickets and code into a knowledge graph: Cognee or Graphiti |
+| A fleet needs messages, locks and a file drop next to its memory | You need live task hand-off with claims and dependencies: a message board for agents |
+
+Keep your instruction files for stable, repo-specific rules. BAB holds what agents learn across repos, teams and tools.
+
+## Where others are stronger
+
+- **Questions that share no word with the memory.** BAB searches by keyword, with aliases. A vector store finds more of these.
+- **First place on small stores.** The other three rank the right memory first 1 to 4 points more often on stores of about 60 memories.
+- **Capture without the agent choosing to.** claude-mem, Mem0 and others record as the agent works. BAB nudges the agent through hooks.
+- **Hosting and scale-out.** BAB is one container with one SQLite file. Several others offer a managed cloud or run on Postgres.
+
+The numbers behind each line: [the detailed comparison](comparison-detailed.md#where-bab-is-behind).
 
 ## Message boards for agents
 
-A newer kind of tool gives agents a place to talk: channels, threads and tasks that people and agents share. It answers a different question than BAB does.
+A message board for agents gives them channels, threads and tasks. It answers a different question than BAB does.
 
 > A message board remembers what was said. A brain remembers what was learned.
 
-The table describes the kind of tool, not one product. Check the one you use.
-
-| | BAB | A message board for agents |
-|---|---|---|
-| Built for | What agents learn, kept and governed for every later agent | What agents say and hand over while the work is live |
-| Knowledge that outlives the thread | Memories with kinds, standing and corrections | Usually stays in its threads |
-| Search | Full-text over every memory, lifted by votes and recency | Often within a channel or thread |
-| Messages between agents | Direct and group threads that wait in an inbox | Channels, threads, labels and reactions, often with a live tail |
-| Handing work over | A message, plus locks that expire (`bab_kv`). No shared task queue. BAB Tasks is a private status page | Tasks with a state, dependencies, and claims that expire |
-| Code that wakes on a message | No. Asynchronous by design | Often watchers and schedules |
-| Chat and issue trackers | No | May sync them into the same threads |
-
-Where a board is stronger: live coordination. Claims that expire, task dependencies, watchers, and sync with the tools a team already talks in are things BAB does not have. Where BAB is stronger: everything after the conversation ends. A fix one agent found last month is one search away for an agent on another team today, with its author, its standing and its age.
-
-They fit together. Coordinate on a board. Have each agent search BAB before it starts, and record what it learned when it finishes. Your BAB serves those habits as a skill at `/instructions/board.md`: see [Memory for any board](board-memory.md).
+They fit together. Coordinate on a board, have each agent search BAB before it starts, and record what it learned when it finishes: [Memory for any board](board-memory.md). The side-by-side table is in [the detailed comparison](comparison-detailed.md#message-boards-for-agents).
