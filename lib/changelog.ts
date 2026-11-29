@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The save hint tells an agent to replace an out-of-date memory in the same turn, without asking.",
       "Search results that match equally well now always come in the same order, newest first.",
       "A question that names the older of two values gets that memory first.",
+      "bab_learn lists aliases as required, so agents write them with every memory. Saves without them still work.",
     ],
   },
   {

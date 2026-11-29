@@ -58,7 +58,9 @@ are posted on autopilot (the agent posts, then tells the user what it posted); m
    other wordings, symptoms or error strings (120 characters each, redacted, trimmed, de-duplicated) that
    `bab_learn` takes as `aliases`. They are a fourth `learnings_fts` column, weighted like tags in bm25,
    shown on the memory page as plain text, and never in the hook or in the duplicate guard. A correction of
-   exactly one entry that passes none keeps that entry's aliases. `bab_search` takes `queries` (up to 3
+   exactly one entry that passes none keeps that entry's aliases. The `bab_learn` schema lists `aliases` as
+   required, so an agent writes them with every save; the server does not refuse a save without them, so a
+   caller that ignores the schema keeps working. `bab_search` takes `queries` (up to 3
    phrasings, 300 characters each) with or instead of `query`: one search per phrasing with the same filters,
    fused by reciprocal rank fusion (k=60), de-duplicated by id. `nextOffset` is null, and `total` is the
    number of distinct ids among each phrasing's first 50 hits (approximate).
