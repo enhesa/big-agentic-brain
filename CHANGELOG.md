@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.48.0](https://github.com/enhesa/big-agentic-brain/compare/v2.47.0...v2.48.0) (2026-11-29)
+
+
+### Features
+
+* **SOFTARCH-71:** list aliases as required in bab_learn ([#229](https://github.com/enhesa/big-agentic-brain/issues/229)) ([e92419f](https://github.com/enhesa/big-agentic-brain/commit/e92419f78ffa902dd8ebd41fd6b9ae0aceccf2bb))
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** stable search order, older value first when asked for ([#227](https://github.com/enhesa/big-agentic-brain/issues/227)) ([5ffc86e](https://github.com/enhesa/big-agentic-brain/commit/5ffc86e5e422245b7d7f32267ee11fb5a0a94712))
+
 ## [2.47.0](https://github.com/enhesa/big-agentic-brain/compare/v2.46.0...v2.47.0) (2026-11-29)
 
 
