@@ -185,6 +185,18 @@ describe("bab_search queries", () => {
       expect(Object.keys((learn.inputSchema as { properties: object }).properties)).toContain("aliases");
     }
   });
+
+  it("lists aliases as required for bab_learn, in the full and the lean tool lists", async () => {
+    const { toolsFor } = await import("../lib/mcp");
+    for (const set of ["full", "lean"] as const) {
+      const schema = toolsFor(set).find((t) => t.name === "bab_learn")!.inputSchema as {
+        required: string[];
+        properties: Record<string, { description: string }>;
+      };
+      expect(schema.required).toEqual(["title", "body", "aliases"]);
+      expect(schema.properties.aliases.description).toBe("Required, 2 to 5.");
+    }
+  });
 });
 
 describe("aliases at save time", () => {
@@ -223,6 +235,13 @@ describe("aliases at save time", () => {
     expect(JSON.parse(out.json.learning.aliases)).toEqual(["queue reader behind", "rebalance storm"]);
     const bad = await call("bab_learn", { title: "Bad aliases", body: "Some body text.", aliases: "nope" }, ME);
     expect(bad.isError).toBe(true);
+  });
+
+  it("still saves a memory from a caller that passes no aliases", async () => {
+    // The schema asks for them; the server does not refuse, so a client that ignores `required` keeps working.
+    const out = await call("bab_learn", { title: "Cache warm-up", body: "Warm the cache before the first request." }, ME);
+    expect(out.isError).toBe(false);
+    expect(JSON.parse(out.json.learning.aliases)).toEqual([]);
   });
 
   it("carries the aliases of the one entry it supersedes when it passes none", async () => {

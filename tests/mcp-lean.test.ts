@@ -155,5 +155,6 @@ describe("tool description size", () => {
 // waitingForMe to the existing tools, no new tool. Full is 25979; leave a small margin.
 // Related memories on save (2026-11-28): bab_learn says when a memory is replaced, 67 characters, paid for by
 // shorter bab_inbox and bab_identify field texts (94 fewer).
+// Required aliases (2026-11-29): bab_learn lists aliases as required and its field text says so, 19 characters. Full is 25968, lean 12599.
 const CEILING_FULL = 26000;
 const CEILING_LEAN = 12600;
