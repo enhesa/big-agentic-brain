@@ -758,6 +758,16 @@ table per candidate row) instead of from `learnings_fts` (MATCH first). That's ~
 JOIN` as a hint to keep the written join order, so MATCH always runs first. See the comments in
 `lib/learnings.ts` and `tests/perf.test.ts`.
 
+**Stale statistics gotcha**: the join order is pinned, but how SQLite reads `learnings` for each
+match is not. With planner statistics that describe a table of 1 or 2 rows it scans the table per
+match instead of reading the row by rowid, so `search()` and `findSimilar()` cost grows with the
+square of the store (a save: 30 ms at 250 memories, 700 ms at 3,500, measured in a container).
+A new instance gets exactly those statistics: the first request runs the sweep and its `PRAGMA
+optimize` on a table of one row. `refreshPlannerStats()` (`lib/maintenance.ts`) therefore runs
+`ANALYZE learnings` as soon as the highest rowid is 10 times the row count in `sqlite_stat1`. It
+is called on every request from `scheduleMaintenance()`, outside the hourly guard, and costs two
+indexed lookups. See `tests/planner-stats.test.ts`.
+
 **Pragmas** (set once on `getDb()` open): `journal_mode=WAL`, `synchronous=NORMAL`,
 `foreign_keys=ON`, `busy_timeout=5000`, `temp_store=MEMORY`, `cache_size=-20000` (~20MB). `PRAGMA
 optimize` runs once per fresh connection and again every hour via the maintenance sweep below.
