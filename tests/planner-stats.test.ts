@@ -73,6 +73,9 @@ describe("refreshPlannerStats", () => {
     expect(describedRows(db)).toBe(1);
 
     fill(db, 10, 40);
+    // The hazard itself: with statistics of one row SQLite does not read the row by rowid.
+    // If a newer SQLite makes this line fail, the refresh may no longer be needed.
+    expect(joinPlan(db)).not.toContain("USING INTEGER PRIMARY KEY");
     expect(refreshPlannerStats()).toBe(true);
     expect(describedRows(db)).toBe(40);
     expect(joinPlan(db)).toContain("USING INTEGER PRIMARY KEY");

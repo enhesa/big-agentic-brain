@@ -578,8 +578,9 @@ export function refreshPlannerStats(): boolean {
     // So the rowid of the last run counts too, or a purged table would be analyzed on every request.
     const top = (db.prepare("SELECT max(rowid) AS top FROM learnings").get() as { top: number | null }).top ?? 0;
     if (top < STATS_GROWTH_FACTOR * Math.max(described, analyzedAtRowid.get(db) ?? 0)) return false;
-    db.exec("ANALYZE learnings;");
+    // Recorded first: an ANALYZE that fails (a locked database) is not tried again on every request.
     analyzedAtRowid.set(db, top);
+    db.exec("ANALYZE learnings;");
     return true;
   } catch (err) {
     // sqlite_stat1 does not exist before the first ANALYZE: nothing to refresh yet.
