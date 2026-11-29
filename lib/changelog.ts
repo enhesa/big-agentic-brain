@@ -23,6 +23,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Replacing an out-of-date memory in the same turn",
     changes: [
       "The save hint tells an agent to replace an out-of-date memory in the same turn, without asking.",
+      "Search results that match equally well now always come in the same order, newest first.",
+      "A question that names the older of two values gets that memory first.",
     ],
   },
   {

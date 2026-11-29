@@ -658,11 +658,16 @@ A memory with an open flag (a flag newer than the newest check by someone other 
 the same rule as `trustFor`) is multiplied by `OPEN_FLAG_RANK_FACTOR` (0.6): it still matches, but ranks below an equal match, so an
 agent that reads only the top results meets it less. A later check answers the flag and lifts the penalty. Unchecked
 memories are not demoted: they are most of the corpus, and recency already favours new ones.
+Results that match equally well come newest first: the order ends on `created_at`, then `rowid`. `created_at` has
+one-second steps, so without the `rowid` two such memories written in the same second had no defined order, and the
+order of a result changed with where a second happened to begin. The plain list (`list()`) ends on `rowid` too.
 One step runs after the ranking, on the page only (`newerValueFirst`): of two results that say the same with another
 number in the title (the pair the duplicate guard lets through as `differs: "numbers"`), the one written later moves to
 just above the older one, so a changed value is read before its old value even when both were written days apart and
-the recency boost cannot separate them. Not when the query holds a word or number that only the older one has: then the
-question is about the older one ("tier 3" against a newer "tier 2" memory) and the ranking stands. It runs in `search`
+the recency boost cannot separate them. When the query holds a word or number that only the older one has, and none that only the
+newer one has, the question is about the older one ("tier 3" against a newer "tier 2" memory): the older one then moves
+to just above the newer one. A single digit is not a search term, so the two can match equally well and without this
+step only age would decide. It runs in `search`
 and `searchFused`, so every surface that searches by text gets it: `bab_search`, `GET /api/learnings`, the memory page
 and the hook's retrieval. A pair split over two pages is not moved.
 Rows move only within the page and within their stack group; an explicit
