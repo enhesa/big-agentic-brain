@@ -821,7 +821,7 @@ export function list(filters: ListFilters = {}): LearningRow[] {
   const where = clauses.length ? `WHERE ${clauses.join(" AND ")}` : "";
   const stackRank = stackRankSql(filters.stack);
   return db
-    .prepare(`SELECT * FROM learnings ${where} ORDER BY ${stackRank ? `${stackRank}, ` : ""}${sortSql(filters.sort) ?? "score DESC, created_at DESC"}`)
+    .prepare(`SELECT * FROM learnings ${where} ORDER BY ${stackRank ? `${stackRank}, ` : ""}${sortSql(filters.sort) ?? "score DESC, created_at DESC, rowid DESC"}`)
     .all(...params) as unknown as LearningRow[];
 }
 
@@ -1200,11 +1200,15 @@ export function search(
     // learnings(status, created_at) index instead — that plan probes the FTS
     // virtual table per learnings row and is dramatically slower than MATCH
     // first (measured ~300x on a 5k-row corpus; see tests/perf.test.ts).
+    //
+    // The order ends on rowid: created_at has one-second steps, so two rows that match equally
+    // well and were written in the same second had no defined order, and the order of a result
+    // changed with where a second happened to begin. Newest first, like the recency boost.
     `SELECT learnings.*, snippet(learnings_fts, -1, ?, ?, '…', 24) AS snippet
      FROM learnings_fts
      CROSS JOIN learnings ON learnings.rowid = learnings_fts.rowid
      WHERE ${clauses.join(" AND ")}
-     ORDER BY ${stackRank ? `${stackRank}, ` : ""}${sortSql(filters.sort, "learnings.") ?? `${rankExpression()} DESC, learnings.created_at DESC`}
+     ORDER BY ${stackRank ? `${stackRank}, ` : ""}${sortSql(filters.sort, "learnings.") ?? `${rankExpression()} DESC, learnings.created_at DESC, learnings.rowid DESC`}
      LIMIT ? OFFSET ?`,
   );
 
@@ -1288,8 +1292,11 @@ function termsOf(text: string): Set<string> {
  * guard lets through, see findSimilar), the one written later goes first: it is far more often
  * the current value, and both stay in the answer. Not when the query holds a word or number
  * that only the older one has ("tier 3" against a newer "tier 2" memory): then the question is
- * about the older one, and the two are different facts, not two values of one. Only rows of this
- * page move, and only within their stack group, so paging and "other stacks last" hold.
+ * about the older one, and the two are different facts, not two values of one. Then the older one
+ * goes first, also when it ranked second: a single digit is not a search term, so "tier 3" and
+ * "tier 2" can match a query equally well and only age would decide. Not when the query also names
+ * something only the newer one has. Only rows of this page move, and only within their stack group,
+ * so paging and "other stacks last" hold.
  */
 export function newerValueFirst<
   T extends Pick<LearningSearchResult, "id" | "title" | "body" | "tags" | "aliases" | "created_at" | "stackMismatch">,
@@ -1358,6 +1365,21 @@ export function newerValueFirst<
     if (newest > 0) {
       out.splice(i, 0, ...out.splice(newest, 1));
       i--;
+    }
+  }
+  // The other way round: the query names something only the older row has, and nothing only the
+  // newer one has. The older row then moves to just above the newer one that outranked it.
+  for (let i = 0; i < out.length; i++) {
+    for (let k = i + 1; k < out.length; k++) {
+      if (
+        pairs.has(`${out[i].id}|${out[k].id}`) &&
+        writtenAfter(out[i], out[k]) &&
+        asksForOlder(out[k], out[i]) &&
+        !asksForOlder(out[i], out[k])
+      ) {
+        out.splice(i, 0, ...out.splice(k, 1));
+        break;
+      }
     }
   }
   return out;
