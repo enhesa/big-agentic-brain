@@ -548,6 +548,47 @@ export function runMaintenance(force = false): MaintenanceResult | null {
   }
 }
 
+/** The memory table is analyzed again once it holds this many times the rows its statistics describe. */
+const STATS_GROWTH_FACTOR = 10;
+/** The highest rowid of `learnings` at this connection's last ANALYZE by refreshPlannerStats(). */
+const analyzedAtRowid = new WeakMap<object, number>();
+
+/**
+ * Reads the planner statistics of `learnings` again once the table holds ten times the rows
+ * they describe. Returns true when it ran ANALYZE. Never throws.
+ *
+ * A process runs the hourly sweep, and with it PRAGMA optimize, on its first request, so a new
+ * instance records a memory table of one row. With statistics of 1 or 2 rows SQLite no longer
+ * reads the row by rowid in the full-text joins of search() and findSimilar(): it scans the
+ * table for every match. Measured in a container: a save took 30 ms at 250 memories, 150 ms at
+ * 1,500 and 700 ms at 3,500, and stayed that slow until the next hourly sweep. From 3 rows on,
+ * and without statistics, SQLite reads by rowid (3 ms for the same query at 1,400 memories).
+ *
+ * Called on every request (scheduleMaintenance), outside the hourly guard: a table that fills
+ * up in its first hour cannot wait for it. The check is two indexed lookups.
+ */
+export function refreshPlannerStats(): boolean {
+  try {
+    const db = getDb();
+    const stat = db.prepare("SELECT stat FROM sqlite_stat1 WHERE tbl = 'learnings' LIMIT 1").get() as { stat: string } | undefined;
+    // No statistics: SQLite's defaults already read the row by rowid.
+    if (!stat) return false;
+    const described = Math.max(Number.parseInt(stat.stat, 10) || 0, 1);
+    // max(rowid) costs nothing where COUNT(*) reads the table, but it also counts purged rows.
+    // So the rowid of the last run counts too, or a purged table would be analyzed on every request.
+    const top = (db.prepare("SELECT max(rowid) AS top FROM learnings").get() as { top: number | null }).top ?? 0;
+    if (top < STATS_GROWTH_FACTOR * Math.max(described, analyzedAtRowid.get(db) ?? 0)) return false;
+    // Recorded first: an ANALYZE that fails (a locked database) is not tried again on every request.
+    analyzedAtRowid.set(db, top);
+    db.exec("ANALYZE learnings;");
+    return true;
+  } catch (err) {
+    // sqlite_stat1 does not exist before the first ANALYZE: nothing to refresh yet.
+    if (!String(err).includes("no such table")) console.error("refreshPlannerStats failed", err);
+    return false;
+  }
+}
+
 function step<T>(name: string, fn: () => T, fallback: T): T {
   try {
     return fn();
@@ -571,6 +612,8 @@ export function scheduleMaintenance(): void {
   if (process.env.VITEST) return;
 
   setImmediate(() => {
+    // Before the sweep and outside its hourly guard; it never throws.
+    refreshPlannerStats();
     try {
       runMaintenance();
     } catch (err) {
