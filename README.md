@@ -65,25 +65,20 @@ Instruction files such as `CLAUDE.md` and `AGENTS.md` help, but people write the
 ## How it compares
 
 <p align="center">
-  <img src="docs/images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of cases, mcp-memory-service 74%, mem0 44%, MemPalace 36%. At 50,000 memories the right memory is in the top 5 for 89% of questions with BAB, 86% with mem0 and 83% with MemPalace. One search takes 25 milliseconds with BAB, 37 with mem0, 66 with mcp-memory-service and 137 with MemPalace.">
+  <img src="docs/images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of 72 cases, next best 74%. At 50,000 memories the right memory is in the top 5 for 89% of questions, next best 86%. One search takes 25 milliseconds, next best 37. BAB needs no LLM key and no vector database.">
 </p>
 
 Same memories, same questions, same scorer, one machine, run by the BAB maintainers. mem0 ran without its LLM step. Versions, method and limits: [the detailed comparison](docs/comparison-detailed.md).
 
-✅ yes · 🟡 partly · ➖ no, or we did not find it in their public docs
+<p align="center">
+  <img src="docs/images/compare-changed-facts.svg" width="900" alt="A fact changed. On Monday an agent saves that CI runs on Node 20. On Thursday it becomes Node 24. On Friday another agent asks which Node CI uses. Over 72 real changes, saved by the same agent through each product's own tools, BAB returns the new fact first in 98% of cases, mcp-memory-service 74%, mem0 without its LLM step 44%, MemPalace 36%.">
+</p>
 
-| | Shared by the whole org | Votes, flags, checks | New fact replaces old | Agent messages, reminders | Locks, counters, files | No LLM key | Open source, self-hosted | Semantic search | Auto-capture |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| **BAB** | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | 🟡 |
-| Mem0 | 🟡 | ➖ | 🟡 | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
-| MemPalace | 🟡 | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
-| mcp-memory-service | ✅ | ➖ | 🟡 | ➖ | ➖ | ✅ | ✅ | ✅ | ➖ |
-| claude-mem | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
-| Cognee | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | ✅ |
-| Hindsight | 🟡 | ➖ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ | ✅ |
-| Zep and Graphiti | 🟡 | 🟡 | ✅ | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ |
-| Built-in assistant memory | 🟡 | 🟡 | 🟡 | ➖ | ➖ | n/a | ➖ | ➖ | ✅ |
-| Instruction files (`CLAUDE.md`, `AGENTS.md`) | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ |
+<p align="center">
+  <img src="docs/images/compare-matrix.svg" width="900" alt="Capability matrix of BAB and nine alternatives. BAB has a yes for: shared by the whole org; votes, flags and checks; new fact replaces old; agent messages and reminders; locks, counters and files; no LLM key; open source and self-hosted. It has no semantic search and partly auto-capture. No other product has a yes in all of the first seven. The same matrix as text is in docs/comparison.md.">
+</p>
+
+The same matrix as text: [How BAB compares](docs/comparison.md#the-matrix).
 
 | Choose BAB when | Choose something else when |
 |---|---|
