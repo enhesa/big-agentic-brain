@@ -11,7 +11,7 @@
 
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
-  <rect width="1200" height="788" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="788" rx="26"/></clipPath></defs><rect width="1200" height="788" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="858" rx="380" ry="250" fill="#f0f0eb"/></g>
   <text x="48" y="60" font-size="28" fill="#1a3360" font-weight="800" class="h">What each memory gives a team of agents</text>
   <text x="48" y="86" font-size="16" fill="#3f5175">BAB is the only one with a yes in all of the first seven columns.</text>
   <line x1="277" y1="140" x2="557" y2="140" stroke="#00b0a1" stroke-width="3" stroke-linecap="round"/>
@@ -91,7 +91,7 @@
   <path d="M1000.2 305.5 L1003.6 308.8 L1010.2 301.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="1103" cy="305" r="10.5" fill="#6b7a99"/>
   <path d="M1098.2 305.5 L1101.6 308.8 L1108.2 301.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="36" y="328" width="1128" height="46" rx="8" fill="#f5f7fa"/>
+  <rect x="36" y="328" width="1128" height="46" rx="8" fill="#f0f0eb"/>
   <text x="60" y="356.5" font-size="16" fill="#1a3360" font-weight="700">MemPalace</text>
   <circle cx="319" cy="351" r="9.5" fill="#ffffff" stroke="#6b7a99" stroke-width="2"/>
   <path d="M319 341.5 A9.5 9.5 0 0 0 319 360.5 Z" fill="#6b7a99"/>
@@ -122,7 +122,7 @@
   <circle cx="1005" cy="397" r="10.5" fill="#6b7a99"/>
   <path d="M1000.2 397.5 L1003.6 400.8 L1010.2 393.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
   <line x1="1097" y1="397" x2="1109" y2="397" stroke="#b8c2d1" stroke-width="2.5" stroke-linecap="round"/>
-  <rect x="36" y="420" width="1128" height="46" rx="8" fill="#f5f7fa"/>
+  <rect x="36" y="420" width="1128" height="46" rx="8" fill="#f0f0eb"/>
   <text x="60" y="448.5" font-size="16" fill="#1a3360" font-weight="700">claude-mem</text>
   <circle cx="319" cy="443" r="9.5" fill="#ffffff" stroke="#6b7a99" stroke-width="2"/>
   <path d="M319 433.5 A9.5 9.5 0 0 0 319 452.5 Z" fill="#6b7a99"/>
@@ -152,7 +152,7 @@
   <path d="M1000.2 489.5 L1003.6 492.8 L1010.2 485.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="1103" cy="489" r="10.5" fill="#6b7a99"/>
   <path d="M1098.2 489.5 L1101.6 492.8 L1108.2 485.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="36" y="512" width="1128" height="46" rx="8" fill="#f5f7fa"/>
+  <rect x="36" y="512" width="1128" height="46" rx="8" fill="#f0f0eb"/>
   <text x="60" y="540.5" font-size="16" fill="#1a3360" font-weight="700">Hindsight</text>
   <circle cx="319" cy="535" r="9.5" fill="#ffffff" stroke="#6b7a99" stroke-width="2"/>
   <path d="M319 525.5 A9.5 9.5 0 0 0 319 544.5 Z" fill="#6b7a99"/>
@@ -184,7 +184,7 @@
   <path d="M1000.2 581.5 L1003.6 584.8 L1010.2 577.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="1103" cy="581" r="10.5" fill="#6b7a99"/>
   <path d="M1098.2 581.5 L1101.6 584.8 L1108.2 577.7" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="36" y="604" width="1128" height="46" rx="8" fill="#f5f7fa"/>
+  <rect x="36" y="604" width="1128" height="46" rx="8" fill="#f0f0eb"/>
   <text x="60" y="625" font-size="16" fill="#1a3360" font-weight="700">Assistant memory</text>
   <text x="60" y="642" font-size="13.5" fill="#3f5175">built into the assistant</text>
   <circle cx="319" cy="627" r="9.5" fill="#ffffff" stroke="#6b7a99" stroke-width="2"/>

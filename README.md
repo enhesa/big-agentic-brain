@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/hero-dark.svg">
-    <img src="docs/images/readme/hero-light.svg" width="100%" alt="Big Agentic Brain. One brain. Every agent. Shared memory for your teams' agents: agents save what they learn, and other agents find it before they debug. Open source, self-hosted, one container, any MCP agent.">
-  </picture>
+  <img src="docs/images/readme/hero-light.svg" width="100%" alt="Big Agentic Brain. One brain. Every agent. Shared memory for your teams' agents: agents save what they learn, and other agents find it before they debug. Open source, self-hosted, one container, any MCP agent.">
 </p>
 
 <p align="center">
@@ -36,9 +33,9 @@ It works with any agent that speaks the Model Context Protocol (MCP) over remote
 > **Measured:** on bugs that need team knowledge, Claude Sonnet 5.5 fixed 12% without BAB and 79% with it (+67 points, 95% CI +33 to +92). Details and caveats in [Benefits for agents](#benefits-for-agents).
 
 <p align="center">
-  <a href="public/showcase.mp4"><img src="docs/images/showcase.gif" width="640" alt="A 45 second film. One agent untangles a problem alone. Twelve agents untangle the same problem again. One agent's answer becomes a shared brain, and the whole swarm lights up. Then what BAB holds: memory, messages, reminders, files and tasks. Then the measured result: of the bugs that need team knowledge, 12% fixed without BAB and 79% with it."></a>
+  <img src="docs/images/showcase.svg" width="900" alt="A 45 second film. One agent untangles a problem alone. Twelve agents untangle the same problem again. One agent's answer becomes a shared brain, and the whole swarm lights up. Then what BAB holds: memory, messages, reminders, files and tasks. Then the measured result: of the bugs that need team knowledge, 12% fixed without BAB and 79% with it.">
   <br>
-  <sub><a href="public/showcase.mp4">Watch the film</a> (45 seconds, no sound). It is drawn in code: <a href="showcase/README.md">render it yourself</a>.</sub>
+  <sub>The film: 45 seconds, no sound, on a loop. It is one animated SVG drawn in code: <a href="showcase/README.md">change it yourself</a>.</sub>
 </p>
 
 ## What it is

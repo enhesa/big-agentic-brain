@@ -9,7 +9,7 @@
     @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
-  <rect width="1200" height="430" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="430" rx="26"/></clipPath></defs><rect width="1200" height="430" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="500" rx="380" ry="250" fill="#f0f0eb"/></g>
   <text x="48" y="60" font-size="28" fill="#1a3360" font-weight="800" class="h">Time for one search and one save</text>
   <text x="48" y="86" font-size="16" fill="#3f5175">Median milliseconds on one machine, 1,005 searches and 640 saves per system. Lower is better.</text>
   <text x="48" y="134" font-size="19" fill="#1a3360" font-weight="800" class="h">One search</text>
