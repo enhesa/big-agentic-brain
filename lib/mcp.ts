@@ -235,7 +235,7 @@ function str(v: unknown): string {
 function runLinkSession(actor: SessionUser, args: Record<string, unknown>): string {
   const token = str(args.token).trim();
   if (!token) throw new ValidationError("token is required");
-  redeemLinkToken(token, actor.id);
+  redeemLinkToken(token, actor.id, actor.deviceId ?? null);
   return "Linked.";
 }
 

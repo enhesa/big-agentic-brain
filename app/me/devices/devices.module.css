@@ -129,6 +129,35 @@
   font-size: 0.86rem;
 }
 
+/* Devices the person's sessions still mention as new: one quiet panel with the way to stop it. */
+.fresh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  background: color-mix(in srgb, var(--sand) 62%, transparent);
+  border-radius: var(--sheet-radius);
+  color: var(--steel);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.fresh span {
+  flex: 1 1 22rem;
+}
+
+.freshTag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--sand);
+  color: var(--amber-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
 /* The line between two parts of one sheet. */
 .split {
   margin-top: 22px;

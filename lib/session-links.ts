@@ -54,7 +54,7 @@ export function mintOrReuseLinkToken(sessionId: string): string {
   return mintLinkToken(sessionId);
 }
 
-export function redeemLinkToken(token: string, ownerId: string): { sessionId: string } {
+export function redeemLinkToken(token: string, ownerId: string, deviceId: string | null = null): { sessionId: string } {
   const db = getDb();
   const row = db
     .prepare("SELECT token, session_id, expires_at, used_at FROM session_links WHERE token = ?")
@@ -88,7 +88,8 @@ export function redeemLinkToken(token: string, ownerId: string): { sessionId: st
     throw new ConflictError("Link token already used");
   }
 
-  linkSession(ownerId, row.session_id);
+  // The device that links a session is remembered, so the new-device notice is told once per device.
+  linkSession(ownerId, row.session_id, deviceId);
 
   return { sessionId: row.session_id };
 }

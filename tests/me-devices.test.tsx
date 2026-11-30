@@ -176,6 +176,70 @@ describe("/me/devices page", () => {
   });
 });
 
+describe("new devices: the New mark and These are mine", () => {
+  async function seed() {
+    await linkForTests("proxy-oid-1", ALICE);
+    await connect("a", ALICE, "Old laptop");
+    await connect("b", ALICE, "Fresh desktop");
+    await connect("c", MARIE, "Hers");
+    await connect("d", MARIE, "Hers too");
+    const d = await import("../lib/devices");
+    const id = (label: string, who: string) => d.listDevices(who).find((x) => x.label === label)!.id;
+    d.noteNewDevice(ALICE, id("Fresh desktop", ALICE), "Fresh desktop");
+    d.noteNewDevice(MARIE, id("Hers too", MARIE), "Hers too");
+    return d;
+  }
+
+  it("marks the device the sessions still mention, and offers These are mine", async () => {
+    await seed();
+    asAliasViewer();
+    const html = await render();
+    expect(html).toContain('action="/me/devices/seen"');
+    expect(html).toContain("These are mine");
+    expect(html).toContain("One device was connected as you in the last 7 days");
+    expect(html.match(/>New</g)).toHaveLength(1);
+  });
+
+  it("shows neither when nothing is new", async () => {
+    await linkForTests("proxy-oid-1", ALICE);
+    await connect("a", ALICE, "Old laptop");
+    asAliasViewer();
+    const html = await render();
+    expect(html).not.toContain("/me/devices/seen");
+    expect(html).not.toContain("These are mine");
+  });
+
+  it("These are mine closes the viewer's notices only, audits it and redirects", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const { POST } = await import("../app/me/devices/seen/route");
+    const res = await POST(post("/me/devices/seen"));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("http://localhost/me/devices");
+    expect(d.recentDeviceNotices(ALICE)).toEqual([]);
+    expect(d.recentDeviceNotices(MARIE)).toHaveLength(1);
+    expect(d.listDevices(ALICE)).toHaveLength(2);
+    const { getDb } = await import("../lib/db");
+    expect(getDb().prepare("SELECT entity_id, details FROM audit_log WHERE action = 'device-notices-seen'").all()).toEqual([
+      { entity_id: ALICE, details: JSON.stringify({ count: 1 }) },
+    ]);
+    expect(await render()).not.toContain("These are mine");
+    // A second press has nothing to close and writes no second audit row.
+    expect(await (await POST(post("/me/devices/seen", {}, { json: true }))).json()).toEqual({ ok: true, seen: 0 });
+    expect(getDb().prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'device-notices-seen'").get()).toEqual({ n: 1 });
+  });
+
+  it("is refused cross-site and for agent headers, and closes nothing", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const { POST } = await import("../app/me/devices/seen/route");
+    expect((await POST(post("/me/devices/seen", {}, { headers: { origin: "https://evil.example.test" } }))).status).toBe(403);
+    current = { "x-bab-actor-email": ALICE, "x-bab-actor-name": "Alice Example" };
+    expect((await POST(post("/me/devices/seen", {}, { json: true }))).status).toBe(401);
+    expect(d.recentDeviceNotices(ALICE)).toHaveLength(1);
+  });
+});
+
 describe("POST /me/devices/revoke", () => {
   async function seed() {
     await linkForTests("proxy-oid-1", ALICE);

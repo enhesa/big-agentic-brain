@@ -1051,7 +1051,10 @@ only gates access (`lib/gate.ts`) and leaves identity to the steps below. The br
   reminders to; unlinking also forgets devices an earlier release connected through that browser).
   An unlinked viewer sees the same link card as every other page ("Yes, that's me" and the typed claim, `claimTypedIdentity`). Forget is
   `revoked_at` on the row; the route keeps its old name (`/me/devices/revoke`) and needs the app's
-  own `Origin`. Audited `device-revoke`.
+  own `Origin`. Audited `device-revoke`. A device the viewer's sessions still mention as new (an open
+  row in `device_bind_notices`, at most 7 days old) is marked **New**, and **These are mine**
+  (`POST /me/devices/seen`, no fields, own `Origin`) sets `seen_at` on the viewer's open notices, so
+  no session mentions those devices again. Audited `device-notices-seen`.
 - **Admin**: `/admin/links` (maintainers) also lists every live device (person, label, address,
   identified, last seen) with Revoke (`POST /admin/links/devices/revoke`, JSON,
   `BAB_MAINTAINERS`).
@@ -1516,7 +1519,11 @@ instructions files it, colleagues vote on what matters, and maintainers triage.
 - Only a remembered or checked identity may use it: a BAB device, the sign-in proxy or a token bound to a person.
   Header-only callers get 403.
 - Every put, fetch, share, expiry, loss and delete writes an audit row. When a new device is connected as someone
-  who already has a device or a linked browser, their sessions are told once and pointed at `/me/devices`.
+  who already has a device or a linked browser, they are told and pointed at `/me/devices`. The notice is told
+  once per device that hears it, not once per session: `bab_link_session` stores the linking device on the
+  session (`sessions.device_id`, migration v61), the new device's own sessions hear nothing, each other device
+  hears it in one session, and sessions linked without a device share one telling a day. It stops after 7 days,
+  when the device is forgotten, or when the person presses "These are mine" on `/me/devices`.
 - Known gap: a device is the person's own word. `bab_identify` can bind a device to any address, and the first
   device of someone with nothing else cannot be noticed. Use the sign-in proxy or bound tokens where that matters.
 

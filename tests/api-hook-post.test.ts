@@ -1585,10 +1585,21 @@ describe("new-device notice (POST /api/hook)", () => {
     return (await post({ hook_event_name: "UserPromptSubmit", session_id: sessionId })).json();
   }
 
-  it("tells every session of a person once when a second device is connected as them", async () => {
-    await linkSession("sess-dev-1", ME);
-    await linkSession("sess-dev-2", ME);
+  /** Links a session the way bab_link_session does from a known device. */
+  async function linkOn(sessionId: string, deviceId: string) {
+    const { mintOrReuseLinkToken, redeemLinkToken } = await import("../lib/session-links");
+    redeemLinkToken(mintOrReuseLinkToken(sessionId), ME, deviceId);
+  }
+
+  async function deviceIdOf(label: string): Promise<string> {
+    const { getDb } = await import("../lib/db");
+    return (getDb().prepare("SELECT id FROM devices WHERE label = ?").get(label) as { id: string }).id;
+  }
+
+  it("tells each other device of a person once, and never the new device itself", async () => {
     await identifyAs(ME, "a", "Linux laptop-1");
+    const laptop = await deviceIdOf("Linux laptop-1");
+    await linkOn("sess-dev-1", laptop);
     // The first device of a person with nothing else is not news.
     expect(deviceLines(await prompt("sess-dev-1"))).toEqual([]);
     // The same device identifying again is not news either.
@@ -1600,11 +1611,65 @@ describe("new-device notice (POST /api/hook)", () => {
     expect(first).toHaveLength(1);
     expect(first[0]).toMatch(/^BAB: a new device was connected as you at \d{4}-\d{2}-\d{2} \d{2}:\d{2} UTC\. /);
     expect(first[0]).toContain(`${ORIGIN}/me/devices`);
+    expect(first[0]).toContain('"These are mine"');
     // The label is the new device's own words: it never reaches the model.
     expect(first[0]).not.toContain("stranger-pc");
-    // Once per session, and every other session still hears it.
+    // Once per session, and once per device: a second session on the same laptop hears nothing.
     expect(deviceLines(await prompt("sess-dev-1"))).toEqual([]);
+    await linkOn("sess-dev-2", laptop);
+    expect(deviceLines(await prompt("sess-dev-2"))).toEqual([]);
+    // The new device's own session hears nothing about itself.
+    await linkOn("sess-dev-new", await deviceIdOf("MINGW64 stranger-pc"));
+    expect(deviceLines(await prompt("sess-dev-new"))).toEqual([]);
+
+    // A third device: it hears about the second one, and the laptop hears about the third.
+    await identifyAs(ME, "f", "Darwin mac-1");
+    await linkOn("sess-dev-mac", await deviceIdOf("Darwin mac-1"));
+    expect(deviceLines(await prompt("sess-dev-mac"))).toHaveLength(1);
     expect(deviceLines(await prompt("sess-dev-2"))).toHaveLength(1);
+    expect(deviceLines(await prompt("sess-dev-1"))).toEqual([]);
+  });
+
+  it("sessions linked without a device share one telling a day, and no session hears it twice", async () => {
+    await linkSession("sess-nodev-1", ME);
+    await linkSession("sess-nodev-2", ME);
+    await identifyAs(ME, "a", "Linux laptop-1");
+    await identifyAs(ME, "b", "MINGW64 second-pc");
+    expect(deviceLines(await prompt("sess-nodev-1"))).toHaveLength(1);
+    expect(deviceLines(await prompt("sess-nodev-2"))).toEqual([]);
+    // The next day another session may hear it once; the one that heard it stays quiet.
+    const { getDb } = await import("../lib/db");
+    getDb().prepare("UPDATE session_learning_deliveries SET at = datetime('now', '-1 day') WHERE learning_id LIKE 'device:%'").run();
+    expect(deviceLines(await prompt("sess-nodev-1"))).toEqual([]);
+    expect(deviceLines(await prompt("sess-nodev-2"))).toHaveLength(1);
+  });
+
+  it("stops for every session once the person says the devices are theirs, until another one connects", async () => {
+    await identifyAs(ME, "a", "Linux laptop-1");
+    const laptop = await deviceIdOf("Linux laptop-1");
+    await identifyAs(ME, "b", "MINGW64 second-pc");
+    const { acknowledgeDeviceNotices, recentDeviceNotices } = await import("../lib/devices");
+    expect(recentDeviceNotices(ME)).toHaveLength(1);
+    expect(acknowledgeDeviceNotices(ME)).toBe(1);
+    expect(acknowledgeDeviceNotices(ME)).toBe(0);
+    expect(recentDeviceNotices(ME)).toEqual([]);
+    await linkOn("sess-ack-1", laptop);
+    await linkSession("sess-ack-2", ME);
+    expect(deviceLines(await prompt("sess-ack-1"))).toEqual([]);
+    expect(deviceLines(await prompt("sess-ack-2"))).toEqual([]);
+    // A device connected later is news again.
+    await identifyAs(ME, "f", "Darwin mac-1");
+    expect(deviceLines(await prompt("sess-ack-1"))).toHaveLength(1);
+  });
+
+  it("keeps the linking device on the session when it is linked again without one", async () => {
+    await identifyAs(ME, "a", "Linux laptop-1");
+    const laptop = await deviceIdOf("Linux laptop-1");
+    await linkOn("sess-keep-1", laptop);
+    const { linkSession: link } = await import("../lib/sessions");
+    link(ME, "sess-keep-1");
+    const { getDb } = await import("../lib/db");
+    expect(getDb().prepare("SELECT device_id FROM sessions WHERE id = ?").get("sess-keep-1")).toEqual({ device_id: laptop });
   });
 
   it("tells again when a forgotten device is brought back, and stops once the device is forgotten", async () => {
