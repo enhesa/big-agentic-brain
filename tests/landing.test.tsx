@@ -85,9 +85,9 @@ describe("landing page", () => {
     expect(film).toMatch(/^<svg\b[^>]*role="img"[^>]*aria-label="The Big Agentic Brain film"/);
     // The film says in drawing what the film's story module says in data.
     for (const words of ["Every", "zero.", "swarm", "MEASURED", "12%", "79%", "Agentic"]) expect(film).toContain(words);
-    // One shared clock: every animation runs the film's 45 seconds, or the brain's own breath.
+    // One shared clock: every animation runs the film's 38 seconds, or the brain's own breath.
     const clocks = new Set([...film.matchAll(/\bdur="([^"]+)"/g)].map((m) => m[1]));
-    expect([...clocks].sort()).toEqual(["2.6s", "45s"]);
+    expect([...clocks].sort()).toEqual(["2.6s", "38s"]);
     expect(film).not.toMatch(/<script|<foreignObject|\bon[a-z]+=/);
     // Every animation is well formed: its times run from 0 to 1 in order, with an easing per step.
     const animations = [...film.matchAll(/<animate(?:Transform|Motion)?\b[^>]*>/g)].map((m) => m[0]);

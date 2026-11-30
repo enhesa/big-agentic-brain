@@ -29,7 +29,7 @@ describe("the showcase film", () => {
 
   it("plays on one clock and says what happens in it", () => {
     const clocks = new Set([...built.matchAll(/\bdur="([^"]+)"/g)].map((m) => m[1]));
-    expect([...clocks].sort()).toEqual(["2.6s", "45s"]);
+    expect([...clocks].sort()).toEqual(["2.6s", "38s"]);
     expect(built).toMatch(/<title id="t">[^<]{10,}<\/title>/);
     expect(built).toMatch(/<desc id="d">[^<]{200,}<\/desc>/);
     for (const words of ["Every", "zero.", "swarm", "MEASURED", "12%", "79%", "Agentic"]) expect(built).toContain(words);

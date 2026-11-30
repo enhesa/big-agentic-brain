@@ -19,7 +19,7 @@ export const README_FILM = "docs/images/showcase.svg";
 
 const TITLE = "The Big Agentic Brain film";
 const STORY =
-  "A 45 second film with no sound. One agent untangles a problem alone. Twelve agents untangle the same problem again. " +
+  "A 38 second film with no sound. One agent untangles a problem alone. Twelve agents untangle the same problem again. " +
   "One agent's answer becomes a shared brain, and the whole swarm lights up. The brain holds memory, messages, reminders, files and tasks. " +
   "Two bars: 12% of bugs fixed without BAB, 79% with it. Then the name: Big Agentic Brain. One brain. Every agent.";
 
