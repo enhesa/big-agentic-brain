@@ -1,0 +1,2062 @@
+{
+ "repo": "mozilla/inclusion",
+ "group": "business",
+ "commit": "5e612f24d537b5e7b80ae0aa730c32e499b68db4",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "old",
+   "title": "Consequence ladder Level 5 (extended ban) imposes a 2-3 month break",
+   "body": "A Level 5 extended ban means a 2-3 month imposed break with all accounts deactivated or blocked, and a public or private apology may be requested case by case.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "ban"
+   ],
+   "aliases": [
+    "extended ban",
+    "temporary ban length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 1,
+   "kind": "old",
+   "title": "Consequence ladder Level 2 is 'Warning + Mediation' and includes a mediation session",
+   "body": "Level 2 applies when a single incident or a series of actions creates toxicity. It adds a mediation session to the warning, so those involved can give perspective and gain empathy, and sets boundaries for further action.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "warning"
+   ],
+   "aliases": [
+    "mediation",
+    "level 2 warning"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 1,
+   "kind": "old",
+   "title": "The consequence ladder tops out at Level 6, a permanent ban from all of Mozilla",
+   "body": "Level 6 is the highest rung: a permanent ban with all accounts deactivated permanently, no attendance at Mozilla events, NDA revoked and no entry to Mozilla Spaces.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "ban"
+   ],
+   "aliases": [
+    "permanent ban",
+    "highest level"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "old",
+   "title": "In the CPG decision RASCI the Supportive roles are Legal, HR and the Working Group",
+   "body": "The RASCI for a code of conduct decision lists Legal, HR and the Working Group as Supportive (S).",
+   "tags": [
+    "cpg-enforcement",
+    "rasci",
+    "roles"
+   ],
+   "aliases": [
+    "supportive role",
+    "decision roles"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 1,
+   "kind": "old",
+   "title": "The race/ethnicity survey standard offers a fixed list of options",
+   "body": "The standard race/ethnicity question is a listed one, marked experimental, with options such as Multiracial, Middle Eastern, East Asian, SE Asian, Black, Latin American, Indigenous, Pacific Islander, European, Other and prefer not to state. A self-identified variant exists as an alternative.",
+   "tags": [
+    "surveys",
+    "demographics",
+    "race-ethnicity"
+   ],
+   "aliases": [
+    "ethnicity question",
+    "race options"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 1,
+   "kind": "old",
+   "title": "Surveys asking gender identity cannot query anyone under 19",
+   "body": "If a survey asks about gender identity you cannot query people under 19 at all. Add a checkbox to confirm respondents are over 19.",
+   "tags": [
+    "surveys",
+    "demographics",
+    "age-limit"
+   ],
+   "aliases": [
+    "minimum age",
+    "minors"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 1,
+   "kind": "old",
+   "title": "After CPG onboarding, check in at 1 month and 3 months with reporters and the returning person",
+   "body": "The onboarding meeting ends by agreeing calendar check-ins at 1 month and then 3 months with the reporters and the person coming back.",
+   "tags": [
+    "cpg-enforcement",
+    "onboarding",
+    "follow-up"
+   ],
+   "aliases": [
+    "reinstatement check-in"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 1,
+   "kind": "base",
+   "title": "The consequence ladder communicates escalation but steps can be skipped",
+   "body": "Each action (warning, ban) tells the person what the next consequence would be. That does not mean rungs must be taken in order: someone can go straight to a permanent ban or jump two steps.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "escalation"
+   ],
+   "aliases": [
+    "enforcement ladder",
+    "skip levels"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 2,
+   "kind": "base",
+   "title": "Ladder Level 3: warning plus mandatory cooling-off period, tool access retained",
+   "body": "At Level 3 the person gets a private warning, is asked to avoid community messaging platforms, must not interact with anyone in the report (even following or liking on social media counts), takes a mandatory cooling-off period and must do CPG onboarding. Their tools are not revoked.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "cooling-off"
+   ],
+   "aliases": [
+    "level 3",
+    "cooling off period"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "Ladder Level 4: warning plus mandatory cooling-off period, tool access revoked",
+   "body": "Level 4 is like Level 3 but tool access is revoked and avoiding community platforms is required, not just requested, including in-person events and spaces. An 'out of office' style message is suggested to reduce curiosity, and CPG onboarding is mandatory.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "cooling-off"
+   ],
+   "aliases": [
+    "level 4",
+    "tools revoked"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m009"
+  },
+  {
+   "id": "m022",
+   "session": 2,
+   "kind": "base",
+   "title": "The final CPG decision is a vote among the Accountable roles, not the case coordinator",
+   "body": "Any role in the RASCI can issue recommendations, but the final decision is by vote among the Accountable roles. The case coordinator sees the process through and drafts recommendations but, to avoid bias, is not a decision-maker.",
+   "tags": [
+    "cpg-enforcement",
+    "rasci",
+    "decision"
+   ],
+   "aliases": [
+    "who decides",
+    "case coordinator"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 2,
+   "kind": "base",
+   "title": "Ask a vague reporter to map each complaint to a CPG behavior with evidence",
+   "body": "At triage, if a report is unclear, ask the reporter to name the CPG behavior, the person and an example such as a screenshot for each item. The stated reason is that the information is passed to others in the investigation and the reporter's view is better than guessing from long transcripts.",
+   "tags": [
+    "cpg-enforcement",
+    "triage",
+    "reporter"
+   ],
+   "aliases": [
+    "request for clarification",
+    "incomplete report"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 2,
+   "kind": "base",
+   "title": "Before an event, remind attendees that the CPG applies and ask them to reread it",
+   "body": "The pre-event email tells Mozillians that the Community Participation Guidelines go with them to events and Mozilla spaces, that people are held accountable for violations there, and asks them and their teams to review the CPG before attending.",
+   "tags": [
+    "events",
+    "cpg",
+    "communication"
+   ],
+   "aliases": [
+    "pre-event reminder",
+    "event code of conduct"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 2,
+   "kind": "base",
+   "title": "Do not ask for gender identity or transgender status unless you know how you will use it",
+   "body": "Before asking a sensitive demographic question, know why: how the gender identity data will be used and how findings will benefit transgender respondents. If you do not know, do not ask. Always include Mozilla's privacy policy.",
+   "tags": [
+    "surveys",
+    "demographics",
+    "privacy"
+   ],
+   "aliases": [
+    "sensitive data",
+    "survey design"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 2,
+   "kind": "base",
+   "title": "Standard gender question: Man, Woman, Non-binary/third gender, self-describe, prefer not to say",
+   "body": "The gender identity standard is an optional multiple-choice question with five options: Man, Woman, Non-binary/third gender, Prefer to self-describe and Prefer not to say.",
+   "tags": [
+    "surveys",
+    "demographics",
+    "gender"
+   ],
+   "aliases": [
+    "gender options",
+    "gender question"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 2,
+   "kind": "base",
+   "title": "A code of conduct belongs in the repository root because it is not a support file",
+   "body": "First check in a CoC review: it sits in the root of the repo and/or on the main website. GitHub lets support files live in a subfolder, but the Code of Conduct is not a support file (README and CONTRIBUTING are).",
+   "tags": [
+    "code-of-conduct",
+    "repository",
+    "assessment"
+   ],
+   "aliases": [
+    "CoC location",
+    "where to put CODE_OF_CONDUCT"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 2,
+   "kind": "base",
+   "title": "Having a code of conduct is not enough: reports need a response process with updates",
+   "body": "The project checklist requires a visible CoC linked from all channels, clear reporting instructions and recipient, and a process for responding to reports that keeps the reporter, the reported and everyone else affected regularly updated.",
+   "tags": [
+    "governance",
+    "code-of-conduct",
+    "checklist"
+   ],
+   "aliases": [
+    "CoC enforcement basics"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 2,
+   "kind": "update",
+   "title": "The ladder now has 7 levels: Level 6 bans specified areas, Level 7 is the all-Mozilla ban",
+   "body": "A rung was added. Level 6 is now a permanent ban limited to specified areas of the project with only the specified accounts deactivated. The all-areas permanent ban, which used to be Level 6, is Level 7.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "ban"
+   ],
+   "aliases": [
+    "permanent ban",
+    "highest level"
+   ],
+   "supersedes": "m003",
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 3,
+   "kind": "base",
+   "title": "CPG onboarding is a meeting to bring a sanctioned contributor back",
+   "body": "The onboarding meeting gives a returning contributor what they need to feel empowered, educated and supported. It reviews the behaviors that were an issue, sets goals to rebuild trust, walks through the CPG, and introduces any community member chosen to support them.",
+   "tags": [
+    "cpg-enforcement",
+    "onboarding",
+    "reinstatement"
+   ],
+   "aliases": [
+    "CPG onboarding",
+    "return after ban"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 3,
+   "kind": "base",
+   "title": "Tell a returning contributor who knows about their warning and that nothing goes public",
+   "body": "In the welcome-back part of onboarding, restate the level of privacy, for example that only the project lead and the moderation team know about the warning and no public statement will be made. Leave room for questions.",
+   "tags": [
+    "cpg-enforcement",
+    "onboarding",
+    "privacy"
+   ],
+   "aliases": [
+    "confidentiality",
+    "welcome back"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 3,
+   "kind": "base",
+   "title": "A Level 1 decision letter issues a private warning and asks the person to confirm receipt",
+   "body": "The Level 1 letter says a private warning has been issued with a responsibility to stop the behavior, and the only next step asked of the person is to acknowledge the email and raise any questions.",
+   "tags": [
+    "cpg-enforcement",
+    "templates",
+    "warning"
+   ],
+   "aliases": [
+    "level 1 letter",
+    "private warning email"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "A Level 2 decision letter also requires reading the CPG in full and names the ladder",
+   "body": "Unlike Level 1, the Level 2 warning letter comes with a duty to read the Community Participation Guidelines in their entirety and states that continued behavior brings further consequences according to the consequence ladder.",
+   "tags": [
+    "cpg-enforcement",
+    "templates",
+    "warning"
+   ],
+   "aliases": [
+    "level 2 letter"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m013"
+  },
+  {
+   "id": "m019",
+   "session": 3,
+   "kind": "base",
+   "title": "The reported person can give context before the working group reviews a complaint",
+   "body": "Before a working group reviews an incident report, the person it names is sent a short list of questions so they have the opportunity to give context.",
+   "tags": [
+    "cpg-enforcement",
+    "investigation",
+    "fairness"
+   ],
+   "aliases": [
+    "request for information",
+    "right of reply"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 3,
+   "kind": "base",
+   "title": "Requests sent to people named in a report leave out the reporter's name and the report text",
+   "body": "When an investigation starts the reporter is told that those named were asked for more information without the contents of the report or the reporter's name, and that more evidence such as screenshots or transcripts is welcome.",
+   "tags": [
+    "cpg-enforcement",
+    "investigation",
+    "reporter-privacy"
+   ],
+   "aliases": [
+    "reporter anonymity",
+    "investigation started"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 3,
+   "kind": "base",
+   "title": "Record the complaint word for word as the reporter gave it",
+   "body": "In the incident investigation template the Complaint field must hold the reporter's own words exactly. Extra context from a trusted source goes in a separate Expanded Complaint field.",
+   "tags": [
+    "cpg-enforcement",
+    "investigation",
+    "documentation"
+   ],
+   "aliases": [
+    "incident report",
+    "verbatim complaint"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 3,
+   "kind": "base",
+   "title": "A Legal Investigator joins when a report involves conflict of interest, bribery or a crime",
+   "body": "The Legal Investigator role is invoked when a report violates the conflict of interest or anti-bribery policies or the law, for example embezzlement, fraud, threats, destruction of property or misuse of IP.",
+   "tags": [
+    "cpg-enforcement",
+    "roles",
+    "legal"
+   ],
+   "aliases": [
+    "legal escalation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "An HR Investigator joins when a report involves a staff member",
+   "body": "The HR Investigator role is invoked when a report to a community manager or CPG enforcement involves a staff member, or when a legal investigation warrants HR support.",
+   "tags": [
+    "cpg-enforcement",
+    "roles",
+    "hr"
+   ],
+   "aliases": [
+    "HR escalation",
+    "staff involved"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m023"
+  },
+  {
+   "id": "m025",
+   "session": 3,
+   "kind": "base",
+   "title": "The first working group meeting reviews the incident report and the RASCI",
+   "body": "The first agenda is confidential to the working group. It covers process and goals, reviewing and improving the incident report, the RASCI and role groups, questions (5 minutes), reactions, and 10 minutes of silent writing on what each person wants to happen next.",
+   "tags": [
+    "cpg-enforcement",
+    "working-group",
+    "meetings"
+   ],
+   "aliases": [
+    "first meeting agenda",
+    "kickoff agenda"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 3,
+   "kind": "base",
+   "title": "Collecting identifying info together with gender identity needs legal approval",
+   "body": "If a survey collects personally identifying information such as name, email or GitHub ID together with gender identity, legal approval must be in place along with data handling standards that anonymize results beyond recognition.",
+   "tags": [
+    "surveys",
+    "privacy",
+    "legal"
+   ],
+   "aliases": [
+    "PII",
+    "anonymization"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 3,
+   "kind": "base",
+   "title": "Short pronoun question: she/her, he/him, they/them or Other, single choice",
+   "body": "The short version of the pronoun standard is a single-choice question with she/her, he/him, they/them and a free-text Other.",
+   "tags": [
+    "surveys",
+    "pronouns",
+    "demographics"
+   ],
+   "aliases": [
+    "pronoun options"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Long pronoun question adds neopronoun sets such as ey/em, xe/xem and zie/zim",
+   "body": "The long version of the pronoun standard is also single choice but lists full sets (she/her/hers, he/him/his, they/them/theirs) plus neopronouns such as ey/em/eirs, per/per/pers, fae/faer/faers, ve/ver/vis, sie/sir/hirs, xe/xem/xyrs and zie/zim/zirs, and Other.",
+   "tags": [
+    "surveys",
+    "pronouns",
+    "demographics"
+   ],
+   "aliases": [
+    "neopronouns",
+    "pronoun options"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m038"
+  },
+  {
+   "id": "m046",
+   "session": 3,
+   "kind": "base",
+   "title": "A CoC must give reporting contacts, with at least one human name",
+   "body": "Required in reporting guidelines: the minimum information needed to make a report and contact information. If an alias is used, name who receives it. Even when role titles are used to avoid harassment, one human name must be given for direct outreach.",
+   "tags": [
+    "code-of-conduct",
+    "reporting",
+    "assessment"
+   ],
+   "aliases": [
+    "report contact",
+    "reporting alias"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 3,
+   "kind": "base",
+   "title": "A code of conduct must name at least five supported groups",
+   "body": "At minimum a CoC should name race and ethnicity, gender identity and expression, sexuality or sexual orientation, disability, and religion. Missing this minimum is a red flag.",
+   "tags": [
+    "code-of-conduct",
+    "protected-groups",
+    "assessment"
+   ],
+   "aliases": [
+    "protected groups",
+    "minimum list"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 3,
+   "kind": "base",
+   "title": "Active community team members are those expected to respond within 2-3 days",
+   "body": "On a community team page, active members are the people visibly active in chat or GitHub whom contributors and staff can most count on for a response within 2-3 days.",
+   "tags": [
+    "leadership",
+    "community-team",
+    "responsiveness"
+   ],
+   "aliases": [
+    "active maintainer",
+    "response time"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 3,
+   "kind": "update",
+   "title": "Consequence ladder Level 2 is now a plain written warning, with no mediation",
+   "body": "Level 2 was renamed from 'Warning + Mediation' to 'Warning'. It is a private written warning from project leadership plus an evaluation (possible revoke) of NDA access and a statement of the next-level consequence if the behavior repeats.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "warning"
+   ],
+   "aliases": [
+    "mediation",
+    "level 2 warning"
+   ],
+   "supersedes": "m002",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 3,
+   "kind": "update",
+   "title": "Race/ethnicity questions now follow local census standards or self-identification",
+   "body": "The fixed option list was dropped because how to ask varies widely by country. Research the census and existing standards of the region you survey, or let people self-identify by asking whether they belong to a minority racial, ethnic or tribal group where they live.",
+   "tags": [
+    "surveys",
+    "demographics",
+    "race-ethnicity"
+   ],
+   "aliases": [
+    "ethnicity question",
+    "race options"
+   ],
+   "supersedes": "m005",
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 3,
+   "kind": "update",
+   "title": "Gender data from under-19s is illegal in some regions, so add an age checkbox",
+   "body": "The rule was reworded from a blanket ban to a legal note: in some regions it is illegal to collect gender data from people under 19, so add a checkbox confirming respondents are at least 19.",
+   "tags": [
+    "surveys",
+    "demographics",
+    "age-limit"
+   ],
+   "aliases": [
+    "minimum age",
+    "minors"
+   ],
+   "supersedes": "m006",
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 3,
+   "kind": "update",
+   "title": "Post-onboarding check-ins at 1 and 3 months now also include the person's mentor",
+   "body": "The follow-up check-ins at 1 month and then 3 months are held with the reporters, the returning person and, if they have one, their mentor.",
+   "tags": [
+    "cpg-enforcement",
+    "onboarding",
+    "follow-up"
+   ],
+   "aliases": [
+    "reinstatement check-in"
+   ],
+   "supersedes": "m007",
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 4,
+   "kind": "base",
+   "title": "A temporary ban may be extended or made permanent if its conditions are not followed",
+   "body": "The Level 5 letter frames the ban as a pause to reflect and says Mozilla trusts the person to comply, but the pause can be extended or made permanent under the consequence ladder if they do not.",
+   "tags": [
+    "cpg-enforcement",
+    "ban",
+    "compliance"
+   ],
+   "aliases": [
+    "temporary ban",
+    "ban conditions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 4,
+   "kind": "base",
+   "title": "After a temporary ban, onboarding decides which tools and events return immediately",
+   "body": "To be active again after the ban end date the person must attend CPG onboarding. There they are told which tools and community events they get back right away and which they may be kept from for longer.",
+   "tags": [
+    "cpg-enforcement",
+    "reinstatement",
+    "onboarding"
+   ],
+   "aliases": [
+    "phased reinstatement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 4,
+   "kind": "base",
+   "title": "The reporter is told the finding on each violation and that a warning was issued",
+   "body": "The decision email to a reporter lists, per reported violation, whether it did or did not occur and is subject to consequences, then says the person was issued a warning and that further violations will escalate.",
+   "tags": [
+    "cpg-enforcement",
+    "templates",
+    "reporter"
+   ],
+   "aliases": [
+    "reporter decision email",
+    "case outcome"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "Later working group meetings follow a recap and new-information agenda",
+   "body": "The standard agenda for follow-up meetings replaces the report and RASCI review with a recap and new information, then keeps questions (5 minutes), reactions (5 minutes) and the 10 minutes of silent writing on what should happen next.",
+   "tags": [
+    "cpg-enforcement",
+    "working-group",
+    "meetings"
+   ],
+   "aliases": [
+    "standard agenda",
+    "follow-up meeting"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m025"
+  },
+  {
+   "id": "m035",
+   "session": 4,
+   "kind": "base",
+   "title": "Standard post-event survey asks three CPG questions plus a free-text box",
+   "body": "Every event follow-up where the CPG applied should ask: were you made aware of the CPG and how to report, did it make you feel safer and more able to participate, and if you reported a violation was it resolved to your satisfaction. Each has Yes, No, Other, followed by a long text box.",
+   "tags": [
+    "surveys",
+    "events",
+    "cpg"
+   ],
+   "aliases": [
+    "event feedback",
+    "code of conduct survey"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 4,
+   "kind": "base",
+   "title": "A long list of gender options hurt survey participation in Asia and Africa",
+   "body": "Research behind the gender standard: a long gender-spectrum list saw every option chosen at least once, but low participation from regions like Asia and Africa may have been linked to the unfamiliar list. India's official forms use Male, Female and Third Gender, so a self-describe field was added.",
+   "tags": [
+    "surveys",
+    "gender",
+    "research"
+   ],
+   "aliases": [
+    "third gender",
+    "why short list"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 4,
+   "kind": "base",
+   "title": "Red flag: adopting a code of conduct template by link with no reporting contact",
+   "body": "Linking to an unmodified template, such as 'We have adopted the Contributor Covenant' with a link out, is a red flag because it gives no contact information for reporting.",
+   "tags": [
+    "code-of-conduct",
+    "red-flag",
+    "reporting"
+   ],
+   "aliases": [
+    "Contributor Covenant",
+    "template CoC"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 4,
+   "kind": "base",
+   "title": "Words like polite, nice and civil are discouraged in a code of conduct",
+   "body": "The CoC assessment tool discourages terms that reinforce unequal power dynamics: offensive, rude, polite, nice, civil, victim, criminal. Encouraged terms are ones like kind, welcoming and collaborative.",
+   "tags": [
+    "code-of-conduct",
+    "language",
+    "assessment"
+   ],
+   "aliases": [
+    "tone words",
+    "discouraged terms"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 4,
+   "kind": "base",
+   "title": "'Assume good intentions' is a red flag in a code of conduct",
+   "body": "Statements about intention such as 'assume good or best intentions' are not an effective way to resolve conduct issues, because whether someone meant harm is separate from the impact.",
+   "tags": [
+    "code-of-conduct",
+    "red-flag",
+    "intent"
+   ],
+   "aliases": [
+    "assume good faith",
+    "intent vs impact"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 4,
+   "kind": "base",
+   "title": "Contributor testing uses people new to the project and takes 1.5 hours or less",
+   "body": "Testers must not know the project, code or community, but should be confident with the technology. The script should fit in 1.5 hours or less, and it is fine if the environment build is not finished: the aim is to see how the project serves people without hours to spare.",
+   "tags": [
+    "contributor-testing",
+    "onboarding",
+    "evaluation"
+   ],
+   "aliases": [
+    "user testing for contributors",
+    "newcomer test"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 4,
+   "kind": "base",
+   "title": "Provide meeting transcripts because the project language is not everyone's first language",
+   "body": "The inclusion checklist asks projects to recognize that their primary language may not be every contributor's first language and, where possible, to provide easily found transcripts of meetings and other key correspondence.",
+   "tags": [
+    "governance",
+    "language",
+    "accessibility"
+   ],
+   "aliases": [
+    "non-native speakers",
+    "meeting notes"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 4,
+   "kind": "base",
+   "title": "Team members are reviewed once a year and moved to emeritus if they do not reply",
+   "body": "Once a year the team checks in with both active and on-break members to see that they feel supported and will stay active. Anyone who does not respond at check-in time is moved to an emeritus role.",
+   "tags": [
+    "leadership",
+    "community-team",
+    "review"
+   ],
+   "aliases": [
+    "annual review",
+    "emeritus"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 4,
+   "kind": "update",
+   "title": "Consequence ladder Level 5 (extended ban) now imposes a 2-4 month break",
+   "body": "The Level 5 imposed break was widened from 2-3 months to 2-4 months, and the case-by-case apology request was dropped. All accounts are deactivated or blocked for the period.",
+   "tags": [
+    "cpg-enforcement",
+    "consequence-ladder",
+    "ban"
+   ],
+   "aliases": [
+    "extended ban",
+    "temporary ban length"
+   ],
+   "supersedes": "m001",
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 4,
+   "kind": "update",
+   "title": "In the CPG decision RASCI the Supportive roles are now only Legal and HR",
+   "body": "The Working Group was removed from the Supportive (S) line of the RASCI. Supportive is Legal and HR.",
+   "tags": [
+    "cpg-enforcement",
+    "rasci",
+    "roles"
+   ],
+   "aliases": [
+    "supportive role",
+    "decision roles"
+   ],
+   "supersedes": "m004",
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 5,
+   "kind": "base",
+   "title": "System administrators are asked to disable a banned person's account by username",
+   "body": "For a Level 7 permanent ban, admins of each system where the person has an account get an email asking them to disable the account with the given username. It says a working group recommended the ban and leadership validated it, and gives no report details.",
+   "tags": [
+    "cpg-enforcement",
+    "systems",
+    "ban"
+   ],
+   "aliases": [
+    "sysadmin email",
+    "account deactivation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 5,
+   "kind": "base",
+   "title": "Run a project ban rollout in one single thread with everyone accountable",
+   "body": "Completing a project ban takes several steps with different owners. Keep one thread with all accountable people, and report back to it after each step, so finishing one step triggers the next.",
+   "tags": [
+    "cpg-enforcement",
+    "ban-rollout",
+    "process"
+   ],
+   "aliases": [
+    "ban checklist",
+    "rollout thread"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 5,
+   "kind": "base",
+   "title": "Notify the banned person before disabling their system access",
+   "body": "In a ban rollout the ban letter and the need-to-know emails go out in step 3 and the systems ban launches in step 4. The systems ban always comes after notification, because losing access before being told can confuse or panic those involved.",
+   "tags": [
+    "cpg-enforcement",
+    "ban-rollout",
+    "systems"
+   ],
+   "aliases": [
+    "order of ban steps",
+    "account lockout"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 5,
+   "kind": "base",
+   "title": "A ban case gets a check-in after 1 week and closes about 2 weeks later",
+   "body": "One week after the systems ban, check in with stakeholders and system administrators before closing. A final check-in, hopefully no more than 2 weeks later, closes the case.",
+   "tags": [
+    "cpg-enforcement",
+    "ban-rollout",
+    "follow-up"
+   ],
+   "aliases": [
+    "case closure",
+    "post-ban check-in"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 5,
+   "kind": "base",
+   "title": "Localization roles: contributors can only suggest, translators can submit directly",
+   "body": "In Pontoon a new user is a Contributor and can only submit suggestions. Translators submit translations directly in a locale and review suggestions, Managers also manage users and permissions, and Admins administer Pontoon and act as managers for all locales.",
+   "tags": [
+    "localization",
+    "pontoon",
+    "roles"
+   ],
+   "aliases": [
+    "l10n permissions",
+    "translator role"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 5,
+   "kind": "base",
+   "title": "A CoC rated Needs Improvement (yellow) can be fixed by filling gaps",
+   "body": "Yellow means most or all required elements are present with a mix of encouraged and discouraged text. It moves to Acceptable by adding missing elements and removing discouraged items. One or two red flags in an otherwise acceptable policy also land here.",
+   "tags": [
+    "code-of-conduct",
+    "assessment",
+    "rating"
+   ],
+   "aliases": [
+    "yellow rating",
+    "needs improvement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "A CoC rated Unacceptable (red) should be rebuilt from scratch",
+   "body": "Red means significant required elements are missing and/or there are a number of red flags. Such a code of conduct should be rewritten from scratch, not patched piecemeal.",
+   "tags": [
+    "code-of-conduct",
+    "assessment",
+    "rating"
+   ],
+   "aliases": [
+    "red rating",
+    "unacceptable"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m044"
+  },
+  {
+   "id": "m047",
+   "session": 5,
+   "kind": "base",
+   "title": "Red flags: removal as the only response, or citing past incidents as examples",
+   "body": "A code of conduct should not make removal from the community the only possible response. It should also not describe past incidents to illustrate responses, even anonymized, because that harms the safety and privacy of everyone involved, including reporters.",
+   "tags": [
+    "code-of-conduct",
+    "consequences",
+    "red-flag"
+   ],
+   "aliases": [
+    "enforcement responses",
+    "past cases"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 5,
+   "kind": "base",
+   "title": "Red flag: a code of conduct that exempts a channel or some contributors",
+   "body": "A policy must not leave out obvious areas of participation, like one IRC channel or mailing list, or set a looser standard for some contributors, for example saying it does not apply to the core team mailing list.",
+   "tags": [
+    "code-of-conduct",
+    "scope",
+    "red-flag"
+   ],
+   "aliases": [
+    "CoC exemptions",
+    "core team"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 5,
+   "kind": "base",
+   "title": "Do not list political beliefs as a supported group in a code of conduct",
+   "body": "Naming political parties or beliefs among supported groups is not effective: political values range from social inclusion to views about excluding or harming groups of people, and these do not have equal impacts.",
+   "tags": [
+    "code-of-conduct",
+    "protected-groups",
+    "politics"
+   ],
+   "aliases": [
+    "political affiliation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "base",
+   "title": "Diversity quick check: at least 3 of the last 100 non-staff commits not by men",
+   "body": "The basic inclusion checklist looks at the last 100 commits by non-staff contributors and expects at least 3 to appear to come from someone other than male. It is only an early signal, since about 3% of open source contributors are women; zero is a flag.",
+   "tags": [
+    "inclusion-checklist",
+    "diversity",
+    "metrics"
+   ],
+   "aliases": [
+    "commit diversity",
+    "gender ratio"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 6,
+   "kind": "base",
+   "title": "Red flags: gagging people who were harassed, or listing 'reverse racism' as a violation",
+   "body": "A code of conduct should never stop people who experienced abuse from telling others about it. Treating 'reverse racism' or 'reverse sexism' as unacceptable behavior is also a red flag, since discrimination depends on an imbalance of power; saying such claims will not be acted on is fine.",
+   "tags": [
+    "code-of-conduct",
+    "unacceptable-behavior",
+    "red-flag"
+   ],
+   "aliases": [
+    "reverse-isms",
+    "silencing victims"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m022",
+   "question": "In a code of conduct enforcement case, who makes the final decision and who can issue recommendations?",
+   "answer": "Any RASCI role can recommend; the final decision is a vote among the Accountable roles (CCRM and CPGP)",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I'm the case coordinator on a conduct report and wonder if I get a vote on the outcome. What is my role?",
+   "answer": "Coordinator helps see the process through, ensures consultation and communication, generates recommendations but is not a decision-maker, to avoid bias",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m029",
+   "question": "What happens in the final steps of a ban rollout before the case is closed?",
+   "answer": "Check in one week later with stakeholders and system administrators, report to group email; a final check in within about 2 weeks, then the case is closed",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m029",
+   "question": "We've just carried out a community ban and I'm unsure what is left before we can mark the case closed.",
+   "answer": "Case check in a week later with everyone involved, then a final check in within about two weeks, then closed",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m050",
+   "question": "Should a code of conduct mention political parties or beliefs as protected groups?",
+   "answer": "No, listing political parties or beliefs is not effective, since political values vary widely and have unequal impacts, though a project may take an apolitical stance",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m050",
+   "question": "I'm reviewing our conduct policy and a colleague wants to add political beliefs to the list of protected categories. Is that wise?",
+   "answer": "Not effective, because political alignments range from inclusion to excluding some groups and do not have equal impacts",
+   "overlap": 0.3077,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m046",
+   "question": "What minimum information must a conduct report include and how fast should receipt be acknowledged?",
+   "answer": "Minimum info to make a report and contact info (names behind an alias); acknowledge receipt within 24 hours, aiming for quicker",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I'm writing the reporting section of our conduct policy. What should reporters be required to provide, and what should they hear back?",
+   "answer": "Minimum required information and contact info, one human name for outreach; acknowledgement email promised within 24 hours",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "direct",
+   "gold": "m043",
+   "question": "Is asking people to assume good intentions an effective way to resolve code of conduct issues?",
+   "answer": "No, intent is separate from impact, so assuming good intentions is not effective",
+   "overlap": 0.8182,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "situational",
+   "gold": "m043",
+   "question": "In a heated conduct dispute someone says they meant no harm and we should assume best intentions. How should we treat that?",
+   "answer": "Not an effective resolution approach; whether someone intends harm is separate from the impact",
+   "overlap": 0.6364,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "direct",
+   "gold": "m008",
+   "question": "What is the idea behind the consequence ladder and can steps be skipped?",
+   "answer": "Each action makes the person aware of future consequence; steps can be skipped, even straight to a permanent ban, it communicates escalation",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "situational",
+   "gold": "m008",
+   "question": "A serious violation just came in and I wonder if we must go through warnings first before banning. How does the ladder work?",
+   "answer": "The ladder is a way to communicate escalation; you can jump two steps or go right to a permanent ban",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "direct",
+   "gold": "m019",
+   "question": "What do you tell a reported person before a working group reviews the complaint?",
+   "answer": "That an incident report alleges CPG violations and they are given the opportunity to give context by answering a few questions before review",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "situational",
+   "gold": "m019",
+   "question": "Someone was named in a report and I need to reach out before the working group meets. What should the first message do?",
+   "answer": "Say a report alleges CPG violations in a forum and invite them to give context, with a few questions, before review",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "direct",
+   "gold": "m034",
+   "question": "What safeguards are needed when a survey collects personal identifiers together with gender identity?",
+   "answer": "Legal approval and standards for handling data so results are anonymized beyond recognition",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "situational",
+   "gold": "m034",
+   "question": "We want to add gender questions to a survey where people also give name and email. What do we need in place first?",
+   "answer": "Legal approval, and data handling standards ensuring anonymization beyond any recognition",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "direct",
+   "gold": "m044",
+   "question": "What does a yellow Needs Improvement rating mean for a code of conduct assessment?",
+   "answer": "Contains most or all required elements with a mix of encouraged and discouraged text; can reach acceptable by adding missing elements and removing discouraged ones",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "situational",
+   "gold": "m044",
+   "question": "I scored a code of conduct and it has all the key elements but one or two red flags. Which category does it fall into?",
+   "answer": "Needs Improvement (yellow)",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "direct",
+   "gold": "m056",
+   "question": "How do we identify active community members in a leadership team?",
+   "answer": "Those visible in chat and GitHub channels who contributors and staff can count on for a response within 2-3 days",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "situational",
+   "gold": "m056",
+   "question": "I'm drafting an inclusive leadership page and need to define who counts as active. What response time should apply?",
+   "answer": "Active members respond within 2-3 days in chat or GitHub channels",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "direct",
+   "gold": "m055",
+   "question": "How should an open project support contributors whose first language is not the project's main language?",
+   "answer": "Where possible provide transcripts of meetings and key project correspondence that are easy to find",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "situational",
+   "gold": "m055",
+   "question": "Our project team meets in English but many contributors do not speak it natively. What does the governance checklist suggest?",
+   "answer": "Recognize the primary language may not be everyone's first and provide easily found transcripts of meetings and key correspondence",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "direct",
+   "gold": "m041",
+   "question": "What is a red flag about where a code of conduct is linked or owned?",
+   "answer": "Linking to a template unmodified, like adopting the Contributor Covenant, with no reporting contact information",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "situational",
+   "gold": "m041",
+   "question": "We just wrote \"we have adopted the Contributor Covenant\" with a link in our repo. Is that enough?",
+   "answer": "No, a link to an unmodified template with no contact information for reporting is a red flag",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "direct",
+   "gold": "m048",
+   "question": "What scope problems make a code of conduct policy weak?",
+   "answer": "Explicitly leaving out areas such as a particular IRC channel or mailing list, or lower standards for some contributors, like exempting the core team list",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "situational",
+   "gold": "m048",
+   "question": "Our conduct policy doesn't apply to the core team mailing list. Is that a problem?",
+   "answer": "Yes, exempting certain channels or defining a less stringent standard for some contributors is a red flag",
+   "overlap": 0.7,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "direct",
+   "gold": "m032",
+   "question": "What community roles exist in Pontoon and what can each one do?",
+   "answer": "Contributors suggest; translators submit and review in a locale; managers also manage users and permissions; admins administrate projects and manage all locales",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "situational",
+   "gold": "m032",
+   "question": "I just joined a localization project on Pontoon as a new user. What can I do and how could I get more permissions?",
+   "answer": "New users are contributors who can only submit suggestions; translators and managers have more rights per locale",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "update",
+   "gold": "m061",
+   "question": "Which roles are listed as supportive in the conduct investigation RASCI?",
+   "answer": "Legal and HR",
+   "overlap": 0.5,
+   "old": "m004"
+  },
+  {
+   "id": "q030",
+   "type": "direct",
+   "gold": "m031",
+   "question": "What reminder is sent to staff before a community event about conduct guidelines?",
+   "answer": "That the CPG goes with them to events, they will be held accountable for behaviors violating others' right to participate, and teams should review the CPG beforehand",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "situational",
+   "gold": "m031",
+   "question": "I'm drafting a note to staff attending an upcoming event and want to mention conduct expectations. What should it say?",
+   "answer": "Remind that the CPG applies at events, people are accountable, review the CPG before attending and look out for each other",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "direct",
+   "gold": "m047",
+   "question": "What are red flags in a code of conduct's responses and consequences section?",
+   "answer": "Removal as the only possible response, and using details of past incidents to outline responses, even anonymized",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "situational",
+   "gold": "m047",
+   "question": "We want to illustrate our consequences by describing past incidents anonymously. Is that a good idea?",
+   "answer": "No, it harms the safety and privacy of everyone involved including reporters",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "direct",
+   "gold": "m028",
+   "question": "In a ban rollout, when should the systems ban be launched relative to telling the person?",
+   "answer": "Always after notification, to avoid confusion or panic during a delay; notify staff and send the ban letter first",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "situational",
+   "gold": "m028",
+   "question": "We're about to ban someone and plan to disable their accounts right away. What order should communication and system actions follow?",
+   "answer": "Communicate the ban to the individual and those who need to know, then launch the systems ban after notification",
+   "overlap": 0.2308,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "direct",
+   "gold": "m012",
+   "question": "What should be done at the welcome back stage of CPG onboarding?",
+   "answer": "Welcome them back, reiterate privacy (for example only the project lead and moderation team know), and encourage questions",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "situational",
+   "gold": "m012",
+   "question": "Someone returning after a warning is joining a call with me. How do I make it feel safe for them?",
+   "answer": "Welcome back, reiterate who knows about the warning and that no public statement will be made, make room for questions",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "direct",
+   "gold": "m016",
+   "question": "What must a person do to return after a suspension ends?",
+   "answer": "Attend a Community Participation Guidelines onboarding; they learn then which tools and events they can access immediately",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "situational",
+   "gold": "m016",
+   "question": "My suspension period is over and I want to come back to the community. What is required?",
+   "answer": "Attend CPG onboarding, which determines tools and events access initially",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "direct",
+   "gold": "m020",
+   "question": "What does the reporter get told when an investigation starts?",
+   "answer": "Report triaged and investigation started, requests sent to those named without the report contents or the reporter's name, with updates after recommendations",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I filed a conduct report and wonder whether the person I reported sees my name. What will I be told?",
+   "answer": "Your name and the report contents are left out of the request to those named, and you'll be updated when recommendations are done",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "direct",
+   "gold": "m052",
+   "question": "What contributor gender check is suggested for early demographic insights in an assessment?",
+   "answer": "Of last 100 non-staff commits at least 3 appear to be by someone other than male; zero women is a flag",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "situational",
+   "gold": "m052",
+   "question": "I'm checking a project's contributor diversity by commit history. What threshold should I look for?",
+   "answer": "At least 3 of the last 100 non-staff commits by someone other than male, with caveat that gender may be hidden",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "direct",
+   "gold": "m035",
+   "question": "What questions does the CPG follow-up survey ask event attendees?",
+   "answer": "Whether made aware of the CPG and reporting, whether it made them feel safer, whether a reported violation was resolved satisfactorily, and an open comment box",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "situational",
+   "gold": "m035",
+   "question": "After our event I'd like feedback on how well our conduct policy worked for attendees. What should I ask?",
+   "answer": "Awareness of the CPG, feeling safer, satisfaction with resolution of any report, plus a free text explanation",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "direct",
+   "gold": "m015",
+   "question": "What can happen if someone does not comply with the conditions of a pause from the community?",
+   "answer": "The pause may be extended or made permanent under the consequence ladder",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "situational",
+   "gold": "m015",
+   "question": "I've been told to pause my participation but I'm tempted to keep commenting a bit. What could happen?",
+   "answer": "The pause may be extended or made permanent per the consequence ladder if you don't comply",
+   "overlap": 0.1,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "direct",
+   "gold": "m038",
+   "question": "Which answer options does the short gender pronouns survey question offer?",
+   "answer": "she/her, he/him, they/them, Other (single choice)",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "situational",
+   "gold": "m038",
+   "question": "I'm adding a quick pronoun question to a registration form. What options does the short version use?",
+   "answer": "Single choice: she/her, he/him, they/them, and Other",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "direct",
+   "gold": "m040",
+   "question": "Where should a project's code of conduct file live in the repository?",
+   "answer": "In the repository root; it is not a support file like README or CONTRIBUTING, although GitHub allows support files in subfolders",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "situational",
+   "gold": "m040",
+   "question": "I want to tuck our code of conduct inside the docs folder with our support files. Is that acceptable?",
+   "answer": "It should be in the repo root; it is not a support file despite GitHub's subfolder convention",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "update",
+   "gold": "m062",
+   "question": "What is recommended for asking about race or ethnicity in international surveys?",
+   "answer": "Research country or region census standards, or let people self-identify, such as asking if they belong to a minority racial, ethnic or tribal group",
+   "overlap": 0.6667,
+   "old": "m005"
+  },
+  {
+   "id": "q053",
+   "type": "direct",
+   "gold": "m030",
+   "question": "What do you ask a reporter who sends an unclear complaint about conduct violations?",
+   "answer": "Review the CPG and say specifically which behaviors violated it, with examples like disruptive behavior or derogatory language and a screenshot",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "situational",
+   "gold": "m030",
+   "question": "A reporter sent a long transcript of bug comments without saying what was wrong. What should I reply?",
+   "answer": "Thank them and ask them to map behaviors to specific CPG categories with examples, since we must share this information with others",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m054",
+   "question": "What are the basic governance checklist requirements for a code of conduct?",
+   "answer": "Have a CoC, visible and linked everywhere, says how to report, clear who receives it, and a process keeping reporter, reported and others updated",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m054",
+   "question": "We have a code of conduct but nobody knows what happens after someone reports. What basics should be in place?",
+   "answer": "Visible CoC, reporting instructions, clarity about whom reports go to, and a response process that updates everyone regularly",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m053",
+   "question": "How long should contributor testing steps take and who should participate?",
+   "answer": "1.5 hours or less; participants must be unfamiliar with the project, code and community but confident with the technology",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m053",
+   "question": "I want to run a user test on how welcoming our project setup is. Who should I recruit and how long should it last?",
+   "answer": "People unfamiliar with the project but comfortable with the tech; 1.5 hours or less, completing the environment build isn't required",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m036",
+   "question": "Which options does the gender identity survey question include?",
+   "answer": "Man, Woman, Non-binary/third gender, Prefer to self-describe, Prefer not to say",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I'm writing a multi-choice demographic question about gender for a survey. What options are suggested?",
+   "answer": "Man, Woman, Non-binary/third gender, self-describe, prefer not to say",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m011",
+   "question": "What is the purpose of the CPG onboarding meeting?",
+   "answer": "Give information so a contributor can return empowered; review problem behaviors, goal-setting, review the CPG, and introduce a supporting person if any",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m011",
+   "question": "A contributor is coming back after a conduct issue. What should our onboarding meeting cover?",
+   "answer": "Review behaviors, set goals to rebuild trust, review the guidelines and their role in community health, introduce a supporter",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m009",
+   "question": "What does a Level 3 consequence include and are tools revoked?",
+   "answer": "Private warning plus cooling off period, avoid interaction on platforms and with those in the report, mandatory CPG onboarding; tool access retained",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m009",
+   "question": "Someone is being warned and told not to engage with the people in a report, even on social media, but keeps their tool access. What level is that?",
+   "answer": "Level 3: warning plus mandatory cooling off period with tool access retained",
+   "overlap": 0.5385,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "update",
+   "gold": "m058",
+   "question": "How long is the imposed break in the Level 5 extended ban?",
+   "answer": "2-4 months",
+   "overlap": 0.8571,
+   "old": "m001"
+  },
+  {
+   "id": "q066",
+   "type": "lookalike",
+   "gold": "m039",
+   "question": "Which pronoun options does the long version of the survey question list, beyond she, he and they?",
+   "answer": "Extended list including ey/em/eirs, per/per/pers, fae/faer/faers, ve/ver/vis, sie/sir/hirs, xe/xem/xyrs, zie/zim/zirs, and Other",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "update",
+   "gold": "m063",
+   "question": "In some regions, what age must respondents be before gender data can be collected?",
+   "answer": "At least 19; add a checkbox to ensure people are at least 19",
+   "overlap": 0.7143,
+   "old": "m006"
+  },
+  {
+   "id": "q068",
+   "type": "direct",
+   "gold": "m049",
+   "question": "Which groups should a code of conduct name at a minimum?",
+   "answer": "Race and ethnicity, gender, sexuality, disability, religion",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "situational",
+   "gold": "m049",
+   "question": "I'm drafting a new conduct policy and need the basic list of protected characteristics. What must it name?",
+   "answer": "Race and ethnicity, gender identity and expression, sexual orientation, disability, religion",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "direct",
+   "gold": "m021",
+   "question": "How should the complaint be recorded in an incident investigation template?",
+   "answer": "Word-for-word as provided by the reporter",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "situational",
+   "gold": "m021",
+   "question": "I'm filling out the incident investigation template and summarizing the complaint in my own words. Is that right?",
+   "answer": "No, provide it word-for-word as the reporter wrote it",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "direct",
+   "gold": "m051",
+   "question": "What does the assessment tool say about \"reverse racism\" and sexism claims in unacceptable behaviors?",
+   "answer": "They should not be treated as meaningful, since discrimination depends on power imbalance; policies may state such claims won't be acted on, ideally with a definition link",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "situational",
+   "gold": "m051",
+   "question": "Someone wants our policy to ban \"reverse racism\" as unacceptable behavior. How should we handle it?",
+   "answer": "Not as an unacceptable behavior, because it depends on imbalance of power; a policy may say such claims won't be acted on",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "update",
+   "gold": "m064",
+   "question": "When should follow up check-ins be scheduled after CPG onboarding and with whom?",
+   "answer": "Set times in the calendar at 1 month, then 3 months, to check in with reporters, the person and their mentor if applicable",
+   "overlap": 0.4,
+   "old": "m007"
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m037",
+   "question": "Why does the gender identity survey question include an Other field and a limited list of choices?",
+   "answer": "Surveys showed long gender lists got selections and desire for multiple choice; in India third gender is the norm so Other accommodates self-identification",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m037",
+   "question": "We plan a gender question for a survey in India and wonder how the options were chosen. What was learned?",
+   "answer": "India forms use Male, Female and Third Gender, so an Other field was added for self-identification; participation was lower in Asia and Africa with less familiar lists",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m057",
+   "question": "How often are team members checked in with and what happens if they don't reply?",
+   "answer": "Once a year both active and on break members; non-responders move to an emeritus role",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m057",
+   "question": "I'm on a break from a community team and haven't answered the yearly check in. What happens to my role?",
+   "answer": "You will be transitioned to an emeritus role",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m013",
+   "question": "What does a Level 1 decision email to the reported person say?",
+   "answer": "A private warning to cease such actions while representing communities, enforcement is taken seriously, indicate receipt and ask questions",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I have to tell someone they have received a private warning for a first offense. What should the email contain?",
+   "answer": "Private warning with responsibility to cease actions, reminder about the CPG standard and leader behavior, request to confirm receipt",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "lookalike",
+   "gold": "m014",
+   "question": "What does the Level 2 decision email to the reported person ask them to read and what happens if behavior continues?",
+   "answer": "Read the Community Participation Guidelines entirely; further consequence per the consequence ladder",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "direct",
+   "gold": "m025",
+   "question": "What agenda does a working group follow in its first meeting?",
+   "answer": "Welcome and process summary, review incident report, review RASCI roles, goals for group and hour, questions, reactions, silent documenting",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "situational",
+   "gold": "m025",
+   "question": "I'm convening a conduct working group for the first time. What agenda should we use and is it confidential?",
+   "answer": "Confidential; welcome, review incident report and RASCI, goals, questions, reactions, silent documenting",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "lookalike",
+   "gold": "m026",
+   "question": "What is the agenda for subsequent working group meetings, with recap and new information instead of reviewing the incident report?",
+   "answer": "Welcome, recap, new information, goals for the hour, questions (5 min), reactions (5 min), silent documenting (10 min)",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "direct",
+   "gold": "m023",
+   "question": "When is the legal investigator role invoked in a conduct case?",
+   "answer": "When a report violates conflict of interest or anti-bribery policies, or the law, such as fraud, threats, embezzlement, destruction of property or IP misuse",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "situational",
+   "gold": "m023",
+   "question": "A conduct report mentions possible fraud and threats. Who gets involved beyond the usual group?",
+   "answer": "A Legal Investigator, invoked for legal violations or conflict of interest and anti-bribery policy issues",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "direct",
+   "gold": "m033",
+   "question": "Before asking gender identity or transgender status on a survey, what should you consider?",
+   "answer": "How you will use or benefit from the data; if you don't know, don't ask; always include the privacy policy",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I'd like to add a question about whether respondents are transgender, just in case it's useful later. Should I?",
+   "answer": "Only if you know how it will benefit that demographic; otherwise don't ask",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "lookalike",
+   "gold": "m024",
+   "question": "Which investigator role is invoked when a conduct report involves a staff member?",
+   "answer": "HR Investigator",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "direct",
+   "gold": "m018",
+   "question": "What does the level 7 system administrator email ask admins to do?",
+   "answer": "Disable the banned person's account on the system by username, as part of a complete permanent ban",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "situational",
+   "gold": "m018",
+   "question": "I administer a system and got an email about someone's conduct ban. What action is expected from me?",
+   "answer": "Disable that person's account on the system, since a permanent level 7 ban was decided",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "direct",
+   "gold": "m017",
+   "question": "What does the reporter learn from a Level 1 decision email?",
+   "answer": "A working group reviewed the complaint, decisions on whether violations occurred, and that the person has been warned with escalation for further violations",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "situational",
+   "gold": "m017",
+   "question": "I reported someone and want to know how I will be informed of the outcome of a minor case.",
+   "answer": "Email listing decisions on each violation and that a warning was issued, with escalated consequences for further violations",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "direct",
+   "gold": "m042",
+   "question": "Which terms are discouraged in a code of conduct because they reinforce unequal power dynamics?",
+   "answer": "Offensive, rude, polite, nice, civil, victim, criminal",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "situational",
+   "gold": "m042",
+   "question": "I'm wording the unacceptable behaviors section and want to call things \"rude\" or ask people to be \"civil\". Is that ok?",
+   "answer": "Discouraged, such terms reinforce unequal power dynamics",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What is the key principle for managing the steps of a project ban?",
+   "answer": "Create one single thread with all accountable people so completing each step triggers the next",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "situational",
+   "gold": "m027",
+   "question": "We're coordinating a ban among several people and steps keep slipping. How should we organize it?",
+   "answer": "One single thread with everyone accountable so each completed step triggers the next",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q098",
+   "type": "update",
+   "gold": "m060",
+   "question": "What does a Level 6 ban cover and what is revoked?",
+   "answer": "Permanent ban in specified areas; avoid interaction, accounts deactivated, no attendance at spaces or events, NDA and trademark permission revoked, leadership roles suspended",
+   "overlap": 0.6,
+   "old": "m003"
+  },
+  {
+   "id": "q099",
+   "type": "lookalike",
+   "gold": "m045",
+   "question": "What does the red Unacceptable rating mean for a code of conduct assessment?",
+   "answer": "Missing significant required elements or has many red flags; rebuild from scratch rather than update piecemeal",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "lookalike",
+   "gold": "m010",
+   "question": "What does a Level 4 consequence add compared with a warning where tool access is retained?",
+   "answer": "Cooling off with tool access revoked, avoid interaction in channels and in person, suggested out of office message, mandatory CPG onboarding",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "update",
+   "gold": "m059",
+   "question": "What does a Level 2 warning consist of?",
+   "answer": "Private written warning from project leadership with clarity of violation and consequences; evaluation of possible NDA revocation; next level consequence repeated",
+   "overlap": 0.75,
+   "old": "m002"
+  }
+ ]
+}

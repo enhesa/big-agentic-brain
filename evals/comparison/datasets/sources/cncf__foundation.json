@@ -1,0 +1,463 @@
+{
+ "repo": "cncf/foundation",
+ "items": [
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "license-exceptions/README.md",
+   "lines": "19-26",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "policies-guidance/maintainers-election-policy.md",
+   "lines": "13-15",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": "policies-guidance/blog-guidelines.md",
+   "lines": "18-19",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": "code-of-conduct/coc-committee-charter.md",
+   "lines": "11",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m046",
+   "kind": "base",
+   "path": "copyright-notices.md",
+   "lines": "19-28",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m043",
+   "kind": "base",
+   "path": "conformance-programs.md",
+   "lines": "80-83",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "charter.md",
+   "lines": "76",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "code-of-conduct/coc-committee-jurisdiction-policy.md",
+   "lines": "145",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "travel_funding.md",
+   "lines": "39",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m044",
+   "kind": "base",
+   "path": "conformance-programs.md",
+   "lines": "142-147",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m056",
+   "kind": "base",
+   "path": "policies-guidance/online-programs-guidelines.md",
+   "lines": "45-46",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m055",
+   "kind": "lookalike",
+   "path": "policies-guidance/online-programs-guidelines.md",
+   "lines": "18-19",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "other": {
+    "path": "policies-guidance/blog-guidelines.md",
+    "lines": "18-19"
+   }
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "legal-committee-charter.md",
+   "lines": "17",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m048",
+   "kind": "lookalike",
+   "path": "policies-guidance/source-available-recommendations.md",
+   "lines": "73",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "other": {
+    "path": "policies-guidance/agpl-recommendations.md",
+    "lines": "69-71"
+   }
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "travel_funding.md",
+   "lines": "21",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m061",
+   "kind": "update",
+   "path": "legal-committee-charter.md",
+   "lines": "11",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "legal-committee-charter.md",
+    "lines": "15",
+    "commit": "2a58de4421a73db2c72f4ebe0795d8533ad1901e"
+   }
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "policies-guidance/maintainers-election-policy.md",
+   "lines": "29",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "policies-guidance/agpl-recommendations.md",
+   "lines": "69-71",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "policies-guidance/container-image-guidance.md",
+   "lines": "44-46",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": "code-of-conduct/coc-incident-resolution-procedures.md",
+   "lines": "237",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "code-of-conduct/coc-committee-charter.md",
+   "lines": "86",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "policies-guidance/allowed-third-party-license-policy.md",
+   "lines": "3-5",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m052",
+   "kind": "lookalike",
+   "path": "policies-guidance/blog-guidelines.md",
+   "lines": "76",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "other": {
+    "path": "travel_funding.md",
+    "lines": "21"
+   }
+  },
+  {
+   "id": "m035",
+   "kind": "base",
+   "path": "policies-guidance/dco-guidelines.md",
+   "lines": "9-13",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m015",
+   "kind": "base",
+   "path": "code-of-conduct/coc-committee-charter.md",
+   "lines": "27",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m038",
+   "kind": "base",
+   "path": "policies-guidance/slack-guidelines.md",
+   "lines": "11",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m040",
+   "kind": "base",
+   "path": "legal-committee-charter.md",
+   "lines": "9",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m062",
+   "kind": "update",
+   "path": "charter.md",
+   "lines": "129",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "charter.md",
+    "lines": "131-133",
+    "commit": "f8ec6053d1cf0ab274b42011e845a667a5b3183f"
+   }
+  },
+  {
+   "id": "m059",
+   "kind": "update",
+   "path": "policies-guidance/slack-guidelines.md",
+   "lines": "27",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "policies-guidance/slack-guidelines.md",
+    "lines": "27",
+    "commit": "86d0acb96f76a7357c9ee43a670437f65e3ac25a"
+   }
+  },
+  {
+   "id": "m030",
+   "kind": "base",
+   "path": "policies-guidance/maintainers-election-policy.md",
+   "lines": "27",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m054",
+   "kind": "lookalike",
+   "path": "policies-guidance/website-guidelines.md",
+   "lines": "46-51",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "other": {
+    "path": "copyright-notices.md",
+    "lines": "19-28"
+   }
+  },
+  {
+   "id": "m053",
+   "kind": "base",
+   "path": "policies-guidance/website-guidelines.md",
+   "lines": "27-32",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "policies-guidance/sandbox-pr-guidelines.md",
+   "lines": "5",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m011",
+   "kind": "base",
+   "path": "code-of-conduct/coc-incident-resolution-procedures.md",
+   "lines": "197",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m009",
+   "kind": "lookalike",
+   "path": "charter.md",
+   "lines": "82",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "other": {
+    "path": "charter.md",
+    "lines": "76"
+   }
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "policies-guidance/online-programs-guidelines.md",
+   "lines": "20",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "policies-guidance/online-programs-guidelines.md",
+    "lines": "20",
+    "commit": "27f001a82378de243008e01a579ccd31efa4420a"
+   }
+  },
+  {
+   "id": "m039",
+   "kind": "base",
+   "path": "policies-guidance/slack-guidelines.md",
+   "lines": "19",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m063",
+   "kind": "update",
+   "path": "charter.md",
+   "lines": "213",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "charter.md",
+    "lines": "219",
+    "commit": "b1ad4ef5914554db1af604997315afd93eb648bd"
+   }
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "policies-guidance/source-available-recommendations.md",
+   "lines": "114-116",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m021",
+   "kind": "base",
+   "path": "policies-guidance/allowed-third-party-license-policy.md",
+   "lines": "17-36",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m051",
+   "kind": "base",
+   "path": "policies-guidance/blog-guidelines.md",
+   "lines": "49",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m064",
+   "kind": "update",
+   "path": "charter.md",
+   "lines": "368",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "charter.md",
+    "lines": "370",
+    "commit": "b1ad4ef5914554db1af604997315afd93eb648bd"
+   }
+  },
+  {
+   "id": "m037",
+   "kind": "base",
+   "path": "policies-guidance/sandbox-pr-guidelines.md",
+   "lines": "10-13",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m057",
+   "kind": "base",
+   "path": "policies-guidance/social-guidelines.md",
+   "lines": "25-27",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m013",
+   "kind": "lookalike",
+   "path": "code-of-conduct/coc-incident-resolution-procedures.md",
+   "lines": "241",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "other": {
+    "path": "code-of-conduct/coc-incident-resolution-procedures.md",
+    "lines": "237"
+   }
+  },
+  {
+   "id": "m025",
+   "kind": "base",
+   "path": "policies-guidance/slack-backup.md",
+   "lines": "3-5",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m023",
+   "kind": "base",
+   "path": "license-exceptions/README.md",
+   "lines": "30-38",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m033",
+   "kind": "base",
+   "path": "travel_funding.md",
+   "lines": "37",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m026",
+   "kind": "base",
+   "path": "policies-guidance/slack-backup.md",
+   "lines": "81",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m018",
+   "kind": "base",
+   "path": "code-of-conduct/coc-committee-jurisdiction-policy.md",
+   "lines": "127-130",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m017",
+   "kind": "base",
+   "path": "code-of-conduct/coc-committee-jurisdiction-policy.md",
+   "lines": "73",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "do-insurance.md",
+   "lines": "3",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "policies-guidance/container-image-guidance.md",
+   "lines": "26-29",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "policies-guidance/maintainers-election-policy.md",
+   "lines": "19-21",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+   "old": {
+    "path": "maintainers-election-policy.md",
+    "lines": "13-15",
+    "commit": "6bc1303bd2faa5439aeff718e37d7ae35a22e3d4"
+   }
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "license-exceptions/README.md",
+   "lines": "90",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m045",
+   "kind": "base",
+   "path": "copyright-notices.md",
+   "lines": "5-11",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": "charter.md",
+   "lines": "203-205",
+   "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756"
+  }
+ ]
+}

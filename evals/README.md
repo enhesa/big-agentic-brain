@@ -4,6 +4,7 @@ This directory measures whether BAB actually helps coding agents.
 
 - **Agent eval** (`pnpm eval`) runs a real LLM agent on small bug-fix tasks. It runs once without BAB and once with BAB connected over MCP. In the BAB run, a "colleague" agent has already solved the original or a related bug and recorded what it learned.
 - **Retrieval eval** (`pnpm eval:retrieval`) needs no LLM. It loads a fixed memory corpus into a fresh BAB, sends realistic queries through the same MCP `bab_search` an agent uses, and scores recall@k and MRR. It is free and deterministic, so it runs on PRs.
+- **Comparison harness** ([comparison/](comparison/README.md)) holds the datasets, scripts and scored tables behind the comparison with other memory products.
 - **Task validation** (`pnpm eval:validate`) needs no LLM. It checks that every task fails as shipped and passes with its reference fix.
 
 There are no extra dependencies. Everything is Node built-ins. The tasks themselves need `python3` and `node` on `PATH`.

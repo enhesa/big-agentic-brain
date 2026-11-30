@@ -1,0 +1,435 @@
+{
+ "repo": "basecamp/handbook",
+ "items": [
+  {
+   "id": "m056",
+   "kind": "update",
+   "path": "benefits-and-perks.md",
+   "lines": "11-16",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "benefits-and-perks.md",
+    "lines": "11-16",
+    "commit": "a61db7e45c7471a53afe92d0ce285fed1542205a"
+   }
+  },
+  {
+   "id": "m059",
+   "kind": "update",
+   "path": "benefits-and-perks.md",
+   "lines": "114",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "benefits-and-perks.md",
+    "lines": "114",
+    "commit": "77c74dd737acedbb38d8c6e58d0d71321ef52605"
+   }
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "managing-work-devices.md",
+   "lines": "7",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "README.md",
+   "lines": "7",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "titles-for-QA.md",
+   "lines": "12",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "titles-for-ops.md",
+   "lines": "9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "benefits-and-perks.md",
+   "lines": "80",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m057",
+   "kind": "update",
+   "path": "making-a-career.md",
+   "lines": "9-13",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "making-a-career.md",
+    "lines": "9",
+    "commit": "63eeb0da3da36891051e1251934b4e1bbc216fa1"
+   }
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "managing-work-devices.md",
+   "lines": "9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m030",
+   "kind": "base",
+   "path": "our-rituals.md",
+   "lines": "19",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m038",
+   "kind": "base",
+   "path": "stateFMLA.md",
+   "lines": "22-23",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m044",
+   "kind": "base",
+   "path": "titles-for-designers.md",
+   "lines": "13",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m043",
+   "kind": "base",
+   "path": "titles-for-designers.md",
+   "lines": "10",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": "getting-started.md",
+   "lines": "19",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": "how-we-work.md",
+   "lines": "31",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "titles-for-programmers.md",
+   "lines": "5",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m015",
+   "kind": "lookalike",
+   "path": "how-we-work.md",
+   "lines": "30",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "other": {
+    "path": "how-we-work.md",
+    "lines": "31"
+   }
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "severance.md",
+   "lines": "7",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m052",
+   "kind": "lookalike",
+   "path": "titles-for-support.md",
+   "lines": "26-27",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "other": {
+    "path": "titles-for-support.md",
+    "lines": "26-27"
+   }
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "stateFMLA.md",
+   "lines": "9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m040",
+   "kind": "base",
+   "path": "titles-for-QA.md",
+   "lines": "7",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m051",
+   "kind": "base",
+   "path": "titles-for-support.md",
+   "lines": "26-27",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "making-a-career.md",
+   "lines": "39",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": "titles-for-programmers.md",
+   "lines": "12",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "our-rituals.md",
+   "lines": "13-15",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "our-rituals.md",
+   "lines": "5-9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "severance.md",
+   "lines": "5",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m053",
+   "kind": "base",
+   "path": "titles-for-support.md",
+   "lines": "9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "severance.md",
+   "lines": "3",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "making-a-career.md",
+    "lines": "51",
+    "commit": "63eeb0da3da36891051e1251934b4e1bbc216fa1"
+   }
+  },
+  {
+   "id": "m035",
+   "kind": "lookalike",
+   "path": "benefits-and-perks.md",
+   "lines": "80",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "other": {
+    "path": "benefits-and-perks.md",
+    "lines": "80"
+   }
+  },
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "moonlighting.md",
+   "lines": "11",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m011",
+   "kind": "base",
+   "path": "getting-started.md",
+   "lines": "11",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m009",
+   "kind": "base",
+   "path": "README.md",
+   "lines": "9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m055",
+   "kind": "update",
+   "path": "benefits-and-perks.md",
+   "lines": "34-36",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "benefits-and-perks.md",
+    "lines": "34-36",
+    "commit": "358ae0640e43a9421769ce05e5c4f50a5e284dc0"
+   }
+  },
+  {
+   "id": "m039",
+   "kind": "base",
+   "path": "titles-for-QA.md",
+   "lines": "3",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m046",
+   "kind": "base",
+   "path": "titles-for-ops.md",
+   "lines": "7",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m021",
+   "kind": "base",
+   "path": "managing-work-devices.md",
+   "lines": "13-15",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m048",
+   "kind": "base",
+   "path": "titles-for-programmers.md",
+   "lines": "6-10",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "benefits-and-perks.md",
+   "lines": "50",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "benefits-and-perks.md",
+    "lines": "50",
+    "commit": "24fbd19f92e2c855b3227dd376dd550261842f1b"
+   }
+  },
+  {
+   "id": "m037",
+   "kind": "lookalike",
+   "path": "stateFMLA.md",
+   "lines": "14-15",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "other": {
+    "path": "stateFMLA.md",
+    "lines": "9"
+   }
+  },
+  {
+   "id": "m054",
+   "kind": "update",
+   "path": "benefits-and-perks.md",
+   "lines": "98",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "old": {
+    "path": "benefits-and-perks.md",
+    "lines": "98",
+    "commit": "f28a8fd57cb35db2f031cb5023c5fde2155edfab"
+   }
+  },
+  {
+   "id": "m013",
+   "kind": "base",
+   "path": "how-we-work.md",
+   "lines": "11-15",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m025",
+   "kind": "base",
+   "path": "our-internal-systems.md",
+   "lines": "7-9",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m023",
+   "kind": "lookalike",
+   "path": "moonlighting.md",
+   "lines": "12",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "other": {
+    "path": "moonlighting.md",
+    "lines": "11"
+   }
+  },
+  {
+   "id": "m033",
+   "kind": "base",
+   "path": "benefits-and-perks.md",
+   "lines": "54",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m026",
+   "kind": "base",
+   "path": "our-internal-systems.md",
+   "lines": "15",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m018",
+   "kind": "lookalike",
+   "path": "making-a-career.md",
+   "lines": "31",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+   "other": {
+    "path": "making-a-career.md",
+    "lines": "31"
+   }
+  },
+  {
+   "id": "m017",
+   "kind": "base",
+   "path": "making-a-career.md",
+   "lines": "31",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "titles-for-designers.md",
+   "lines": "3",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "our-internal-systems.md",
+   "lines": "41",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "moonlighting.md",
+   "lines": "17",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m045",
+   "kind": "base",
+   "path": "titles-for-ops.md",
+   "lines": "8",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": "getting-started.md",
+   "lines": "7",
+   "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed"
+  }
+ ]
+}

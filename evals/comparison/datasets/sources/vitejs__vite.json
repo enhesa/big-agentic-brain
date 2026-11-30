@@ -1,0 +1,475 @@
+{
+ "repo": "vitejs/vite",
+ "items": [
+  {
+   "id": "m015",
+   "kind": "lookalike",
+   "path": "docs/config/preview-options.md",
+   "lines": "31-36",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "other": {
+    "path": "docs/config/server-options.md",
+    "lines": "63-74"
+   }
+  },
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "docs/config/shared-options.md",
+   "lines": "591-609",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m039",
+   "kind": "base",
+   "path": "docs/guide/ssr.md",
+   "lines": "317-323",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m007",
+   "kind": "lookalike",
+   "path": "docs/releases.md",
+   "lines": "11-17",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "other": {
+    "path": "docs/releases.md",
+    "lines": "11-17"
+   }
+  },
+  {
+   "id": "m040",
+   "kind": "base",
+   "path": "docs/guide/features.md",
+   "lines": "35",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m037",
+   "kind": "base",
+   "path": "docs/guide/build.md",
+   "lines": "75-87",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m001",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "44-64",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": "docs/config/server-options.md",
+   "lines": "63-74",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "docs/guide/philosophy.md",
+   "lines": "3-5",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m033",
+   "kind": "lookalike",
+   "path": "docs/guide/troubleshooting.md",
+   "lines": "77-100",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "other": {
+    "path": "docs/guide/troubleshooting.md",
+    "lines": "38-72"
+   }
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": "docs/config/index.md",
+   "lines": "102-117",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "docs/guide/performance.md",
+   "lines": "72-107",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "262",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "251",
+    "commit": "93a828f2dc88c633fe46d1afec6eaf38ec91f0fe"
+   }
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "docs/guide/using-plugins.md",
+   "lines": "42-56",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m025",
+   "kind": "base",
+   "path": "docs/guide/performance.md",
+   "lines": "58-70",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "docs/releases.md",
+   "lines": "27-32",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "docs/releases.md",
+    "lines": "21",
+    "commit": "ad1ae3ed6a32baf5d56823f8004555c68d3ad405"
+   }
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "docs/config/shared-options.md",
+   "lines": "611-622",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "docs/guide/features.md",
+   "lines": "62-72",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m021",
+   "kind": "base",
+   "path": "docs/guide/env-and-mode.md",
+   "lines": "91-100",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m005",
+   "kind": "base",
+   "path": ".github/commit-convention.md",
+   "lines": "31-37",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m009",
+   "kind": "base",
+   "path": "docs/guide/migration.md",
+   "lines": "99-103",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m013",
+   "kind": "base",
+   "path": "docs/config/server-options.md",
+   "lines": "32-61",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m046",
+   "kind": "base",
+   "path": "docs/guide/api-plugin.md",
+   "lines": "18-37",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "docs/guide/troubleshooting.md",
+   "lines": "9-16",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "docs/releases.md",
+   "lines": "36-44",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "docs/config/index.md",
+   "lines": "28",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m048",
+   "kind": "base",
+   "path": "docs/guide/api-hmr.md",
+   "lines": "214",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m044",
+   "kind": "base",
+   "path": "docs/guide/assets.md",
+   "lines": "108-125",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m062",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "350-368",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "337-355",
+    "commit": "6bacc956df5a76cc5653b9de4493453b953439fd"
+   }
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "docs/guide/build.md",
+   "lines": "27-29",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m023",
+   "kind": "base",
+   "path": "docs/config/shared-options.md",
+   "lines": "90-99",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "docs/guide/dep-pre-bundling.md",
+   "lines": "34-50",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "docs/guide/api-hmr.md",
+   "lines": "117",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "docs/guide/dep-pre-bundling.md",
+   "lines": "64-75",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m004",
+   "kind": "base",
+   "path": ".github/commit-convention.md",
+   "lines": "5-12",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m002",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "313-348",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m054",
+   "kind": "update",
+   "path": "docs/config/build-options.md",
+   "lines": "305-321",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "docs/config/build-options.md",
+    "lines": "230-236",
+    "commit": "feb3a11454d27706f39912a934cee8666f92a884"
+   }
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "docs/guide/troubleshooting.md",
+   "lines": "38-72",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m064",
+   "kind": "update",
+   "path": "docs/guide/index.md",
+   "lines": "77",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "docs/guide/index.md",
+    "lines": "47",
+    "commit": "4126db8a2fc68bc346ed85b61810cc9cf9097c3e"
+   }
+  },
+  {
+   "id": "m043",
+   "kind": "lookalike",
+   "path": "docs/guide/using-plugins.md",
+   "lines": "66-76",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "other": {
+    "path": "docs/guide/using-plugins.md",
+    "lines": "42-56"
+   }
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": "docs/config/server-options.md",
+   "lines": "436-449",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m045",
+   "kind": "base",
+   "path": "docs/guide/assets.md",
+   "lines": "49-77",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m066",
+   "kind": "update",
+   "path": "docs/config/server-options.md",
+   "lines": "169-180",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "docs/config/server-options.md",
+    "lines": "137-141",
+    "commit": "4126db8a2fc68bc346ed85b61810cc9cf9097c3e"
+   }
+  },
+  {
+   "id": "m030",
+   "kind": "lookalike",
+   "path": "docs/guide/dep-pre-bundling.md",
+   "lines": "77-83",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "other": {
+    "path": "docs/guide/dep-pre-bundling.md",
+    "lines": "64-75"
+   }
+  },
+  {
+   "id": "m052",
+   "kind": "update",
+   "path": "docs/config/build-options.md",
+   "lines": "5-11",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "docs/config/build-options.md",
+    "lines": "5-11",
+    "commit": "feb3a11454d27706f39912a934cee8666f92a884"
+   }
+  },
+  {
+   "id": "m006",
+   "kind": "base",
+   "path": "docs/releases.md",
+   "lines": "11-17",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m018",
+   "kind": "base",
+   "path": "docs/config/build-options.md",
+   "lines": "338-343",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "docs/config/build-options.md",
+   "lines": "91-104",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m026",
+   "kind": "base",
+   "path": "docs/guide/performance.md",
+   "lines": "35-50",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "docs/guide/env-and-mode.md",
+   "lines": "32-60",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m011",
+   "kind": "base",
+   "path": "docs/guide/migration.md",
+   "lines": "289-292",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": "docs/guide/migration.md",
+   "lines": "228-257",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m035",
+   "kind": "base",
+   "path": "docs/guide/build.md",
+   "lines": "18-25",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "docs/guide/env-and-mode.md",
+   "lines": "73-83",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m056",
+   "kind": "update",
+   "path": "docs/config/build-options.md",
+   "lines": "132-135",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "old": {
+    "path": "docs/config/build-options.md",
+    "lines": "130-137",
+    "commit": "feb3a11454d27706f39912a934cee8666f92a884"
+   }
+  },
+  {
+   "id": "m017",
+   "kind": "base",
+   "path": "docs/config/build-options.md",
+   "lines": "359-364",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m038",
+   "kind": "base",
+   "path": "docs/guide/ssr.md",
+   "lines": "270-276",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e"
+  },
+  {
+   "id": "m003",
+   "kind": "lookalike",
+   "path": "CONTRIBUTING.md",
+   "lines": "313-348",
+   "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+   "other": {
+    "path": "CONTRIBUTING.md",
+    "lines": "313-348"
+   }
+  }
+ ]
+}
