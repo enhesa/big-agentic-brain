@@ -1,0 +1,459 @@
+{
+ "repo": "astral-sh/ruff",
+ "items": [
+  {
+   "id": "m015",
+   "kind": "base",
+   "path": "docs/faq.md",
+   "lines": "618-634",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "docs/configuration.md",
+   "lines": "253-279",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m043",
+   "kind": "base",
+   "path": "fuzz/README.md",
+   "lines": "7-27",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m007",
+   "kind": "base",
+   "path": "docs/versioning.md",
+   "lines": "67-75",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m039",
+   "kind": "base",
+   "path": "docs/formatter/black.md",
+   "lines": "12-37",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "crates/ruff_python_parser/CONTRIBUTING.md",
+   "lines": "5-47",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m001",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "10-38",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": "docs/preview.md",
+   "lines": "159-182",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "docs/rule-proposals.md",
+   "lines": "76-105",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m037",
+   "kind": "base",
+   "path": "crates/ruff_server/CONTRIBUTING.md",
+   "lines": "7-11",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "crates/ruff_benchmark/README.md",
+   "lines": "6-13",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m048",
+   "kind": "base",
+   "path": "python/ruff-ecosystem/README.md",
+   "lines": "46-49",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "crates/ruff_python_formatter/CONTRIBUTING.md",
+   "lines": "3-18",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "rust-toolchain.toml",
+   "lines": "2",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m025",
+   "kind": "base",
+   "path": "docs/rule-proposals.md",
+   "lines": "14-31",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "110",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "88",
+    "commit": "2c68057c4b0a666ffd73324013fad2ce3c2fa547"
+   }
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "docs/configuration.md",
+   "lines": "342-347",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m040",
+   "kind": "base",
+   "path": "docs/formatter/black.md",
+   "lines": "74-78",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m021",
+   "kind": "lookalike",
+   "path": "docs/linter.md",
+   "lines": "743-759",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "other": {
+    "path": "docs/formatter.md",
+    "lines": "466-482"
+   }
+  },
+  {
+   "id": "m005",
+   "kind": "base",
+   "path": "AGENTS.md",
+   "lines": "11-27",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m009",
+   "kind": "base",
+   "path": "docs/versioning.md",
+   "lines": "106-114",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m013",
+   "kind": "base",
+   "path": "docs/faq.md",
+   "lines": "3-19",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m045",
+   "kind": "base",
+   "path": "playground/README.md",
+   "lines": "7-12",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "BREAKING_CHANGES.md",
+   "lines": "17-30",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "docs/versioning.md",
+   "lines": "85-94",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "docs/integrations.md",
+   "lines": "148-156",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m033",
+   "kind": "base",
+   "path": "docs/installation.md",
+   "lines": "3-16",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "108",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "108",
+    "commit": "3265ed1f944c98bb4c04d632fbefb1257cdb583d"
+   }
+  },
+  {
+   "id": "m054",
+   "kind": "update",
+   "path": "BREAKING_CHANGES.md",
+   "lines": "81-90",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "docs/configuration.md",
+    "lines": "54-57",
+    "commit": "bcd70c5f10ea97ed52a785d70e7f33b83b7c697a"
+   }
+  },
+  {
+   "id": "m023",
+   "kind": "lookalike",
+   "path": "docs/configuration.md",
+   "lines": "302-305",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "other": {
+    "path": "docs/configuration.md",
+    "lines": "253-279"
+   }
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "python/ruff-ecosystem/README.md",
+   "lines": "16-25",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m046",
+   "kind": "lookalike",
+   "path": "playground/README.md",
+   "lines": "14-19",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "other": {
+    "path": "playground/README.md",
+    "lines": "7-12"
+   }
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "BREAKING_CHANGES.md",
+   "lines": "46-51",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m004",
+   "kind": "base",
+   "path": "AGENTS.md",
+   "lines": "3",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m002",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "125-131",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m052",
+   "kind": "update",
+   "path": "docs/configuration.md",
+   "lines": "52-53",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "docs/configuration.md",
+    "lines": "52-53",
+    "commit": "97e3bd58752cccffab11bc5af937ee7b9cda0c6b"
+   }
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "docs/editors/migration.md",
+   "lines": "3-13",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m062",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "207-212",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "178",
+    "commit": "53962dc1be67812146aac6a76cb8c469eb497ef5"
+   }
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "Cargo.toml",
+   "lines": "7-8",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": "docs/faq.md",
+   "lines": "259-262",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m044",
+   "kind": "lookalike",
+   "path": "fuzz/README.md",
+   "lines": "30-37",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "other": {
+    "path": "fuzz/README.md",
+    "lines": "7-27"
+   }
+  },
+  {
+   "id": "m064",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "226-236",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "228",
+    "commit": "5fdab73c5052350400c36b08c5d7710210343bc4"
+   }
+  },
+  {
+   "id": "m030",
+   "kind": "base",
+   "path": "BREAKING_CHANGES.md",
+   "lines": "58-65",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": ".agents/references/threat-models.md",
+   "lines": "3-14",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m006",
+   "kind": "base",
+   "path": "AGENTS.md",
+   "lines": "61-68",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m018",
+   "kind": "base",
+   "path": "docs/formatter.md",
+   "lines": "662-672",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "docs/formatter.md",
+   "lines": "137-150",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m026",
+   "kind": "base",
+   "path": "docs/rule-proposals.md",
+   "lines": "52-72",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "docs/linter.md",
+   "lines": "212-222",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m011",
+   "kind": "base",
+   "path": "docs/preview.md",
+   "lines": "12-13",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": "docs/preview.md",
+   "lines": "6-8",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m035",
+   "kind": "base",
+   "path": "crates/ruff_python_formatter/CONTRIBUTING.md",
+   "lines": "105-122",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "docs/linter.md",
+   "lines": "648-659",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m056",
+   "kind": "update",
+   "path": "docs/faq.md",
+   "lines": "216",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "old": {
+    "path": "docs/faq.md",
+    "lines": "214",
+    "commit": "dab63706679cf1f9bf840bd6d7c9b93b0819caf1"
+   }
+  },
+  {
+   "id": "m017",
+   "kind": "base",
+   "path": "docs/formatter.md",
+   "lines": "466-482",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  },
+  {
+   "id": "m038",
+   "kind": "lookalike",
+   "path": "crates/ruff_server/CONTRIBUTING.md",
+   "lines": "9-16",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+   "other": {
+    "path": "crates/ruff_server/CONTRIBUTING.md",
+    "lines": "7-11"
+   }
+  },
+  {
+   "id": "m003",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "535-546",
+   "commit": "c05df9647fbd20e2832120fae9b957a11b668e85"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+FROM python:3.11-slim
+ENV HOME=/home/bench PYTHONUNBUFFERED=1
+RUN mkdir -p /home/bench /app && pip install --no-cache-dir -q mempalace==3.11.0 && pip freeze > /app/freeze.txt
+COPY big_rival_lib.py warm.py /app/
+RUN python /app/warm.py mempalace && rm -rf /tmp/w

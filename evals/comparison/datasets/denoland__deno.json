@@ -1,0 +1,2124 @@
+{
+ "repo": "denoland/deno",
+ "group": "code",
+ "commit": "ddbb5004864cc62016cf9bca4affdedf9267729f",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "base",
+   "title": "Never force push to a Deno PR; all commits are squashed on merge",
+   "body": "Add as many commits as needed when updating a PR. They are squashed at merge, so rewriting history gains nothing, and keeping the commits lets reviewers see what changed after each round of feedback.",
+   "tags": [
+    "git",
+    "pull-requests",
+    "contributing"
+   ],
+   "aliases": [
+    "force push",
+    "squash merge"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "base",
+   "title": "Deno PRs must disclose any AI tool use in the description or risk rejection",
+   "body": "Using AI tools carries no penalty, but it has to be stated in the PR description. A PR suspected of undisclosed AI use is rejected.",
+   "tags": [
+    "contributing",
+    "ai-policy",
+    "pull-requests"
+   ],
+   "aliases": [
+    "AI disclosure",
+    "AI-assisted contributions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 1,
+   "kind": "base",
+   "title": "Cloning Deno on Windows needs Developer Mode and core.symlinks=true before checkout",
+   "body": "The repo uses submodules and symlinks. Clone with --recurse-submodules; on Windows first enable Developer Mode (so symlinks do not need admin rights), use git 2.19.2.windows.1 or newer and set git config --global core.symlinks true.",
+   "tags": [
+    "windows",
+    "git",
+    "setup"
+   ],
+   "aliases": [
+    "clone on windows",
+    "symlinks"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 1,
+   "kind": "base",
+   "title": "Deno PR titles follow type(scope): summary, for example fix(ext/net): ...",
+   "body": "Good titles look like feat(cli): add --env-file flag to deno run or test(ext/fs): add spec tests for symlink resolution. Titles such as fix #7123, update docs or fix bugs are called out as bad.",
+   "tags": [
+    "pull-requests",
+    "commit-style",
+    "contributing"
+   ],
+   "aliases": [
+    "PR title convention",
+    "conventional title"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 1,
+   "kind": "base",
+   "title": "Deno's layers only depend downward: cli, runtime, ext, libs, then V8 and Tokio",
+   "body": "The code is a stack: cli/ (the binary), runtime/ (deno_runtime), ext/* (extensions), libs/* (deno_core and helpers), V8 plus Tokio. A layer may use only the ones below it, which keeps lower layers testable and reusable outside the deno binary. The CLI is deliberately heavy and nothing below may depend on it.",
+   "tags": [
+    "architecture",
+    "layering",
+    "crates"
+   ],
+   "aliases": [
+    "layer stack",
+    "dependency direction"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 1,
+   "kind": "old",
+   "title": "Deno builds with Rust 1.92.0, pinned in rust-toolchain.toml",
+   "body": "The exact Rust release is fixed by the channel in rust-toolchain.toml. Other versions and nightly may not build.",
+   "tags": [
+    "rust",
+    "toolchain",
+    "build"
+   ],
+   "aliases": [
+    "rust version",
+    "toolchain pin"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 1,
+   "kind": "old",
+   "title": "Report Deno security vulnerabilities by email to security@example.com",
+   "body": "Findings go by email to the security address with as much detail as possible, never to the public issue tracker.",
+   "tags": [
+    "security",
+    "vulnerability-reporting",
+    "policy"
+   ],
+   "aliases": [
+    "report a vulnerability",
+    "security contact"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 1,
+   "kind": "old",
+   "title": "Before a Deno PR: cargo test passes, then run ./tools/format.js and ./tools/lint.js",
+   "body": "The checklist asks for the full cargo test suite (unit, integration and WPT), formatting with tools/format.js and linting with tools/lint.js, which uses clippy for Rust and dlint for JavaScript.",
+   "tags": [
+    "contributing",
+    "pre-pr-checks",
+    "tools"
+   ],
+   "aliases": [
+    "submit a PR checklist",
+    "format and lint"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 1,
+   "kind": "old",
+   "title": "WPT expectations for Deno live in one file, tests/wpt/runner/expectation.json",
+   "body": "The file is a nested JSON structure mirroring tests/wpt/suite and says for each test file whether it should pass or fail.",
+   "tags": [
+    "wpt",
+    "expectations",
+    "testing"
+   ],
+   "aliases": [
+    "expectation.json",
+    "wpt expected results"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 1,
+   "kind": "old",
+   "title": "WPT setup for Deno only checks that python3 is really Python 3",
+   "body": "The setup command validates that python3 (python.exe on Windows) is some Python 3 version.",
+   "tags": [
+    "wpt",
+    "python",
+    "setup"
+   ],
+   "aliases": [
+    "wpt python version",
+    "python requirement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 1,
+   "kind": "old",
+   "title": "Passing node compat tests are listed in tests/node_compat/config.toml",
+   "body": "When a Node.js test case starts passing, add it to config.toml; the entries there are what CI checks.",
+   "tags": [
+    "node-compat",
+    "configuration",
+    "testing"
+   ],
+   "aliases": [
+    "node compat config",
+    "passing test list"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 1,
+   "kind": "old",
+   "title": "Run one node compat test with ./tools/node_compat_tests.js --filter <file>",
+   "body": "The dedicated script takes the test file name as a filter.",
+   "tags": [
+    "node-compat",
+    "testing",
+    "commands"
+   ],
+   "aliases": [
+    "run single node test",
+    "node compat command"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m065",
+   "session": 1,
+   "kind": "old",
+   "title": "Show spec test output in Deno with cargo test <name> -- --nocapture",
+   "body": "Passing --nocapture after the double dash prints the output of every test and makes the tests run one after another.",
+   "tags": [
+    "testing",
+    "spec-tests",
+    "cargo"
+   ],
+   "aliases": [
+    "show test output",
+    "nocapture"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 2,
+   "kind": "base",
+   "title": "Deno's tests/unit files must run through cargo test, not ./target/debug/deno test",
+   "body": "The JS/TS unit tests depend on setup done by the cargo test harness. Run them as cargo test unit::<file>_test (or unit_node::<file>_test for the Node ones); running the files directly with the built binary gives false failures.",
+   "tags": [
+    "testing",
+    "unit-tests",
+    "cargo"
+   ],
+   "aliases": [
+    "run unit tests",
+    "cargo test unit::"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 2,
+   "kind": "base",
+   "title": "Build Deno with --features hmr to change JS/TS runtime code without rebuilding the binary",
+   "body": "In hmr mode the JS and TS sources are read at runtime instead of being embedded, so edits to them need no rebuild. Add the feature to cargo build, run and test, and to rust-analyzer's cargo features in the editor.",
+   "tags": [
+    "build",
+    "hmr",
+    "development"
+   ],
+   "aliases": [
+    "hot module replacement",
+    "features hmr"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 2,
+   "kind": "base",
+   "title": "Deno treats all JavaScript as untrusted, so permissions are never enforced in JS code",
+   "body": "The security model assumes any JS running in Deno may be hostile. Permission checks therefore live in native code; a check written in JavaScript is not a security boundary.",
+   "tags": [
+    "security",
+    "permissions",
+    "security-model"
+   ],
+   "aliases": [
+    "permission enforcement",
+    "untrusted javascript"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "base",
+   "title": "CI does not run all steps on a draft Deno PR unless a commit message contains [ci]",
+   "body": "Open work in progress as a draft PR. Draft PRs skip most of CI to save runners; put [ci] in a commit message to force the full run.",
+   "tags": [
+    "ci",
+    "draft-pr",
+    "pull-requests"
+   ],
+   "aliases": [
+    "draft PR CI",
+    "[ci] commit tag"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "Benchmarks run on a Deno PR only when it carries the ci-bench label",
+   "body": "CI skips the benchmark job on pull requests by default. Add the ci-bench label to the PR to have it run.",
+   "tags": [
+    "ci",
+    "benchmarks",
+    "labels"
+   ],
+   "aliases": [
+    "ci-bench label",
+    "run benchmarks on PR"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m011"
+  },
+  {
+   "id": "m014",
+   "session": 2,
+   "kind": "base",
+   "title": "deno_runtime is the crate embedders use to get the Deno runtime without the CLI",
+   "body": "The runtime/ crate assembles a working JS runtime from deno_core plus a curated set of extensions. runtime/worker.rs builds the main worker and runtime/web_worker.rs the Web Worker variant.",
+   "tags": [
+    "architecture",
+    "embedding",
+    "runtime"
+   ],
+   "aliases": [
+    "embed deno",
+    "deno_runtime crate"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 2,
+   "kind": "base",
+   "title": "New native functionality for JS goes in an op in the relevant ext/<name> crate",
+   "body": "An extension is a Rust crate with #[op2] functions that do the privileged work (with a permission check where needed) plus numbered JS files that build the public API, registered in runtime/worker.rs. Do not reach into the runtime or CLI layers to add a native capability.",
+   "tags": [
+    "architecture",
+    "extensions",
+    "ops"
+   ],
+   "aliases": [
+    "add an op",
+    "where to add native code"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 2,
+   "kind": "base",
+   "title": "Deno's CI workflow YAML is generated from .github/workflows/ci.ts; never edit the .yml",
+   "body": "ci.generated.yml carries a DO NOT DIRECTLY EDIT header. Change ci.ts, regenerate with deno run -A .github/workflows/ci.ts and commit both files so reviewers see the effective workflow. Other workflows follow the same *.ts to *.generated.yml pattern.",
+   "tags": [
+    "ci",
+    "github-actions",
+    "generated-code"
+   ],
+   "aliases": [
+    "ci.generated.yml",
+    "regenerate workflow"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 2,
+   "kind": "base",
+   "title": "Write a Deno spec test for any change that is visible from the command line",
+   "body": "Spec tests in tests/specs/ are the main integration tests. Use one for a new flag, subcommand behavior, error message or resolution outcome; each test directory has a __test__.jsonc with steps whose output is matched against an expectation.",
+   "tags": [
+    "testing",
+    "spec-tests",
+    "integration-tests"
+   ],
+   "aliases": [
+    "when to write a spec test",
+    "__test__.jsonc"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 2,
+   "kind": "base",
+   "title": "tests/unit_node holds Deno-written unit tests for the node:* builtins",
+   "body": "These are tests authored by the Deno team for the Node compatibility layer. Run them with cargo test unit_node::<module>.",
+   "tags": [
+    "testing",
+    "node-compat",
+    "unit-tests"
+   ],
+   "aliases": [
+    "unit_node tests",
+    "node builtin tests"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "tests/node_compat runs Node.js's own test files against Deno, driven by config.jsonc",
+   "body": "This suite measures compatibility with upstream Node tests rather than testing Deno code directly. Which files run is set in tests/node_compat/config.jsonc, and OS-specific skips use per-OS flags such as \"windows\": false, not a blanket ignore.",
+   "tags": [
+    "testing",
+    "node-compat",
+    "upstream-tests"
+   ],
+   "aliases": [
+    "node compat suite",
+    "node test files"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m023"
+  },
+  {
+   "id": "m028",
+   "session": 2,
+   "kind": "base",
+   "title": "JS files in a Deno extension load in the order of their numeric filename prefix",
+   "body": "Inside ext/<name>/ the Rust ops sit in lib.rs and the JavaScript API files are named 00_*.js, 01_*.js and so on. The number controls load order, so a file that depends on another needs a higher prefix.",
+   "tags": [
+    "extensions",
+    "conventions",
+    "javascript"
+   ],
+   "aliases": [
+    "numeric prefix",
+    "extension file layout"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 2,
+   "kind": "base",
+   "title": "Deno runtime unit tests declare the permissions they need in the Deno.test options",
+   "body": "Runtime code has to be checked under different permission sets, so every test in tests/unit is created with Deno.test and can pass options such as permissions: { read: true, write: true } or an ignore condition per OS.",
+   "tags": [
+    "testing",
+    "permissions",
+    "unit-tests"
+   ],
+   "aliases": [
+    "test permissions",
+    "Deno.test options"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 3,
+   "kind": "base",
+   "title": "Set DENO_LOG=debug to get verbose Rust logs from a Deno dev build",
+   "body": "DENO_LOG sets the Rust log level for a run. It also takes a module filter, for example DENO_LOG=deno_core=debug, to limit the output to one crate.",
+   "tags": [
+    "debugging",
+    "logging",
+    "environment-variables"
+   ],
+   "aliases": [
+    "verbose logging",
+    "DENO_LOG"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 3,
+   "kind": "base",
+   "title": "Deno gives no isolation between modules or web workers inside one process",
+   "body": "All JS in a single Deno process counts as one program. A value set by one module may be readable by another, and the same holds between web workers, so reports about such cross-module access are not treated as vulnerabilities.",
+   "tags": [
+    "security",
+    "isolation",
+    "security-model"
+   ],
+   "aliases": [
+    "module isolation",
+    "worker isolation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 3,
+   "kind": "base",
+   "title": "A Deno PR that only changes files under doc/ runs the lint job and nothing else",
+   "body": "The pre-build job diffs the PR against its base; if every changed file is under doc/ it sets docs_only=true and build, test, bench and deno_core jobs are skipped. Lint still runs so Markdown is formatted and checked. An empty or failed diff falls back to the full pipeline, and one file outside doc/ turns the fast path off.",
+   "tags": [
+    "ci",
+    "docs",
+    "fast-path"
+   ],
+   "aliases": [
+    "docs-only PR",
+    "docs_only output"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 3,
+   "kind": "base",
+   "title": "Deno branch protection keys on the ci-status job, which passes when dependencies are skipped",
+   "body": "ci-status is an aggregator job. It is green as long as none of the jobs it depends on failed or were cancelled; skipped jobs count as fine. That is why draft and docs-only PRs can still get a green required check.",
+   "tags": [
+    "ci",
+    "branch-protection",
+    "required-checks"
+   ],
+   "aliases": [
+    "ci-status job",
+    "required status check"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m019",
+   "session": 3,
+   "kind": "base",
+   "title": "Deno CLI flags are parsed in two places that must be kept in sync",
+   "body": "The legacy clap parser is in cli/args/flags.rs and the newer hand-written one in libs/cli_parser/. The second is replacing the first, but until then a new flag or struct field must be added to both, plus every struct literal in both parser test suites.",
+   "tags": [
+    "cli",
+    "flag-parsing",
+    "gotcha"
+   ],
+   "aliases": [
+    "two flag parsers",
+    "cli_parser crate"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 3,
+   "kind": "base",
+   "title": "Set tempDir: true in a Deno spec test that writes files such as node_modules",
+   "body": "By default a spec test runs with the test directory as its working directory. With tempDir the non-test files are copied to a temporary directory and the command runs there, which keeps created files out of the repo.",
+   "tags": [
+    "testing",
+    "spec-tests",
+    "temp-dir"
+   ],
+   "aliases": [
+    "tempDir option",
+    "spec test working directory"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 3,
+   "kind": "base",
+   "title": "A Deno spec test step marked flaky is retried until it passes, at most 3 times",
+   "body": "Add \"flaky\": true to a step in __test__.jsonc for output that is occasionally unstable. The step counts as failed only after three attempts.",
+   "tags": [
+    "testing",
+    "spec-tests",
+    "flaky-tests"
+   ],
+   "aliases": [
+    "flaky step",
+    "retry spec test"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 3,
+   "kind": "base",
+   "title": "Limit a Deno spec test step to one OS with if: windows, linux, mac or unix",
+   "body": "The if property on a step decides whether it runs on the current platform. The accepted values are windows, linux, mac and unix.",
+   "tags": [
+    "testing",
+    "spec-tests",
+    "platforms"
+   ],
+   "aliases": [
+    "platform specific step",
+    "if property"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 3,
+   "kind": "base",
+   "title": "Rerun ./tests/wpt/wpt.ts setup every time the WPT suite submodule is updated",
+   "body": "Setup is needed before the first WPT run and again after each update of tests/wpt/suite. It refreshes the manifest and configures the /etc/hosts entries the WPT server needs; --rebuild regenerates the manifest from scratch (up to 3 minutes) and --auto-config edits /etc/hosts without asking.",
+   "tags": [
+    "wpt",
+    "testing",
+    "setup"
+   ],
+   "aliases": [
+    "wpt setup",
+    "web platform tests manifest"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 3,
+   "kind": "base",
+   "title": "wpt.ts run needs --all or a filter; a filter starting with / is an absolute path match",
+   "body": "Running wpt.ts run with neither prints usage help. Filters go after --; one that starts with / matches the absolute test path, one without matches as a prefix. Tests run in parallel, split by top-level directory.",
+   "tags": [
+    "wpt",
+    "testing",
+    "filters"
+   ],
+   "aliases": [
+    "run wpt subset",
+    "wpt filters"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "A node compat test marked flaky in config.jsonc runs at most 3 times before failing",
+   "body": "Set \"flaky\": true on the entry in tests/node_compat/config.jsonc. The runner retries it up to three times.",
+   "tags": [
+    "node-compat",
+    "flaky-tests",
+    "testing"
+   ],
+   "aliases": [
+    "flaky node test",
+    "node compat retry"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m030"
+  },
+  {
+   "id": "m036",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Skip a node compat test on one OS with windows, darwin or linux set to false",
+   "body": "Each entry in config.jsonc has per-OS booleans that default to true. Set one to false to skip on that platform, all three to skip everywhere, and add a reason string explaining why.",
+   "tags": [
+    "node-compat",
+    "platforms",
+    "testing"
+   ],
+   "aliases": [
+    "skip on windows",
+    "per-OS flags"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m031"
+  },
+  {
+   "id": "m040",
+   "session": 3,
+   "kind": "base",
+   "title": "tools/copyright_checker.js reports Deno source files without a proper license header",
+   "body": "Run it with deno run --allow-read --allow-run ./tools/copyright_checker.js. It scans all code files in the repository.",
+   "tags": [
+    "tools",
+    "license",
+    "lint"
+   ],
+   "aliases": [
+    "copyright header check",
+    "license headers"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 4,
+   "kind": "base",
+   "title": "Deno's initial static module graph loads with full permissions; dynamic imports and workers do not",
+   "body": "I/O needed to build a static module graph follows the permissions of its parent, and the root graph of deno run has no parent, so it is unrestricted. A graph built for a dynamic import or a web worker is limited to the permissions of the caller.",
+   "tags": [
+    "security",
+    "permissions",
+    "module-graph"
+   ],
+   "aliases": [
+    "static imports permissions",
+    "dynamic import permissions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 4,
+   "kind": "base",
+   "title": "tools/lint.js rejects capital-letter short CLI flags unless they are on an allowlist",
+   "body": "The lint ensureNoNonPermissionCapitalLetterShortFlags forbids capital short flags without a documented precedent. -D (dev) and -O (save-optional) are allowed because npm install uses the same letters.",
+   "tags": [
+    "cli",
+    "lint",
+    "flags"
+   ],
+   "aliases": [
+    "capital short flags",
+    "flag allowlist"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 4,
+   "kind": "base",
+   "title": "Deno never installs package.json optionalDependencies through the normal install path",
+   "body": "The installer only sees dependencies and devDependencies, because the external deno_package_json crate exposes just those two maps. So deno add --save-optional installs the package directly through additional_roots instead; a real fix is a separate cross-crate change that is not done yet.",
+   "tags": [
+    "package-management",
+    "npm",
+    "limitation"
+   ],
+   "aliases": [
+    "optionalDependencies not installed",
+    "--save-optional"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 4,
+   "kind": "base",
+   "title": "In deno desktop the native backend is the executable and the Deno runtime is a loaded dylib",
+   "body": "The usual embedding is inverted. The backend binary (laufey for CEF, laufey_webview for the system WebView) owns main(), the event loop and the window; it is started with --runtime <path> and loads libdenort, a cdylib built from cli/rt_desktop/, through a C ABI.",
+   "tags": [
+    "desktop",
+    "architecture",
+    "embedding"
+   ],
+   "aliases": [
+    "libdenort",
+    "laufey backend"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 4,
+   "kind": "base",
+   "title": "Upgrade the WPT submodule in its own Deno PR, separate from feature work",
+   "body": "Moving tests/wpt/suite to a newer upstream commit usually forces expectation updates for upstream changes. Do it as a dedicated PR, and all contributors must rerun the WPT setup afterwards.",
+   "tags": [
+    "wpt",
+    "submodules",
+    "pull-requests"
+   ],
+   "aliases": [
+    "update wpt suite",
+    "wpt upgrade"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 4,
+   "kind": "base",
+   "title": "Use the env option in node compat config only for a test that needs a setting others must not have",
+   "body": "env sets per-test environment variables on top of the runner defaults. It is meant to be rare, for example one test that needs node_shared_openssl=1 in process.config.variables while the rest expect it absent.",
+   "tags": [
+    "node-compat",
+    "environment-variables",
+    "testing"
+   ],
+   "aliases": [
+    "per-test env",
+    "config.jsonc env"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 4,
+   "kind": "base",
+   "title": "deno_webgpu is vendored from gfx-rs/wgpu with tools/wgpu_sync.js",
+   "body": "To update it, change COMMIT or V_WGPU in tools/wgpu_sync.js, run the script, check the result (a few small patches are applied on top, so it may need manual patching) and send a PR.",
+   "tags": [
+    "webgpu",
+    "vendoring",
+    "tools"
+   ],
+   "aliases": [
+    "wgpu sync",
+    "update deno_webgpu"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 4,
+   "kind": "base",
+   "title": "cargo-plonk hot swaps a rebuilt symbol into an existing deno binary for fast rebuilds",
+   "body": "After a normal cargo build -p deno, cargo plonk run --package <crate> --symbol <fn> --bin deno --watch rebuilds only that crate as a dynamic library and swaps the symbol in. For ext/webgpu on a Mac M1 a debug rebuild dropped from 42 s to 0.5 s.",
+   "tags": [
+    "build",
+    "performance",
+    "tools"
+   ],
+   "aliases": [
+    "cargo plonk",
+    "faster rebuilds"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 4,
+   "kind": "base",
+   "title": "cargo-plonk only works for symbols materialized in their own crate, not cross-crate generics",
+   "body": "A generic function instantiated in another crate cannot be hot swapped. Pick a concrete symbol such as an extension's init_ops_and_esm.",
+   "tags": [
+    "build",
+    "limitation",
+    "tools"
+   ],
+   "aliases": [
+    "plonk limitation",
+    "cross-crate generics"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 4,
+   "kind": "base",
+   "title": "Deno bakes TypeScript into a V8 snapshot at build time, the COMPILER snapshot",
+   "body": "During the build, cli/build.rs loads the TypeScript engine (cli/tsc/00_typescript.js), the integration code (99_main_compiler.js) and the default type libraries into an isolate and snapshots it. Type libraries that are not defaults are embedded as text and loaded on demand.",
+   "tags": [
+    "typescript",
+    "snapshot",
+    "build"
+   ],
+   "aliases": [
+    "compiler snapshot",
+    "tsc isolate"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 4,
+   "kind": "base",
+   "title": "Deno patches TypeScript's shipped type libraries because it supports web standards earlier",
+   "body": "Deno often implements web APIs before TypeScript's lib files describe them, so the published libs are patched, and the TypeScript lib list is patched too so extra libraries are visible to users.",
+   "tags": [
+    "typescript",
+    "type-libraries",
+    "patches"
+   ],
+   "aliases": [
+    "patched lib.d.ts",
+    "type library patches"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "cli/tsc describes a TypeScript upgrade via the denoland/TypeScript fork and a cherry-picked commit",
+   "body": "That route: check out the fork, fetch upstream tags, branch from the new tag, cherry-pick Deno's custom commit (it contains a deno.ts file with instructions), then copy typescript.js and the d.ts files into the Deno repo and review them.",
+   "tags": [
+    "typescript",
+    "upgrade",
+    "fork"
+   ],
+   "aliases": [
+    "TypeScript fork",
+    "cherry-pick deno commit"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m046"
+  },
+  {
+   "id": "m054",
+   "session": 4,
+   "kind": "update",
+   "title": "Report Deno security vulnerabilities by opening a GitHub Security advisory on the repo",
+   "body": "The reporting channel changed from email to a new private Security advisory on denoland/deno. Public issues are still not the place for security problems.",
+   "tags": [
+    "security",
+    "vulnerability-reporting",
+    "policy"
+   ],
+   "aliases": [
+    "report a vulnerability",
+    "security advisory"
+   ],
+   "supersedes": "m053",
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 4,
+   "kind": "update",
+   "title": "WPT expectations for Deno are split into one JSON file per suite under tests/wpt/runner/expectations/",
+   "body": "The single expectation.json was replaced by a directory with files such as fetch.json, dom.json and WebCryptoAPI.json. Each mirrors the WPT directory tree down to the test files.",
+   "tags": [
+    "wpt",
+    "expectations",
+    "testing"
+   ],
+   "aliases": [
+    "expectations directory",
+    "per-suite expectations"
+   ],
+   "supersedes": "m057",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 4,
+   "kind": "update",
+   "title": "WPT setup for Deno requires Python 3.11 for the WPT test server",
+   "body": "The check tightened from any Python 3 to Python 3.11, which the WPT server needs.",
+   "tags": [
+    "wpt",
+    "python",
+    "setup"
+   ],
+   "aliases": [
+    "wpt python version",
+    "python requirement"
+   ],
+   "supersedes": "m059",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 4,
+   "kind": "update",
+   "title": "Passing node compat tests are listed in tests/node_compat/config.jsonc",
+   "body": "The list moved from config.toml to config.jsonc, where each entry can also carry per-platform and behavior settings.",
+   "tags": [
+    "node-compat",
+    "configuration",
+    "testing"
+   ],
+   "aliases": [
+    "node compat config",
+    "passing test list"
+   ],
+   "supersedes": "m061",
+   "lookalike_of": null
+  },
+  {
+   "id": "m066",
+   "session": 4,
+   "kind": "update",
+   "title": "Show spec test output in Deno with cargo test <name> -- --no-capture",
+   "body": "The flag is now spelled --no-capture. It still makes the tests run sequentially instead of in parallel.",
+   "tags": [
+    "testing",
+    "spec-tests",
+    "cargo"
+   ],
+   "aliases": [
+    "show test output",
+    "no-capture"
+   ],
+   "supersedes": "m065",
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 5,
+   "kind": "base",
+   "title": "deno desktop waits for the app server with real GET requests, 60 tries 250 ms apart",
+   "body": "Before pointing the window at the local server, the runtime sends a full GET / and looks for a 2xx or 3xx status. A plain TCP connect is not enough because dev servers such as Vite accept the socket before they can serve.",
+   "tags": [
+    "desktop",
+    "startup",
+    "dev-server"
+   ],
+   "aliases": [
+    "navigate polling",
+    "server readiness check"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 5,
+   "kind": "base",
+   "title": "deno desktop HMR exits with code 75 when V8 rejects a hot patch, and the supervisor relaunches",
+   "body": "A change to imports, exported bindings or top-level let cannot be patched in place, so the app calls exit(75). The deno desktop --hmr supervisor owns the child, catches 75 and restarts it; exiting instead of re-exec keeps the process group, Ctrl-C handling and temp cleanup with the supervisor.",
+   "tags": [
+    "desktop",
+    "hmr",
+    "exit-codes"
+   ],
+   "aliases": [
+    "HMR restart",
+    "exit code 75"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 5,
+   "kind": "base",
+   "title": "A Deno release starts from the start_release GitHub workflow, which produces a checklist gist",
+   "body": "Run the start_release workflow on main and choose the kind of release. The Create Gist URL step prints a gist with the instructions to follow for the rest of the release.",
+   "tags": [
+    "release",
+    "github-actions",
+    "process"
+   ],
+   "aliases": [
+    "cut a release",
+    "start_release workflow"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 5,
+   "kind": "base",
+   "title": "TypeScript updates in Deno are done by hand on purpose; it takes 10 to 15 minutes",
+   "body": "Automation was considered, but both Deno and TypeScript change in ways only noticed while doing the update, updates are infrequent and need context. After copying the lib d.ts files, delete protocol.d.ts, tsserverlibrary.d.ts and typescriptServices.d.ts, which the CLI does not ship.",
+   "tags": [
+    "typescript",
+    "upgrade",
+    "process"
+   ],
+   "aliases": [
+    "update typescript",
+    "manual upgrade"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 5,
+   "kind": "base",
+   "title": "During a Deno release the release branch is frozen: no PRs land until it is finished",
+   "body": "The release checklist starts by announcing the freeze to the team and locking the repository. Nothing may be merged to the branch being released until the checklist is complete.",
+   "tags": [
+    "release",
+    "branch-freeze",
+    "process"
+   ],
+   "aliases": [
+    "release lock",
+    "do not land PRs"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 5,
+   "kind": "base",
+   "title": "Never create a Deno release tag by hand; the publish workflow creates it",
+   "body": "The version_bump workflow opens a PR with the version changes; after it merges, cargo_publish creates the tag. A manual tag is only the fallback when cargo publish succeeded but the tag was not created, and then it goes on the v<minor> branch.",
+   "tags": [
+    "release",
+    "git-tags",
+    "process"
+   ],
+   "aliases": [
+    "release tag",
+    "version_bump workflow"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 5,
+   "kind": "base",
+   "title": "Deno's cargo_publish workflow is restartable; its tag triggers the run that drafts the GitHub release",
+   "body": "If publishing fails, restart the workflow before trying anything manual. When it succeeds it pushes the version tag, and that tag starts a second CI run that builds the assets and creates a draft release on GitHub.",
+   "tags": [
+    "release",
+    "crates-io",
+    "github-actions"
+   ],
+   "aliases": [
+    "cargo_publish workflow",
+    "draft release"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "update",
+   "title": "Deno builds with Rust 1.95.0, pinned in rust-toolchain.toml",
+   "body": "The pinned channel moved from 1.92.0 to 1.95.0. The file also lists the rustfmt, clippy, rust-src and rust-analyzer components.",
+   "tags": [
+    "rust",
+    "toolchain",
+    "build"
+   ],
+   "aliases": [
+    "rust version",
+    "toolchain pin"
+   ],
+   "supersedes": "m051",
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 5,
+   "kind": "update",
+   "title": "Before a Deno PR: ./x fmt, ./x lint and the relevant tests; ./x verify is the quick check",
+   "body": "The ./x developer CLI replaced the direct tool scripts in the checklist. ./x fmt must pass without changing files, ./x lint must pass (./x lint-js if only JS/TS changed), relevant tests run with ./x test or ./x spec, and ./x verify does formatting plus JS/TS lint in one step.",
+   "tags": [
+    "contributing",
+    "pre-pr-checks",
+    "tools"
+   ],
+   "aliases": [
+    "submit a PR checklist",
+    "x tool"
+   ],
+   "supersedes": "m055",
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 5,
+   "kind": "update",
+   "title": "Run one node compat test with cargo test <name of test file>",
+   "body": "The suite was rewritten onto the Rust file test runner (entrypoint tests/node_compat/mod.rs), so a single case now runs through cargo test instead of the old tools script.",
+   "tags": [
+    "node-compat",
+    "testing",
+    "commands"
+   ],
+   "aliases": [
+    "run single node test",
+    "node compat command"
+   ],
+   "supersedes": "m063",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m015",
+   "question": "What is the typical structure of a runtime extension, and where is it registered?",
+   "answer": "Rust op2 functions doing privileged work with permission checks, numbered JS modules building the public API through Deno.core.ops, and registration in runtime/worker.rs and the CLI snapshot.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m015",
+   "question": "I need to add new native functionality that JavaScript can call. Where should the Rust code go and how does it get wired in?",
+   "answer": "Add an op in the relevant ext crate, not in runtime or CLI, expose it via the extension JS modules, and register the extension in runtime/worker.rs and the CLI snapshot.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m022",
+   "question": "Where do spec tests live and how are they written?",
+   "answer": "In tests/specs, each directory with a __test__.jsonc describing steps of deno invocations whose output is matched against expectations with wildcards.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I added a new CLI flag and want an integration test checking its behavior and error message. What kind of test should I write?",
+   "answer": "A spec test: a directory under tests/specs with a __test__.jsonc step running deno and matching its output.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m039",
+   "question": "How do I update the vendored WebGPU extension from upstream wgpu?",
+   "answer": "Update COMMIT or V_WGPU in tools/wgpu_sync.js, run the script, double check and possibly patch the changes, then commit and open a PR.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m039",
+   "question": "The WebGPU extension is behind the upstream gfx-rs wgpu repo. How do I pull in the newer version?",
+   "answer": "Bump the commit or version constant in the wgpu sync tool, run it to vendor the tree with the patches, review, and send a PR.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m007",
+   "question": "Are permissions enforced in JavaScript code in Deno, and how is JavaScript treated?",
+   "answer": "No; all JavaScript run in Deno is considered untrusted, so permissions are never enforced in JavaScript.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m007",
+   "question": "I'm adding a permission check for a new API and thinking of doing it in the JS wrapper layer. Is that acceptable?",
+   "answer": "No, JavaScript is untrusted, so permission checks must not be enforced there; do them in the Rust op.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "direct",
+   "gold": "m040",
+   "question": "How do I run the copyright header checker and what does it report?",
+   "answer": "Run deno run --allow-read --allow-run ./tools/copyright_checker.js; it checks all code files and reports files without proper licensing headers.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "situational",
+   "gold": "m040",
+   "question": "CI complains that a new source file I added has a licensing problem in its header. How can I check for this locally?",
+   "answer": "Run the copyright checker tool with deno run --allow-read --allow-run on tools/copyright_checker.js to list files that are not properly licensed.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "direct",
+   "gold": "m037",
+   "question": "What is the env option for in the Node compat test configuration and when should it be used?",
+   "answer": "It sets per-test environment variables layered on the runner defaults; use sparingly, only when a single fixture needs a config the rest must not have.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "situational",
+   "gold": "m037",
+   "question": "One Node compat test needs a config variable like shared openssl set but all other tests expect it absent. How do I handle it?",
+   "answer": "Give that test an env entry in its configuration so only it gets the variable, layered on top of the default environment.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "direct",
+   "gold": "m001",
+   "question": "How should I push updates to an open pull request, and why?",
+   "answer": "Never force push; add as many commits as needed since they are squashed on merge, and reviewers can see incremental changes.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "situational",
+   "gold": "m001",
+   "question": "A reviewer asked for changes on my PR and I would like to amend and force-push to keep history tidy. Should I?",
+   "answer": "No; add new commits instead, because the PR is squashed on merge and force pushing hides incremental changes from reviewers.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "lookalike",
+   "gold": "m012",
+   "question": "How do I get the benchmarks to run on CI for a pull request?",
+   "answer": "Add the ci-bench label to the PR.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "direct",
+   "gold": "m028",
+   "question": "What is the conventional file layout inside an extension, and what do the numeric prefixes mean?",
+   "answer": "Rust ops in lib.rs and submodules, and JavaScript API files with numeric prefixes like 00_ and 01_ that control load order.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "situational",
+   "gold": "m028",
+   "question": "I am adding JavaScript files to an extension and some must be loaded before others. How do I control order?",
+   "answer": "Name them with a numeric prefix such as 00_*.js, 01_*.js; the prefix determines load order.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "direct",
+   "gold": "m033",
+   "question": "How do I choose which web platform tests to run, and how are they executed?",
+   "answer": "Pass filters, either starting with / for an absolute match or without for a prefix match, or --all; they run in parallel across CPU cores partitioned by top-level directory.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I ran the web platform tests runner with no arguments and just got usage help. How do I run a particular set of tests?",
+   "answer": "Provide filters (absolute path starting with / or a prefix without the slash) or use --all.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "lookalike",
+   "gold": "m050",
+   "question": "How does the manual TypeScript upgrade work using the denoland TypeScript fork and cherry-picking the custom commit?",
+   "answer": "Check out the fork, fetch upstream tags, branch from the new tag, cherry-pick the custom commit with the deno.ts instructions, then copy typescript.js and d.ts files into the repo.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What happens in desktop hot module reload when V8 rejects an edit as a top-level ES module change?",
+   "answer": "It is a Restart kind: the app exits with code 75 and the deno desktop --hmr supervisor catches it and relaunches the app.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "situational",
+   "gold": "m027",
+   "question": "During desktop hot reload I changed an import and the app process exited with code 75. Is that a crash?",
+   "answer": "No, it is an intentional restart signal; the supervisor catches exit code 75 and relaunches, keeping process group and Ctrl-C handling.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "update",
+   "gold": "m060",
+   "question": "What does the web platform tests setup command check and configure?",
+   "answer": "It checks Python 3.11 is available, updates the WPT manifest, and configures /etc/hosts entries required by the WPT test server.",
+   "overlap": 0.2857,
+   "old": "m059"
+  },
+  {
+   "id": "q024",
+   "type": "direct",
+   "gold": "m042",
+   "question": "How do I use plonk to speed up rebuilds of the webgpu extension?",
+   "answer": "Build deno normally, then run cargo plonk run with the package, the init_ops_and_esm symbol and the deno binary with --watch to hot swap changes.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "situational",
+   "gold": "m042",
+   "question": "Recompiling the WebGPU extension takes minutes in release mode on every tweak. Is there a faster way to iterate?",
+   "answer": "Use cargo plonk to hot swap the symbols from a fresh dynamic library; limited to materialized symbols, not cross-crate generics.",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "direct",
+   "gold": "m025",
+   "question": "In the desktop architecture, which component is the executable and how does Deno get loaded?",
+   "answer": "The native backend (laufey or laufey_webview) is the executable; the Deno runtime is a cdylib (libdenort) loaded with dlopen via --runtime and driven through a C ABI.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "situational",
+   "gold": "m025",
+   "question": "I am debugging the desktop app and assumed the Deno binary owns main and the window. Who actually owns the event loop?",
+   "answer": "The native backend owns main, the event loop and window; Deno is a guest runtime library the backend boots.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "update",
+   "gold": "m058",
+   "question": "Where are the web platform test expectations stored and how are they organized?",
+   "answer": "In tests/wpt/runner/expectations, one JSON file per test suite, each a nested object mirroring the WPT directory structure down to test files.",
+   "overlap": 0.3333,
+   "old": "m057"
+  },
+  {
+   "id": "q029",
+   "type": "lookalike",
+   "gold": "m024",
+   "question": "Which tests run Node.js's own test files against Deno, and how do I skip them per operating system?",
+   "answer": "tests/node_compat, controlled by config.jsonc; use per-OS flags such as windows: false, not a blanket ignore.",
+   "overlap": 0.6364,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "direct",
+   "gold": "m041",
+   "question": "How do I start cutting a new release of the CLI?",
+   "answer": "Run the start_release workflow on main selecting the release kind, wait for the Create Gist URL step, and follow the instructions in the gist.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "situational",
+   "gold": "m041",
+   "question": "I'm the one doing the next Deno release. Where do I begin and what do I look at after triggering it?",
+   "answer": "Trigger the start_release GitHub Actions workflow on main with the kind of release, then read the Gist URL from the Create Gist URL step output and follow it.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "direct",
+   "gold": "m021",
+   "question": "Why does deno add with save-optional behave differently from a normal install of optionalDependencies?",
+   "answer": "The installer only sees dependencies and devDependencies, so optionalDependencies are never installed from package.json; add() installs them directly via additional_roots.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "situational",
+   "gold": "m021",
+   "question": "I ran deno install and the packages in optionalDependencies of package.json were not installed. Is that expected?",
+   "answer": "Yes, a known limitation: the installer only reads dependencies and devDependencies; only deno add --save-optional installs them directly.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "direct",
+   "gold": "m005",
+   "question": "How can I avoid rebuilding the binary when I change JavaScript or TypeScript sources during development?",
+   "answer": "Build and run with the hmr cargo feature, where JS and TS sources are read at runtime instead of embedded.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "situational",
+   "gold": "m005",
+   "question": "Every small change to a JS module forces a long cargo rebuild. Any way to iterate faster, and what editor settings should I add?",
+   "answer": "Use cargo with --features hmr; in the editor set rust-analyzer cargo features to hmr and the Deno import map to tools/core_import_map.json.",
+   "overlap": 0.4667,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "direct",
+   "gold": "m009",
+   "question": "What permissions apply to I/O needed to build the initial static module graph?",
+   "answer": "It follows the permissions of its parent; with no parent all permissions are granted, while workers and dynamic imports are restricted to the caller's permissions.",
+   "overlap": 0.8889,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "situational",
+   "gold": "m009",
+   "question": "When I run a script, the static imports load with no permission prompts, but a dynamic import is restricted. Why?",
+   "answer": "The initial static graph has no parent so it gets all permissions; dynamic imports and workers use the permissions of the caller.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "direct",
+   "gold": "m013",
+   "question": "How is Deno structured in layers, and what does each own?",
+   "answer": "From top: cli (binary, subcommands, tooling), runtime (assembles the JS runtime), ext (native capabilities), libs (deno_core and V8 bridge), then V8 and Tokio; each depends only on lower ones.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I'm adding a new subcommand flag and not sure where in the codebase to start. Which file defines flags?",
+   "answer": "Adding a flag or subcommand starts in cli/args/flags.rs, with the subcommand's logic under cli/tools/<tool>/.",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "direct",
+   "gold": "m046",
+   "question": "How do I update the bundled TypeScript version by hand?",
+   "answer": "Install the wanted version in an empty npm project outside the tree, copy typescript.js to cli/tsc/00_typescript.js and the d.ts files to cli/dts, and delete protocol, tsserverlibrary and typescriptServices d.ts files.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "situational",
+   "gold": "m046",
+   "question": "A new TypeScript release is out and I want Deno to use it. After npm installing it elsewhere, what do I copy and what do I delete?",
+   "answer": "Copy lib/typescript.js into cli/tsc/00_typescript.js and lib/*.d.ts into cli/dts, then delete protocol.d.ts, tsserverlibrary.d.ts and typescriptServices.d.ts.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "direct",
+   "gold": "m034",
+   "question": "How do I upgrade the web platform tests submodule, and what should I do afterwards?",
+   "answer": "In tests/wpt/suite fetch and check out origin/epochs/daily, git add it, and have contributors rerun wpt.ts setup; do it in a separate PR from feature work.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "situational",
+   "gold": "m034",
+   "question": "I want to bump the WPT suite and also fix a feature in the same PR. Is that advisable?",
+   "answer": "No, do the WPT upgrade in a separate PR since it usually requires updating expectations for upstream changes.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "direct",
+   "gold": "m008",
+   "question": "Does Deno isolate JavaScript values between modules or workers in one process?",
+   "answer": "No; all JavaScript in a single process is the same program, so values set by one module or worker may be accessible to another.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "situational",
+   "gold": "m008",
+   "question": "I rely on one web worker not being able to see globals set by another worker as a security boundary. Is that guaranteed?",
+   "answer": "No, Deno does not guarantee isolation of JS values within a process.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "direct",
+   "gold": "m049",
+   "question": "What do I do if the cargo_publish release workflow fails?",
+   "answer": "Restart it, since it is restartable; otherwise check out the v minor-version branch and run tools/release/03_publish_crates.ts, or manually create the version tag if publish succeeded without a tag.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "situational",
+   "gold": "m049",
+   "question": "During a release the crates publish step failed halfway and no tag exists. How do I recover?",
+   "answer": "Restart the workflow; if that fails, check out the release branch, run the publish crates script if not completed, and push the v version tag manually if publish succeeded.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "direct",
+   "gold": "m048",
+   "question": "How do I run the version bump step of a release?",
+   "answer": "Run the version_bump workflow on main choosing patch or minor, then review and merge the pull request it opens; do not create the release tag manually.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "situational",
+   "gold": "m048",
+   "question": "The version bump PR was merged and I'm tempted to create the release tag myself. Should I?",
+   "answer": "No, never create the release tag manually; it is created automatically.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "direct",
+   "gold": "m044",
+   "question": "How is the TypeScript compiler snapshot built during the CLI build?",
+   "answer": "build.rs loads the TypeScript engine and integration code into a V8 isolate with baseline d.ts libraries and extension libs, then snapshots it to become the compiler snapshot.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "situational",
+   "gold": "m044",
+   "question": "I'm wondering where type checking in the CLI gets its TypeScript engine and the default type libraries at runtime.",
+   "answer": "From a compiler snapshot made at build time from cli/tsc/00_typescript.js and the dts libraries; non-default libraries are embedded as text resources.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "update",
+   "gold": "m062",
+   "question": "Which file lists the Node.js compatibility tests that should pass in Deno?",
+   "answer": "tests/node_compat/config.jsonc, which also holds platform-specific and behavioral settings for each test.",
+   "overlap": 0.1429,
+   "old": "m061"
+  },
+  {
+   "id": "q053",
+   "type": "lookalike",
+   "gold": "m036",
+   "question": "How do I mark a Node compat test as skipped on Windows and explain why?",
+   "answer": "Set windows to false for that test (defaults true) and add the optional reason string.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "direct",
+   "gold": "m023",
+   "question": "What is the tests/unit_node directory for, and how does it differ from the Node.js compatibility tests?",
+   "answer": "It holds Deno-authored unit tests for the node: builtins, as opposed to the node_compat directory which runs Node.js's own tests.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "situational",
+   "gold": "m023",
+   "question": "I want to add a test for a node:crypto behavior I fixed that I wrote myself, not copied from Node. Where should it live?",
+   "answer": "In tests/unit_node, which holds Deno-authored unit tests for node: builtins; node_compat is for Node's own test files.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "direct",
+   "gold": "m031",
+   "question": "What does the if option in a spec test step do and which values does it accept?",
+   "answer": "It controls whether the step runs, accepting windows, linux, mac or unix.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "situational",
+   "gold": "m031",
+   "question": "One step of my spec test only makes sense on Unix systems and must not run on Windows. How do I express it?",
+   "answer": "Add an if field with the value unix to that step in the test file.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "direct",
+   "gold": "m047",
+   "question": "What should be done before starting a release regarding the repository branch and team communication?",
+   "answer": "The branch should be frozen with no commits landing; check benchmarks for recent regressions and post a lock message in the company CLI channel.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "situational",
+   "gold": "m047",
+   "question": "I'm about to begin a Deno release. Which preparations do I need to make with the main repo and with other people?",
+   "answer": "Freeze the branch, ensure forks and clones of the related repos, check the benchmarks page for regressions, and announce in the CLI channel that nobody should land PRs.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "direct",
+   "gold": "m029",
+   "question": "What does the tempDir option do in a spec test and when is it useful?",
+   "answer": "It copies all non-test files to a temporary directory and runs the command there, useful for tests such as ones that create a node_modules directory.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "situational",
+   "gold": "m029",
+   "question": "My spec test creates a node_modules folder and pollutes the test directory. How can I avoid that?",
+   "answer": "Enable tempDir so the files are copied to a temporary directory and the command runs there instead of the test's own directory.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "direct",
+   "gold": "m004",
+   "question": "What must contributors do when AI tools were used to help write a contribution?",
+   "answer": "Disclose it in the PR description; there is no penalty, but PRs are rejected if undisclosed AI usage is suspected.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "situational",
+   "gold": "m004",
+   "question": "I used Copilot to draft part of my pull request. Is there anything I need to tell the maintainers?",
+   "answer": "Yes, state in the PR description that AI tools were used; undisclosed AI usage can get the PR rejected.",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "direct",
+   "gold": "m002",
+   "question": "How do I run the JavaScript unit tests, and can I run them directly with deno test?",
+   "answer": "Via cargo test (for example cargo test unit::webcrypto_test or unit_node::); not directly with the built deno test since they depend on the cargo harness.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "situational",
+   "gold": "m002",
+   "question": "I tried running a single unit test file with ./target/debug/deno test and it fails during setup. What is the right way?",
+   "answer": "Use cargo test with the test path such as unit::file_test; the unit tests rely on the cargo test harness for setup.",
+   "overlap": 0.6154,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "update",
+   "gold": "m054",
+   "question": "How should I report a security vulnerability in Deno?",
+   "answer": "Open a new GitHub security advisory with your findings with as much information as possible; do not open public security issues.",
+   "overlap": 1.0,
+   "old": "m053"
+  },
+  {
+   "id": "q067",
+   "type": "direct",
+   "gold": "m032",
+   "question": "What does the WPT setup command do and when must I run it?",
+   "answer": "Run wpt.ts setup before first use and after each submodule update; it checks Python 3.11, updates the manifest and configures /etc/hosts, with --rebuild and --auto-config flags.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q068",
+   "type": "situational",
+   "gold": "m032",
+   "question": "The WPT manifest seems out of date after pulling a submodule change and the test server host entries are missing. What do I run?",
+   "answer": "Run ./tests/wpt/wpt.ts setup again, optionally with --rebuild for a full manifest rebuild (up to 3 minutes) and --auto-config to skip the prompt.",
+   "overlap": 0.4615,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "update",
+   "gold": "m064",
+   "question": "How do I run a single Node.js compatibility test case?",
+   "answer": "Use cargo test with the name of the test file.",
+   "overlap": 0.6667,
+   "old": "m063"
+  },
+  {
+   "id": "q070",
+   "type": "direct",
+   "gold": "m043",
+   "question": "What limitation does plonk hot swapping have regarding which symbols it supports?",
+   "answer": "It only works for symbols that have been materialized in their crates; cross-crate generics do not work.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "situational",
+   "gold": "m043",
+   "question": "I tried plonk on a generic function from another crate and the hot swap did nothing. Why?",
+   "answer": "Plonk only supports materialized symbols; cross-crate generics are not supported.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "direct",
+   "gold": "m014",
+   "question": "What does the runtime crate provide and which files construct workers?",
+   "answer": "deno_runtime assembles a JS runtime from deno_core plus extensions for embedders; runtime/worker.rs builds the main worker and runtime/web_worker.rs the web worker.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I'm embedding the Deno runtime in my own application without the CLI. Which crate should I use and where is the main worker built?",
+   "answer": "Use deno_runtime; the main worker with isolate, op set and bootstrap is constructed in runtime/worker.rs.",
+   "overlap": 0.7273,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "direct",
+   "gold": "m045",
+   "question": "Why does Deno patch TypeScript's published type libraries?",
+   "answer": "Because Deno supports web standards before TypeScript does, and TypeScript's lib list must be patched so libraries outside the distribution are available to users.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q075",
+   "type": "situational",
+   "gold": "m045",
+   "question": "Deno's built-in types include a web API that stock TypeScript does not know yet. How does that work?",
+   "answer": "Deno patches TypeScript's type libraries and its lib list so non-bundled libraries are accessible to users.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "update",
+   "gold": "m066",
+   "question": "Which flag shows the output of every spec test and what is the effect on parallelism?",
+   "answer": "cargo test test_name -- --no-capture; tests then run sequentially instead of in parallel.",
+   "overlap": 0.5,
+   "old": "m065"
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m030",
+   "question": "What does the flaky option do for a spec test step?",
+   "answer": "The step is repeated until it succeeds, a maximum of 3 times.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m030",
+   "question": "One step of my spec test fails intermittently because of network timing. Is there a built-in way to retry it?",
+   "answer": "Mark the step flaky; it is retried until success up to 3 times.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "update",
+   "gold": "m052",
+   "question": "Which Rust toolchain version does the repo pin?",
+   "answer": "channel 1.95.0 in rust-toolchain.toml.",
+   "overlap": 0.8,
+   "old": "m051"
+  },
+  {
+   "id": "q080",
+   "type": "direct",
+   "gold": "m006",
+   "question": "How do I clone the repository, including on Windows?",
+   "answer": "Clone with --recurse-submodules; on Windows enable Developer Mode, use git 2.19.2.windows.1 or newer and set core.symlinks to true before cloning.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "situational",
+   "gold": "m006",
+   "question": "I cloned the repo normally and the build complains about missing submodule files. What did I do wrong and what about Windows symlinks?",
+   "answer": "Clone with --recurse-submodules because Deno uses submodules; on Windows enable Developer Mode and set core.symlinks true before checkout.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "direct",
+   "gold": "m018",
+   "question": "What is the ci-status job and when does it pass?",
+   "answer": "An aggregator the branch protection rule keys on; it passes as long as no dependency failed or was cancelled, skipped ones are fine.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "situational",
+   "gold": "m018",
+   "question": "Some CI jobs were skipped on my PR but the required status check still went green. Is that expected?",
+   "answer": "Yes, ci-status counts skipped dependencies as neither failure nor cancellation.",
+   "overlap": 0.7273,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "direct",
+   "gold": "m016",
+   "question": "How is the CI workflow file produced and how do I change it?",
+   "answer": "It is generated from .github/workflows/ci.ts; never edit the .yml, change ci.ts and regenerate with deno run -A .github/workflows/ci.ts.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "situational",
+   "gold": "m016",
+   "question": "I need to add a step to the CI pipeline and found the workflow yml file. Can I just edit it?",
+   "answer": "No, the yml is generated and marked do not edit; edit ci.ts and rerun it to regenerate.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "direct",
+   "gold": "m026",
+   "question": "How does the desktop app decide the dev server is ready before navigating the window?",
+   "answer": "It polls with a real GET request checking for a 2xx or 3xx status, 60 attempts at 250 ms, not just a TCP connect.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "situational",
+   "gold": "m026",
+   "question": "My desktop app window opens before the Vite dev server can serve anything even though the port accepts connections. How does it wait?",
+   "answer": "It performs a full GET and checks for a 2xx or 3xx response, since dev servers accept sockets before serving; up to 60 attempts 250 ms apart.",
+   "overlap": 0.4667,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "direct",
+   "gold": "m019",
+   "question": "Where does flag parsing for the add and install commands live, and what must be updated when adding a field to AddFlags?",
+   "answer": "In two places, cli/args/flags.rs (legacy clap) and libs/cli_parser; update the struct, both parsers and every AddFlags literal including tests.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "situational",
+   "gold": "m019",
+   "question": "I'm adding a new option to the deno add command. Which files and tests need changing?",
+   "answer": "The AddFlags struct, the legacy clap parser and the new cli_parser conversion, and all AddFlags literals in both parser test suites.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "direct",
+   "gold": "m011",
+   "question": "What should I do with a pull request that is still in progress, and how can I make CI run all steps?",
+   "answer": "Open it as a draft; CI will not run all steps, but adding [ci] to a commit message forces it.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "situational",
+   "gold": "m011",
+   "question": "My draft PR skips most CI checks and I want a full run before marking it ready. How?",
+   "answer": "Add [ci] to a commit message to force CI to run all steps on a draft PR.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "direct",
+   "gold": "m010",
+   "question": "What makes a good pull request title in this repo?",
+   "answer": "A descriptive conventional-style title like fix(ext/net): fix race condition in TCP listener; bad ones are like fix #7123 or update docs.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "situational",
+   "gold": "m010",
+   "question": "I'm opening a PR and was going to title it update docs. Is that acceptable?",
+   "answer": "No, use a descriptive type(scope): summary title, such as docs(runtime): update permissions API docstrings.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "lookalike",
+   "gold": "m035",
+   "question": "In the Node compat test configuration, what does the flaky option do?",
+   "answer": "It marks the test as flaky; it is run at most 3 times before being considered failed.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "direct",
+   "gold": "m020",
+   "question": "Which short flags are allowed for capital letters in CLI flags, and what enforces it?",
+   "answer": "A lint forbids capital-letter short flags unless allowlisted with precedent; -D for dev and -O for save-optional are allowed as they match npm install.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I'm adding a new CLI flag with a capital letter short form such as -X. Will lint accept it?",
+   "answer": "No, the lint forbids capital-letter short flags unless on the allowlist with documented precedent, like -D and -O from npm.",
+   "overlap": 0.4167,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "update",
+   "gold": "m056",
+   "question": "What checks must pass before I submit a pull request, and is there a quick pre-commit check?",
+   "answer": "./x fmt without changes, ./x lint (or lint-js for JS/TS only), relevant tests via ./x test or ./x spec; ./x verify runs formatting and JS/TS linting quickly.",
+   "overlap": 0.5556,
+   "old": "m055"
+  },
+  {
+   "id": "q098",
+   "type": "direct",
+   "gold": "m017",
+   "question": "What does CI run for a pull request that only changes files under doc?",
+   "answer": "Only the lint job; build, test and bench jobs are skipped via a docs_only check, and ci-status still passes.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "situational",
+   "gold": "m017",
+   "question": "My PR only edits Markdown documentation and CI finished quickly with most jobs skipped. Can it still merge?",
+   "answer": "Yes; lint still runs and ci-status goes green, because skipped dependencies do not count as failures.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "direct",
+   "gold": "m038",
+   "question": "How should runtime unit tests be defined and how are permissions specified for them?",
+   "answer": "Using Deno.test, with options such as ignore and a permissions object specifying read and write for each test.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "situational",
+   "gold": "m038",
+   "question": "I'm writing a unit test for a runtime API that needs file read and write permissions and should not run on Windows. How do I declare that?",
+   "answer": "Pass an options object to Deno.test with ignore set for Windows and permissions read and write true, then the test function.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q102",
+   "type": "direct",
+   "gold": "m003",
+   "question": "How do I enable verbose Rust logging for the deno binary, including for a specific module?",
+   "answer": "Set DENO_LOG, for example DENO_LOG=debug or DENO_LOG=deno_core=debug, before running the binary.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q103",
+   "type": "situational",
+   "gold": "m003",
+   "question": "I need to see debug logs from deno_core while running a script with a local build. What do I set?",
+   "answer": "Run with the environment variable DENO_LOG=deno_core=debug on the debug binary.",
+   "overlap": 0.5556,
+   "old": null
+  }
+ ]
+}

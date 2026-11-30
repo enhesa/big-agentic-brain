@@ -1,0 +1,2064 @@
+{
+ "repo": "cncf/foundation",
+ "group": "business",
+ "commit": "181a1d2ae9c6a1e0215f7929cbc4e59119cd2756",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "old",
+   "title": "Silver members get 2 online program activities per quarter, one of which may be a livestream",
+   "body": "Silver members are eligible for 2 online program activities per quarter, covering on-demand webinars and livestreams. Only one of the two can be a livestream, and the member picks which.",
+   "tags": [
+    "online-programs",
+    "membership",
+    "webinars"
+   ],
+   "aliases": [
+    "silver webinar quota",
+    "member webinars"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 1,
+   "kind": "old",
+   "title": "Slack guideline violations can lead to a warning, a temporary 30 day ban or a permanent ban",
+   "body": "For unacceptable behavior on the CNCF Slack, staff may take any action they see fit, up to a warning or a temporary 30 day ban. Repeated violations can bring a permanent ban.",
+   "tags": [
+    "slack",
+    "moderation",
+    "enforcement"
+   ],
+   "aliases": [
+    "slack ban",
+    "slack consequences"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 1,
+   "kind": "old",
+   "title": "Maintainer votes are fractional per project, with graduated projects weighted double",
+   "body": "Each maintainer gets a fractional vote in proportion to how many maintainers from their project vote, and graduated projects carry double the weight of incubating ones. Because the CIVS tool cannot handle this, votes go by email to a private CNCF list, each maintainer casts one non-transferable vote, and staff tally them.",
+   "tags": [
+    "elections",
+    "maintainers",
+    "voting"
+   ],
+   "aliases": [
+    "maintainer voting",
+    "vote weight"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "old",
+   "title": "Legal Committee quorum is a majority of all voting members",
+   "body": "Quorum for any Legal Committee vote needs attendance or participation by a majority of the voting members. Abstain votes count as participation for quorum.",
+   "tags": [
+    "legal-committee",
+    "quorum",
+    "voting"
+   ],
+   "aliases": [
+    "legal committee quorum"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 1,
+   "kind": "old",
+   "title": "Governing Board Chair is always elected by a Condorcet-IRV vote on the Cornell CIVS service",
+   "body": "The Governing Board Chair serves a two-year term, and the Executive Director may call a special election when needed. The Chair is chosen by a Condorcet vote using the Condorcet-IRV method, run through the Cornell online voting service.",
+   "tags": [
+    "governing-board",
+    "elections",
+    "charter"
+   ],
+   "aliases": [
+    "GB chair election",
+    "board chair"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 1,
+   "kind": "old",
+   "title": "TOC nominees must show advanced professional experience as engineers",
+   "body": "One of the qualification criteria for a Technical Oversight Committee nominee is an advanced level of professional experience as an engineer in the scope of CNCF.",
+   "tags": [
+    "toc",
+    "nominations",
+    "charter"
+   ],
+   "aliases": [
+    "TOC qualifications",
+    "TOC nominee criteria"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 1,
+   "kind": "old",
+   "title": "Projects joining CNCF must transfer trademark and logo ownership to the Linux Foundation",
+   "body": "Any project added to CNCF must have ownership of its trademark and logo assets transferred to the Linux Foundation. No other recipient is named.",
+   "tags": [
+    "trademark",
+    "ip-policy",
+    "charter"
+   ],
+   "aliases": [
+    "logo transfer",
+    "trademark assignment"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 1,
+   "kind": "base",
+   "title": "Gold members appoint one Governing Board representative per five Gold members, at most three",
+   "body": "Gold members as a class appoint one representative to the CNCF Governing Board for every five Gold members. The class is capped at three Gold representatives.",
+   "tags": [
+    "governing-board",
+    "membership",
+    "charter"
+   ],
+   "aliases": [
+    "gold board seats",
+    "GB representation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 1,
+   "kind": "lookalike",
+   "title": "Silver members appoint one Governing Board representative per ten Silver members, at most three",
+   "body": "Silver members as a class appoint one representative to the CNCF Governing Board for every ten Silver members. The class is capped at three Silver representatives.",
+   "tags": [
+    "governing-board",
+    "membership",
+    "charter"
+   ],
+   "aliases": [
+    "silver board seats",
+    "GB representation"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m008"
+  },
+  {
+   "id": "m010",
+   "session": 1,
+   "kind": "base",
+   "title": "TOC needs a two-thirds quorum to vote, and decisions pass with more than 50% of members present",
+   "body": "A Technical Oversight Committee meeting needs two-thirds of all TOC members present to vote or decide anything. With quorum, a decision passes with more than 50% of the members present. Without quorum the meeting may discuss but not vote.",
+   "tags": [
+    "toc",
+    "quorum",
+    "voting",
+    "charter"
+   ],
+   "aliases": [
+    "TOC quorum",
+    "TOC voting threshold"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 1,
+   "kind": "base",
+   "title": "Apache-2.0 licensed dependencies need no license review or approval",
+   "body": "Dependencies of a CNCF project that are under Apache-2.0 need no further license review or approval, because they carry the same license as the project itself.",
+   "tags": [
+    "licensing",
+    "dependencies",
+    "apache-2.0"
+   ],
+   "aliases": [
+    "license review",
+    "third-party license"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 1,
+   "kind": "base",
+   "title": "Non-Apache dependencies are auto-approved only if they meet all three allowlist conditions",
+   "body": "A non-Apache-2.0 component is automatically approved when it is fully licensable under an approved license, is stored unmodified in a third-party folder or fetched at build or install time, and shows substantial outside use. Outside use means being part of the language standard library, or being on GitHub at least 12 months with at least 10 stars or 10 forks.",
+   "tags": [
+    "licensing",
+    "dependencies",
+    "allowlist"
+   ],
+   "aliases": [
+    "allowlist policy",
+    "license exception"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "base",
+   "title": "Retaliation against a Code of Conduct reporter or witness is itself a CoC violation",
+   "body": "CNCF does not tolerate retaliation against people who report a concern in good faith or help an investigation as a witness. Retaliation counts as its own Code of Conduct violation and should be reported through the same reporting process.",
+   "tags": [
+    "code-of-conduct",
+    "retaliation",
+    "reporting"
+   ],
+   "aliases": [
+    "CoC retaliation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 2,
+   "kind": "base",
+   "title": "A CoC Committee member with a hard conflict of interest is shut out of the incident entirely",
+   "body": "A committee member with a hard conflict of interest may not attend meetings or take part in discussion or decisions on that incident. They can only be interviewed as a witness and give requested information, and they get no confidential information such as reporter identities.",
+   "tags": [
+    "code-of-conduct",
+    "conflict-of-interest",
+    "committee"
+   ],
+   "aliases": [
+    "hard conflict",
+    "recusal"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "A CoC Committee member with a soft conflict of interest cannot vote but may join the discussion",
+   "body": "A committee member with a soft conflict of interest loses the right to vote on the incident but may be allowed to take part in discussion. The other members decide what information that person sees and how far they take part, and record the decision in the minutes.",
+   "tags": [
+    "code-of-conduct",
+    "conflict-of-interest",
+    "committee"
+   ],
+   "aliases": [
+    "soft conflict",
+    "recusal"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m012"
+  },
+  {
+   "id": "m014",
+   "session": 2,
+   "kind": "base",
+   "title": "The CoC Committee has 3 elected community members and 2 CNCF staff members, plus alternates",
+   "body": "The CNCF Code of Conduct Committee is made up of 3 elected community members and 2 staff members appointed by CNCF. Alternates sit behind them.",
+   "tags": [
+    "code-of-conduct",
+    "committee",
+    "governance"
+   ],
+   "aliases": [
+    "CoCC members",
+    "committee composition"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 2,
+   "kind": "base",
+   "title": "At most 2 of the 6 elected CoC Committee representatives may come from one company",
+   "body": "To limit conflicts of interest, no more than 2 of the 6 elected community representatives (primary plus alternate) may work for the same company. If more than 2 people from one company finish in the top 6, only the 2 with the most votes are elected.",
+   "tags": [
+    "code-of-conduct",
+    "committee",
+    "elections"
+   ],
+   "aliases": [
+    "company cap",
+    "CoCC election"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 2,
+   "kind": "base",
+   "title": "Any single CoC Committee member can take temporary emergency action; permanent action needs a majority",
+   "body": "The committee decides by consensus where possible, otherwise by majority vote of non-conflicted members. In an emergency one member acting in good faith may take temporary interim action, which the committee then reviews and confirms or reverses. Permanent action always needs a majority of non-conflicted members.",
+   "tags": [
+    "code-of-conduct",
+    "committee",
+    "decision-making"
+   ],
+   "aliases": [
+    "interim action",
+    "CoCC voting"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 2,
+   "kind": "base",
+   "title": "Maintainer-seat voters are the graduated and incubating maintainers on the day the election opens",
+   "body": "Eligible voters for a maintainer-chosen seat are the maintainers of graduated and incubating projects on the date the election opens. A project still moving to incubation does not count unless its move was announced by that date.",
+   "tags": [
+    "elections",
+    "maintainers",
+    "eligibility"
+   ],
+   "aliases": [
+    "who can vote",
+    "maintainer election"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 2,
+   "kind": "base",
+   "title": "One Governing Board developer seat belongs to the Kubernetes Steering Committee",
+   "body": "The Governing Board has 2 developer seats. One is filled by the Kubernetes Steering Committee, and the other is elected by maintainers of the non-Kubernetes graduated and incubating projects.",
+   "tags": [
+    "governing-board",
+    "maintainers",
+    "elections"
+   ],
+   "aliases": [
+    "developer seat",
+    "GB developer rep"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 2,
+   "kind": "base",
+   "title": "Governing Board developer seats last 2 years, with one seat up for election each year",
+   "body": "Each developer seat on the Governing Board is held for 2 years. An election runs every year to replace one of the two seats.",
+   "tags": [
+    "governing-board",
+    "elections",
+    "terms"
+   ],
+   "aliases": [
+    "developer seat term"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 2,
+   "kind": "base",
+   "title": "Gold and Platinum members may submit 4 CNCF blog posts a year, Silver members 2",
+   "body": "As part of membership, Gold and Platinum members may each submit up to 4 blog posts a year to the CNCF blog. Silver members may submit up to 2.",
+   "tags": [
+    "blog",
+    "membership",
+    "marketing"
+   ],
+   "aliases": [
+    "member blog quota",
+    "blog submissions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 2,
+   "kind": "base",
+   "title": "CNCF blog submissions must be original content from the last two months, and never paid",
+   "body": "Every submission to the CNCF blog should be original content published within the past two months. CNCF does not accept paid or sponsored posts.",
+   "tags": [
+    "blog",
+    "content",
+    "policy"
+   ],
+   "aliases": [
+    "sponsored posts",
+    "blog freshness"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "CNCF usually answers a blog proposal within 7 to 10 business days",
+   "body": "The CNCF team typically responds to a blog proposal within 7 to 10 business days. Expect longer around KubeCon + CloudNativeCon because of the higher volume.",
+   "tags": [
+    "blog",
+    "review",
+    "marketing"
+   ],
+   "aliases": [
+    "blog response time",
+    "review period"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m032"
+  },
+  {
+   "id": "m055",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "Platinum and Gold members each get 4 online program activities a year",
+   "body": "Platinum members and Gold members are each eligible for 4 online program activities a year. The activities can be live webinars, on-demand webinars or a Fireside Chat.",
+   "tags": [
+    "online-programs",
+    "membership",
+    "webinars"
+   ],
+   "aliases": [
+    "member webinar quota",
+    "webinar allowance"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m050"
+  },
+  {
+   "id": "m056",
+   "session": 2,
+   "kind": "base",
+   "title": "CNCF livestreams must be live coding, demos or panels, with an outline a week ahead",
+   "body": "Livestream content must be live coding, a demo or a panel discussion. Slide presentations and product pitches are not allowed. CNCF needs a high-level outline, including any demos, one week before the event.",
+   "tags": [
+    "online-programs",
+    "livestream",
+    "content"
+   ],
+   "aliases": [
+    "livestream rules",
+    "no slides"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 3,
+   "kind": "base",
+   "title": "A CoC incident moves to the Linux Foundation when too few committee members are free of conflicts",
+   "body": "The CNCF CoC Committee hands an incident to the Linux Foundation if the available members do not include at least one with no hard or soft conflict and at least three with no hard conflict.",
+   "tags": [
+    "code-of-conduct",
+    "jurisdiction",
+    "conflict-of-interest"
+   ],
+   "aliases": [
+    "escalate to LF",
+    "CoC transfer"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 3,
+   "kind": "base",
+   "title": "Consult LF legal counsel before a CoC ban longer than two months or before naming the accused",
+   "body": "Incident responders must consult Linux Foundation legal counsel before banning or suspending someone from a project or community space for more than two months. The same applies before publicly sharing the name or identity of an accused person.",
+   "tags": [
+    "code-of-conduct",
+    "legal",
+    "bans"
+   ],
+   "aliases": [
+    "ban length",
+    "legal review"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m019",
+   "session": 3,
+   "kind": "base",
+   "title": "Project-level CoC responders must tell the CNCF CoC Committee about every incident they receive",
+   "body": "Project-level responders promptly notify the CNCF Code of Conduct Committee of any reported incident, even one they keep. They send a brief summary and the name of the accused, not the full report or reporter identities, so CNCF can keep a central record and say whether the person has prior violations.",
+   "tags": [
+    "code-of-conduct",
+    "reporting",
+    "projects"
+   ],
+   "aliases": [
+    "repeat offender check",
+    "incident record"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 3,
+   "kind": "base",
+   "title": "Use slackdump to back up private Slack channels and DMs",
+   "body": "The recommended tool for backing up private channels and direct message chains from the CNCF Slack is slackdump. It is a command line tool that stores the data locally with no fees and no third-party online storage, so it suits confidential channels.",
+   "tags": [
+    "slack",
+    "backup",
+    "tooling"
+   ],
+   "aliases": [
+    "slack export",
+    "archive slack"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 3,
+   "kind": "base",
+   "title": "In slackdump choose Export, not Dump",
+   "body": "When you run slackdump for a channel backup, go through the menus and pick Export rather than Dump. It then asks you to log in.",
+   "tags": [
+    "slack",
+    "backup",
+    "pitfall"
+   ],
+   "aliases": [
+    "slackdump export",
+    "slack archive"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 3,
+   "kind": "base",
+   "title": "Travel funding committee review should take 7 to 10 days",
+   "body": "The recommended review period for the travel funding committee is 7 to 10 days. It depends on how many people applied and when reviewers are available.",
+   "tags": [
+    "travel-funding",
+    "review",
+    "events"
+   ],
+   "aliases": [
+    "scholarship review",
+    "review period"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 3,
+   "kind": "base",
+   "title": "Travel funding expense reports are due within 30 days of travel",
+   "body": "Recipients must send expense reports and receipts within 30 days of finishing their travel. Reimbursement follows within 30 business days after the final report is submitted and approved.",
+   "tags": [
+    "travel-funding",
+    "expenses",
+    "reimbursement"
+   ],
+   "aliases": [
+    "expense report deadline"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 3,
+   "kind": "base",
+   "title": "Travel stipend covers only coach airfare, up to five hotel nights and airport transport",
+   "body": "Recipients book and pay for flights and accommodation themselves, then get reimbursed up to a maximum stipend. The stipend may only be used for coach airfare, up to five nights of accommodation, and ground transport to and from the airport.",
+   "tags": [
+    "travel-funding",
+    "expenses",
+    "policy"
+   ],
+   "aliases": [
+    "stipend rules",
+    "what travel funding covers"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 3,
+   "kind": "base",
+   "title": "No unsolicited Slack DMs offering services, events or jobs; use the #jobs channel",
+   "body": "Messaging users directly to offer services, events, jobs or freelance work is not allowed unless they asked for it. Job openings go in the #jobs channel or on the jobs.cncf.io board.",
+   "tags": [
+    "slack",
+    "etiquette",
+    "recruiting"
+   ],
+   "aliases": [
+    "direct messages",
+    "spam DM"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 3,
+   "kind": "base",
+   "title": "Report a Slack message through More actions, then Report to Slack",
+   "body": "The CNCF Slack has a built-in way to report a message. Open the More actions menu from the icon to the right of the message and choose Report to Slack.",
+   "tags": [
+    "slack",
+    "reporting",
+    "moderation"
+   ],
+   "aliases": [
+    "report message",
+    "flag slack message"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 3,
+   "kind": "update",
+   "title": "Each eligible maintainer now gets one equal vote, counted with Condorcet-IRV",
+   "body": "Every eligible project maintainer gets one vote, with no weighting by project or maturity stage. To vote, a maintainer must add themselves to the list of active voters during the nomination period, which lasts at least two weeks. Votes are counted with Condorcet-IRV, replacing the old fractional email vote.",
+   "tags": [
+    "elections",
+    "maintainers",
+    "voting"
+   ],
+   "aliases": [
+    "maintainer voting",
+    "vote weight"
+   ],
+   "supersedes": "m003",
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 4,
+   "kind": "base",
+   "title": "exceptions.json is the source of truth for license exceptions; the CSV and SPDX files are generated",
+   "body": "All license exception data lives in exceptions.json. The CSV and SPDX files are generated from it, so edit only the JSON file.",
+   "tags": [
+    "license-exceptions",
+    "data",
+    "tooling"
+   ],
+   "aliases": [
+    "exceptions.json",
+    "exception data"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 4,
+   "kind": "base",
+   "title": "Fetch license exception data from exceptions.cncf.io, not from raw GitHub paths under site/",
+   "body": "Programmatic consumers should read the JSON, CSV or SPDX files from the published exceptions.cncf.io site, which is rebuilt on every merge to main. Do not link to raw.githubusercontent.com paths under site/, because those are build artifacts and are not kept current.",
+   "tags": [
+    "license-exceptions",
+    "data",
+    "pitfall"
+   ],
+   "aliases": [
+    "raw github link",
+    "exceptions site"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 4,
+   "kind": "base",
+   "title": "If the license exception workflow fails, fix the issue table and re-apply the decision label",
+   "body": "A failed run (red workflow plus a comment on the issue) means no valid table rows were found. Fix the component table in the issue body so it is valid markdown with one component per row and the Component and License(s) columns filled in, then remove and re-apply the decision label to start a fresh run.",
+   "tags": [
+    "license-exceptions",
+    "workflow",
+    "troubleshooting"
+   ],
+   "aliases": [
+    "decision label",
+    "exception run failed"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 4,
+   "kind": "base",
+   "title": "Use the most minimal base image, and one with a public Dockerfile",
+   "body": "Projects should use the most minimal base image they reasonably can, and the base image should itself have a publicly visible Dockerfile or Containerfile. Fewer third-party components means a smaller attack surface and less license compliance work, so prefer FROM scratch or a multi-stage build onto a minimal image.",
+   "tags": [
+    "containers",
+    "base-image",
+    "security"
+   ],
+   "aliases": [
+    "FROM scratch",
+    "container image"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 4,
+   "kind": "base",
+   "title": "Binary blobs without source in an image need a free-redistribution license and legal review",
+   "body": "If a container image must include binary blobs with no corresponding source code, they must at least be under a license that allows free redistribution. In every case they should go to the CNCF Legal Committee and Governing Board for approval.",
+   "tags": [
+    "containers",
+    "licensing",
+    "compliance"
+   ],
+   "aliases": [
+    "binary blobs",
+    "GPU drivers"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 4,
+   "kind": "base",
+   "title": "Legal Committee votes are one per member company, and abstentions leave the denominator",
+   "body": "The Legal Committee works by consensus where it can. If a vote is needed, each member company has one vote, and an action passes by lack of sustained objection or a simple majority. Abstentions are left out, so it passes when FOR votes outnumber AGAINST votes.",
+   "tags": [
+    "legal-committee",
+    "voting",
+    "governance"
+   ],
+   "aliases": [
+    "legal committee vote"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 4,
+   "kind": "base",
+   "title": "License exception votes can run by email with no meeting, open for at least 14 days",
+   "body": "The Legal Committee may vote on license exceptions to the charter IP policy with or without a meeting. If it runs entirely by email or electronic ballot, the vote stays open at least 14 calendar days. When votes are unanimous and nobody asks for a meeting, affirmative votes from three members are enough for quorum.",
+   "tags": [
+    "legal-committee",
+    "license-exceptions",
+    "voting"
+   ],
+   "aliases": [
+    "email vote",
+    "exception vote"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 4,
+   "kind": "base",
+   "title": "Contributors keep their copyright; contributions are licensed to the project, not assigned to CNCF",
+   "body": "Copyright in code, docs and other content contributed to a CNCF project stays with the original holders. It is licensed for distribution as part of the project and not assigned to CNCF, whether the project uses the DCO or a CLA.",
+   "tags": [
+    "copyright",
+    "contributions",
+    "ip-policy"
+   ],
+   "aliases": [
+    "copyright assignment",
+    "who owns the code"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 4,
+   "kind": "base",
+   "title": "Recommended source copyright notice is a general one such as Copyright The XYZ Authors",
+   "body": "CNCF recommends a general notice such as Copyright The XYZ Authors, Copyright The XYZ Contributors or Copyright Contributors to the XYZ project. Projects converted to the Series LLC model use Copyright Contributors to XYZ a Series of LF Projects, LLC.",
+   "tags": [
+    "copyright",
+    "notices",
+    "source-headers"
+   ],
+   "aliases": [
+    "copyright header",
+    "file header notice"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 4,
+   "kind": "base",
+   "title": "Project sites may not capture support leads; list support vendors alphabetically or in random order",
+   "body": "A project website should have no links or forms that capture enterprise support leads. A support or commercial partners page is fine, with companies listed alphabetically or in an order randomized on each page load. The project does simple vetting that listed companies can deliver, and may hand that vetting to CNCF staff.",
+   "tags": [
+    "website",
+    "vendor-neutrality",
+    "projects"
+   ],
+   "aliases": [
+    "enterprise support page",
+    "commercial partners"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "Project website footers must carry the Series of LF Projects copyright and policy text",
+   "body": "A project website footer must include trademark guidelines and a copyright notice. The format is Copyright XYZ a Series of LF Projects, LLC, followed by a line pointing to lfprojects.org/policies/ for terms of use, trademark policy and other project policies.",
+   "tags": [
+    "website",
+    "copyright",
+    "notices"
+   ],
+   "aliases": [
+    "website footer",
+    "copyright footer"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m046"
+  },
+  {
+   "id": "m061",
+   "session": 4,
+   "kind": "update",
+   "title": "Legal Committee quorum is now 50% of active voting members",
+   "body": "Quorum for a Legal Committee vote is at least 50% of active voting members, where the old rule was a majority of all voting members. A member is active if they or a company alternate attended a meeting or voted in the prior six months, and inactive members are left out of the count.",
+   "tags": [
+    "legal-committee",
+    "quorum",
+    "voting"
+   ],
+   "aliases": [
+    "legal committee quorum"
+   ],
+   "supersedes": "m004",
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 4,
+   "kind": "update",
+   "title": "TOC nominees must now show experience as leaders with technical expertise, not as engineers",
+   "body": "The TOC nominee criterion now asks for an advanced level of professional experience as a leader with demonstrated technical expertise in the scope of CNCF. It used to say experience as an engineer.",
+   "tags": [
+    "toc",
+    "nominations",
+    "charter"
+   ],
+   "aliases": [
+    "TOC qualifications",
+    "TOC nominee criteria"
+   ],
+   "supersedes": "m006",
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 4,
+   "kind": "update",
+   "title": "Project trademarks may now go to the Linux Foundation or an LF project hosting entity",
+   "body": "A CNCF project must have its trademark and logo assets transferred to the Linux Foundation or to a Linux Foundation project hosting entity. Before, only the Linux Foundation itself was named.",
+   "tags": [
+    "trademark",
+    "ip-policy",
+    "charter"
+   ],
+   "aliases": [
+    "logo transfer",
+    "trademark assignment"
+   ],
+   "supersedes": "m007",
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 5,
+   "kind": "base",
+   "title": "A DCO real name does not have to be a legal name",
+   "body": "The DCO asks for a real name so a contributor can be reached if a question comes up about a contribution. That does not mean a legal name, birth name or a name on official ID. It is the name you use in the community, but not an anonymous id or a false name.",
+   "tags": [
+    "dco",
+    "contributions",
+    "identity"
+   ],
+   "aliases": [
+    "sign-off name",
+    "Developer Certificate of Origin"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 5,
+   "kind": "base",
+   "title": "Say a project was contributed to the CNCF Sandbox, never donated",
+   "body": "When a company has a project accepted into the Sandbox, the correct word is contributed. Do not use the word donated.",
+   "tags": [
+    "sandbox",
+    "communications",
+    "wording"
+   ],
+   "aliases": [
+    "donated vs contributed",
+    "sandbox announcement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 5,
+   "kind": "base",
+   "title": "CNCF gives no marketing or PR support, including press quotes, for Sandbox projects",
+   "body": "A company may announce its project once the TOC vote has accepted it into the Sandbox. CNCF does not give marketing or public relations support at that level and will not provide a quote. A supporting TOC member may be asked but has no obligation to give one.",
+   "tags": [
+    "sandbox",
+    "communications",
+    "marketing"
+   ],
+   "aliases": [
+    "press release quote",
+    "sandbox PR"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 5,
+   "kind": "base",
+   "title": "Linux Foundation insurance covers projects, employees and volunteers",
+   "body": "The Linux Foundation keeps an umbrella of insurance policies that covers the projects, its employees and volunteers working with LF projects. For contributors working on behalf of a member company, that company's own insurance would most likely be the primary cover.",
+   "tags": [
+    "insurance",
+    "liability",
+    "linux-foundation"
+   ],
+   "aliases": [
+    "D&O insurance",
+    "volunteer liability"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 5,
+   "kind": "base",
+   "title": "Only the Governing Board can authorize a project conformance program",
+   "body": "The CNCF Governing Board authorizes the launch and running of any project conformance program. This is part of its oversight of CNCF assets, meaning the project trademarks.",
+   "tags": [
+    "conformance",
+    "governing-board",
+    "trademark"
+   ],
+   "aliases": [
+    "certified program",
+    "conformance approval"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 5,
+   "kind": "base",
+   "title": "Conformance programs fit Graduated or Incubating projects; Sandbox is usually too early",
+   "body": "A conformance program is more likely to suit a project at the Graduated or Incubating stage. A Sandbox project may be too early to have the broad adoption and the several aligned participants that make such a program worthwhile.",
+   "tags": [
+    "conformance",
+    "project-maturity",
+    "sandbox"
+   ],
+   "aliases": [
+    "when to start conformance"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 5,
+   "kind": "base",
+   "title": "An exception for an AGPL-3.0 dependency is highly unlikely and none has ever been granted",
+   "body": "A project can ask the Governing Board for an exception to keep an AGPL-3.0 component, but it is highly unlikely to be granted. At the time of writing the board had never granted one for AGPL-3.0.",
+   "tags": [
+    "licensing",
+    "agpl",
+    "license-exceptions"
+   ],
+   "aliases": [
+    "AGPL exception",
+    "relicensed dependency"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "Source-available licensed dependencies are not eligible for a license exception at all",
+   "body": "Dependencies under source-available or other non-open-source licenses cannot be approved as exceptions under the CNCF IP policy. Some technical interactions with such products may still be allowed, and a separate guidance document on closed-source interactions covers those.",
+   "tags": [
+    "licensing",
+    "source-available",
+    "license-exceptions"
+   ],
+   "aliases": [
+    "BUSL exception",
+    "relicensed dependency"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m047"
+  },
+  {
+   "id": "m049",
+   "session": 5,
+   "kind": "base",
+   "title": "A fork of a relicensed project must not copy anything from the post-fork upstream",
+   "body": "When maintaining a fork of the last open source version, do not copy PRs, code or other content that upstream published under the new non-open-source license. Reading release notes and building similar features independently can be fine. Do not remove or change existing license texts or copyright notices unless you are sure they no longer apply.",
+   "tags": [
+    "licensing",
+    "source-available",
+    "forking"
+   ],
+   "aliases": [
+    "fork do nots",
+    "clean fork"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 5,
+   "kind": "base",
+   "title": "CNCF project social accounts cannot share vendor product posts or company-handle posts",
+   "body": "CNCF channels cannot share anything that promotes a vendor product or points to a company website. Posts from member company or vendor handles cannot be shared either, and retweets are limited to news outlets, project handles and personal handles.",
+   "tags": [
+    "social-media",
+    "vendor-neutrality",
+    "marketing"
+   ],
+   "aliases": [
+    "retweet policy",
+    "twitter guidelines"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 5,
+   "kind": "update",
+   "title": "Silver members now get only 2 on-demand webinars per year",
+   "body": "Silver members are eligible for 2 on-demand webinars per year. The earlier allowance was 2 activities per quarter with one optional livestream, so Silver members no longer get livestreams.",
+   "tags": [
+    "online-programs",
+    "membership",
+    "webinars"
+   ],
+   "aliases": [
+    "silver webinar quota",
+    "member webinars"
+   ],
+   "supersedes": "m001",
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 5,
+   "kind": "update",
+   "title": "Slack violations now lead to content deletion, channel removal or account deactivation",
+   "body": "For behavior that breaks the Slack guidelines or any other CNCF policy, including the Code of Conduct, staff may delete the content, remove the person from a channel or deactivate the account. The earlier ladder of a warning, a 30 day ban and a permanent ban is gone.",
+   "tags": [
+    "slack",
+    "moderation",
+    "enforcement"
+   ],
+   "aliases": [
+    "slack ban",
+    "slack consequences"
+   ],
+   "supersedes": "m002",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 5,
+   "kind": "update",
+   "title": "Governing Board Chair election uses Condorcet-IRV only when more than two candidates run",
+   "body": "The Governing Board Chair still serves a two-year term and the Executive Director may call a special election. A Condorcet-IRV vote is now run only if more than two candidates stand, and the charter no longer names the Cornell voting service.",
+   "tags": [
+    "governing-board",
+    "elections",
+    "charter"
+   ],
+   "aliases": [
+    "GB chair election",
+    "board chair"
+   ],
+   "supersedes": "m005",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m022",
+   "question": "In the license exceptions data, which file is the source of truth and which files are generated?",
+   "answer": "exceptions.json is the source of truth; the CSV and SPDX files are auto-generated, so edit only the JSON",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I want to fix a typo in the license exceptions spreadsheet export. Where should I make the change?",
+   "answer": "Edit only exceptions.json; the CSV and SPDX files are generated from it",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m029",
+   "question": "Who can vote in a CNCF maintainer-chosen seat election?",
+   "answer": "Maintainers of graduated and incubating projects on the date the election opens",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m029",
+   "question": "My project has just applied to move to incubation but isn't announced yet. Can our maintainers vote in the upcoming election?",
+   "answer": "No, projects in process to move to incubation are not eligible unless announced when the election opens",
+   "overlap": 0.5833,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m050",
+   "question": "How many blog posts per year can CNCF members submit depending on membership level?",
+   "answer": "Gold and Platinum up to 4 per year; Silver up to 2 per year",
+   "overlap": 0.6364,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m050",
+   "question": "Our company is a Silver member and we have several blog posts we'd like CNCF to publish this year. How many can we send?",
+   "answer": "Up to 2 blogs per year (Gold and Platinum get 4)",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m014",
+   "question": "How is the CNCF Code of Conduct Committee made up?",
+   "answer": "3 elected community members and 2 CNCF appointed staff members, plus alternates",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I'm curious who sits on the committee that handles conduct incidents and how they are chosen.",
+   "answer": "3 elected community members and 2 appointed CNCF staff, plus alternates",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "direct",
+   "gold": "m046",
+   "question": "What copyright notice format does CNCF recommend for projects?",
+   "answer": "Copyright The XYZ Authors, or The XYZ Contributors, or Contributors to the XYZ project; the Series LLC form for converted projects",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I'm adding headers to my project's source files and don't want to list individual names. What wording should I use?",
+   "answer": "A general statement such as \"Copyright The XYZ Authors\" or \"Copyright Contributors to the XYZ project\"",
+   "overlap": 0.1538,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "direct",
+   "gold": "m043",
+   "question": "Who authorizes launching a CNCF project conformance program?",
+   "answer": "The CNCF Governing Board, as part of oversight of CNCF assets such as project trademarks",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "situational",
+   "gold": "m043",
+   "question": "Our project wants to start a conformance certification program. Whose approval do we need?",
+   "answer": "The CNCF Governing Board must authorize launching and operating it",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "direct",
+   "gold": "m008",
+   "question": "How many Governing Board seats do Gold members get and how many members per representative?",
+   "answer": "One representative per five Gold members, up to three Gold representatives",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "situational",
+   "gold": "m008",
+   "question": "We are a Gold member and wonder how our tier gets seats on the foundation's governing board.",
+   "answer": "Gold members appoint one rep per every five Gold members, maximum three",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "direct",
+   "gold": "m019",
+   "question": "What must project-level incident responders report to the CNCF conduct committee?",
+   "answer": "Promptly notify of any reported incident with a brief summary and the accused's name; later whether a violation was found and remediation taken",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "situational",
+   "gold": "m019",
+   "question": "Our project handled a conduct report locally and didn't transfer it. Do we still need to tell anyone at CNCF?",
+   "answer": "Yes, notify the CNCF CoC Committee with a brief summary and accused name, and report the outcome when resolved",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "direct",
+   "gold": "m034",
+   "question": "What can travel funding stipends be used for and who pays upfront?",
+   "answer": "Recipient arranges and pays directly, reimbursed up to a max stipend for coach airfare, hotel up to five nights and ground transport to and from airport",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "situational",
+   "gold": "m034",
+   "question": "I got travel funding to attend an event. Can I use the stipend for meals or a business class seat?",
+   "answer": "No, only coach airfare, up to five nights accommodation and airport ground transportation, reimbursed after you pay",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "direct",
+   "gold": "m044",
+   "question": "Which project maturity stages are conformance programs appropriate for?",
+   "answer": "More appropriate for Graduated or Incubating projects; Sandbox may be too early",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "situational",
+   "gold": "m044",
+   "question": "Our sandbox project wants to create a conformance program. Is that a good idea at our stage?",
+   "answer": "Probably too early, since sandbox lacks broad adoption and alignment of multiple participants",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "direct",
+   "gold": "m056",
+   "question": "What are the content rules for live online sessions and what must be submitted beforehand?",
+   "answer": "Live coding, demo or panel only, no slides or product pitches; high level outline including demos one week before",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "situational",
+   "gold": "m056",
+   "question": "I'm planning an online session for our product and was going to use a slide deck. Is that okay?",
+   "answer": "No, content must be live coding, demos or panels with no slide presentations or pitches, plus an outline a week early",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "direct",
+   "gold": "m041",
+   "question": "How does the legal committee vote on license exceptions without a meeting?",
+   "answer": "Voting deadline not less than 14 calendar days; if unanimous with no objection or meeting request, 3 affirmative votes constitute quorum",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "situational",
+   "gold": "m041",
+   "question": "We need a quick vote on a license exception by email only. How long must we wait and how many votes do we need?",
+   "answer": "At least 14 calendar days; 3 affirmative votes suffice if unanimous and nobody objects or requests a meeting",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "direct",
+   "gold": "m032",
+   "question": "How long is the recommended review period for travel funding applications?",
+   "answer": "7-10 days depending on number of applicants and committee availability",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "situational",
+   "gold": "m032",
+   "question": "I've applied for travel funding for a conference. When should I expect a decision?",
+   "answer": "The committee's recommended review period is 7-10 days",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "direct",
+   "gold": "m047",
+   "question": "Has the CNCF Governing Board ever granted an exception for AGPL-3.0 components?",
+   "answer": "No, it is highly unlikely and no exceptions have been granted so far",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "situational",
+   "gold": "m047",
+   "question": "Our project wants to depend on an AGPL-licensed library. Can we get an exception approved?",
+   "answer": "Highly unlikely to be granted; the board has not previously granted any for AGPL-3.0",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "direct",
+   "gold": "m028",
+   "question": "What are the compliance expectations for container images regarding binary blobs?",
+   "answer": "Make available all artifacts for license compliance; blobs without source must at least permit free redistribution and be reviewed by Legal Committee and Governing Board",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "situational",
+   "gold": "m028",
+   "question": "Our container image bundles proprietary GPU drivers. What do we need to do?",
+   "answer": "Not include them unless licenses are complied with; otherwise get approval from the CNCF Legal Committee and Governing Board",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "direct",
+   "gold": "m012",
+   "question": "What restrictions apply to a conduct committee member with a hard conflict of interest?",
+   "answer": "Cannot attend meetings or take part in discussions or decisions; may only be interviewed as witness; no confidential info like reporter identities",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "situational",
+   "gold": "m012",
+   "question": "I'm on the conduct committee and the accused is my close colleague. Can I attend deliberations?",
+   "answer": "No, a hard conflict bars participation and access to confidential information; you can only be interviewed as a witness",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "direct",
+   "gold": "m016",
+   "question": "How does the CoC Committee make decisions and what quorum applies?",
+   "answer": "Consensus when possible, else majority of non-conflicted members; permanent action needs majority approval; majority of non-conflicted members is a quorum",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "situational",
+   "gold": "m016",
+   "question": "Committee members disagree on how to handle a conduct case and one wants to act urgently. How are decisions made?",
+   "answer": "Consensus if possible, otherwise majority of non-conflicted members; any member may take temporary emergency action, which the committee then reviews",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "direct",
+   "gold": "m020",
+   "question": "Do Apache-2.0 licensed dependencies need license review for a CNCF project?",
+   "answer": "No, no further review or approval is needed since they match the project's own license",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I'm adding a new library under Apache 2.0 to our CNCF project. Do I need to file for approval?",
+   "answer": "No, Apache-2.0 dependencies need no further license review",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "direct",
+   "gold": "m035",
+   "question": "Does the DCO require a legal name for sign-off?",
+   "answer": "No; a real name is the name you use in the community, not necessarily legal or birth name, but not anonymous or false",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "situational",
+   "gold": "m035",
+   "question": "I go by a different name than on my passport and want to sign off my commits. Is that acceptable?",
+   "answer": "Yes, a real name need not match official ID, as long as you can be identified and contacted and it's not an anonymous or false name",
+   "overlap": 0.1429,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "direct",
+   "gold": "m015",
+   "question": "How many elected conduct committee representatives can come from one company?",
+   "answer": "No more than 2 of the 6 elected representatives (primary plus alternates)",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "situational",
+   "gold": "m015",
+   "question": "Three people from my company are among the top vote getters for the conduct committee. How are seats assigned?",
+   "answer": "Only the 2 from that company with the most votes are elected",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "direct",
+   "gold": "m038",
+   "question": "Can I direct message Slack users to offer services or jobs?",
+   "answer": "No, unsolicited DMs offering services, events, jobs or freelance work are not allowed; use the #jobs channel or jobs.cncf.io",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "situational",
+   "gold": "m038",
+   "question": "I want to recruit engineers from the CNCF Slack. Is it fine to message people privately?",
+   "answer": "Not unless they asked; post in the #jobs channel or the online jobs board instead",
+   "overlap": 0.125,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "direct",
+   "gold": "m040",
+   "question": "How does the Legal Committee vote and what counts as approval?",
+   "answer": "Consensus preferred; one vote per member company by attorney reps; approval by absence of sustained objection or simple majority, abstentions excluded",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "situational",
+   "gold": "m040",
+   "question": "Our company has three lawyers on the legal committee. How many votes do we get?",
+   "answer": "One vote per member company",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "direct",
+   "gold": "m030",
+   "question": "How are the two developer seats on the Governing Board filled?",
+   "answer": "One seat is filled by the Kubernetes Steering Committee, the other elected by maintainers of non-Kubernetes graduated and incubating projects",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "situational",
+   "gold": "m030",
+   "question": "I maintain a non-Kubernetes graduated project and want to know which board seat we help choose.",
+   "answer": "The other developer seat, elected by maintainers of non-Kubernetes graduated and incubating projects",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "direct",
+   "gold": "m053",
+   "question": "What are the website rules about enterprise support listings and lead capture?",
+   "answer": "No links or forms capturing enterprise support leads; a support or partner page is fine, companies listed alphabetically or randomly, vetted by the project",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "situational",
+   "gold": "m053",
+   "question": "Our project website wants a form for companies to request paid support. Is that allowed?",
+   "answer": "No lead capture forms; a page of support providers is fine, listed alphabetically or randomized and vetted",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "direct",
+   "gold": "m036",
+   "question": "What wording should be used for a project accepted into CNCF Sandbox?",
+   "answer": "Say \"contributed\", never \"donated\"",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I'm writing a press release about our project joining the Sandbox. How should I describe our move to CNCF?",
+   "answer": "Use the term contributed, not donated",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "direct",
+   "gold": "m011",
+   "question": "What does CNCF policy say about retaliation against people who report conduct concerns?",
+   "answer": "Not tolerated; retaliation against good faith reporters or witnesses is itself a CoC violation and can be reported",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "situational",
+   "gold": "m011",
+   "question": "I reported a colleague for a conduct violation and now people are treating me badly. What can I do?",
+   "answer": "Retaliation is itself a violation; report it using the same reporting process",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q053",
+   "type": "direct",
+   "gold": "m039",
+   "question": "How do I report a problematic message in CNCF Slack?",
+   "answer": "Use the More actions menu, the three dot icon next to the message, and select Report to Slack",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "situational",
+   "gold": "m039",
+   "question": "Someone posted something abusive in the community Slack. Is there a built in way to flag it?",
+   "answer": "Yes, use More actions on the message and select Report to Slack",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m049",
+   "question": "What should you avoid when forking a project after a license change?",
+   "answer": "Don't copy PRs, code or content from the post-fork upstream under the new license; don't remove or alter existing license texts or notices unless sure",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m049",
+   "question": "The upstream we depend on moved to a non-open license and we're forking the last open release. What must we not do?",
+   "answer": "Do not copy post-fork code or PRs under the new license; do not remove license texts or copyright notices unless certain they no longer apply",
+   "overlap": 0.6364,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m021",
+   "question": "What conditions make a non-Apache third-party component automatically approved?",
+   "answer": "Fully licensable under approved licenses, stored unmodified in a third-party folder or fetched at build time, and substantial outside use (standard library, or 12+ months old with 10 stars or forks)",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m021",
+   "question": "I want to vendor a small GitHub library under an approved non-Apache license into our CNCF repo. Do I need a board exception?",
+   "answer": "No if it's unmodified in a third-party folder or fetched at build time, and used widely: at least 12 months old on GitHub with 10 stars or forks",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m051",
+   "question": "What are the rules on blog post originality and sponsorship at CNCF?",
+   "answer": "Original content published in the past two months; no paid or sponsored posts",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m051",
+   "question": "I'd like to submit a blog we published on our site last year, sponsored by a vendor. Will CNCF take it?",
+   "answer": "No, submissions must be original and within two months and paid or sponsored posts are not accepted",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m037",
+   "question": "Can a Sandbox project announce acceptance and will CNCF provide marketing or a quote?",
+   "answer": "Yes after the TOC vote the project can announce; CNCF gives no marketing or PR support, though a supporting TOC member may be asked for a quote",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m037",
+   "question": "Our project was just accepted into the Sandbox and we'd like a CNCF quote for our press release. Is that possible?",
+   "answer": "CNCF provides no PR support at that level; you may ask a supporting TOC member but they have no obligation",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m057",
+   "question": "What can CNCF share on its social channels about vendors?",
+   "answer": "Nothing promoting a vendor product or linking to a company site; no posts from member company handles; RTs only news outlets, project and personal handles",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m057",
+   "question": "Can CNCF retweet our company's product launch post on social media?",
+   "answer": "No, vendor posts and member company handle content cannot be shared",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "direct",
+   "gold": "m025",
+   "question": "Which tool is recommended for backing up Slack private channels and DMs?",
+   "answer": "slackdump, a command line tool storing data locally without fees or third-party storage",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "situational",
+   "gold": "m025",
+   "question": "I need to archive a confidential private Slack channel without sending data to any third party. What should I use?",
+   "answer": "slackdump, which stores the backup locally",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "direct",
+   "gold": "m023",
+   "question": "Where should programmatic consumers fetch license exception data?",
+   "answer": "From the published site exceptions.cncf.io in JSON, CSV or SPDX; not raw GitHub paths under site/",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q068",
+   "type": "situational",
+   "gold": "m023",
+   "question": "I'm writing a script to read the CNCF license exceptions list automatically. What URL should it use?",
+   "answer": "The exceptions.cncf.io published site, rebuilt on every merge to main, not raw.githubusercontent.com build artifacts",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "direct",
+   "gold": "m033",
+   "question": "When must travel expense reports be submitted and how soon is reimbursement made?",
+   "answer": "Within 30 days of completing travel; reimbursement within 30 business days after approval of the final report",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I just got back from a funded trip. What is the deadline to file my receipts and when will I be paid?",
+   "answer": "Submit within 30 days; reimbursed within 30 business days after approval",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "direct",
+   "gold": "m026",
+   "question": "Which option should be selected when exporting Slack data with slackdump?",
+   "answer": "Select \"Export\", not \"Dump\", and log in when asked",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "situational",
+   "gold": "m026",
+   "question": "I'm in the slackdump menu and unsure whether to pick Dump or Export for the backup. Which?",
+   "answer": "Export, not Dump",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "direct",
+   "gold": "m018",
+   "question": "When must incident responders consult LF legal counsel?",
+   "answer": "Before banning or suspending someone longer than two months, or publicly naming an accused person",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "situational",
+   "gold": "m018",
+   "question": "We want to ban a contributor from our project for six months. Do we need anyone's sign-off?",
+   "answer": "Yes, consult LF legal counsel first for bans longer than two months",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m017",
+   "question": "When can a conduct incident be transferred or handled differently because of committee availability?",
+   "answer": "When fewer than one committee member without conflicts, or fewer than three without hard conflicts, are available",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m017",
+   "question": "Most conduct committee members have conflicts on an incident. When is the committee unable to handle it?",
+   "answer": "If there isn't at least one member with no conflicts and at least three with no hard conflicts available",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m042",
+   "question": "Does LF insurance cover contributors and volunteers on projects?",
+   "answer": "Umbrella insurance covers projects, employees and volunteers; member company policies are likely the primary protection for their employees",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m042",
+   "question": "I contribute to a CNCF project from my employer. Am I covered by insurance if something goes wrong?",
+   "answer": "LF umbrella policies cover volunteers and projects, but your company's own insurance is probably primary",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What guidance is there for choosing a base image for project container images?",
+   "answer": "Use the most minimal base image reasonably necessary with a publicly visible Dockerfile; prefer FROM scratch or multi-stage builds",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m027",
+   "question": "I'm containerizing our CNCF project and thinking of using a full Ubuntu base. Any guidance?",
+   "answer": "Minimize base image components, use scratch or a minimal image and multi-stage builds, with public Dockerfile",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "direct",
+   "gold": "m024",
+   "question": "What should be done when the license exception issue automation run fails?",
+   "answer": "Fix the component table in the issue body, with one component per row and fields filled, then remove and re-apply the decision label",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "situational",
+   "gold": "m024",
+   "question": "The workflow on my license exception issue shows red with a comment. How do I get it to rerun?",
+   "answer": "Fix the component table (valid markdown, one component per row) then remove and reapply the decision label",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "direct",
+   "gold": "m045",
+   "question": "Who owns the copyright for contributions to a CNCF project?",
+   "answer": "The original copyright holders keep it; it is licensed, not assigned to CNCF, whether DCO or CLA",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "situational",
+   "gold": "m045",
+   "question": "I contributed code to a CNCF project through my employer. Does CNCF now own the copyright?",
+   "answer": "No, copyrights are not assigned to CNCF but licensed for distribution; original holders retain them",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "direct",
+   "gold": "m010",
+   "question": "What quorum and voting threshold apply to TOC decisions?",
+   "answer": "Quorum is two-thirds of total TOC members; decisions pass with more than 50% of members present",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "situational",
+   "gold": "m010",
+   "question": "Only half of TOC members showed up to a meeting and we want to vote on a proposal. Can we?",
+   "answer": "No, quorum needs two-thirds of total members; discussion may continue but no votes or decisions",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "direct",
+   "gold": "m031",
+   "question": "How long do developer seats last and how often are elections held?",
+   "answer": "Two years, with an election each year to replace one of the seats",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "situational",
+   "gold": "m031",
+   "question": "I'm considering running for a developer seat. How long would I serve?",
+   "answer": "Two year term, with one seat up for election every year",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "update",
+   "gold": "m061",
+   "question": "What is the quorum requirement for votes in the Legal Committee?",
+   "answer": "At least 50% of active voting members, where active means attended or voted in the past six months",
+   "overlap": 0.6,
+   "old": "m004"
+  },
+  {
+   "id": "q090",
+   "type": "update",
+   "gold": "m062",
+   "question": "How long is the Governing Board chair's term and how is a contested election decided?",
+   "answer": "Two-year term; with more than two candidates a Condorcet-IRV vote is run",
+   "overlap": 0.5556,
+   "old": "m005"
+  },
+  {
+   "id": "q091",
+   "type": "update",
+   "gold": "m059",
+   "question": "What actions can CNCF staff take against Slack users who violate guidelines?",
+   "answer": "Delete content, remove from a channel, or deactivate an account",
+   "overlap": 0.5,
+   "old": "m002"
+  },
+  {
+   "id": "q092",
+   "type": "update",
+   "gold": "m060",
+   "question": "How are maintainer election votes weighted and counted?",
+   "answer": "Each eligible maintainer gets one vote, using Condorcet-IRV after at least two weeks of voter sign up",
+   "overlap": 0.6,
+   "old": "m003"
+  },
+  {
+   "id": "q093",
+   "type": "update",
+   "gold": "m058",
+   "question": "How many on-demand webinars may Silver members do per year?",
+   "answer": "2 on-demand webinars per year",
+   "overlap": 0.75,
+   "old": "m001"
+  },
+  {
+   "id": "q094",
+   "type": "update",
+   "gold": "m063",
+   "question": "What kind of professional experience must TOC members demonstrate?",
+   "answer": "Advanced professional experience as leaders with demonstrated technical expertise in the scope of CNCF",
+   "overlap": 0.5714,
+   "old": "m006"
+  },
+  {
+   "id": "q095",
+   "type": "update",
+   "gold": "m064",
+   "question": "What happens to a project's trademark and logo ownership when joining the CNCF?",
+   "answer": "Ownership is transferred to the Linux Foundation or a Linux Foundation project hosting entity",
+   "overlap": 0.5,
+   "old": "m007"
+  },
+  {
+   "id": "q096",
+   "type": "lookalike",
+   "gold": "m055",
+   "question": "How many online program activities per year are Platinum and Gold members eligible for?",
+   "answer": "4 activities per year including live, on-demand and Fireside Chat",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "lookalike",
+   "gold": "m048",
+   "question": "Can a CNCF project use dependencies under source-available licenses by getting an exception?",
+   "answer": "No, not eligible for exception approval, but certain technical interactions may be permitted",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q098",
+   "type": "lookalike",
+   "gold": "m052",
+   "question": "How long does the CNCF team typically take to reply to a blog submission?",
+   "answer": "7 to 10 business days, longer around KubeCon events",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "lookalike",
+   "gold": "m054",
+   "question": "What must a CNCF project website footer include about trademarks and copyright?",
+   "answer": "Trademark guidelines and a copyright notice, Copyright XYZ a Series of LF Projects, LLC, with a link to lfprojects.org/policies",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "lookalike",
+   "gold": "m009",
+   "question": "How many Governing Board representatives do Silver members get and per how many members?",
+   "answer": "One per ten Silver members, up to three",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "lookalike",
+   "gold": "m013",
+   "question": "What can a conduct committee member with a soft conflict of interest do?",
+   "answer": "No vote but may take part in discussion as the others decide, recorded in minutes",
+   "overlap": 0.8333,
+   "old": null
+  }
+ ]
+}

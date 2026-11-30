@@ -2,6 +2,8 @@
 
 The short version, with the matrix and the charts: [How BAB compares](comparison.md). This page holds the numbers behind it, how they were measured, where BAB is behind, and the capability tables.
 
+The datasets, the scripts and the scored tables are in [evals/comparison](../evals/comparison/README.md), so you can rerun them.
+
 ## What was measured, and how
 
 The BAB maintainers ran every test in November 2026. The rules were the same for every system.
@@ -12,7 +14,7 @@ The BAB maintainers ran every test in November 2026. The rules were the same for
 - **No model calls in the stores.** BAB makes none. mem0 ran in its raw mode, without its LLM step. That is not how mem0 is sold: with an LLM it extracts facts and can update them on its own, and that was not measured.
 - **Conclusions rest on these runs only.** Figures from a vendor's README are not used to rank anyone.
 
-The harness and the datasets are not in this repository yet. Until they are, read these as the maintainers' own measurements, not as an independent benchmark.
+The harness, the datasets and the scored tables are in [evals/comparison](../evals/comparison/README.md). The competitor's benchmark and the LongMemEval sample are not in it. Raw result files are not either. Read these as the maintainers' own measurements, not as an independent benchmark, and rerun them if you doubt them.
 
 ### The datasets
 
@@ -134,7 +136,7 @@ BAB 2.45.2. BAB's own corpus is the one behind its published retrieval eval: 14 
 
 ## Limits
 
-- **Not independent.** The BAB maintainers built the datasets, wrote the harness and ran it.
+- **Not independent.** The BAB maintainers built the datasets, wrote the harness and ran it. The harness is published in [evals/comparison](../evals/comparison/README.md); the competitor's benchmark and LongMemEval runs are not.
 - **Three other products were run, not all.** The rest of the matrix rests on public docs, not on a test.
 - **mem0 ran without its LLM step,** which is not its best case.
 - **Both dataset authors are Claude models.** Shared vocabulary between memories and questions could favour keyword search.

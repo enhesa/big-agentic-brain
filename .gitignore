@@ -44,3 +44,6 @@ coverage/
 # --- Agent evals output (pnpm eval) ---
 evals/out/
 evals/.validate-*/
+
+# --- Comparison harness work and output folder ---
+evals/comparison/.work/

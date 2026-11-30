@@ -1,0 +1,2079 @@
+{
+ "repo": "astral-sh/ruff",
+ "group": "code",
+ "commit": "c05df9647fbd20e2832120fae9b957a11b668e85",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "base",
+   "title": "Do not open a Ruff feature PR without prior discussion; it is often closed right away",
+   "body": "Issues labeled good first issue or help wanted can be picked up without asking. Issues labeled needs-decision or needs-design are not ready for a PR, and a new-feature PR that was never discussed in an issue is often closed immediately.",
+   "tags": [
+    "contributing",
+    "pull-requests",
+    "triage"
+   ],
+   "aliases": [
+    "needs-decision label",
+    "unsolicited feature PR"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "base",
+   "title": "The ruff repo holds two tools, Ruff and ty; crates are prefixed ruff_ or ty_",
+   "body": "One repository contains both the Ruff linter and formatter and the ty type checker. Crate names show the owner (ruff_* or ty_*), and ty reuses several Ruff crates such as the parser and AST.",
+   "tags": [
+    "repo-layout",
+    "crates",
+    "ty"
+   ],
+   "aliases": [
+    "monorepo ruff ty",
+    "crate naming"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 1,
+   "kind": "base",
+   "title": "Ruff uses the closest config file to each Python file and does not merge parent configs",
+   "body": "Configuration is hierarchical: each file is checked with the nearest pyproject.toml, ruff.toml or .ruff.toml. Unlike ESLint, settings from files higher up are ignored unless the closer file pulls them in with extend.",
+   "tags": [
+    "configuration",
+    "monorepo",
+    "config-discovery"
+   ],
+   "aliases": [
+    "hierarchical configuration",
+    "extend option"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 1,
+   "kind": "base",
+   "title": "The recommended way to run or install Ruff is through uv (uvx ruff or uv tool install ruff)",
+   "body": "The install docs lead with uv: uvx runs Ruff without installing it, and a version can be pinned with the ruff@version form. pip, pipx and the standalone installers remain available.",
+   "tags": [
+    "installation",
+    "uv",
+    "tooling"
+   ],
+   "aliases": [
+    "install ruff",
+    "uvx ruff"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 1,
+   "kind": "old",
+   "title": "Ruff assumes Python 3.10 when no target-version is set",
+   "body": "The default configuration shown in the docs uses target-version py310, so rules and fixes assume Python 3.10 syntax unless the project says otherwise.",
+   "tags": [
+    "configuration",
+    "target-version",
+    "defaults"
+   ],
+   "aliases": [
+    "default python version",
+    "py310"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 1,
+   "kind": "old",
+   "title": "Ruff's default rule set is E4, E7, E9 and F",
+   "body": "With no select setting, Ruff enables only the pycodestyle subsets E4, E7, E9 and all Pyflakes F rules.",
+   "tags": [
+    "configuration",
+    "default-rules",
+    "rule-selection"
+   ],
+   "aliases": [
+    "default select",
+    "rules on by default"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 1,
+   "kind": "old",
+   "title": "Ruff can lint code for Python 3.7 up to and including Python 3.13",
+   "body": "Supported target versions run from 3.7 through 3.13. Python 2 is not supported.",
+   "tags": [
+    "python-versions",
+    "compatibility",
+    "support"
+   ],
+   "aliases": [
+    "supported python versions",
+    "python 3.13"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 1,
+   "kind": "old",
+   "title": "Before opening a Ruff PR, run the hooks with uvx pre-commit run --all-files --show-diff-on-failure",
+   "body": "The contributor checklist runs all lint and format hooks through pre-commit, started with uvx.",
+   "tags": [
+    "contributing",
+    "pre-commit",
+    "hooks"
+   ],
+   "aliases": [
+    "run hooks",
+    "pre-commit command"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 1,
+   "kind": "old",
+   "title": "Ruff's pre-PR clippy check is cargo clippy --workspace --all-targets --all-features -- -D warnings",
+   "body": "Warnings are turned into errors by passing -D warnings to clippy after the double dash.",
+   "tags": [
+    "contributing",
+    "clippy",
+    "linting"
+   ],
+   "aliases": [
+    "clippy command",
+    "deny warnings"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 1,
+   "kind": "old",
+   "title": "A new Ruff rule is marked as preview by registering it with RuleGroup::Preview",
+   "body": "When adding a rule, its entry in the rule registry uses the RuleGroup::Preview group so it only runs in preview mode.",
+   "tags": [
+    "lint-rules",
+    "preview",
+    "contributing"
+   ],
+   "aliases": [
+    "add a rule",
+    "rule group"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 1,
+   "kind": "old",
+   "title": "Every new Ruff rule must be mapped to a rule code in codes.rs",
+   "body": "After defining the violation struct, map it to a code in crates/ruff_linter/src/codes.rs so it can be selected.",
+   "tags": [
+    "lint-rules",
+    "rule-codes",
+    "contributing"
+   ],
+   "aliases": [
+    "register rule",
+    "codes.rs"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 2,
+   "kind": "base",
+   "title": "PR titles for a lint rule change name the linter in brackets and the rule code",
+   "body": "When a PR touches one lint rule, write the title as [`linter-name`] short description (`CODE`), for example [`flake8-bugbear`] ... (`B031`). The title feeds the changelog, so the linter and code must be in it.",
+   "tags": [
+    "pull-requests",
+    "changelog",
+    "lint-rules"
+   ],
+   "aliases": [
+    "PR title format",
+    "rule PR naming"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 2,
+   "kind": "base",
+   "title": "Skip the file_watching test binary when running the Ruff test suite in a sandbox",
+   "body": "File-watcher tests are unreliable in sandboxed environments. Run the suite with cargo nextest and the filter -E 'not binary(=file_watching)', with INSTA_FORCE_PASS=1, INSTA_UPDATE=always and MDTEST_UPDATE_SNAPSHOTS=1 set so snapshots update in one pass.",
+   "tags": [
+    "testing",
+    "nextest",
+    "sandbox"
+   ],
+   "aliases": [
+    "file watcher tests",
+    "nextest filter"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 2,
+   "kind": "base",
+   "title": "Ruff's minimum supported Rust version can change in any release, but is never newer than N-2",
+   "body": "A bump of the minimum supported Rust version is not treated as a breaking change and can land in a minor or patch release. The policy caps it at two versions behind the latest stable Rust.",
+   "tags": [
+    "versioning",
+    "rust",
+    "msrv"
+   ],
+   "aliases": [
+    "MSRV policy",
+    "minimum rust version"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 2,
+   "kind": "base",
+   "title": "Turning on Ruff preview mode does not by itself enable all preview rules",
+   "body": "Preview mode unlocks unstable features (new rules and fixes, formatter style changes, interface changes) and can turn deprecation warnings into errors. Preview rules still have to be selected like any other rule.",
+   "tags": [
+    "preview",
+    "configuration",
+    "lint-rules"
+   ],
+   "aliases": [
+    "preview mode",
+    "unstable features"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "base",
+   "title": "Enable Ruff preview with --preview on the CLI or preview = true in the config file",
+   "body": "Preview is switched on per run with the --preview flag or permanently with preview = true in the Ruff configuration. It can be set separately for the linter and the formatter through their own config sections.",
+   "tags": [
+    "preview",
+    "configuration",
+    "cli"
+   ],
+   "aliases": [
+    "preview flag",
+    "preview = true"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 2,
+   "kind": "base",
+   "title": "With Black, Ruff's E501 can still fire because Black only wraps lines on a best-effort basis",
+   "body": "Ruff's linter is Black-compatible as long as line-length matches, but Black does not guarantee every line fits, so line-too-long (E501) may still report lines Black left alone. Either ignore E501 or raise lint.pycodestyle.max-line-length.",
+   "tags": [
+    "black",
+    "line-length",
+    "e501"
+   ],
+   "aliases": [
+    "line too long with black",
+    "max-line-length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 2,
+   "kind": "base",
+   "title": "ruff format does not sort imports; run ruff check --select I --fix first",
+   "body": "Import sorting is a lint rule, not part of the formatter. To sort and format, run ruff check --select I --fix and then ruff format.",
+   "tags": [
+    "formatter",
+    "imports",
+    "isort"
+   ],
+   "aliases": [
+    "sort imports",
+    "isort replacement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 2,
+   "kind": "base",
+   "title": "A line reading # ruff: noqa anywhere in a file silences every rule for that file",
+   "body": "Put # ruff: noqa on its own line, ideally near the top, to ignore all violations in the file. Add a code, as in # ruff: noqa: F841, to silence only that rule file-wide.",
+   "tags": [
+    "suppression",
+    "noqa",
+    "lint-rules"
+   ],
+   "aliases": [
+    "file-level noqa",
+    "ignore whole file"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "In one directory .ruff.toml beats ruff.toml, which beats pyproject.toml",
+   "body": "If several Ruff config files sit in the same folder, only one is used: .ruff.toml first, then ruff.toml, then pyproject.toml.",
+   "tags": [
+    "configuration",
+    "config-discovery",
+    "precedence"
+   ],
+   "aliases": [
+    "config file priority",
+    "ruff.toml vs pyproject.toml"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m022"
+  },
+  {
+   "id": "m041",
+   "session": 2,
+   "kind": "base",
+   "title": "The Ruff repo pins its Rust toolchain to 1.100.0 in rust-toolchain.toml",
+   "body": "Builds and CI use the channel set in rust-toolchain.toml, currently 1.100.0. It is the first file to change when upgrading Rust.",
+   "tags": [
+    "rust",
+    "toolchain",
+    "build"
+   ],
+   "aliases": [
+    "rust version",
+    "toolchain channel"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 2,
+   "kind": "base",
+   "title": "Ruff workspace crates use Rust edition 2024 with rust-version 1.98",
+   "body": "The workspace Cargo.toml sets edition 2024 and a minimum Rust version of 1.98, two versions behind the pinned toolchain.",
+   "tags": [
+    "rust",
+    "cargo",
+    "msrv"
+   ],
+   "aliases": [
+    "edition 2024",
+    "rust-version"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 3,
+   "kind": "base",
+   "title": "PRs labeled internal, testing or ci are left out of the Ruff changelog; ty PRs get a [ty] prefix",
+   "body": "Changelog generation uses Rooster, configured under [tool.rooster] in pyproject.toml, and works from PR labels. The labels internal, testing and ci keep a PR out of the changelog. A PR for ty carries the ty label and a [ty] title prefix.",
+   "tags": [
+    "changelog",
+    "labels",
+    "rooster"
+   ],
+   "aliases": [
+    "rooster labels",
+    "changelog exclusion"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 3,
+   "kind": "base",
+   "title": "Every new Ruff rule starts in preview and stays there for at least one minor release",
+   "body": "New rules are always added in preview and are only considered for stabilization in a minor release after spending at least one full minor cycle there. Example from the policy: a rule added in 0.6.1 is not eligible before 0.8.0.",
+   "tags": [
+    "versioning",
+    "preview",
+    "lint-rules"
+   ],
+   "aliases": [
+    "rule stabilization",
+    "preview period"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 3,
+   "kind": "base",
+   "title": "Ruff does not support third-party lint plugins yet",
+   "body": "All rules are built into the binary; there is no plugin API for outside rules. The request is tracked in issue #283.",
+   "tags": [
+    "plugins",
+    "lint-rules",
+    "limits"
+   ],
+   "aliases": [
+    "custom rules",
+    "plugin system"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 3,
+   "kind": "base",
+   "title": "Formatting code examples inside docstrings is opt-in in the Ruff formatter",
+   "body": "The formatter leaves docstring code alone unless docstring code formatting is switched on. When on, it recognizes doctest blocks, Markdown fenced blocks (python, py, python3, py3 or no info string), and reStructuredText literal blocks and code-block or sourcecode directives.",
+   "tags": [
+    "formatter",
+    "docstrings",
+    "configuration"
+   ],
+   "aliases": [
+    "docstring-code-format",
+    "format doctest examples"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 3,
+   "kind": "base",
+   "title": "ruff format exits 0 even when it reformats files; only --check or --exit-non-zero-on-format give 1",
+   "body": "Plain ruff format returns 0 on success whether or not files changed. It returns 1 only with --exit-non-zero-on-format when files were formatted, or with --check when files would be formatted. 2 means bad config, bad CLI options or an internal error.",
+   "tags": [
+    "formatter",
+    "exit-codes",
+    "ci"
+   ],
+   "aliases": [
+    "format exit status",
+    "format --check"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "ruff check exits 0 when all violations were auto-fixed, 1 when some remain, 2 on abnormal exit",
+   "body": "Exit 0 means no violations or all were fixed, 1 means violations were found, 2 means invalid config, invalid CLI options or an internal error. --exit-zero forces 0 despite violations (still 2 on abnormal exit); --exit-non-zero-on-fix returns 1 even if everything was fixed.",
+   "tags": [
+    "linter",
+    "exit-codes",
+    "ci"
+   ],
+   "aliases": [
+    "check exit status",
+    "--exit-zero"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m017"
+  },
+  {
+   "id": "m024",
+   "session": 3,
+   "kind": "base",
+   "title": "Files passed to ruff directly are analyzed even if excluded, unless force-exclude is on",
+   "body": "Excludes and gitignore rules apply to file discovery only. A path named on the command line is always checked, which surprises pre-commit setups; enable force-exclude in the CLI or settings to make excludes apply there too.",
+   "tags": [
+    "configuration",
+    "exclude",
+    "pre-commit"
+   ],
+   "aliases": [
+    "force-exclude",
+    "excluded file still linted"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 3,
+   "kind": "base",
+   "title": "A Ruff rule's documentation needs What it does, Why is this bad? and Example sections",
+   "body": "Every rule doc carries those three sections. Fix safety is required when the rule has a fix whose safety needs explaining, and Options when the rule reads configuration settings.",
+   "tags": [
+    "lint-rules",
+    "documentation",
+    "contributing"
+   ],
+   "aliases": [
+    "rule docs template",
+    "rule documentation sections"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 3,
+   "kind": "base",
+   "title": "Name a Ruff rule after the pattern it flags, so that 'ignore <rule>' reads naturally",
+   "body": "Rule names follow the Clippy convention: they describe the thing linted against (AssertFalse), carry no fix instructions and no prefix such as Disallow or Banned. When porting a rule from another linter, this convention wins over the original name.",
+   "tags": [
+    "lint-rules",
+    "naming",
+    "contributing"
+   ],
+   "aliases": [
+    "rule naming convention",
+    "rule name style"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 3,
+   "kind": "base",
+   "title": "In pre-commit, put the ruff-check hook with --fix before ruff-format, Black and isort",
+   "body": "Lint fixes can produce code that needs reformatting, so when the lint hook runs with --fix it must come before any formatter hook. Without --fix the order does not matter.",
+   "tags": [
+    "pre-commit",
+    "integrations",
+    "formatter"
+   ],
+   "aliases": [
+    "hook order",
+    "ruff-check before ruff-format"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 3,
+   "kind": "base",
+   "title": "ruff-lsp is no longer supported; use the language server built into the ruff binary",
+   "body": "The Python-based ruff-lsp is unsupported and users should migrate to the native server. The native server arrived in Ruff 0.3.5, went beta in 0.4.5 and stable in 0.5.3.",
+   "tags": [
+    "language-server",
+    "editor",
+    "migration"
+   ],
+   "aliases": [
+    "ruff server",
+    "ruff-lsp migration"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 3,
+   "kind": "base",
+   "title": "Debug the Ruff formatter on a scratch file with the ruff_python_formatter binary",
+   "body": "Run cargo run --bin ruff_python_formatter -- --emit stdout scratch.py to see the formatted result without writing. Add --print-ir for the intermediate representation and --print-comments to see how comments were attached.",
+   "tags": [
+    "formatter",
+    "debugging",
+    "contributing"
+   ],
+   "aliases": [
+    "print-ir",
+    "formatter scratch file"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 3,
+   "kind": "base",
+   "title": "Ruff parser tests can be written inline as // test_ok name or // test_err name comments",
+   "body": "A comment block in the parser source starting with // test_ok <name> or // test_err <name>, followed by Python code, becomes a generated test file. The block must stand alone, not be mixed with other comments. Regenerate with cargo test --package ruff_python_parser --test generate_inline_tests.",
+   "tags": [
+    "parser",
+    "testing",
+    "contributing"
+   ],
+   "aliases": [
+    "inline parser tests",
+    "generate_inline_tests"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 3,
+   "kind": "base",
+   "title": "Ruff expands a statement with a trailing end-of-line comment where Black would collapse it",
+   "body": "Black tries to fit the whole statement on one line and moves the comment to the end. Ruff, like Prettier, keeps the statement expanded so the comment stays next to the element it was written beside. This is an intended deviation.",
+   "tags": [
+    "formatter",
+    "black",
+    "comments"
+   ],
+   "aliases": [
+    "black deviation",
+    "trailing comment formatting"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 3,
+   "kind": "base",
+   "title": "Playground setup needs npm 11.10.0 or newer and npm ci --ignore-scripts",
+   "body": "npm 11.10.0 is the minimum because older versions do not enforce the dependency cooldown in .npmrc. Install with npm ci --ignore-scripts and start with npm start --workspace ruff-playground or ty-playground. Restart the server after changing Ruff or ty so the WASM module rebuilds.",
+   "tags": [
+    "playground",
+    "npm",
+    "setup"
+   ],
+   "aliases": [
+    "play.ruff.rs dev",
+    "dependency cooldown"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 3,
+   "kind": "base",
+   "title": "ruff-ecosystem compares two Ruff executables on real projects: baseline first, comparison second",
+   "body": "Usage is ruff-ecosystem <check | format> <baseline executable> <comparison executable>, for example ruff-ecosystem check ruff ./target/debug/ruff. Paths can be absolute, relative or names found on PATH.",
+   "tags": [
+    "ecosystem-check",
+    "testing",
+    "tooling"
+   ],
+   "aliases": [
+    "ecosystem checks",
+    "compare ruff builds"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 3,
+   "kind": "base",
+   "title": "Compare Ruff performance with cargo bench -p ruff_benchmark and a saved baseline",
+   "body": "Run cargo bench -p ruff_benchmark -- --save-baseline=main on the base commit, then the same command with --baseline=main on the change. A name such as lexer after the crate limits the run to those benchmarks.",
+   "tags": [
+    "benchmarks",
+    "performance",
+    "cargo"
+   ],
+   "aliases": [
+    "criterion baseline",
+    "ruff_benchmark"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 4,
+   "kind": "base",
+   "title": "Ruff VS Code extension: even minor versions are stable releases, odd ones are preview releases",
+   "body": "The VS Code extension does not follow Ruff's own version scheme. An even minor number means a stable release and an odd minor number means a pre-release build.",
+   "tags": [
+    "vscode",
+    "versioning",
+    "editor"
+   ],
+   "aliases": [
+    "extension version scheme",
+    "even odd minor"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 4,
+   "kind": "base",
+   "title": "explicit-preview-rules = true makes Ruff enable a preview rule only when its exact code is selected",
+   "body": "With preview on, selecting a category or prefix normally pulls in every matching preview rule. Setting explicit-preview-rules = true under lint changes that: ALL, a linter prefix or a partial code no longer enables a preview rule, only its full code does.",
+   "tags": [
+    "preview",
+    "rule-selection",
+    "configuration"
+   ],
+   "aliases": [
+    "explicit preview rules",
+    "opt in per preview rule"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 4,
+   "kind": "base",
+   "title": "Ruff color output: NO_COLOR wins, then FORCE_COLOR or CLICOLOR_FORCE, then CLICOLOR and TERM",
+   "body": "Without --color always or never, Ruff takes the first rule that matches: a non-empty NO_COLOR disables color; else FORCE_COLOR or CLICOLOR_FORCE enables it even when piped; else no terminal or CLICOLOR=0 disables it; else TERM=dumb disables it. Empty values count as unset, and NO_COLOR=0 still disables color.",
+   "tags": [
+    "cli",
+    "color",
+    "environment-variables"
+   ],
+   "aliases": [
+    "disable colors",
+    "NO_COLOR precedence"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m019",
+   "session": 4,
+   "kind": "base",
+   "title": "Ruff rule selectors rank ALL < category < linter group < linter prefix < single rule",
+   "body": "When selectors overlap, the narrower one wins: a single rule code or rule name beats a linter prefix, which beats a linter group, which beats a category, which beats ALL. This is on top of the usual select, extend-select and ignore ordering.",
+   "tags": [
+    "rule-selection",
+    "configuration",
+    "lint-rules"
+   ],
+   "aliases": [
+    "selector precedence",
+    "specificity of selectors"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 4,
+   "kind": "base",
+   "title": "A proposed Ruff rule must fit a category; if it fits none it probably does not belong in Ruff",
+   "body": "Category choice is part of rule acceptance. The flow: formatting, security or language restriction rules go to those categories; noisy or opinionated ones to Pedantic; incorrect or deprecated code to Correctness when definitely wrong today, otherwise Suspicious; the rest by main benefit, such as Complexity.",
+   "tags": [
+    "lint-rules",
+    "categories",
+    "contributing"
+   ],
+   "aliases": [
+    "rule category flowchart",
+    "pedantic vs suspicious"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 4,
+   "kind": "base",
+   "title": "ruff_dev format-dev formats a whole project and can check formatter stability",
+   "body": "cargo run --bin ruff_dev -- format-dev --write /path formats a full project. --stability-check formats twice to find differences and crashes, and --multi-project treats each subdirectory as its own project, which is how ecosystem checks run.",
+   "tags": [
+    "formatter",
+    "ruff_dev",
+    "testing"
+   ],
+   "aliases": [
+    "format-dev",
+    "stability check"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 4,
+   "kind": "base",
+   "title": "ruff_server local tasks get exclusive mutable state and block the event loop until done",
+   "body": "The server dispatches each message as a task. A local task runs immediately with exclusive mutable access to the state, and no other message is handled until it finishes.",
+   "tags": [
+    "language-server",
+    "architecture",
+    "concurrency"
+   ],
+   "aliases": [
+    "local task",
+    "event loop blocking"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "ruff_server background tasks run on a thread pool with an immutable snapshot of the state",
+   "body": "A background task does not block the event loop; it works on a snapshot (Arc-shared, so large files are not copied). The loop only blocks when the thread pool queue is full.",
+   "tags": [
+    "language-server",
+    "architecture",
+    "concurrency"
+   ],
+   "aliases": [
+    "background task",
+    "state snapshot"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m037"
+  },
+  {
+   "id": "m040",
+   "session": 4,
+   "kind": "base",
+   "title": "Ruff measures line width in Unicode width for everything; Black does so only for strings",
+   "body": "Black uses Unicode width for strings and character count for other tokens. Ruff uses Unicode width for identifiers and comments too, so lines with wide characters can wrap differently.",
+   "tags": [
+    "formatter",
+    "black",
+    "line-length"
+   ],
+   "aliases": [
+    "unicode width",
+    "line width vs line length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 4,
+   "kind": "base",
+   "title": "Run ./fuzz/init-fuzzer.sh before any Ruff fuzzer; all fuzzers share one corpus",
+   "body": "The init script installs cargo-fuzz and sets up the shared corpus directory, with an optional dataset download that takes hours. Skipping the dataset is fine for a quick try, but some paths cannot be reached without real Python input. Then run uv run --only-dev cargo fuzz run -s none <fuzzer> -- -timeout=1.",
+   "tags": [
+    "fuzzing",
+    "testing",
+    "setup"
+   ],
+   "aliases": [
+    "cargo fuzz",
+    "fuzz corpus"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "On Apple M1 the Ruff fuzzers need a nightly compiler and no -s none flag",
+   "body": "Apple M1 cannot fuzz without a sanitizer, so drop -s none and run uv run --only-dev cargo +nightly fuzz run <fuzzer> -- -timeout=1.",
+   "tags": [
+    "fuzzing",
+    "macos",
+    "gotcha"
+   ],
+   "aliases": [
+    "fuzz on apple silicon",
+    "sanitizer none"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m043"
+  },
+  {
+   "id": "m046",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "The playground datastore is only needed for shareable URLs and runs locally from playground/api",
+   "body": "The datastore is Workers KV. For development run npm ci --ignore-scripts and npm start -- --local in playground/api; it needs no Cloudflare login and keeps data only on the local machine.",
+   "tags": [
+    "playground",
+    "cloudflare",
+    "setup"
+   ],
+   "aliases": [
+    "workers kv",
+    "share links"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m045"
+  },
+  {
+   "id": "m048",
+   "session": 4,
+   "kind": "base",
+   "title": "ruff-ecosystem prints markdown by default; use --output-format json for raw data",
+   "body": "Markdown output carries the change summaries. JSON is meant for work on the ecosystem checks themselves, and --html-output report.html adds a searchable HTML report of all changes.",
+   "tags": [
+    "ecosystem-check",
+    "output",
+    "tooling"
+   ],
+   "aliases": [
+    "ecosystem report format",
+    "html report"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 4,
+   "kind": "update",
+   "title": "Ruff can lint code for Python 3.7 up to and including Python 3.15",
+   "body": "The supported range now ends at 3.15. The lower bound is still 3.7 and Python 2 is still not supported.",
+   "tags": [
+    "python-versions",
+    "compatibility",
+    "support"
+   ],
+   "aliases": [
+    "supported python versions",
+    "python 3.15"
+   ],
+   "supersedes": "m055",
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 4,
+   "kind": "update",
+   "title": "Before opening a Ruff PR, run the hooks with uv run --only-dev --locked prek run --all-files",
+   "body": "The repo switched its hook runner from pre-commit to prek, run from the locked dev dependencies.",
+   "tags": [
+    "contributing",
+    "prek",
+    "hooks"
+   ],
+   "aliases": [
+    "run hooks",
+    "prek command"
+   ],
+   "supersedes": "m057",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 4,
+   "kind": "update",
+   "title": "Ruff's pre-PR clippy check now sets CARGO_BUILD_WARNINGS=deny instead of passing -D warnings",
+   "body": "Run CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --all-features. The environment variable replaces the -- -D warnings argument.",
+   "tags": [
+    "contributing",
+    "clippy",
+    "linting"
+   ],
+   "aliases": [
+    "clippy command",
+    "deny warnings"
+   ],
+   "supersedes": "m059",
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 5,
+   "kind": "base",
+   "title": "Ruff's release creates the git tag only after wheels are built and uploaded to PyPI",
+   "body": "The release workflow builds the assets, waits for a deployment approval from another team member, uploads to PyPI and only then creates and pushes the tag. Reason: a pushed tag cannot be deleted or changed, so a failed build must not leave a tag behind.",
+   "tags": [
+    "release",
+    "git-tags",
+    "pypi"
+   ],
+   "aliases": [
+    "release tag order",
+    "tag after publish"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 5,
+   "kind": "base",
+   "title": "Ruff 0.17.0 dropped seven flake8-datetimez rules from the default rule set and added F406",
+   "body": "The default set changed in 0.17.0: DTZ001, DTZ005, DTZ006, DTZ007, DTZ011, DTZ012 and DTZ901 are no longer on by default, and F406 is. Projects relying on defaults need to select the DTZ rules explicitly to keep them.",
+   "tags": [
+    "breaking-changes",
+    "default-rules",
+    "upgrade"
+   ],
+   "aliases": [
+    "0.17 default rules",
+    "DTZ rules removed"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 5,
+   "kind": "base",
+   "title": "Since 0.17.0 Ruff's full output shows unsafe fix diffs, but applying them still needs --unsafe-fixes",
+   "body": "The default full output format now prints every suggested fix diff, including unsafe fixes and suggestions needing manual review. Seeing a diff does not mean --fix will apply it: unsafe ones still need unsafe-fixes in config or --unsafe-fixes with --fix.",
+   "tags": [
+    "breaking-changes",
+    "fixes",
+    "cli-output"
+   ],
+   "aliases": [
+    "unsafe fix diff shown",
+    "full output format"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 5,
+   "kind": "base",
+   "title": "Since 0.17.0 the formatter, I001, E501 and W505 all ignore trailing pragma comments in line length",
+   "body": "Trailing pragma comments no longer count toward line length in the formatter, unsorted-imports, line-too-long and doc-line-too-long, so the tools agree. Side effect on upgrade: some existing imports get reformatted.",
+   "tags": [
+    "breaking-changes",
+    "line-length",
+    "pragma-comments"
+   ],
+   "aliases": [
+    "noqa comment line length",
+    "pragma width"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 5,
+   "kind": "base",
+   "title": "Security reviews in the Ruff repo pick from four threat models under .agents/references",
+   "body": "There is one model each for the Ruff and ty CLI, the language servers, the playgrounds and the GitHub repository (CI, releases, publishing). Development tools that build or run third-party code fall under the repository model.",
+   "tags": [
+    "security",
+    "threat-model",
+    "code-review"
+   ],
+   "aliases": [
+    "threat models",
+    "security review scope"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "update",
+   "title": "Ruff assumes Python 3.11 when no target-version is set",
+   "body": "The default target moved up: the documented default configuration now uses target-version py311.",
+   "tags": [
+    "configuration",
+    "target-version",
+    "defaults"
+   ],
+   "aliases": [
+    "default python version",
+    "py311"
+   ],
+   "supersedes": "m051",
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 5,
+   "kind": "update",
+   "title": "Since 0.16.0 Ruff enables 413 rules by default instead of the old E4, E7, E9 and F set",
+   "body": "Release 0.16.0 replaced the small default set (59 rules) with a curated one of 413 rules, and removed 18 of the old E and F rules from the defaults. Upgrading projects that rely on defaults will see many new diagnostics.",
+   "tags": [
+    "configuration",
+    "default-rules",
+    "breaking-changes"
+   ],
+   "aliases": [
+    "default select",
+    "new default rules"
+   ],
+   "supersedes": "m053",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 5,
+   "kind": "update",
+   "title": "A new Ruff rule is marked as preview with #[violation_metadata(preview_since = \"NEXT_RUFF_VERSION\")]",
+   "body": "Preview status now lives on the violation struct: add the violation_metadata attribute with preview_since set to the NEXT_RUFF_VERSION placeholder and the rule's category. The release process fills in the real version.",
+   "tags": [
+    "lint-rules",
+    "preview",
+    "contributing"
+   ],
+   "aliases": [
+    "add a rule",
+    "violation_metadata"
+   ],
+   "supersedes": "m061",
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 6,
+   "kind": "update",
+   "title": "A new Ruff rule can be registered in codes.rs with only a category and no rule code",
+   "body": "Registration in crates/ruff_linter/src/codes.rs no longer requires a code: a rule may have just a category and be selected by name.",
+   "tags": [
+    "lint-rules",
+    "rule-codes",
+    "contributing"
+   ],
+   "aliases": [
+    "register rule",
+    "codeless rule"
+   ],
+   "supersedes": "m063",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m015",
+   "question": "How do I disable or force colored output, and which environment variables does it respect?",
+   "answer": "Use --color always or never; with auto, a non-empty NO_COLOR disables color, then FORCE_COLOR or CLICOLOR_FORCE enables it, then non-terminal stdout or CLICOLOR=0 disables it, then CLICOLOR or TERM decide.",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m015",
+   "question": "My CI log shows escape codes when I pipe the linter output to a file, and I want plain text. How do I turn color off?",
+   "answer": "Pass --color never or set a non-empty NO_COLOR, which takes priority over FORCE_COLOR; piping alone disables color unless forced.",
+   "overlap": 0.1538,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m022",
+   "question": "How does hierarchical configuration work, and which config file is used for a given file?",
+   "answer": "The closest config file in the directory hierarchy is used (pyproject.toml without a tool.ruff section is ignored); settings are not merged across files, and command-line settings override all.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I have a config file in the repo root and another in a subfolder, and I run the linter from the root. Which one applies to files in the subfolder?",
+   "answer": "The closest one to each file, the subfolder config, with relative paths resolved against its directory; configs are not merged. A file passed via --config applies to everything.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m043",
+   "question": "How do I set up the fuzzers and run one?",
+   "answer": "Run fuzz/init-fuzzer.sh to install cargo-fuzz and optionally download a dataset, then run uv run --only-dev cargo fuzz run -s none with the fuzzer name.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m043",
+   "question": "I want to try fuzzing the parser quickly but the setup mentions a dataset that takes hours. Can I skip it?",
+   "answer": "Yes, skip the dataset download, but some features cannot be tested without it because the fuzzer is unlikely to generate valid Python from nothing.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m007",
+   "question": "What is the minimum supported Rust version policy for building from source?",
+   "answer": "It is in rust-version in the workspace package section of Cargo.toml, may change in any minor or patch release, and is never newer than N-2 of the latest stable.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m007",
+   "question": "I build from source on a distro with an older Rust toolchain. How far behind the latest stable can I be?",
+   "answer": "At most two stable versions behind (N-2); the exact minimum is in Cargo.toml's rust-version and can change in any release. Pre-built wheels need no Rust.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "direct",
+   "gold": "m039",
+   "question": "How does the formatter differ from Black when a statement has trailing end-of-line comments?",
+   "answer": "Ruff expands statements with trailing end-of-line comments to keep comments in place, like Prettier, while Black collapses the statement and moves the comments to the end.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "situational",
+   "gold": "m039",
+   "question": "The formatter left my multi-line condition expanded while Black collapsed it onto one line, because of inline comments. Is this a bug?",
+   "answer": "No, it is an intentional deviation: Ruff expands statements with trailing comments to keep them near their original position; it only affects unformatted code.",
+   "overlap": 0.4615,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "direct",
+   "gold": "m036",
+   "question": "How do I write an inline test in the parser crate that checks parsing succeeds or fails?",
+   "answer": "Write a comment block starting with test_ok or test_err and a name followed by the Python source as comments; run the generate_inline_tests test to produce the files.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I fixed a parser bug and want a regression test for invalid syntax right next to the Rust code. How do I add it?",
+   "answer": "Add a standalone comment block with test_err and a test name followed by the bad Python code, then run the inline tests generator; it must not be mixed into other comment blocks.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "direct",
+   "gold": "m001",
+   "question": "Which issue labels are good for new contributors, and do I need permission to start on one?",
+   "answer": "good first issue and help wanted; no permission is needed, but say you are working on it to avoid duplicate work.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "situational",
+   "gold": "m001",
+   "question": "I want to fix a bug that is labelled needs-decision, and also add a new feature I thought of. Should I open pull requests?",
+   "answer": "No. Do not open PRs for issues labelled needs-decision or needs-design, nor for new features without prior discussion; they are often closed immediately.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "direct",
+   "gold": "m012",
+   "question": "How do I make preview mode require selecting each preview rule by its exact code?",
+   "answer": "Set explicit-preview-rules = true under the lint settings together with preview = true; it has no effect when preview mode is off.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "situational",
+   "gold": "m012",
+   "question": "With preview enabled, selecting ALL or a rule prefix turns on many new unstable rules I did not want. How can I opt in one by one?",
+   "answer": "Enable explicit-preview-rules in the config so preview rules must be selected with their exact codes, for example ALL,HYP001.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "direct",
+   "gold": "m027",
+   "question": "When proposing a new lint rule, how do I decide which category it belongs to if it is too noisy or opinionated?",
+   "answer": "Pedantic; the flow chart sends rules that are not formatting, security or restriction but too noisy or opinionated to the Pedantic category.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "situational",
+   "gold": "m027",
+   "question": "I am proposing a lint rule that flags code that is definitely wrong today. How do I choose its category?",
+   "answer": "Correctness; if it is incorrect or deprecated and definitely wrong today use Correctness, otherwise Suspicious.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "direct",
+   "gold": "m037",
+   "question": "How does the language server handle messages and what is the difference between local and background tasks?",
+   "answer": "It runs a lock-free event loop; local tasks have exclusive mutable state access and block the loop, background tasks run on a thread pool with an immutable snapshot.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "situational",
+   "gold": "m037",
+   "question": "I am adding a handler to the language server that does slow work and I don't want the editor to freeze. Which kind of task should it be?",
+   "answer": "A background task, which runs on the thread pool with a state snapshot and does not block the event loop unless the queue is full.",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "direct",
+   "gold": "m049",
+   "question": "How do I compare benchmark results against a saved baseline?",
+   "answer": "Run cargo bench -p ruff_benchmark with --save-baseline=main once, then run again with --baseline=main; a benchmark name can be added to narrow it.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "situational",
+   "gold": "m049",
+   "question": "I optimized the lexer and want to know whether it got faster than before my change. How do I measure?",
+   "answer": "Save a baseline on main with --save-baseline, then run cargo bench for the lexer benchmarks with --baseline=main to compare.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "direct",
+   "gold": "m048",
+   "question": "What output formats does the ecosystem check support and how do I get a searchable report?",
+   "answer": "Markdown by default, json with --output-format json, and --html-output report.html adds a searchable HTML report of all changes.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "situational",
+   "gold": "m048",
+   "question": "I am changing the ecosystem check tool itself and want the raw data of the changes instead of a summary. What option do I use?",
+   "answer": "Use --output-format json for the raw data.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "direct",
+   "gold": "m034",
+   "question": "How can I quickly test formatter changes on a single file and see debug information?",
+   "answer": "Create a scratch.py in the project root and run cargo run --bin ruff_python_formatter -- --emit stdout scratch.py, with --print-comments or --print-ir.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "situational",
+   "gold": "m034",
+   "question": "I changed comment placement in the formatter and want to see how comments get attached to nodes without rebuilding everything. What do I run?",
+   "answer": "Use the ruff_python_formatter binary, fast to compile, on a scratch file with --print-comments (recommended) or --print-ir.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "direct",
+   "gold": "m041",
+   "question": "Which Rust toolchain version channel does the repo pin?",
+   "answer": "channel = 1.100.0 in rust-toolchain.toml.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "situational",
+   "gold": "m041",
+   "question": "Cargo is complaining about my installed compiler when building this repo. Which Rust version does the toolchain file select?",
+   "answer": "The rust-toolchain file pins channel 1.100.0.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "direct",
+   "gold": "m025",
+   "question": "What sections must a new rule proposal's documentation draft include, and which are optional?",
+   "answer": "What it does, Why is this bad, and Example are required; Known problems, Fix availability, Fix safety, Options, See also and References are optional, except Fix safety and Options when applicable.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "situational",
+   "gold": "m025",
+   "question": "I am drafting docs for a rule whose fix is sometimes unsafe and which has a setting. What sections do I have to write?",
+   "answer": "Besides What it does, Why is this bad and Example, a Fix safety section and an Options section are required for these cases.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "update",
+   "gold": "m058",
+   "question": "What command do I run to execute all the pre-commit style checks on the whole repo before submitting?",
+   "answer": "uv run --only-dev --locked prek run --all-files (formats Rust and Python, lints Markdown and Python).",
+   "overlap": 0.4444,
+   "old": "m057"
+  },
+  {
+   "id": "q032",
+   "type": "direct",
+   "gold": "m024",
+   "question": "Does the linter skip files ignored by gitignore, and are files passed explicitly on the command line analyzed?",
+   "answer": "By default it skips files omitted by ignore and gitignore files; files passed directly are always analyzed unless force-exclude is enabled.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "situational",
+   "gold": "m024",
+   "question": "I excluded a file in my config but a pre-commit hook passes it by name and it still gets linted. Why?",
+   "answer": "Files passed directly to the tool are always analyzed regardless of exclusion; enable force-exclude to make exclusions apply to them too.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "direct",
+   "gold": "m040",
+   "question": "How does the formatter measure line width compared to Black?",
+   "answer": "Ruff uses Unicode width for the line, including identifiers and comments; Black uses Unicode width only for strings and character width for other tokens.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "situational",
+   "gold": "m040",
+   "question": "My file has wide characters in comments and identifiers, and Ruff wraps lines differently from Black. Why?",
+   "answer": "Ruff counts the Unicode display width of everything, comments and identifiers included, whereas Black uses character count outside strings.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "lookalike",
+   "gold": "m021",
+   "question": "What exit codes does the lint command return, and what does the flag that exits non-zero on fix do?",
+   "answer": "0 for no violations or all fixed, 1 if violations found, 2 on abnormal termination; the exit-non-zero-on-fix flag returns 1 even if everything was fixed.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "direct",
+   "gold": "m005",
+   "question": "What should be checked before opening a pull request regarding labels and changelogs?",
+   "answer": "Inspect available GitHub labels and the Rooster configuration for both Ruff and ty, choose labels so the change appears correctly in each changelog, and verify the labels were applied.",
+   "overlap": 0.1429,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "situational",
+   "gold": "m005",
+   "question": "I am about to open a PR for a change that mainly affects ty but touches Ruff slightly. How should I title and label it?",
+   "answer": "Prefix the title with [ty] and add the ty label even with incidental Ruff effects; if both tools are affected comparably omit both.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "direct",
+   "gold": "m009",
+   "question": "How does the VS Code extension version distinguish stable from preview releases?",
+   "answer": "Stable releases use even minor version numbers and preview releases use odd minor numbers.",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "situational",
+   "gold": "m009",
+   "question": "I see extension version 2024.33.0 and wonder whether I have the stable or preview build. How can I tell?",
+   "answer": "The minor component is odd (33), so it is a preview release; stable releases use even minor numbers.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "direct",
+   "gold": "m013",
+   "question": "Is the linter compatible with Black, and what should be kept consistent?",
+   "answer": "Yes, out of the box, as long as line-length is the same in both; E501 can still report long lines even when formatting is enabled.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I use Black and the linter, and still get line-too-long errors for comments Black will not wrap. Why, and what can I do?",
+   "answer": "The line-too-long rule checks against line-length with documented exceptions, while Black does not wrap some content; override with lint.pycodestyle.max-line-length or disable the rule.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "direct",
+   "gold": "m045",
+   "question": "What npm version and commands are needed to run the playground locally?",
+   "answer": "Use npm 11.10.0 or newer, install with npm ci --ignore-scripts, and run npm start --workspace ruff-playground (or ty-playground).",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "situational",
+   "gold": "m045",
+   "question": "I changed the Rust code but the playground in my browser does not reflect it. What should I do?",
+   "answer": "Restart the dev server after changes to Ruff or ty so the WASM module is rebuilt.",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "direct",
+   "gold": "m028",
+   "question": "Which default rules were changed in the breaking changes for the default rule set?",
+   "answer": "The DTZ rules DTZ001, 005, 006, 007, 011, 012 and 901 are no longer enabled by default, and F406 is now enabled by default.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "situational",
+   "gold": "m028",
+   "question": "After upgrading, my linter stopped reporting naive datetime usage like datetime.now() without tzinfo. Why?",
+   "answer": "Those DTZ rules were removed from the default set because timezone-naive datetimes suit many applications; enable them explicitly if wanted.",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "direct",
+   "gold": "m008",
+   "question": "How long must a new rule stay in preview before it can be stabilized?",
+   "answer": "At least one minor release; a rule added in a patch release like 0.6.1 is not eligible until 0.8.0.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "situational",
+   "gold": "m008",
+   "question": "I contributed a new lint rule. When will it become stable and on by default, and in which mode does it start?",
+   "answer": "It starts in preview mode and stays there at least one minor release; promotion may be batched into a single minor release.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "direct",
+   "gold": "m031",
+   "question": "In what order should the Ruff lint and format hooks run in pre-commit when using autofix?",
+   "answer": "Put the lint hook before the formatter hook and before Black, isort and other formatters when running with --fix.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "situational",
+   "gold": "m031",
+   "question": "My pre-commit config runs the formatter first and then the linter with --fix, and files keep being modified afterwards. What order should I use?",
+   "answer": "Run the linter with --fix first, then the formatter, since fixes can produce code that needs reformatting.",
+   "overlap": 0.4167,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "direct",
+   "gold": "m033",
+   "question": "What are the ways to install Ruff or run it without installing?",
+   "answer": "Run with uvx ruff, or install with uv tool install (recommended), pip or pipx from PyPI.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I want to lint a project once without installing anything permanently. Is there a way to run a specific version?",
+   "answer": "Use uvx with a pinned version, for example uvx ruff@0.17.6 check.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q053",
+   "type": "update",
+   "gold": "m060",
+   "question": "What command does the contributing guide give for running the Rust linter across the whole workspace?",
+   "answer": "CARGO_BUILD_WARNINGS=deny cargo clippy --workspace --all-targets --all-features.",
+   "overlap": 0.3,
+   "old": "m059"
+  },
+  {
+   "id": "q054",
+   "type": "update",
+   "gold": "m054",
+   "question": "How many rules does Ruff enable by default now?",
+   "answer": "413 since version 0.16.0, up from 59, with 18 opinionated E and F rules removed from the default set.",
+   "overlap": 0.6667,
+   "old": "m053"
+  },
+  {
+   "id": "q055",
+   "type": "lookalike",
+   "gold": "m023",
+   "question": "If a directory contains several config files, which one takes precedence?",
+   "answer": ".ruff.toml over ruff.toml, and ruff.toml over pyproject.toml.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "direct",
+   "gold": "m047",
+   "question": "How do I run the ecosystem checks to compare my debug build of the linter against the installed one?",
+   "answer": "Run ruff-ecosystem check ruff ./target/debug/ruff, with the baseline executable first and the comparison second; paths may be absolute, relative or looked up on PATH.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "situational",
+   "gold": "m047",
+   "question": "I changed a lint rule and want to see which real-world projects would get new or different diagnostics. What tool do I use?",
+   "answer": "ruff-ecosystem with check or format, giving a baseline executable and a comparison executable, for example the system ruff and the debug build.",
+   "overlap": 0.1,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "lookalike",
+   "gold": "m046",
+   "question": "How do I run the playground datastore locally, and is Cloudflare login required?",
+   "answer": "From playground/api run npm ci --ignore-scripts and npm start -- --local; no Cloudflare login is needed, but data only persists locally. It is only needed for shareable URLs.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m029",
+   "question": "What does the default full output format show about unsafe fixes, and what is needed to apply them?",
+   "answer": "It now shows all suggested fix diffs including unsafe and manual ones; applying unsafe fixes still needs unsafe-fixes in config or --unsafe-fixes with --fix.",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m029",
+   "question": "The output now shows fix diffs for things I thought required unsafe mode. Does running with --fix apply them?",
+   "answer": "No, display and application differ: unsafe fixes are only applied with unsafe-fixes enabled in configuration or --unsafe-fixes passed along with --fix.",
+   "overlap": 0.5833,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m004",
+   "question": "How are crates named in this repository for the linter and the type checker, and what do they share?",
+   "answer": "ruff_* for Ruff-specific code and ty_* for ty-specific code; ty reuses Ruff crates such as the Python parser and AST definitions.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m004",
+   "question": "I want to change the Python parser crate and wonder which tools in the repo are affected by it.",
+   "answer": "Both Ruff and ty, since ty reuses ruff_python_parser and ruff_python_ast.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m002",
+   "question": "How should a pull request title look when it relates to a specific lint rule?",
+   "answer": "Include the category and rule code or name, such as [flake8-bugbear] Avoid false positive for usage after continue (B031).",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m002",
+   "question": "I'm opening a PR that implements a new pycodestyle rule. How do I title it?",
+   "answer": "Prefix the title with the category in brackets and include the rule name and code, like [pycodestyle] Implement redundant-backslash (E502).",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "update",
+   "gold": "m052",
+   "question": "What target Python version does the documented configuration example set with target-version?",
+   "answer": "py311 (Python 3.11).",
+   "overlap": 0.875,
+   "old": "m051"
+  },
+  {
+   "id": "q066",
+   "type": "direct",
+   "gold": "m032",
+   "question": "What happened to ruff-lsp and what replaced it?",
+   "answer": "ruff-lsp, the Python-based language server, is no longer supported; the native Rust server through the ruff server command replaces it.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "situational",
+   "gold": "m032",
+   "question": "My editor still uses the separate Python language server package for Ruff. Should I switch, and since which version is the replacement stable?",
+   "answer": "Yes, migrate to the native server; it was introduced in 0.3.5, beta in 0.4.5 and stabilized in 0.5.3.",
+   "overlap": 0.3571,
+   "old": null
+  },
+  {
+   "id": "q068",
+   "type": "update",
+   "gold": "m062",
+   "question": "How do I mark a newly added lint rule as preview in its violation struct?",
+   "answer": "Add a violation_metadata attribute with preview_since set to NEXT_RUFF_VERSION and the appropriate category; the version is filled in at the next release.",
+   "overlap": 0.5,
+   "old": "m061"
+  },
+  {
+   "id": "q069",
+   "type": "direct",
+   "gold": "m042",
+   "question": "Which Rust edition and rust-version does the workspace Cargo.toml specify?",
+   "answer": "edition 2024 and rust-version 1.98.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "situational",
+   "gold": "m042",
+   "question": "I'm checking whether my compiler is new enough to build the workspace. What minimum Rust version does Cargo.toml declare?",
+   "answer": "rust-version 1.98, with the 2024 edition.",
+   "overlap": 0.4167,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "direct",
+   "gold": "m014",
+   "question": "Does Ruff support third-party plugins, and is there a plan for a plugin system?",
+   "answer": "Not yet, though a plugin system is within scope; see the tracking issue 283.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I wrote custom lint checks and would like to load them into Ruff as a plugin. Is that possible?",
+   "answer": "Not currently; third-party plugins are unsupported, although a plugin system is in scope for the project.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "lookalike",
+   "gold": "m044",
+   "question": "How do I run a fuzzer on an Apple M1 machine?",
+   "answer": "Use a nightly compiler and omit the -s none option: uv run --only-dev cargo +nightly fuzz run name_of_fuzzer -- -timeout=1, since that architecture cannot fuzz without a sanitizer.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "update",
+   "gold": "m064",
+   "question": "How do I register a new rule's violation struct in the codes file, and what if it has no linter or code?",
+   "answer": "Register it in codes.rs mapped to a linter group and code, or with empty parentheses to register it only to a category.",
+   "overlap": 0.4,
+   "old": "m063"
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m030",
+   "question": "How do pragma comments affect line length for the formatter and line-length lint rules?",
+   "answer": "They now consistently ignore trailing pragma comments when computing line length, which fixed bugs but may reformat existing imports.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m030",
+   "question": "After upgrading, some of my import lines with trailing pragma comments were reformatted. Why did that happen?",
+   "answer": "The formatter, I001, E501 and W505 now ignore trailing pragma comments when computing line length, so imports may be reformatted.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m050",
+   "question": "Which threat models exist for the repository and what does each cover?",
+   "answer": "CLI, language servers, playgrounds and the GitHub repository (CI, releases, ecosystem jobs, automation); use each model that covers the behavior under review.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m050",
+   "question": "I am reviewing a change to the browser playground that executes code through WASM. Which threat model applies?",
+   "answer": "The playground threat model, covering browser applications, WASM, Python execution and the HTTP sharing API.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m006",
+   "question": "Which tests should not be run in a sandbox, and how do I run the workspace tests without them?",
+   "answer": "File-watcher tests such as ty file_watching, which need OS events; run cargo nextest with the filter not binary(=file_watching) and the INSTA and MDTEST snapshot environment variables set.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m006",
+   "question": "My cargo test run in a sandbox hangs and times out on the ty file watching integration test. What should I do?",
+   "answer": "Skip that test binary in sandboxes because file-watcher events may not be delivered; use the nextest filter excluding file_watching and run it only in an environment that delivers events.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "direct",
+   "gold": "m018",
+   "question": "Does the formatter sort imports, and how do I both sort imports and format?",
+   "answer": "No; run ruff check --select I --fix and then ruff format. A unified command is planned.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "situational",
+   "gold": "m018",
+   "question": "After running the formatter my imports are still unsorted. What should I run to get both done?",
+   "answer": "The formatter does not sort imports; run the linter with the I rules selected and --fix first, then the formatter.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "direct",
+   "gold": "m016",
+   "question": "Which docstring code example formats does the formatter recognize when docstring formatting is on?",
+   "answer": "Doctest, fenced code blocks (python, py, python3, py3 or no info string), reStructuredText literal blocks, and code-block and sourcecode directives.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "situational",
+   "gold": "m016",
+   "question": "I have Python examples inside my docstrings and want them formatted too. Is that supported, and for which markup?",
+   "answer": "Yes, as an opt-in feature, for doctest, Markdown fenced blocks, reST literal blocks and code-block or sourcecode directives.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "direct",
+   "gold": "m026",
+   "question": "What naming convention should a new lint rule's name follow?",
+   "answer": "Name should read well as ignore this rule or ignore items; highlight the flagged pattern rather than the alternative, with no fix instructions and no redundant prefix like Disallow or Banned.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "situational",
+   "gold": "m026",
+   "question": "I'm naming a new rule that bans assert False and was considering DisallowAssertFalse or UseRaiseInstead. Is that fine?",
+   "answer": "No; use AssertFalse. Name the flagged pattern, avoid prefixes like Disallow and fix instructions, which belong in documentation and the fix title.",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "direct",
+   "gold": "m019",
+   "question": "When different kinds of rule selectors conflict, which takes precedence?",
+   "answer": "The narrower one wins: ALL < category < linter group < linter prefix < rule.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "situational",
+   "gold": "m019",
+   "question": "I select ALL rules and ignore a whole category, but also select one specific rule from it. Which setting wins for that rule?",
+   "answer": "The narrowest selector takes precedence, so the specific rule selection overrides the broader category and ALL.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "direct",
+   "gold": "m011",
+   "question": "How do I enable preview mode for the linter and formatter?",
+   "answer": "Pass --preview on the command line or set preview = true in the configuration file.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "situational",
+   "gold": "m011",
+   "question": "I want to try the unstable formatter style changes in my project config. How do I switch them on?",
+   "answer": "Enable preview mode with preview = true in the Ruff configuration or the --preview flag.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "direct",
+   "gold": "m010",
+   "question": "What does preview mode turn on, and does it enable all preview rules by itself?",
+   "answer": "Unstable features such as new rules, fixes, formatter style changes and interface updates; it does not by itself enable all preview rules, which must be selected.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "situational",
+   "gold": "m010",
+   "question": "I enabled preview mode but a new rule I read about is not reporting anything. Why?",
+   "answer": "Preview mode alone does not enable all preview rules; select the rule explicitly.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "direct",
+   "gold": "m035",
+   "question": "How can I format a whole project to find formatter crashes or instability, and what options exist?",
+   "answer": "Run cargo run --bin ruff_dev -- format-dev with --stability-check to format twice and compare, plus --write, --multi-project, --error-file, --log-file and --stats-file.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "situational",
+   "gold": "m035",
+   "question": "I changed the formatter and want to check it does not crash or produce unstable output across a set of projects without writing files. How?",
+   "answer": "Use format-dev with --stability-check and --multi-project, optionally logging errors to a file; files are not written without --write.",
+   "overlap": 0.1538,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "direct",
+   "gold": "m020",
+   "question": "How do I ignore all violations or one specific rule across an entire file?",
+   "answer": "Add a comment line # ruff: noqa for everything, or # ruff: noqa: CODE for one rule, anywhere in the file, preferably near the top.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "situational",
+   "gold": "m020",
+   "question": "One generated file triggers unused variable warnings everywhere and I cannot edit each line. What can I add to silence just that rule?",
+   "answer": "Put # ruff: noqa: F841 near the top of the file.",
+   "overlap": 0.3846,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "update",
+   "gold": "m056",
+   "question": "Which Python versions can the linter check code for?",
+   "answer": "Any version from 3.7 onwards, including Python 3.15.",
+   "overlap": 0.6,
+   "old": "m055"
+  },
+  {
+   "id": "q098",
+   "type": "direct",
+   "gold": "m017",
+   "question": "What exit codes does the format command return, and how does the check mode differ?",
+   "answer": "Format returns 0 on success, 1 only with the exit-non-zero-on-format flag when files were changed, 2 on abnormal termination; with --check, 1 means files would be formatted.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "situational",
+   "gold": "m017",
+   "question": "In CI I run the formatter in check mode and want the job to fail when files need formatting. What status code do I get?",
+   "answer": "With --check it exits 1 if one or more files would be formatted, 0 if none, and 2 on errors.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "lookalike",
+   "gold": "m038",
+   "question": "Why can a local task in the language server run at the same time as background tasks without changing their state?",
+   "answer": "Snapshots use Arc reference-counted pointers, so a new Arc is created on update; this only applies to background tasks started before the local task.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "direct",
+   "gold": "m003",
+   "question": "In what order does the release workflow upload and tag, and why is the tag created last?",
+   "answer": "It builds assets, waits for deployment approval, uploads to PyPI, and then creates the Git tag last because tags cannot be deleted or modified.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q102",
+   "type": "situational",
+   "gold": "m003",
+   "question": "The release build failed midway and I want to rerun it. Is anything already tagged, and how should I rerun?",
+   "answer": "Nothing is tagged or uploaded if the build fails; restart after a fix, re-running all failed jobs rather than a single one.",
+   "overlap": 0.375,
+   "old": null
+  }
+ ]
+}
