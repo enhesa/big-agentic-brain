@@ -25,7 +25,7 @@ The published dataset copies differ from the run copies only by the replacements
 |---|---|---|---|
 | Finding a saved memory, 10 repos; look-alikes; speed | `run_bab_all.sh`, `run_rivals.sh`, `score10.py` | `datasets/` and the pooled store | `results/tables-10-repos.md`, `results/RESULTS.md` |
 | Large stores, 2,000 to 50,000 memories | `make_big_datasets.sh`, `build_images.sh`, `big_run_*.sh`, `big_score.py` | built by the generator | `results/tables-large-stores.md` |
-| When a fact changes (real agent) | `run_agent_all.sh`, `run_agent_rivals.sh`, `score_agent.py`, `score_agent_rival.py` | `datasets/` | Not published (see below) |
+| When a fact changes (real agent) | `run_agent_all.sh`, `run_agent_rivals.sh`, `score_agent.py`, `score_agent_rival.py` | `datasets/` | `results/changed-facts-agent.md` |
 | Aliases on save (agent writer) | `aliases_sample.py`, `aliases_all.sh`, `aliases_driver.sh`, `aliases_score.py`, `aliases_extra.py` | `datasets/` | Not published (see below) |
 
 The 10-repo table also holds the BAB modes `default`, `hint`, `supersede` and `text_only` and the per-repo, per-type and paired-interval tables.
@@ -152,13 +152,14 @@ These are the limits on the comparison page, plus what the full results add.
 - **Distractors.** A large-store distractor can hold the answer to a question by chance. That counts against every system alike. Distractors are raw sections and comment blocks, longer than the hand-written targets.
 - **MemPalace** splits long texts into chunks, so a hit on a chunk of a distractor cannot be mapped back and is scored as not a target.
 - **Retrieval, not task success.** None of these tests asks whether the agent then does the work.
+- **One question, sent once.** Every search test sends the question as written and scores the first answer. An agent that rewords the question or searches again was not measured, for any system. So the figures for questions that share no word with the memory show the search alone, not an agent using it.
 - **Two oddities in the data.** One repo's security policy differs between two files at the recorded commit. The update pair follows one file. Three look-alike items in one handbook have no question, because both halves cite the same passage.
 
 ## Left out, and why
 
 - **The competitor's benchmark and the LongMemEval sample.** The first rests on that project's own harness code, which we do not republish. Both ran through scripts that are tied to those harnesses. The figures on the comparison page for them are not reproducible from this folder.
 - **Raw result files** (about 160 MB). They are over the size this repository should hold. The scored tables are here. Result files from the agent runs hold the agents' full session notes and the spend per session.
-- **Scored output of the agent and aliases runs.** The tables mix several builds and candidate images that are not published. The agent run's headline figures are on the comparison page.
+- **Scored output of the aliases runs and of the earlier agent runs.** Those tables mix several builds and candidate images that are not published. The scored output of the agent run on the comparison page is in `results/changed-facts-agent.md`.
 - **The generated large-store memories.** They are cut from other projects' text. `make_big_datasets.sh` regenerates them.
 - **Authoring scripts** (`assemble.py`, `make_sources.py`, `validate.py`) and the analysis scripts for runs after the merge (`score_post.py`, `losses.py`). They need the unpublished memory and question files, and no figure on the page rests on them.
 - **The unused repo.** One repo was dropped before any question existed (`selection_changes.md`). Its memories are in no dataset.

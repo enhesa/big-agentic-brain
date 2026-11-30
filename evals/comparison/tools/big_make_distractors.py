@@ -106,8 +106,6 @@ def clean_xml(s):
 pool, seen = [], set()
 stats = {}
 for repo in sorted(os.listdir(repos_dir)):
-    if repo.startswith("meilisearch"):
-        continue
     root = os.path.join(repos_dir, repo)
     n_md = n_code = 0
     for dp, dns, fns in os.walk(root):

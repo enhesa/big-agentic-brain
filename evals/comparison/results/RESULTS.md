@@ -36,7 +36,7 @@ Against the first run (one small dataset written by a competitor): there BAB fou
 
 ## Method
 
-- **Repos.** Drawn with seed 20261127 from a verified pool (the pool file is not published): 5 business (handbooks, policy, governance) and 5 code. One change: `meilisearch/meilisearch` was replaced by the first code reserve `grafana/k6` before any question or score existed, because its maintainers ask agents not to engage with the repo (`../selection_changes.md`).
+- **Repos.** Drawn with seed 20261127 from a verified pool (the pool file is not published): 5 business (handbooks, policy, governance) and 5 code. One change: one drawn code repo was replaced by the first code reserve `grafana/k6` before any question or score existed, because its maintainers ask agents not to engage with the repo (`../selection_changes.md`).
 
 | Repo | Group | Commit | Memories stored | Base facts | Update pairs | Look-alike pairs | Questions direct / situational / look-alike / update |
 |---|---|---|---|---|---|---|---|
