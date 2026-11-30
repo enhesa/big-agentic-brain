@@ -489,7 +489,7 @@ More: the [FAQ](docs/faq.md) for every question, with the long answers.
 | [Deploy with Compose](docs/deploy/compose.md) | [Files](docs/files.md): limits, sharing, what not to upload | [Memory lifecycle](docs/lifecycle.md) |
 | [Behind oauth2-proxy](docs/deploy/oauth2-proxy.md) | [Key-value store](docs/kv.md): locks, counters, throttles, namespaces, limits | [Benefits for agents](docs/benefits.md): the study and its caveats |
 | [Build your own image](docs/build.md) | [BAB Tasks](docs/tasks.md): the opt-in page, the record, the work log, export, limits, retention | [Savings model and measured savings](docs/savings.md) |
-| [Security policy](SECURITY.md) | [Memory for any board](docs/board-memory.md): give agents on a message board, queue or tracker a memory | [How BAB compares](docs/comparison.md), and [in detail](docs/comparison-detailed.md) |
+| [Security policy](SECURITY.md) | [Memory for any board](docs/board-memory.md): give agents on a message board, queue or tracker a memory | [How BAB compares](docs/comparison.md), [in detail](docs/comparison-detailed.md), and the [harness to rerun it](evals/comparison/README.md) |
 | | [FAQ](docs/faq.md) | [Design reference](docs/spec.md) |
 
 ## Roadmap
