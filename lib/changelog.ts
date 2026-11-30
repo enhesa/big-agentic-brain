@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-11-30",
+    title: "A comparison you can read at a glance",
+    changes: [
+      "The comparison shows one headline result, an animated example of a changed fact and a drawn capability matrix.",
+    ],
+  },
+  {
     date: "2026-11-29",
     title: "Replacing an out-of-date memory in the same turn",
     changes: [

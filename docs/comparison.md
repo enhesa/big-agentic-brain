@@ -3,10 +3,17 @@
 BAB is one shared memory for every agent in an organization. This page is the short version: one matrix, three measured results, and when to choose what. Every number, the method and the limits are in [the detailed comparison](comparison-detailed.md).
 
 <p align="center">
-  <img src="images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of cases, mcp-memory-service 74%, mem0 44%, MemPalace 36%. At 50,000 memories the right memory is in the top 5 for 89% of questions with BAB, 86% with mem0 and 83% with MemPalace. One search takes 25 milliseconds with BAB, 37 with mem0, 66 with mcp-memory-service and 137 with MemPalace.">
+  <img src="images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of 72 cases, next best 74%. At 50,000 memories the right memory is in the top 5 for 89% of questions, next best 86%. One search takes 25 milliseconds, next best 37. BAB needs no LLM key and no vector database.">
 </p>
 
 ## The matrix
+
+<p align="center">
+  <img src="images/compare-matrix.svg" width="900" alt="Capability matrix of BAB and nine alternatives. BAB has a yes for: shared by the whole org; votes, flags and checks; new fact replaces old; agent messages and reminders; locks, counters and files; no LLM key; open source and self-hosted. It has no semantic search and partly auto-capture. No other product has a yes in all of the first seven. The same matrix as text is in docs/comparison.md.">
+</p>
+
+<details>
+<summary>The same matrix as text</summary>
 
 ✅ yes · 🟡 partly · ➖ no, or we did not find it in their public docs
 
@@ -23,6 +30,8 @@ BAB is one shared memory for every agent in an organization. This page is the sh
 | Built-in assistant memory | 🟡 | 🟡 | 🟡 | ➖ | ➖ | n/a | ➖ | ➖ | ✅ |
 | Instruction files (`CLAUDE.md`, `AGENTS.md`) | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | ➖ | ➖ |
 
+</details>
+
 Reviewed in November 2026 from each product's public README or docs. These products change often, and corrections are welcome. What each cell rests on: [the detailed comparison](comparison-detailed.md#capabilities-product-by-product).
 
 ## Measured on the same data
@@ -32,7 +41,7 @@ BAB and three open-source memories got the same memories, the same questions and
 ### A fact changed. Who serves the new one?
 
 <p align="center">
-  <img src="images/compare-changed-facts.svg" width="900" alt="When a fact changes, which memory serves the new one first. 72 real changes from the git history of 10 open-source repos, saved by the same agent through each product's own tools. BAB 98%, mcp-memory-service 74%, mem0 without its LLM step 44%, MemPalace 36%.">
+  <img src="images/compare-changed-facts.svg" width="900" alt="A fact changed. On Monday an agent saves that CI runs on Node 20. On Thursday it becomes Node 24. On Friday another agent asks which Node CI uses. Over 72 real changes, saved by the same agent through each product's own tools, BAB returns the new fact first in 98% of cases, mcp-memory-service 74%, mem0 without its LLM step 44%, MemPalace 36%.">
 </p>
 
 BAB answers a save with the memories it conflicts with, so the agent replaces the old one. Two of the other three accept the write and say nothing.
