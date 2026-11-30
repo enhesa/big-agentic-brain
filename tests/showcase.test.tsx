@@ -42,7 +42,8 @@ describe("the showcase film", () => {
   it("is shown in the README with a text alternative", () => {
     const readme = read("README.md");
     expect(readme).toMatch(/<img src="docs\/images\/showcase\.svg"[^>]* alt="[^"]{40,}"/);
-    expect(readme).toContain("showcase/README.md");
+    // No caption under the film: the picture's text alternative says what it shows.
+    expect(readme).not.toContain("The film: 45 seconds");
     // The video and its small copy are gone: the README shows the drawing itself.
     expect(readme).not.toMatch(/showcase\.(mp4|gif)/);
     for (const gone of ["public/showcase.mp4", "docs/images/showcase.gif"]) {
