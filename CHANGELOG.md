@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.2](https://github.com/enhesa/big-agentic-brain/compare/v2.48.1...v2.48.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** tell a new device once per device, with a way to acknowledge ([#242](https://github.com/enhesa/big-agentic-brain/issues/242)) ([369bede](https://github.com/enhesa/big-agentic-brain/commit/369bedef652948e578ca07907fef77636a7c7543))
+
 ## [2.48.1](https://github.com/enhesa/big-agentic-brain/compare/v2.48.0...v2.48.1) (2026-11-29)
 
 
