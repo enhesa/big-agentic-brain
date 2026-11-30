@@ -62,6 +62,14 @@ Up to 10,000 memories the four are within 3 points of each other. At 50,000 BAB 
 
 BAB calls no model and keeps no vector index. A search takes 25 ms and a save 28 ms.
 
+### Six measures at once
+
+<p align="center">
+  <img src="images/compare-radar.svg" width="900" alt="Radar chart of six measures for BAB, mem0 without its LLM step, MemPalace and mcp-memory-service. New fact first when a fact changes: 98, 44, 36 and 74%. Right memory in the top 5 at 50,000 memories: 89.3, 86.2, 82.6 and 78.6%. Right memory first at 50,000: 70.5, 62.3, 63.9 and 57.6%. One search: 25, 37, 137 and 66 milliseconds. One save: 28, 47, 157 and 67 milliseconds. Reworded questions on a benchmark written by a competitor: 20, 68, 56 and 84%.">
+</p>
+
+BAB leads each of the other three on five of the six. All three beat it on reworded questions, where the question shares no word with the memory.
+
 ### Do agents fix more with it?
 
 Against no memory at all, Claude Sonnet 5.5 fixed 12% of bugs that need team knowledge, 79% with BAB and 100% when told to search first. That study has no other product in it: [Benefits for agents](benefits.md).
