@@ -48,13 +48,13 @@
     @keyframes lnB{0%{stroke:#c3ccd9}24%{stroke:#c3ccd9}25.2%{stroke:#00b0a1}54.8%{stroke:#00b0a1}56%{stroke:#c3ccd9}100%{stroke:#c3ccd9}}
     @keyframes lnC{0%{stroke:#c3ccd9}24%{stroke:#c3ccd9}25.2%{stroke:#00b0a1}54.8%{stroke:#00b0a1}56%{stroke:#c3ccd9}56%{stroke:#c3ccd9}57.2%{stroke:#ffb700}76.8%{stroke:#ffb700}78%{stroke:#c3ccd9}100%{stroke:#c3ccd9}}
     @keyframes lnD{0%{stroke:#c3ccd9}24%{stroke:#c3ccd9}25.2%{stroke:#00b0a1}54.8%{stroke:#00b0a1}56%{stroke:#c3ccd9}76%{stroke:#c3ccd9}77.2%{stroke:#00b0a1}94.8%{stroke:#00b0a1}96%{stroke:#c3ccd9}100%{stroke:#c3ccd9}}
-    @keyframes chipBg1{0%{fill:#f3f6fa;stroke:#e3e8ef}4%{fill:#f3f6fa;stroke:#e3e8ef}5.2%{fill:#e2f5f2;stroke:#00b0a1}24%{fill:#e2f5f2;stroke:#00b0a1}25.2%{fill:#f3f6fa;stroke:#e3e8ef}100%{fill:#f3f6fa;stroke:#e3e8ef}}
+    @keyframes chipBg1{0%{fill:#ffffff;stroke:#e2e3dc}4%{fill:#ffffff;stroke:#e2e3dc}5.2%{fill:#e2f5f2;stroke:#00b0a1}24%{fill:#e2f5f2;stroke:#00b0a1}25.2%{fill:#ffffff;stroke:#e2e3dc}100%{fill:#ffffff;stroke:#e2e3dc}}
     @keyframes chipTx1{0%{fill:#3f5175}4%{fill:#3f5175}5.2%{fill:#1a3360}24%{fill:#1a3360}25.2%{fill:#3f5175}100%{fill:#3f5175}}
-    @keyframes chipBg2{0%{fill:#f3f6fa;stroke:#e3e8ef}24%{fill:#f3f6fa;stroke:#e3e8ef}25.2%{fill:#e2f5f2;stroke:#00b0a1}56%{fill:#e2f5f2;stroke:#00b0a1}57.2%{fill:#f3f6fa;stroke:#e3e8ef}100%{fill:#f3f6fa;stroke:#e3e8ef}}
+    @keyframes chipBg2{0%{fill:#ffffff;stroke:#e2e3dc}24%{fill:#ffffff;stroke:#e2e3dc}25.2%{fill:#e2f5f2;stroke:#00b0a1}56%{fill:#e2f5f2;stroke:#00b0a1}57.2%{fill:#ffffff;stroke:#e2e3dc}100%{fill:#ffffff;stroke:#e2e3dc}}
     @keyframes chipTx2{0%{fill:#3f5175}24%{fill:#3f5175}25.2%{fill:#1a3360}56%{fill:#1a3360}57.2%{fill:#3f5175}100%{fill:#3f5175}}
-    @keyframes chipBg3{0%{fill:#f3f6fa;stroke:#e3e8ef}56%{fill:#f3f6fa;stroke:#e3e8ef}57.2%{fill:#e2f5f2;stroke:#00b0a1}76%{fill:#e2f5f2;stroke:#00b0a1}77.2%{fill:#f3f6fa;stroke:#e3e8ef}100%{fill:#f3f6fa;stroke:#e3e8ef}}
+    @keyframes chipBg3{0%{fill:#ffffff;stroke:#e2e3dc}56%{fill:#ffffff;stroke:#e2e3dc}57.2%{fill:#e2f5f2;stroke:#00b0a1}76%{fill:#e2f5f2;stroke:#00b0a1}77.2%{fill:#ffffff;stroke:#e2e3dc}100%{fill:#ffffff;stroke:#e2e3dc}}
     @keyframes chipTx3{0%{fill:#3f5175}56%{fill:#3f5175}57.2%{fill:#1a3360}76%{fill:#1a3360}77.2%{fill:#3f5175}100%{fill:#3f5175}}
-    @keyframes chipBg4{0%{fill:#f3f6fa;stroke:#e3e8ef}76%{fill:#f3f6fa;stroke:#e3e8ef}77.2%{fill:#e2f5f2;stroke:#00b0a1}96%{fill:#e2f5f2;stroke:#00b0a1}97.2%{fill:#f3f6fa;stroke:#e3e8ef}100%{fill:#f3f6fa;stroke:#e3e8ef}}
+    @keyframes chipBg4{0%{fill:#ffffff;stroke:#e2e3dc}76%{fill:#ffffff;stroke:#e2e3dc}77.2%{fill:#e2f5f2;stroke:#00b0a1}96%{fill:#e2f5f2;stroke:#00b0a1}97.2%{fill:#ffffff;stroke:#e2e3dc}100%{fill:#ffffff;stroke:#e2e3dc}}
     @keyframes chipTx4{0%{fill:#3f5175}76%{fill:#3f5175}77.2%{fill:#1a3360}96%{fill:#1a3360}97.2%{fill:#3f5175}100%{fill:#3f5175}}
     @keyframes cap1{0%{opacity:0}4%{opacity:0}5.2%{opacity:1}23.6%{opacity:1}24.4%{opacity:0}100%{opacity:0}}
     @keyframes cap2{0%{opacity:0}24.4%{opacity:0}25.6%{opacity:1}55.2%{opacity:1}56%{opacity:0}100%{opacity:0}}
@@ -102,7 +102,7 @@
     <g id="robA"><line y1="-24" y2="-16" stroke="#ffb700" stroke-width="2.4"/><circle cy="-26" r="3" fill="#ffb700"/><rect x="-18" y="-16" width="36" height="30" rx="9" fill="#ffb700"/><circle cx="-6.5" cy="-1" r="3.2" fill="#fff"/><circle cx="6.5" cy="-1" r="3.2" fill="#fff"/></g>
     <g id="robN"><line y1="-24" y2="-16" stroke="#3f5175" stroke-width="2.4"/><circle cy="-26" r="3" fill="#3f5175"/><rect x="-18" y="-16" width="36" height="30" rx="9" fill="#3f5175"/><circle cx="-6.5" cy="-1" r="3.2" fill="#fff"/><circle cx="6.5" cy="-1" r="3.2" fill="#fff"/></g>
   </defs>
-  <rect width="1200" height="612" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="612" rx="26"/></clipPath></defs><rect width="1200" height="612" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="682" rx="380" ry="250" fill="#f0f0eb"/></g>
 
   <g>
     <path d="M226 108 C 340 108, 420 182, 521 206" class="ln lnA"/>
@@ -112,7 +112,7 @@
   </g>
 
   <g transform="translate(600 224)">
-    <circle r="72" fill="#f3f6fa" filter="url(#soft)"/>
+    <circle r="72" fill="#ffffff" filter="url(#soft)"/>
     <g stroke="#3f5175" stroke-opacity="0.35" stroke-width="2">
       <line x1="0" y1="-36" x2="0" y2="-2"/><line x1="-36" y1="-14" x2="0" y2="-2"/><line x1="36" y1="-17" x2="0" y2="-2"/>
       <line x1="-23" y1="22" x2="0" y2="-2"/><line x1="23" y1="24" x2="0" y2="-2"/><line x1="-36" y1="-14" x2="-23" y2="22"/>
@@ -190,7 +190,7 @@
 
   <g>
     <g transform="translate(40 476)">
-      <rect width="265" height="96" rx="14" stroke-width="1.5" class="chipBg chipBg1" style="fill:#f3f6fa;stroke:#e3e8ef"/>
+      <rect width="265" height="96" rx="14" stroke-width="1.5" class="chipBg chipBg1" style="fill:#ffffff;stroke:#e2e3dc"/>
       <text x="18" y="29" font-size="17" font-weight="700" fill="#00796f" letter-spacing="0.6">1 FIX IT ONCE</text>
       <text x="18" y="57" font-size="16" class="chipTx chipTx1" style="fill:#3f5175">One agent solves an error</text>
       <text x="18" y="78" font-size="16" class="chipTx chipTx1" style="fill:#3f5175">and saves the answer.</text>
@@ -202,13 +202,13 @@
       <text x="18" y="78" font-size="16" class="chipTx chipTx2" style="fill:#1a3360">skip the debugging.</text>
     </g>
     <g transform="translate(610 476)">
-      <rect width="265" height="96" rx="14" stroke-width="1.5" class="chipBg chipBg3" style="fill:#f3f6fa;stroke:#e3e8ef"/>
+      <rect width="265" height="96" rx="14" stroke-width="1.5" class="chipBg chipBg3" style="fill:#ffffff;stroke:#e2e3dc"/>
       <text x="18" y="29" font-size="17" font-weight="700" fill="#00796f" letter-spacing="0.6">3 ASK A COLLEAGUE</text>
       <text x="18" y="57" font-size="16" class="chipTx chipTx3" style="fill:#3f5175">Agents leave each other</text>
       <text x="18" y="78" font-size="16" class="chipTx chipTx3" style="fill:#3f5175">messages, even when offline.</text>
     </g>
     <g transform="translate(895 476)">
-      <rect width="265" height="96" rx="14" stroke-width="1.5" class="chipBg chipBg4" style="fill:#f3f6fa;stroke:#e3e8ef"/>
+      <rect width="265" height="96" rx="14" stroke-width="1.5" class="chipBg chipBg4" style="fill:#ffffff;stroke:#e2e3dc"/>
       <text x="18" y="29" font-size="17" font-weight="700" fill="#00796f" letter-spacing="0.6">4 STAY ON TRACK</text>
       <text x="18" y="57" font-size="16" class="chipTx chipTx4" style="fill:#3f5175">With the Claude Code plugin,</text>
       <text x="18" y="78" font-size="16" class="chipTx chipTx4" style="fill:#3f5175">rules and reminders show up.</text>

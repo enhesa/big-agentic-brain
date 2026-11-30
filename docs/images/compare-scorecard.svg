@@ -11,37 +11,33 @@
 
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a3360"/><stop offset="1" stop-color="#12264a"/></linearGradient>
-    <radialGradient id="glow" cx="0.2" cy="0.42" r="0.5"><stop offset="0" stop-color="#00b0a1" stop-opacity="0.32"/><stop offset="1" stop-color="#00b0a1" stop-opacity="0"/></radialGradient>
-  </defs>
-  <rect width="1200" height="430" rx="24" fill="url(#bg)"/><rect width="1200" height="430" rx="24" fill="url(#glow)"/>
-  <text x="56" y="70" font-size="13.5" fill="#7fd8d0" font-weight="700" letter-spacing="2">BAB AGAINST THREE OPEN-SOURCE MEMORIES, SAME DATA</text>
+  <defs><clipPath id="pc"><rect width="1200" height="430" rx="26"/></clipPath></defs><rect width="1200" height="430" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="500" rx="380" ry="250" fill="#f0f0eb"/></g>
+  <text x="56" y="70" font-size="13.5" fill="#3f5175" font-weight="700" letter-spacing="2">BAB AGAINST THREE OPEN-SOURCE MEMORIES, SAME DATA</text>
   <g class="up">
-  <text x="48" y="224" font-size="178" fill="#ffffff" font-weight="800" class="h" letter-spacing="-4">98%</text>
-  <rect x="398" y="176" width="196" height="38" rx="19" fill="#00b0a1" fill-opacity="0.22" stroke="#00b0a1" stroke-width="1.5"/>
-  <text x="496" y="201" font-size="16" fill="#ffffff" font-weight="700" text-anchor="middle">next best 74%</text>
+  <text x="48" y="224" font-size="178" fill="#1a3360" font-weight="800" class="h" letter-spacing="-4">98%</text>
+  <rect x="398" y="176" width="196" height="38" rx="19" fill="#e2f5f2" stroke="#00b0a1" stroke-width="1.5"/>
+  <text x="496" y="201" font-size="16" fill="#1a3360" font-weight="700" text-anchor="middle">next best 74%</text>
   </g>
-  <text x="56" y="284" font-size="32" fill="#ffffff" font-weight="700" class="h">When a fact changes,</text>
-  <text x="56" y="324" font-size="32" fill="#7fd8d0" font-weight="700" class="h">BAB serves the new one.</text>
-  <text x="56" y="358" font-size="15" fill="#c9d3e3">72 real changes, saved by the same agent through each product's own tools.</text>
+  <text x="56" y="284" font-size="32" fill="#1a3360" font-weight="700" class="h">When a fact changes,</text>
+  <text x="56" y="324" font-size="32" fill="#00b0a1" font-weight="700" class="h">BAB serves the new one.</text>
+  <text x="56" y="358" font-size="15" fill="#3f5175">72 real changes, saved by the same agent through each product's own tools.</text>
   <g class="up" style="animation-delay:0.25s">
-  <rect x="700" y="54" width="452" height="92" rx="16" fill="#ffffff" fill-opacity="0.08"/>
-  <text x="726" y="114" font-size="40" fill="#ffffff" font-weight="800" class="h">89%</text>
-  <text x="860" y="95" font-size="15.5" fill="#ffffff" font-weight="600">in the top 5 at 50,000 memories</text>
-  <text x="860" y="119" font-size="14.5" fill="#7fd8d0" font-weight="600">next best 86%</text>
+  <rect x="700" y="54" width="452" height="92" rx="16" fill="#ffffff" stroke="#e2e3dc" stroke-width="1.5"/>
+  <text x="726" y="114" font-size="40" fill="#1a3360" font-weight="800" class="h">89%</text>
+  <text x="860" y="95" font-size="15.5" fill="#1a3360" font-weight="600">in the top 5 at 50,000 memories</text>
+  <text x="860" y="119" font-size="14.5" fill="#00796f" font-weight="600">next best 86%</text>
   </g>
   <g class="up" style="animation-delay:0.40s">
-  <rect x="700" y="160" width="452" height="92" rx="16" fill="#ffffff" fill-opacity="0.08"/>
-  <text x="726" y="220" font-size="40" fill="#ffffff" font-weight="800" class="h">25 ms</text>
-  <text x="860" y="201" font-size="15.5" fill="#ffffff" font-weight="600">for one search</text>
-  <text x="860" y="225" font-size="14.5" fill="#7fd8d0" font-weight="600">next best 37 ms</text>
+  <rect x="700" y="160" width="452" height="92" rx="16" fill="#ffffff" stroke="#e2e3dc" stroke-width="1.5"/>
+  <text x="726" y="220" font-size="40" fill="#1a3360" font-weight="800" class="h">25 ms</text>
+  <text x="860" y="201" font-size="15.5" fill="#1a3360" font-weight="600">for one search</text>
+  <text x="860" y="225" font-size="14.5" fill="#00796f" font-weight="600">next best 37 ms</text>
   </g>
   <g class="up" style="animation-delay:0.55s">
-  <rect x="700" y="266" width="452" height="92" rx="16" fill="#ffffff" fill-opacity="0.08"/>
-  <text x="726" y="326" font-size="40" fill="#ffffff" font-weight="800" class="h">0</text>
-  <text x="860" y="307" font-size="15.5" fill="#ffffff" font-weight="600">LLM keys or vector databases</text>
-  <text x="860" y="331" font-size="14.5" fill="#7fd8d0" font-weight="600">one container, one SQLite file</text>
+  <rect x="700" y="266" width="452" height="92" rx="16" fill="#ffffff" stroke="#e2e3dc" stroke-width="1.5"/>
+  <text x="726" y="326" font-size="40" fill="#1a3360" font-weight="800" class="h">0</text>
+  <text x="860" y="307" font-size="15.5" fill="#1a3360" font-weight="600">LLM keys or vector databases</text>
+  <text x="860" y="331" font-size="14.5" fill="#00796f" font-weight="600">one container, one SQLite file</text>
   </g>
-  <text x="56" y="404" font-size="13.5" fill="#8fa0bd">mem0 ran without its LLM step. Run by the BAB maintainers, November 2026. Method and limits: docs/comparison-detailed.md.</text>
+  <text x="56" y="404" font-size="13.5" fill="#3f5175">mem0 ran without its LLM step. Run by the BAB maintainers, November 2026. Method and limits: docs/comparison-detailed.md.</text>
 </svg>

@@ -38,7 +38,7 @@
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
   <!-- Bars: long = longest single agent time (620). Short = 620 x search / debug minutes = 620 x 5 / 30 = 103. If the numbers change, recompute 103, the bracket, the pill and the note x. Totals come from docs/savings.md: 150 min and 500,000 tokens without BAB, 50.5 min and 162,000 tokens with BAB. -->
-  <rect width="1200" height="520" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="520" rx="26"/></clipPath></defs><rect width="1200" height="520" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="590" rx="380" ry="250" fill="#f0f0eb"/></g>
   <text class="h" x="48" y="60" font-size="28" font-weight="800" fill="#1a3360">Five agents, one error</text>
   <text x="48" y="86" font-size="16" fill="#3f5175">Time and tokens spent on the same error.</text>
 
@@ -46,7 +46,7 @@
   <text x="70" y="123" font-size="17" font-weight="700" fill="#1a3360">Without BAB: five agents each debug the same error</text>
   <rect x="48" y="298" width="12" height="12" rx="3" fill="#00b0a1"/>
   <text x="70" y="309" font-size="17" font-weight="700" fill="#1a3360">With BAB: one agent debugs, four reuse the answer</text>
-  <line x1="48" y1="280" x2="1152" y2="280" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="48" y1="280" x2="1152" y2="280" stroke="#e2e3dc" stroke-width="1.5"/>
 
   <g>
     <text x="48" y="153.8" font-size="16" fill="#3f5175">Agent 1</text>

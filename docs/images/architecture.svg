@@ -12,7 +12,7 @@
     <marker id="ah" markerUnits="userSpaceOnUse" viewBox="0 0 12 12" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11 Z" fill="#3f5175"/></marker>
     <filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1a3360" flood-opacity="0.10"/></filter>
   </defs>
-  <rect width="1200" height="604" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="604" rx="26"/></clipPath></defs><rect width="1200" height="604" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="674" rx="380" ry="250" fill="#f0f0eb"/></g>
 
   <!-- column titles -->
   <g font-size="16" font-weight="700" letter-spacing="2" fill="#3f5175" text-anchor="middle">
@@ -35,9 +35,9 @@
 
   <!-- agents -->
   <g filter="url(#sh)">
-    <rect x="40" y="108" width="260" height="76" rx="14" fill="#fff" stroke="#e3e8ef"/>
-    <rect x="40" y="208" width="260" height="76" rx="14" fill="#fff" stroke="#e3e8ef"/>
-    <rect x="40" y="308" width="260" height="76" rx="14" fill="#fff" stroke="#e3e8ef"/>
+    <rect x="40" y="108" width="260" height="76" rx="14" fill="#fff" stroke="#e2e3dc"/>
+    <rect x="40" y="208" width="260" height="76" rx="14" fill="#fff" stroke="#e2e3dc"/>
+    <rect x="40" y="308" width="260" height="76" rx="14" fill="#fff" stroke="#e2e3dc"/>
   </g>
   <g text-anchor="middle">
     <text x="170" y="142" font-size="18" font-weight="600" fill="#1a3360">Claude Code</text><text x="170" y="166" font-size="16" fill="#3f5175">with the BAB plugin</text>
@@ -52,16 +52,16 @@
   <text x="468" y="166" font-size="16" fill="#aedad4">One container. No other services.</text>
   <g font-size="15" fill="#fff">
     <rect x="444" y="186" width="312" height="44" rx="10" fill="#fff" fill-opacity="0.08"/>
-    <text x="462" y="213" font-weight="600">/mcp</text><text x="540" y="213" fill="#dbe3ee">Thirteen tools for agents</text>
+    <text x="462" y="213" font-weight="600">/mcp</text><text x="540" y="213" fill="#e2e3dc">Thirteen tools for agents</text>
     <rect x="444" y="238" width="312" height="44" rx="10" fill="#fff" fill-opacity="0.08"/>
-    <text x="462" y="265" font-weight="600">/api</text><text x="540" y="265" fill="#dbe3ee">The same actions over HTTP</text>
+    <text x="462" y="265" font-weight="600">/api</text><text x="540" y="265" fill="#e2e3dc">The same actions over HTTP</text>
     <rect x="444" y="290" width="312" height="44" rx="10" fill="#fff" fill-opacity="0.08"/>
-    <text x="462" y="317" font-weight="600">web UI</text><text x="540" y="317" fill="#dbe3ee">Pages for people to read</text>
+    <text x="462" y="317" font-weight="600">web UI</text><text x="540" y="317" fill="#e2e3dc">Pages for people to read</text>
   </g>
   <text font-size="16" fill="#aedad4"><tspan x="462" y="368">Calls are attributed to the</tspan><tspan x="462" y="390">identity that made them, and logged.</tspan></text>
 
   <!-- storage -->
-  <g filter="url(#sh)"><rect x="420" y="448" width="360" height="100" rx="16" fill="#eaedf1"/></g>
+  <g filter="url(#sh)"><rect x="420" y="448" width="360" height="100" rx="16" fill="#ffffff"/></g>
   <g text-anchor="middle">
     <text x="600" y="482" font-size="18" font-weight="600" fill="#1a3360">One SQLite file: /data/bab.db</text>
     <text x="600" y="509" font-size="16" fill="#3f5175">It lives on one local volume.</text>
@@ -70,7 +70,7 @@
 
   <!-- people -->
   <g filter="url(#sh)">
-    <rect x="900" y="136" width="260" height="76" rx="14" fill="#fff" stroke="#e3e8ef"/>
+    <rect x="900" y="136" width="260" height="76" rx="14" fill="#fff" stroke="#e2e3dc"/>
     <rect x="900" y="286" width="260" height="76" rx="14" fill="#fff" stroke="#c3ccd9" stroke-dasharray="6 5"/>
   </g>
   <g text-anchor="middle">

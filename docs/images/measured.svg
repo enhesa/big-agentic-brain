@@ -9,7 +9,7 @@
     @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
-  <rect width="1200" height="560" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="560" rx="26"/></clipPath></defs><rect width="1200" height="560" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="630" rx="380" ry="250" fill="#f0f0eb"/></g>
   <text class="h" x="48" y="60" font-size="28" font-weight="800" fill="#1a3360">Bugs that need team knowledge</text>
   <text x="48" y="86" font-size="16" fill="#3f5175">Share of runs fixed, graded by hidden tests. 8 tasks, 3 trials each: 24 runs per bar.</text>
   <rect x="48" y="108" width="12" height="12" rx="3" fill="#b8c2d1"/>
@@ -18,11 +18,11 @@
   <text x="199.39999999999998" y="119" font-size="15" font-weight="700" fill="#1a3360">BAB</text>
   <rect x="259.2" y="108" width="12" height="12" rx="3" fill="#1a3360"/>
   <text x="279.2" y="119" font-size="15" font-weight="700" fill="#1a3360">BAB, told to search first</text>
-  <line x1="110" y1="450.0" x2="1140" y2="450.0" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="450.0" x2="1140" y2="450.0" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="102" y="455.0" font-size="14" fill="#3f5175" text-anchor="end">0%</text>
-  <line x1="110" y1="300.0" x2="1140" y2="300.0" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="300.0" x2="1140" y2="300.0" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="102" y="305.0" font-size="14" fill="#3f5175" text-anchor="end">50%</text>
-  <line x1="110" y1="150.0" x2="1140" y2="150.0" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="150.0" x2="1140" y2="150.0" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="102" y="155.0" font-size="14" fill="#3f5175" text-anchor="end">100%</text>
   <rect class="bar" style="animation-delay:0.00s" x="150" y="447" width="84" height="3" rx="6" fill="#b8c2d1"/>
   <text x="192" y="421" font-size="20" font-weight="800" fill="#1a3360" text-anchor="middle">0%</text>

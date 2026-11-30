@@ -22,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "A comparison you can read at a glance",
     changes: [
+      "The README pictures share one style. The film is an animated SVG; the video file is gone.",
       "The README has one shape for every section. The self-healing details moved to the memory lifecycle page.",
       "The comparison shows one headline result, an animated example of a changed fact and a drawn capability matrix.",
       "The comparison now has mcp-memory-service at 50,000 memories: BAB leads it by 11 points.",

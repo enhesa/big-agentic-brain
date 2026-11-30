@@ -21,9 +21,9 @@ import {
 /**
  * The showcase film as one animated SVG, drawn live in the page.
  *
- * It tells the same story as the video (showcase/film.js) from the same source,
- * lib/film-story.mjs: the same scenes, timing, words, figures and shapes. Where the video
- * paints frames, this declares each shape once and lets the browser move it.
+ * It tells the story in lib/film-story.mjs: its scenes, timing, words, figures and shapes.
+ * It declares each shape once and lets the browser move it. The README shows the same
+ * drawing as one file (showcase/readme-svg.tsx).
  *
  * Every animation is SVG's own (SMIL) on one shared clock of FILM.seconds, so the film
  * needs no script to play, loops by itself, and FilmControls can pause or restart all of it
@@ -35,7 +35,7 @@ export const FILM_SVG_ID = "film-svg";
 
 /* ---------- timing ---------- */
 
-/** Easings as SMIL splines. They match easeOut and easeInOut (both cubic) in film.js. */
+/** Easings as SMIL splines: ease out and ease in-out (both cubic), and two sine curves. */
 const LINEAR = "0 0 1 1";
 const OUT = "0.33 1 0.68 1";
 const IN_OUT = "0.65 0 0.35 1";
@@ -102,7 +102,7 @@ function Along({ href, from, to, ease = IN_OUT }: { href: string; from: number; 
   );
 }
 
-/** Keys that grow a value with a small overshoot, like easeOutBack in film.js. */
+/** Keys that grow a value with a small overshoot. */
 const back = (from: number, to: number, a: number, b: number): Key[] => [
   [from, a],
   [from + (to - from) * 0.58, a + (b - a) * 1.1, OUT],
@@ -131,7 +131,7 @@ function pathD(points: Point[], map: Map, digits: number, step = 1) {
   return `M${out.join(" ")}`;
 }
 
-/** The paper cut-out shape of film.js: smooth curves through the midpoints of its corners. */
+/** A paper cut-out shape: smooth curves through the midpoints of its corners. */
 function blobD(cx: number, cy: number, rx: number, ry: number, seed: number, amount: number, n: number) {
   const pts: Point[] = blobPoints(cx, cy, rx, ry, seed, 0, amount, n);
   const mid = (a: Point, b: Point) => `${f((a[0] + b[0]) / 2)},${f((a[1] + b[1]) / 2)}`;
@@ -210,7 +210,7 @@ function Grow(props: {
 const HEAD = "var(--font-head)";
 const BODY = "var(--font-body)";
 
-/** Words that appear one after another while their block rises into place, like say() in film.js. */
+/** Words that appear one after another while their block rises into place. */
 function Say(props: {
   lines: string[][];
   x: number;

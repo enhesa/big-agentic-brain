@@ -7,7 +7,7 @@
     .h{font-family:Urbanist,Inter,Segoe UI,Helvetica,Arial,sans-serif}
     @media (prefers-reduced-motion:reduce){*{animation:none!important}}
   </style>
-  <rect width="1200" height="560" fill="#ffffff"/>
+  <defs><clipPath id="pc"><rect width="1200" height="560" rx="26"/></clipPath></defs><rect width="1200" height="560" rx="26" fill="#fafaf7"/><g clip-path="url(#pc)"><ellipse cx="28" cy="-28" rx="318" ry="234" fill="#f0f0eb"/><ellipse cx="1160" cy="630" rx="380" ry="250" fill="#f0f0eb"/></g>
   <text x="48" y="60" font-size="28" fill="#1a3360" font-weight="800" class="h">Finding the right memory as the store grows</text>
   <text x="48" y="86" font-size="16" fill="#3f5175">Right memory in the top 5, share of 880 questions. Within 3 points of each other up to 10,000 memories. At 50,000 BAB leads all three.</text>
   <line x1="48" y1="114" x2="78" y2="114" stroke="#00b0a1" stroke-width="4" stroke-linecap="round"/>
@@ -18,17 +18,17 @@
   <text x="479.4" y="119" font-size="15" fill="#1a3360" font-weight="700">MemPalace</text>
   <line x1="590.8" y1="114" x2="620.8" y2="114" stroke="#9aa7bd" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="2 5"/>
   <text x="628.8" y="119" font-size="15" fill="#1a3360" font-weight="700">mcp-memory-service</text>
-  <line x1="110" y1="450" x2="880" y2="450" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="450" x2="880" y2="450" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="100" y="455" font-size="14" fill="#3f5175" text-anchor="end">75%</text>
-  <line x1="110" y1="390" x2="880" y2="390" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="390" x2="880" y2="390" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="100" y="395" font-size="14" fill="#3f5175" text-anchor="end">80%</text>
-  <line x1="110" y1="330" x2="880" y2="330" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="330" x2="880" y2="330" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="100" y="335" font-size="14" fill="#3f5175" text-anchor="end">85%</text>
-  <line x1="110" y1="270" x2="880" y2="270" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="270" x2="880" y2="270" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="100" y="275" font-size="14" fill="#3f5175" text-anchor="end">90%</text>
-  <line x1="110" y1="210" x2="880" y2="210" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="210" x2="880" y2="210" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="100" y="215" font-size="14" fill="#3f5175" text-anchor="end">95%</text>
-  <line x1="110" y1="150" x2="880" y2="150" stroke="#e3e8ef" stroke-width="1.5"/>
+  <line x1="110" y1="150" x2="880" y2="150" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="100" y="155" font-size="14" fill="#3f5175" text-anchor="end">100%</text>
   <text x="110" y="476" font-size="14" fill="#3f5175" text-anchor="middle">2,000</text>
   <text x="329.19" y="476" font-size="14" fill="#3f5175" text-anchor="middle">5,000</text>

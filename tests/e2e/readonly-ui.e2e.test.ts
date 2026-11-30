@@ -9,10 +9,7 @@ describe("e2e: read-only UI", () => {
     expect(text.toLowerCase()).toContain("agentic");
   });
 
-  it("serves the landing page's film and its poster", async () => {
-    const film = await fetch(`${origin()}/showcase.mp4`, { headers: { range: "bytes=0-15" } });
-    expect([200, 206]).toContain(film.status);
-    expect(film.headers.get("content-type")).toBe("video/mp4");
+  it("serves the still picture that stands in for the landing page's film", async () => {
     const poster = await fetch(`${origin()}/showcase-poster.png`);
     expect(poster.status).toBe(200);
     expect(poster.headers.get("content-type")).toBe("image/png");
