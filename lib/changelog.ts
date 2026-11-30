@@ -22,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-11-30",
     title: "A comparison you can read at a glance",
     changes: [
+      "You hear about a new device once per device, not every session. These are mine on Your devices stops it.",
       "The README no longer has a caption under the film.",
       "The README pictures share one style. The film is an animated SVG; the video file is gone.",
       "The README has one shape for every section. The self-healing details moved to the memory lifecycle page.",

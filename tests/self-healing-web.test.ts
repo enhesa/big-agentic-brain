@@ -123,7 +123,7 @@ describe("migration v60", () => {
     conn.exec("DROP TABLE check_asks; DROP TABLE freshness_daily");
     for (const c of ["check_by", "check_every_days", "checked_at", "disputed_at", "dispute_kind"]) conn.exec(`ALTER TABLE learnings DROP COLUMN ${c}`);
     conn.exec("ALTER TABLE trust_events DROP COLUMN evidence");
-    conn.prepare("DELETE FROM migrations WHERE version = 60").run();
+    conn.prepare("DELETE FROM migrations WHERE version >= 60").run();
     const { _resetDbForTests } = await import("../lib/db");
     _resetDbForTests();
 
@@ -147,7 +147,7 @@ describe("migration v60", () => {
 
     // Running it again changes nothing and does not fail: the clock it started is not moved again.
     again.prepare("UPDATE learnings SET checked_at = '2026-01-01 00:00:00' WHERE id = ?").run(d.id);
-    again.prepare("DELETE FROM migrations WHERE version = 60").run();
+    again.prepare("DELETE FROM migrations WHERE version >= 60").run();
     _resetDbForTests();
     const third = await db();
     expect(third.prepare("SELECT check_by, checked_at FROM learnings WHERE id = ?").get(d.id)).toEqual({ check_by: "person", checked_at: "2026-01-01 00:00:00" });

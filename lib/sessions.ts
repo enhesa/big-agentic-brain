@@ -27,7 +27,7 @@ export function getById(id: string): SessionRow | undefined {
  * already belongs to that same owner, so a second identity naming someone else's session id
  * updates nothing, and the check below turns that into ForbiddenError instead of a silent no-op.
  */
-export function linkSession(ownerId: string, idRaw: string): SessionRow {
+export function linkSession(ownerId: string, idRaw: string, deviceId: string | null = null): SessionRow {
   const db = getDb();
 
   const id = String(idRaw ?? "").trim();
@@ -36,15 +36,16 @@ export function linkSession(ownerId: string, idRaw: string): SessionRow {
   }
 
   db.prepare(
-    `INSERT INTO sessions (id, owner_id, status, updated_at, ended_at)
-     VALUES (?, ?, 'active', datetime('now'), NULL)
+    `INSERT INTO sessions (id, owner_id, status, updated_at, ended_at, device_id)
+     VALUES (?, ?, 'active', datetime('now'), NULL, ?)
      ON CONFLICT(id) DO UPDATE SET
        owner_id = excluded.owner_id,
        status = 'active',
        updated_at = datetime('now'),
-       ended_at = NULL
+       ended_at = NULL,
+       device_id = COALESCE(excluded.device_id, sessions.device_id)
      WHERE sessions.owner_id = excluded.owner_id`,
-  ).run(id, ownerId);
+  ).run(id, ownerId, deviceId);
 
   const row = getById(id)!;
   if (row.owner_id !== ownerId) {

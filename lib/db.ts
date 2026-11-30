@@ -10,7 +10,7 @@ let closedForShutdown = false;
 // Keep in step with the last `if (appliedVersion < N)` block in runMigrations: while this lagged at 26
 // beside a v27 block, a database already at 26 returned early and never got v27. tests/db.test.ts
 // guards it.
-export const CURRENT_VERSION = 60;
+export const CURRENT_VERSION = 61;
 
 /** The data directory (DATA_DIR, default /data). The one env read allowed in this file. */
 export function resolveDataDir(): string {
@@ -377,6 +377,27 @@ function runMigrations(database: DatabaseSync) {
     database.prepare("INSERT INTO migrations (version) VALUES (?)").run(60);
     appliedVersion = 60;
   }
+  if (appliedVersion < 61) {
+    runMigrationV61(database);
+    database.prepare("INSERT INTO migrations (version) VALUES (?)").run(61);
+    appliedVersion = 61;
+  }
+}
+
+function runMigrationV61(database: DatabaseSync) {
+  // The new-device notice (lib/devices.ts) is told once per device, not once per session, and the
+  // person can say a device is theirs. sessions.device_id is the device that linked the session
+  // (NULL for a session linked without one, and for every session linked before this migration).
+  // device_bind_notices.seen_at is set when the person says the device is theirs on /me/devices.
+  // Both additive and guarded, so the migration can run twice.
+  const sessionCols = new Set(
+    (database.prepare("PRAGMA table_info(sessions)").all() as Array<{ name: string }>).map((c) => c.name),
+  );
+  if (!sessionCols.has("device_id")) database.exec("ALTER TABLE sessions ADD COLUMN device_id TEXT");
+  const noticeCols = new Set(
+    (database.prepare("PRAGMA table_info(device_bind_notices)").all() as Array<{ name: string }>).map((c) => c.name),
+  );
+  if (!noticeCols.has("seen_at")) database.exec("ALTER TABLE device_bind_notices ADD COLUMN seen_at INTEGER");
 }
 
 function runMigrationV58(database: DatabaseSync) {

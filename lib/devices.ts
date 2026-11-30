@@ -271,26 +271,42 @@ export function noteNewDevice(userId: string, deviceId: string, label: string): 
 
 export interface DeviceNotice {
   id: number;
+  /** The device the notice is about. */
+  deviceId: string;
   label: string;
   createdAt: number;
 }
 
 /**
- * Device notices for this person from the last DEVICE_NOTICE_DAYS days, newest first, one per device,
- * and only for devices still bound to them and not forgotten: once the person forgets a device on
- * /me/devices, its notice stops.
+ * Open device notices for this person from the last DEVICE_NOTICE_DAYS days, newest first, one per
+ * device, and only for devices still bound to them and not forgotten. A notice is open until the
+ * person says the device is theirs (acknowledgeDeviceNotices) or forgets it on /me/devices.
  */
 export function recentDeviceNotices(userId: string, now: number = clock()): DeviceNotice[] {
   return (
     getDb()
       .prepare(
-        `SELECT MAX(n.id) AS id, n.label AS label, MAX(n.created_at) AS created_at FROM device_bind_notices n
+        `SELECT MAX(n.id) AS id, n.device_id AS device_id, n.label AS label, MAX(n.created_at) AS created_at FROM device_bind_notices n
          JOIN devices d ON d.id = n.device_id AND d.user_id = n.user_id AND d.revoked_at IS NULL
-         WHERE n.user_id = ? AND n.created_at > ?
+         WHERE n.user_id = ? AND n.created_at > ? AND n.seen_at IS NULL
          GROUP BY n.device_id ORDER BY created_at DESC LIMIT 20`,
       )
-      .all(userId, now - DEVICE_NOTICE_DAYS * DAY_MS) as { id: number; label: string; created_at: number }[]
-  ).map((r) => ({ id: r.id, label: r.label, createdAt: r.created_at }));
+      .all(userId, now - DEVICE_NOTICE_DAYS * DAY_MS) as { id: number; device_id: string; label: string; created_at: number }[]
+  ).map((r) => ({ id: r.id, deviceId: r.device_id, label: r.label, createdAt: r.created_at }));
+}
+
+/**
+ * The person says the newly connected devices are theirs ("These are mine" on /me/devices): every
+ * open notice of theirs up to upToId, the newest one the page showed them, is closed, so no session
+ * mentions those devices again. A device that is connected as them later is news again. Returns
+ * how many notices were closed.
+ */
+export function acknowledgeDeviceNotices(userId: string, upToId: number): number {
+  // Only the notices the person was shown: one that arrives after the page was drawn stays open.
+  const res = getDb()
+    .prepare("UPDATE device_bind_notices SET seen_at = ? WHERE user_id = ? AND seen_at IS NULL AND id <= ?")
+    .run(clock(), userId, upToId);
+  return Number(res.changes ?? 0);
 }
 
 /** Deletes device notices older than DEVICE_NOTICE_DAYS. Run by the hourly maintenance. Returns how many. */

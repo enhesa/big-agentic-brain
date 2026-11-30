@@ -176,6 +176,112 @@ describe("/me/devices page", () => {
   });
 });
 
+describe("new devices: the New mark and These are mine", () => {
+  async function seed() {
+    await linkForTests("proxy-oid-1", ALICE);
+    await connect("a", ALICE, "Old laptop");
+    await connect("b", ALICE, "Fresh desktop");
+    await connect("c", MARIE, "Hers");
+    await connect("d", MARIE, "Hers too");
+    const d = await import("../lib/devices");
+    const id = (label: string, who: string) => d.listDevices(who).find((x) => x.label === label)!.id;
+    d.noteNewDevice(ALICE, id("Fresh desktop", ALICE), "Fresh desktop");
+    d.noteNewDevice(MARIE, id("Hers too", MARIE), "Hers too");
+    const { getDb } = await import("../lib/db");
+    newestNotice = (who) => String((getDb().prepare("SELECT MAX(id) AS id FROM device_bind_notices WHERE user_id = ?").get(who) as { id: number }).id);
+    return d;
+  }
+  let newestNotice: (who: string) => string;
+
+  it("marks the device the sessions still mention, and offers These are mine", async () => {
+    await seed();
+    asAliasViewer();
+    const html = await render();
+    expect(html).toContain('action="/me/devices/seen"');
+    expect(html).toContain(`name="upTo" value="${newestNotice(ALICE)}"`);
+    expect(html).toContain("These are mine");
+    expect(html).toContain("One device was connected as you in the last 7 days");
+    expect(html.match(/>New</g)).toHaveLength(1);
+  });
+
+  it("shows neither when nothing is new", async () => {
+    await linkForTests("proxy-oid-1", ALICE);
+    await connect("a", ALICE, "Old laptop");
+    asAliasViewer();
+    const html = await render();
+    expect(html).not.toContain("/me/devices/seen");
+    expect(html).not.toContain("These are mine");
+  });
+
+  it("These are mine closes the viewer's notices only, audits it and redirects", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const { POST } = await import("../app/me/devices/seen/route");
+    const res = await POST(post("/me/devices/seen", { upTo: newestNotice(ALICE) }));
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toBe("http://localhost/me/devices");
+    expect(d.recentDeviceNotices(ALICE)).toEqual([]);
+    expect(d.recentDeviceNotices(MARIE)).toHaveLength(1);
+    expect(d.listDevices(ALICE)).toHaveLength(2);
+    const { getDb } = await import("../lib/db");
+    expect(getDb().prepare("SELECT entity_id, details FROM audit_log WHERE action = 'device-notices-seen'").all()).toEqual([
+      { entity_id: ALICE, details: JSON.stringify({ count: 1 }) },
+    ]);
+    expect(await render()).not.toContain("These are mine");
+    // A second press has nothing to close and writes no second audit row.
+    expect(await (await POST(post("/me/devices/seen", { upTo: newestNotice(ALICE) }, { json: true }))).json()).toEqual({ ok: true, seen: 0 });
+    expect(getDb().prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'device-notices-seen'").get()).toEqual({ n: 1 });
+  });
+
+  it("leaves a device that was connected after the page was drawn as news", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const shown = newestNotice(ALICE);
+    await connect("e", ALICE, "Later tablet");
+    d.noteNewDevice(ALICE, d.listDevices(ALICE).find((x) => x.label === "Later tablet")!.id, "Later tablet");
+    const { POST } = await import("../app/me/devices/seen/route");
+    expect(await (await POST(post("/me/devices/seen", { upTo: shown }, { json: true }))).json()).toEqual({ ok: true, seen: 1 });
+    expect(d.recentDeviceNotices(ALICE).map((n) => n.label)).toEqual(["Later tablet"]);
+    expect((await render()).match(/>New</g)).toHaveLength(1);
+  });
+
+  it("closes nothing without the id the page showed, or with a bad one", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const { POST } = await import("../app/me/devices/seen/route");
+    for (const fields of [{}, { upTo: "" }, { upTo: "0" }, { upTo: "-1" }, { upTo: "1 OR 1=1" }, { upTo: "1e9" }] as Record<string, string>[]) {
+      expect(await (await POST(post("/me/devices/seen", fields, { json: true }))).json()).toEqual({ ok: true, seen: 0 });
+    }
+    expect(d.recentDeviceNotices(ALICE)).toHaveLength(1);
+    const { getDb } = await import("../lib/db");
+    expect(getDb().prepare("SELECT COUNT(*) AS n FROM audit_log WHERE action = 'device-notices-seen'").get()).toEqual({ n: 0 });
+  });
+
+  it("answers 429 once the viewer's browser bucket is spent", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const rl = await import("../lib/rate-limit");
+    while (rl.checkUiRateLimit(ALICE)) {
+      // spend the bucket
+    }
+    const { POST } = await import("../app/me/devices/seen/route");
+    const res = await POST(post("/me/devices/seen", { upTo: newestNotice(ALICE) }, { json: true }));
+    expect(res.status).toBe(429);
+    expect(d.recentDeviceNotices(ALICE)).toHaveLength(1);
+  });
+
+  it("is refused cross-site and for agent headers, and closes nothing", async () => {
+    const d = await seed();
+    asAliasViewer();
+    const { POST } = await import("../app/me/devices/seen/route");
+    const upTo = newestNotice(ALICE);
+    expect((await POST(post("/me/devices/seen", { upTo }, { headers: { origin: "https://evil.example.test" } }))).status).toBe(403);
+    current = { "x-bab-actor-email": ALICE, "x-bab-actor-name": "Alice Example" };
+    expect((await POST(post("/me/devices/seen", { upTo }, { json: true }))).status).toBe(401);
+    expect(d.recentDeviceNotices(ALICE)).toHaveLength(1);
+  });
+});
+
 describe("POST /me/devices/revoke", () => {
   async function seed() {
     await linkForTests("proxy-oid-1", ALICE);

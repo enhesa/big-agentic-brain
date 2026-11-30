@@ -687,20 +687,32 @@ const DEVICE_NUDGE_MAX = 3;
 
 /**
  * New-device notice (lib/devices.ts noteNewDevice): a device was connected as this person while they
- * already had another device or a linked browser. Dedup is per SESSION, not per owner: the new device's
- * own session may be the first to ask, and the person's other sessions must still hear it. Only the
- * time and the devices page: the label is whatever the new device said about itself, so it stays out of
- * the model's text (the person sees it on /me/devices). This route is unauthenticated. Model-only.
+ * already had another device or a linked browser. Told once per DEVICE that hears it, not once per
+ * session: a person who starts many sessions a day would otherwise hear it in every one for a week.
+ * The device that linked this session is on its row (sessions.device_id):
+ *   - the new device's own sessions hear nothing (whoever sits there knows);
+ *   - every other device of the person hears it in one session;
+ *   - sessions linked without a device hear it in one session a day between them.
+ * A session never hears the same notice twice. The notice stops for everyone once the person says
+ * the device is theirs, or forgets it, on /me/devices. Only the time and the devices page are told:
+ * the label is whatever the new device said about itself, so it stays out of the model's text (the
+ * person sees it on /me/devices). This route is unauthenticated. Model-only.
  */
 function newDeviceNudgeFor(ownerId: string, sessionId: string, origin: string): string[] {
-  const notices = recentDeviceNotices(ownerId);
-  if (notices.length === 0) return [];
   const db = getDb();
+  const hearer = (db.prepare("SELECT device_id FROM sessions WHERE id = ?").get(sessionId) as { device_id: string | null } | undefined)?.device_id ?? null;
+  const notices = recentDeviceNotices(ownerId).filter((n) => n.deviceId !== hearer);
+  if (notices.length === 0) return [];
   const told = new Set(
     (
       db
-        .prepare("SELECT learning_id AS key FROM session_learning_deliveries WHERE session_id = ? AND learning_id LIKE 'device:%'")
-        .all(sessionId) as Array<{ key: string }>
+        .prepare(
+          `SELECT sld.learning_id AS key FROM session_learning_deliveries sld
+           JOIN sessions s ON s.id = sld.session_id
+           WHERE s.owner_id = ? AND sld.learning_id LIKE 'device:%'
+             AND (s.id = ? OR s.device_id = ? OR (? IS NULL AND s.device_id IS NULL AND sld.at >= datetime('now', 'start of day')))`,
+        )
+        .all(ownerId, sessionId, hearer, hearer) as Array<{ key: string }>
     ).map((r) => r.key),
   );
   const fresh = notices
@@ -712,7 +724,7 @@ function newDeviceNudgeFor(ownerId: string, sessionId: string, origin: string): 
   return fresh.map(
     (n) =>
       `BAB: a new device was connected as you at ${new Date(n.createdAt).toISOString().slice(0, 16).replace("T", " ")} UTC. ` +
-      `Tell the user. Its name is on ${origin}/me/devices; if it was not them, they forget it there.`,
+      `Tell the user once. Its name is on ${origin}/me/devices: there they press "These are mine", which stops this notice, or forget the device if it was not them.`,
   );
 }
 

@@ -4,7 +4,7 @@ import { getViewer } from "@/lib/notify-auth";
 import { trustProxyHeaders } from "@/lib/session";
 import { currentUser, type ProxyUser } from "@/lib/user";
 import { getLinkedUserId } from "@/lib/proxy-links";
-import { listDevices } from "@/lib/devices";
+import { listDevices, recentDeviceNotices } from "@/lib/devices";
 import { areasOf, AREAS_PER_PERSON_MAX, AREA_MAX, AREA_NOTE_MAX, CONTACTS_PER_AREA_MAX } from "@/lib/area-contacts";
 import { getUser } from "@/lib/users";
 import { teamLabel, teamTags } from "@/lib/teams";
@@ -24,7 +24,8 @@ import styles from "./devices.module.css";
  *   - signed in but no identity: "Yes, that's me" when the alias points at one person, and
  *     the typed claim;
  *   - linked: the devices that said they are this person (bab_identify), with Forget and Forget
- *     all, the connections that said so in the last 7 days, and Unlink this browser.
+ *     all, the connections that said so in the last 7 days, and Unlink this browser. A device
+ *     their sessions still mention as new is marked "New", with "These are mine" to stop that.
  * BAB's identity is an honour system: Claude says who the person is by
  * calling bab_identify, so nothing is connected from here. Forgetting a device makes it unknown;
  * its next bab_identify binds it again, as whoever it says.
@@ -59,6 +60,11 @@ export default async function DevicesPage({ searchParams }: { searchParams?: Pro
 function LinkedView({ email, showUnlink, profileError }: { email: string; showUnlink: boolean; profileError: boolean }) {
   const devices = listDevices(email);
   const connections = listRecentConnections(email);
+  // Devices the person's sessions still mention as new (lib/devices.ts recentDeviceNotices).
+  const notices = recentDeviceNotices(email);
+  const fresh = new Set(notices.map((n) => n.deviceId));
+  // "These are mine" closes the notices up to this one only: a later device stays news.
+  const newest = Math.max(0, ...notices.map((n) => n.id));
   return (
     <>
       <Profile email={email} error={profileError} />
@@ -75,6 +81,19 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
         </div>
       ) : (
         <div className={`card ${styles.section}`}>
+          {fresh.size > 0 ? (
+            <form method="post" action="/me/devices/seen" className={styles.fresh}>
+              <input type="hidden" name="upTo" value={newest} />
+              <span>
+                {fresh.size === 1
+                  ? "One device was connected as you in the last 7 days. It is marked New below, and your Claude sessions mention it until you say it is yours."
+                  : `${fresh.size} devices were connected as you in the last 7 days. They are marked New below, and your Claude sessions mention them until you say they are yours.`}
+              </span>
+              <button type="submit" className={buttons.primary}>
+                These are mine
+              </button>
+            </form>
+          ) : null}
           <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Your devices">
           <table className={styles.table}>
             <caption>Your devices</caption>
@@ -92,7 +111,10 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
             <tbody>
               {devices.map((d) => (
                 <tr key={d.id}>
-                  <td>{d.label}</td>
+                  <td>
+                    {d.label}
+                    {fresh.has(d.id) ? <span className={styles.freshTag}>New</span> : null}
+                  </td>
                   <td>{describeIp(d.connectedIp)}</td>
                   <td>{formatDate(d.createdAt)}</td>
                   <td>{d.lastSeenAt ? formatRelativeTime(new Date(d.lastSeenAt).toISOString()) : "never"}</td>

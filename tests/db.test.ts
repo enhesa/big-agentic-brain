@@ -157,8 +157,9 @@ describe("getDb", () => {
     // 55: BAB Tasks backfill links; 56: maintenance_state; 57: Command Center renamed to BAB Tasks;
     // 58: trust_events, the validation history of a memory;
     // 59: thread participants and message recipients;
-    // 60: self-healing memory: check_by and the check clock, check_asks, freshness_daily).
-    expect(migrations.n).toBe(60);
+    // 60: self-healing memory: check_by and the check clock, check_asks, freshness_daily;
+    // 61: the device that linked a session, and seen device notices).
+    expect(migrations.n).toBe(61);
   });
 });
 
@@ -656,7 +657,7 @@ describe("migration order: v40, then v41 to v47", () => {
   it("a fresh database gets all seven, in order", async () => {
     const db = (await import("../lib/db")).getDb();
     const versions = (db.prepare("SELECT version FROM migrations WHERE version >= 40 ORDER BY rowid").all() as Array<{ version: number }>).map((r) => r.version);
-    expect(versions).toEqual([40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]);
+    expect(versions).toEqual([40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]);
     const cols = new Set((db.prepare("PRAGMA table_info(learnings)").all() as Array<{ name: string }>).map((c) => c.name));
     for (const c of ["last_accessed_at", "access_days", "applies_to", "pinned_by", "pinned_at", "aliases"]) expect(cols.has(c)).toBe(true);
   });
@@ -672,7 +673,7 @@ describe("migration order: v40, then v41 to v47", () => {
 
     const again = (await import("../lib/db")).getDb();
     const versions = (again.prepare("SELECT version FROM migrations WHERE version >= 40 ORDER BY version").all() as Array<{ version: number }>).map((r) => r.version);
-    expect(versions).toEqual([40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60]);
+    expect(versions).toEqual([40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]);
     const cols = new Set((again.prepare("PRAGMA table_info(learnings)").all() as Array<{ name: string }>).map((c) => c.name));
     expect(cols.has("applies_to")).toBe(true);
     expect({ ...again.prepare("SELECT title FROM sessions WHERE id = 's1'").get() }).toEqual({ title: null });
