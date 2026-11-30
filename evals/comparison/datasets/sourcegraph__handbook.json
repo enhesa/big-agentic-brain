@@ -1,0 +1,2069 @@
+{
+ "repo": "sourcegraph/handbook",
+ "group": "business",
+ "commit": "5752928b213a3ddbc7cee4459524f404a5b96fb4",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "old",
+   "title": "PTO over 15 business days within a 30 day period needs extra approval",
+   "body": "Any paid time off that exceeds 15 business days within a 30 day period needs additional approval. Ask by Slack message to your Manager, Department Head and People Partner.",
+   "tags": [
+    "pto",
+    "time-off",
+    "approval"
+   ],
+   "aliases": [
+    "long vacation approval",
+    "extended PTO"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 1,
+   "kind": "old",
+   "title": "Team travel budget is $5,000 USD per teammate per year",
+   "body": "Each Exec is allocated $5,000 USD per year per teammate in their department for team travel. Managers must work with their Exec to plan trips, and the budget applies when at least two team members get together.",
+   "tags": [
+    "travel",
+    "budget",
+    "team-offsite"
+   ],
+   "aliases": [
+    "team travel budget",
+    "offsite budget"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 1,
+   "kind": "old",
+   "title": "Slack messages are kept for 180 days by default",
+   "body": "The default Slack retention rule is 180 days. Anyone who creates a channel that needs an exception must tell Tech Ops, because there is no other way for them to know, and exceptions are approved case by case.",
+   "tags": [
+    "slack",
+    "retention",
+    "data-retention"
+   ],
+   "aliases": [
+    "slack history",
+    "message retention"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "old",
+   "title": "Any laptop 2 years or older can be replaced with a new one",
+   "body": "If your laptop is 2 years or older you are eligible for a new one, with the same budget as a new-hire laptop. You request it through a form.",
+   "tags": [
+    "laptop",
+    "hardware",
+    "refresh"
+   ],
+   "aliases": [
+    "laptop upgrade",
+    "computer replacement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 1,
+   "kind": "old",
+   "title": "Dependent care costs during requested travel are considered case by case",
+   "body": "If the company asks you to travel and you pay for care of children, dependent family members, elderly relatives or pets, the company may consider helping. You reach out to People Ops with a motivation and a cost breakdown, and there is no fixed amount.",
+   "tags": [
+    "travel",
+    "dependent-care",
+    "reimbursement"
+   ],
+   "aliases": [
+    "childcare while traveling",
+    "pet care travel"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 1,
+   "kind": "old",
+   "title": "Non-consecutive parental leave must be taken in blocks of 1 week",
+   "body": "The 16 weeks of parental leave can be taken in one go or split up within 12 months of the first leave date. If you split it, you must request leave in 1-week blocks and cannot spread it as single days across partial weeks.",
+   "tags": [
+    "parental-leave",
+    "leave",
+    "scheduling"
+   ],
+   "aliases": [
+    "split parental leave",
+    "intermittent leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 1,
+   "kind": "old",
+   "title": "Personal vehicle mileage is reimbursed at $0.56 per mile, the 2021 IRS rate",
+   "body": "When you drive your own vehicle to a company-sponsored event, the company reimburses at the IRS standard mileage rate of $0.56 per mile for 2021. The rate covers fuel plus maintenance and wear and tear.",
+   "tags": [
+    "travel",
+    "mileage",
+    "reimbursement"
+   ],
+   "aliases": [
+    "mileage rate",
+    "driving reimbursement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 1,
+   "kind": "base",
+   "title": "Sourcegraph pays 100% of medical, dental and vision premiums for US employees and dependents",
+   "body": "US-based full-time employees and their dependents get medical, dental and vision cover. Sourcegraph pays 100% of the premiums for both the employee and the dependents.",
+   "tags": [
+    "benefits",
+    "health-insurance",
+    "us"
+   ],
+   "aliases": [
+    "insurance premiums",
+    "medical cover"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 1,
+   "kind": "base",
+   "title": "US new hires have 30 days to enroll in insurance, otherwise cover is waived automatically",
+   "body": "US-based new hires have 30 days from their start date to enroll in insurance through Rippling. Cover is automatically waived for anyone who does not select insurance in those 30 days.",
+   "tags": [
+    "benefits",
+    "health-insurance",
+    "onboarding"
+   ],
+   "aliases": [
+    "insurance enrollment deadline",
+    "waive insurance"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 1,
+   "kind": "base",
+   "title": "Flexible PTO with an encouraged minimum of 30 days off a year",
+   "body": "Sourcegraph has a flexible paid time off policy with no set upper limit. As a rule of thumb teammates are encouraged to take at least 30 days of paid time off in a calendar year.",
+   "tags": [
+    "pto",
+    "time-off",
+    "policy"
+   ],
+   "aliases": [
+    "vacation days",
+    "unlimited PTO"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 1,
+   "kind": "base",
+   "title": "Tell your manager at least 5 business days before taking PTO",
+   "body": "As a rule of thumb, inform your manager at least 5 business days before your leave where practicable. All PTO must be recorded in PTO by Deel, and you can alert your manager by calendar invite, Slack message or both.",
+   "tags": [
+    "pto",
+    "time-off",
+    "notice"
+   ],
+   "aliases": [
+    "vacation notice",
+    "PTO by Deel"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 1,
+   "kind": "lookalike",
+   "title": "Away for more than 5 business days: use Assign Roles in PTO by Deel to delegate",
+   "body": "If you leave town for more than 5 business days, you are encouraged to use the Assign Roles feature in PTO by Deel. It lets you delegate your responsibilities to several people, and each of them has to accept.",
+   "tags": [
+    "pto",
+    "time-off",
+    "coverage"
+   ],
+   "aliases": [
+    "delegate responsibilities",
+    "out of office cover"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m011"
+  },
+  {
+   "id": "m013",
+   "session": 2,
+   "kind": "base",
+   "title": "File an expense report within 60 days of an eligible purchase",
+   "body": "When you spend company money on an eligible purchase, file the expense report within 60 days of buying it.",
+   "tags": [
+    "expenses",
+    "spending",
+    "deadline"
+   ],
+   "aliases": [
+    "expense report deadline",
+    "submit expenses"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 2,
+   "kind": "base",
+   "title": "New teammates can spend up to $2,000 on desk setup",
+   "body": "A new teammate is expected to spend up to $2,000 on desk setup. That covers everything in the desk items section of the spending page.",
+   "tags": [
+    "spending",
+    "home-office",
+    "onboarding"
+   ],
+   "aliases": [
+    "desk budget",
+    "home office setup"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 2,
+   "kind": "base",
+   "title": "Internet $50, phone $75 and wellness $100 a month are added to pay automatically",
+   "body": "Three monthly allowances are added to your pay without an expense claim: $50 for internet or WiFi, $75 for a cell phone plan and $100 for wellness.",
+   "tags": [
+    "benefits",
+    "stipend",
+    "spending"
+   ],
+   "aliases": [
+    "wellness allowance",
+    "phone and internet stipend"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 2,
+   "kind": "base",
+   "title": "Hotel spend is capped at $300 USD a night including taxes, fees and parking",
+   "body": "For work travel, lodging has a maximum of $300 USD per night, including taxes, fees and parking. Spending more than that needs extra approval from Finance or People Ops.",
+   "tags": [
+    "travel",
+    "hotel",
+    "spend-limit"
+   ],
+   "aliases": [
+    "lodging limit",
+    "hotel budget"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 2,
+   "kind": "base",
+   "title": "Book work flights at least 30 days in advance",
+   "body": "Travelers must book flights at least 30 days ahead to avoid premium fares. A short-notice booking needs approval from Finance or People Ops.",
+   "tags": [
+    "travel",
+    "flights",
+    "booking"
+   ],
+   "aliases": [
+    "airfare booking",
+    "advance booking"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 2,
+   "kind": "base",
+   "title": "Travel meal allowance is $80 a day and does not roll over",
+   "body": "While traveling, each teammate can be reimbursed up to $80 per day for all three meals, alcohol included. Anything above that is paid out of pocket, and unused money does not roll over to the next day.",
+   "tags": [
+    "travel",
+    "meals",
+    "per-diem"
+   ],
+   "aliases": [
+    "food budget",
+    "daily meal limit"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m019",
+   "session": 2,
+   "kind": "base",
+   "title": "Parental leave is paid at 100% of salary for up to 16 weeks",
+   "body": "Eligible teammates get 100% of salary for up to 16 weeks per birth, or 16 weeks in total per 12 months for adoption or placement. Sourcegraph tops up any country or state benefit to full salary, and teammates must sign up for those benefits where they exist.",
+   "tags": [
+    "parental-leave",
+    "leave",
+    "pay"
+   ],
+   "aliases": [
+    "maternity leave",
+    "paternity leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 2,
+   "kind": "base",
+   "title": "Parental leave has no minimum tenure",
+   "body": "There is no minimum tenure for parental leave. Every teammate is eligible from day 1.",
+   "tags": [
+    "parental-leave",
+    "eligibility",
+    "leave"
+   ],
+   "aliases": [
+    "waiting period",
+    "new hire parental leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 2,
+   "kind": "base",
+   "title": "Start parental leave planning at least 1 month before the leave begins",
+   "body": "Teammates planning parental leave should start talking with their manager and the People Team no later than 1 month before the expected start date.",
+   "tags": [
+    "parental-leave",
+    "planning",
+    "notice"
+   ],
+   "aliases": [
+    "leave notice",
+    "parental leave request"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 2,
+   "kind": "update",
+   "title": "Personal vehicle mileage is now reimbursed at $0.62 per mile, the 2022 IRS rate",
+   "body": "Driving your own vehicle to a company-sponsored event is reimbursed at the IRS standard mileage rate of $0.62 per mile for 2022, up from $0.56. The rate covers fuel plus maintenance and wear and tear.",
+   "tags": [
+    "travel",
+    "mileage",
+    "reimbursement"
+   ],
+   "aliases": [
+    "mileage rate",
+    "driving reimbursement"
+   ],
+   "supersedes": "m007",
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Medical leave is 4 weeks paid plus 8 weeks unpaid, 12 weeks in total per year",
+   "body": "Eligible teammates get up to 4 weeks of paid medical leave. After that they can take eight weeks unpaid, for a total of up to 12 weeks of medical leave per year, counted as 12 months from the first leave.",
+   "tags": [
+    "medical-leave",
+    "leave",
+    "pay"
+   ],
+   "aliases": [
+    "leave of absence",
+    "LOA"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m019"
+  },
+  {
+   "id": "m023",
+   "session": 3,
+   "kind": "base",
+   "title": "Medical absence up to 1 week is PTO; longer is a leave of absence and needs a doctor's note",
+   "body": "Use PTO sick time for a medical concern, your own or a dependent's, that keeps you away for 1 week or less, with no doctor's note. An absence of more than 1 consecutive week is a leave of absence and does need a doctor's note.",
+   "tags": [
+    "medical-leave",
+    "pto",
+    "sick-leave"
+   ],
+   "aliases": [
+    "sick days",
+    "doctors note"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Expenses older than 90 days need Finance approval",
+   "body": "Any expense that is more than 90 days old needs approval by Finance before it is reimbursed. Reimbursement requests over $25 must come with itemized receipts.",
+   "tags": [
+    "expenses",
+    "finance",
+    "approval"
+   ],
+   "aliases": [
+    "late expenses",
+    "old receipts"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m013"
+  },
+  {
+   "id": "m025",
+   "session": 3,
+   "kind": "base",
+   "title": "Expense reimbursements run through Airbase and take 7 to 10 days",
+   "body": "Reimbursement requests are processed in Airbase, reached through Okta, after you add your banking details. Each expense goes to your direct manager first and then to Accounting, and you should expect a 7 to 10 day turnaround.",
+   "tags": [
+    "expenses",
+    "reimbursement",
+    "airbase"
+   ],
+   "aliases": [
+    "expense turnaround",
+    "get reimbursed"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 3,
+   "kind": "base",
+   "title": "Bills above $1,000 go through the invoice payment process, not an expense claim",
+   "body": "For a bill above $1,000, or one that needs invoicing instead of a personal card and an expense claim, follow the finance guide for getting invoices paid.",
+   "tags": [
+    "expenses",
+    "invoices",
+    "finance"
+   ],
+   "aliases": [
+    "large bills",
+    "vendor invoice"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 3,
+   "kind": "base",
+   "title": "Contractors prorate a partial month by dividing the monthly amount by 173.33 hours",
+   "body": "A contractor invoices the full monthly rate for a full month, including months with PTO or holidays. For a partial month, divide the monthly amount by 173.33 hours and multiply by the hours worked in the period.",
+   "tags": [
+    "invoices",
+    "contractors",
+    "pay"
+   ],
+   "aliases": [
+    "partial month invoice",
+    "prorated pay"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Contractor invoice payment can take up to 7 days; Accounting pays twice a week",
+   "body": "Payment processing for a contractor invoice can take up to 7 days. Accounting processes payments twice a week for the invoices received in that period.",
+   "tags": [
+    "invoices",
+    "contractors",
+    "payment"
+   ],
+   "aliases": [
+    "invoice turnaround",
+    "when do I get paid"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m025"
+  },
+  {
+   "id": "m031",
+   "session": 3,
+   "kind": "base",
+   "title": "Slack retention exceptions are approved by two VPs and must meet one of five criteria",
+   "body": "Ask for a channel retention exception in #ask-it-tech-ops. The VP of Talent & People and the VP of Operations decide case by case, and the request must meet at least one criterion: strategic importance, business necessity, low data sensitivity, a completed channel with historical value, or a legal or compliance need.",
+   "tags": [
+    "slack",
+    "retention",
+    "exceptions"
+   ],
+   "aliases": [
+    "keep slack history",
+    "retention exception"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 3,
+   "kind": "base",
+   "title": "Send Slack messages at any time; nobody is expected to answer on evenings, weekends or vacation",
+   "body": "Because the company is global and all-remote with flexible hours, send messages whenever it suits you instead of guessing a good time for the other person. The reader answers when convenient, with no expectation of being responsive over the weekend, on vacation or in the evening.",
+   "tags": [
+    "slack",
+    "async",
+    "communication"
+   ],
+   "aliases": [
+    "response time",
+    "after hours messages"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 3,
+   "kind": "base",
+   "title": "No work or work data access while traveling in a country deemed high-risk",
+   "body": "The acceptable use policy forbids accessing work data or doing any work while traveling to a country that the United States and customers deem high-risk. That covers company networks and systems, work email and work documents, on personal or company devices.",
+   "tags": [
+    "security",
+    "travel",
+    "acceptable-use"
+   ],
+   "aliases": [
+    "prohibited countries",
+    "working abroad"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 3,
+   "kind": "base",
+   "title": "Production system owners review access rights once a year",
+   "body": "Owners of production infrastructure and production operations systems should review the access rights of user, administrator and service accounts annually. The aim is to confirm access is limited to what each job needs, and the reviews are documented.",
+   "tags": [
+    "security",
+    "access-control",
+    "audit"
+   ],
+   "aliases": [
+    "access review",
+    "least privilege"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 3,
+   "kind": "base",
+   "title": "Copies of restricted data outside approved systems need Legal and Security pre-approval",
+   "body": "Restricted data needs a business need-to-know and logged, monitored access. Any copy of it outside the approved systems must be pre-approved by both Legal and Security.",
+   "tags": [
+    "security",
+    "data-classification",
+    "restricted-data"
+   ],
+   "aliases": [
+    "data handling",
+    "copying restricted data"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 3,
+   "kind": "base",
+   "title": "Significant code changes need review and approval by at least one other employee before merge",
+   "body": "A significant code change must be reviewed and approved by at least one other Sourcegraph employee before it is merged into any production branch.",
+   "tags": [
+    "security",
+    "code-review",
+    "development"
+   ],
+   "aliases": [
+    "peer review",
+    "merge approval"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 3,
+   "kind": "update",
+   "title": "Extra PTO approval now starts at 10 business days within a 30 day period",
+   "body": "PTO that exceeds 10 business days within a 30 day period needs additional approval from your Manager, Department Head and People Partner, requested by Slack message. The threshold used to be 15 business days.",
+   "tags": [
+    "pto",
+    "time-off",
+    "approval"
+   ],
+   "aliases": [
+    "long vacation approval",
+    "extended PTO"
+   ],
+   "supersedes": "m001",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 3,
+   "kind": "update",
+   "title": "Dependent care during work travel is reimbursed up to $50 a day, $250 per trip",
+   "body": "Dependent care costs while you are away on Sourcegraph travel are now reimbursed at a set rate in place of case by case help. You can claim up to $50 per day with a maximum of $250 per trip.",
+   "tags": [
+    "travel",
+    "dependent-care",
+    "reimbursement"
+   ],
+   "aliases": [
+    "childcare while traveling",
+    "pet care travel"
+   ],
+   "supersedes": "m005",
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 4,
+   "kind": "base",
+   "title": "The People team sends each teammate a $50 Loop & Tie birthday gift",
+   "body": "Birthday gifts are sent by the People team and follow the birthday budget. The standard practice is a $50 Loop & Tie gift.",
+   "tags": [
+    "recognition",
+    "gifts",
+    "birthday"
+   ],
+   "aliases": [
+    "birthday budget",
+    "Loop and Tie"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 4,
+   "kind": "base",
+   "title": "Work anniversary gift budget rises $50 a year to $250, then $1,000 from year 8",
+   "body": "Anniversary gifts come out of the team budget with a cap per teammate per year: $50 in year 1, $100 in year 2, $150 in year 3, $200 in year 4, $250 from year 5 and $1,000 from year 8.",
+   "tags": [
+    "recognition",
+    "gifts",
+    "anniversary"
+   ],
+   "aliases": [
+    "anniversary budget",
+    "tenure gift"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 4,
+   "kind": "base",
+   "title": "RFCs must never name customers directly; use a code name",
+   "body": "An RFC should never reference a customer by name, even one listed on the website. Use the process for linking customer names in public places, or a code name such as Customer X, and link the first use of each code name to the real customer.",
+   "tags": [
+    "rfc",
+    "confidentiality",
+    "customers"
+   ],
+   "aliases": [
+    "customer names",
+    "public RFC"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 4,
+   "kind": "base",
+   "title": "Non-public information found in a public RFC only needs to be removed",
+   "body": "Only teammates can see an RFC's revision history, since that needs edit access. So if non-public information turns up in a public RFC, removing it is enough, and comments with such information can simply be deleted.",
+   "tags": [
+    "rfc",
+    "confidentiality",
+    "google-docs"
+   ],
+   "aliases": [
+    "revision history",
+    "leaked info in RFC"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 4,
+   "kind": "base",
+   "title": "Departure announcements follow a 24 and 48 hour sequence owned by the manager",
+   "body": "The departing teammate's manager owns the announcement. Within 24 hours the manager drafts messaging points and aligns them with the teammate. Within 48 hours people managers are told first, then the team, then the wider department, and the departing person tells cross-functional partners.",
+   "tags": [
+    "offboarding",
+    "announcements",
+    "managers"
+   ],
+   "aliases": [
+    "resignation announcement",
+    "teammate leaving"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 4,
+   "kind": "base",
+   "title": "Hand off work with enough context that colleagues need no input for the next 12 hours",
+   "body": "When handing off across time zones, write down as much context as you can so colleagues need nothing more from you for roughly the next 12 hours or more. Say what you did, what you did not do and why, and what you are missing.",
+   "tags": [
+    "async",
+    "handoff",
+    "documentation"
+   ],
+   "aliases": [
+    "time zones",
+    "provide context"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 4,
+   "kind": "base",
+   "title": "Meetings must start and end on time",
+   "body": "Meetings have to start and end on time, out of respect for everyone's time.",
+   "tags": [
+    "meetings",
+    "async",
+    "etiquette"
+   ],
+   "aliases": [
+    "meeting punctuality"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 4,
+   "kind": "base",
+   "title": "Pay zone 1 starts at the 75th percentile; zones 2 to 4 are 80%, 60% and 40% of it",
+   "body": "The zone 1 band entry point is the 75th percentile of US technology company market data. Zone 2 starts at 80% of the zone 1 entry point, zone 3 at 60% and zone 4 at 40%. In every zone the top of the band is about 15% above its entry point.",
+   "tags": [
+    "compensation",
+    "pay-zones",
+    "salary-bands"
+   ],
+   "aliases": [
+    "location based pay",
+    "geo zones"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 4,
+   "kind": "base",
+   "title": "A move to a higher cost zone can raise salary only with approval before the move",
+   "body": "If you plan to move to a higher cost-of-labor zone, a salary adjustment is considered but never guaranteed, because headcount budget is fixed in advance. You must ask for approval before moving, by email to your manager, the people team and finance.",
+   "tags": [
+    "compensation",
+    "relocation",
+    "pay-zones"
+   ],
+   "aliases": [
+    "moving raise",
+    "relocation pay"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 4,
+   "kind": "base",
+   "title": "Salary is never decreased when a teammate moves to a lower pay zone",
+   "body": "The company honors the zone a teammate was hired into and never decreases salary. Moving to a location with a lower salary band does not reduce compensation.",
+   "tags": [
+    "compensation",
+    "relocation",
+    "pay-zones"
+   ],
+   "aliases": [
+    "pay cut on moving",
+    "zone change"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 4,
+   "kind": "base",
+   "title": "Offboarding starts within 24 hours of the resignation email",
+   "body": "The teammate's People Partner starts the offboarding process within 24 hours of receiving the resignation email. For someone employed through a PEO, the People Partner works with the PEO vendor to complete it.",
+   "tags": [
+    "offboarding",
+    "resignation",
+    "people-ops"
+   ],
+   "aliases": [
+    "leaving the company",
+    "quit process"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 4,
+   "kind": "base",
+   "title": "Departing teammates must book a Tech Ops meeting to wipe their laptop before the last day",
+   "body": "Before the last day of work, a departing teammate must email Tech Ops to schedule a meeting to wipe their laptop. They can buy the laptop at a discount, or ship company equipment back within 7 days of getting the return shipping instructions.",
+   "tags": [
+    "offboarding",
+    "laptop",
+    "tech-ops"
+   ],
+   "aliases": [
+    "return equipment",
+    "buy laptop"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 4,
+   "kind": "update",
+   "title": "Slack retention is now 18 months by default, and 5 years for support and trial channels",
+   "body": "The default Slack retention moved from 180 days to 18 months for DMs, private channels and public channels. Support and trial channels are kept for 5 years.",
+   "tags": [
+    "slack",
+    "retention",
+    "data-retention"
+   ],
+   "aliases": [
+    "slack history",
+    "message retention"
+   ],
+   "supersedes": "m003",
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 4,
+   "kind": "update",
+   "title": "Non-consecutive parental leave must now be taken in blocks of 1 month",
+   "body": "Split parental leave must be requested in 1-month blocks, where it used to be 1-week blocks, and still within 12 months of the first leave date. Shorter blocks need an approval process through People Ops.",
+   "tags": [
+    "parental-leave",
+    "leave",
+    "scheduling"
+   ],
+   "aliases": [
+    "split parental leave",
+    "intermittent leave"
+   ],
+   "supersedes": "m006",
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 5,
+   "kind": "base",
+   "title": "Submit retrospective feedback 24 hours before the meeting",
+   "body": "Feedback for a retrospective should be submitted 24 hours before the meeting, so everyone can read it beforehand.",
+   "tags": [
+    "retrospectives",
+    "feedback",
+    "meetings"
+   ],
+   "aliases": [
+    "retro prep",
+    "pre-read"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 5,
+   "kind": "base",
+   "title": "In a retrospective each person has ten votes and must use them all",
+   "body": "When voting on retrospective topics each person gets ten votes. They may put more than one vote on a topic, and they must spend all ten.",
+   "tags": [
+    "retrospectives",
+    "voting",
+    "facilitation"
+   ],
+   "aliases": [
+    "retro voting",
+    "dot voting"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 5,
+   "kind": "base",
+   "title": "Internal team moves must be clean, with no split roles",
+   "body": "A teammate who switches teams cannot hold a split role for any period or stay responsible for finishing legacy projects. Both the previous and the new manager sign off on the transfer date, and all work is fully handed off before it.",
+   "tags": [
+    "internal-mobility",
+    "team-moves",
+    "managers"
+   ],
+   "aliases": [
+    "switching teams",
+    "internal transfer"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 5,
+   "kind": "base",
+   "title": "Formal coaching for underperformance runs 2 to 4 weeks before the next step",
+   "body": "A teammate who is not meeting expectations should be in formal coaching for 2 to 4 weeks. After that the outcome is either improved performance or a move to a performance improvement plan.",
+   "tags": [
+    "performance",
+    "coaching",
+    "managers"
+   ],
+   "aliases": [
+    "underperformance",
+    "formal coaching"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "A performance improvement plan typically lasts 4 weeks with weekly check-ins",
+   "body": "The typical PIP runs for 4 weeks (30 days) with weekly check-ins before next steps are decided. The manager and People Partner set a plan and duration that give the teammate a fair chance to succeed.",
+   "tags": [
+    "performance",
+    "pip",
+    "managers"
+   ],
+   "aliases": [
+    "performance improvement plan",
+    "PIP length"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m041"
+  },
+  {
+   "id": "m043",
+   "session": 5,
+   "kind": "base",
+   "title": "The People Partner must attend the PIP conversation",
+   "body": "When a manager schedules and holds the PIP meeting with a teammate, their People Partner has to be in attendance.",
+   "tags": [
+    "performance",
+    "pip",
+    "people-partner"
+   ],
+   "aliases": [
+    "PIP meeting",
+    "HR in the room"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 5,
+   "kind": "base",
+   "title": "Option grants vest monthly over four years with a 1-year cliff",
+   "body": "By default every option grant vests over four years with a 1-year cliff. 25% vests on the first anniversary of the vesting start date, and the remaining 75% vests monthly in equal parts of 1/48th of the grant.",
+   "tags": [
+    "equity",
+    "stock-options",
+    "vesting"
+   ],
+   "aliases": [
+    "vesting schedule",
+    "cliff"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 5,
+   "kind": "base",
+   "title": "Hired after May 2021: 10 years to exercise options; earlier hires get 3 months unless extended",
+   "body": "For teammates hired in May 2021 or earlier, ISOs expire 3 months after separation unless an extension is granted, and an extension to 10 years turns them into NSOs. Teammates hired after May 2021 already have 10 years to exercise, and their ISOs convert to NSOs three months after separation.",
+   "tags": [
+    "equity",
+    "stock-options",
+    "offboarding"
+   ],
+   "aliases": [
+    "exercise window",
+    "PTEP"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 5,
+   "kind": "base",
+   "title": "US taxpayers must file an 83(b) election within 30 days of an early exercise",
+   "body": "A US taxpayer who exercises options early must download the 83(b) election from Carta and file it with the IRS within thirty days of the exercise date. Missing this means owing extra tax on later gains as the options vest.",
+   "tags": [
+    "equity",
+    "tax",
+    "stock-options"
+   ],
+   "aliases": [
+    "83b election",
+    "early exercise"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 5,
+   "kind": "base",
+   "title": "Procurement needs 1, 2 or 3 written quotes depending on annual spend",
+   "body": "Employees must ask for competitive quotes in writing where practicable. One quote is enough up to $10,000 of annual spend, two are needed from $10,000 to $50,000, and three from $50,000 up.",
+   "tags": [
+    "procurement",
+    "finance",
+    "vendors"
+   ],
+   "aliases": [
+    "competitive quotes",
+    "vendor selection"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "Procurement above 5,000 USD needs a purchase order in Airbase",
+   "body": "For procurement worth more than the equivalent of 5,000 USD, a purchase order is required in Airbase. Attach the quote, estimate or draft contract to the PO before finalizing the agreement.",
+   "tags": [
+    "procurement",
+    "finance",
+    "airbase"
+   ],
+   "aliases": [
+    "purchase order",
+    "PO threshold"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m026"
+  },
+  {
+   "id": "m059",
+   "session": 5,
+   "kind": "update",
+   "title": "Team travel budget is now $1,850 USD per teammate per year",
+   "body": "Each Exec is allocated $1,850 USD per year per teammate for team travel, down from $5,000. Managers must still plan trips with their Exec, and it applies when at least two team members get together.",
+   "tags": [
+    "travel",
+    "budget",
+    "team-offsite"
+   ],
+   "aliases": [
+    "team travel budget",
+    "offsite budget"
+   ],
+   "supersedes": "m002",
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 5,
+   "kind": "update",
+   "title": "Laptop refresh is now by department: 2.5, 3 or 4 years",
+   "body": "The flat rule of a new laptop after 2 years is gone. Engineering and Product refresh after 2.5 years, Technical Success after 3 years and all other departments after 4 years, with exceptions possible on finance and manager approval.",
+   "tags": [
+    "laptop",
+    "hardware",
+    "refresh"
+   ],
+   "aliases": [
+    "laptop upgrade",
+    "computer replacement"
+   ],
+   "supersedes": "m004",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "lookalike",
+   "gold": "m022",
+   "question": "How many weeks of paid and unpaid medical leave of absence can a teammate take per year?",
+   "answer": "Up to 4 weeks paid plus 8 weeks unpaid, 12 weeks total per 12 months",
+   "overlap": 0.8182,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "direct",
+   "gold": "m029",
+   "question": "What birthday gift does the People team send teammates?",
+   "answer": "A $50 Loop & Tie gift, within the birthday budget",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "situational",
+   "gold": "m029",
+   "question": "It's my teammate's birthday soon and I want to know if the company sends something. What is the standard practice?",
+   "answer": "People team sends a $50 Loop & Tie gift",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "direct",
+   "gold": "m050",
+   "question": "Can I do work while traveling to a high-risk country?",
+   "answer": "No, no access to company systems, work email or documents on any device in countries deemed high-risk by the US and customers",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "situational",
+   "gold": "m050",
+   "question": "I'm planning a trip abroad and might check work email from my phone on the way. Is there any restriction on where?",
+   "answer": "Prohibited in high-risk countries per the list; no work activities or access to work systems there",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "direct",
+   "gold": "m014",
+   "question": "How much can new teammates spend on desk setup?",
+   "answer": "Up to $2,000, covering the items in the desk items section",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I just joined and want to buy a monitor and chair for my home office. What budget do I have?",
+   "answer": "Up to $2,000 for desk setup",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "direct",
+   "gold": "m046",
+   "question": "If a teammate moves to a location with a lower salary band, does their pay change?",
+   "answer": "No, the zone they were hired into is honored and salary is never decreased",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I'm thinking about relocating somewhere cheaper. Will the company reduce my compensation?",
+   "answer": "No, they honor your hiring zone and never decrease salary",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "direct",
+   "gold": "m043",
+   "question": "Who must attend the PIP conversation with the teammate?",
+   "answer": "The People Partner must be in attendance",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "situational",
+   "gold": "m043",
+   "question": "I'm a manager about to hold a performance improvement meeting. Who else needs to be there?",
+   "answer": "Your People Partner must attend",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "direct",
+   "gold": "m008",
+   "question": "What share of health insurance premiums does the company cover for US employees?",
+   "answer": "100% of medical, dental and vision premiums for US-based full-time employees and dependents",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "situational",
+   "gold": "m008",
+   "question": "I'm a US full-time hire choosing health plans for my family. How much will I pay in premiums?",
+   "answer": "Nothing, the company covers 100% of premiums for employees and dependents",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "direct",
+   "gold": "m019",
+   "question": "How much paid parental leave does the company provide for birth or adoption?",
+   "answer": "100% of salary up to 16 weeks per birth, and up to 16 weeks per adoption or placement events in 12 months, topping up state benefits",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "situational",
+   "gold": "m019",
+   "question": "We're expecting a baby and I'm eligible for state leave benefits. How will pay work during leave?",
+   "answer": "Company pays full salary for up to 16 weeks covering the gap beyond state benefits; you must sign up for state benefits",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "direct",
+   "gold": "m034",
+   "question": "What should you do if a public RFC contains non-public information?",
+   "answer": "Remove the information; only teammates can see revision history; accidental comments can be deleted",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "situational",
+   "gold": "m034",
+   "question": "I accidentally put confidential customer details in an RFC that is published publicly. How do I fix it?",
+   "answer": "Just delete the non-public information, revision history is visible only to teammates; delete comments too",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "direct",
+   "gold": "m044",
+   "question": "How are compensation zone bands set relative to market data?",
+   "answer": "Zone 1 entry at 75th percentile of US tech data, top of band +15%; zone 2 80%, zone 3 60%, zone 4 40% of zone 1 entry",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "situational",
+   "gold": "m044",
+   "question": "I want to understand how my pay band was calculated compared with the market for my location.",
+   "answer": "Zone 1 entry is the 75th percentile of US tech market; other zones are 80%, 60%, 40% of that, bands go ~15% above entry",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "direct",
+   "gold": "m056",
+   "question": "How quickly does offboarding start after a resignation email?",
+   "answer": "The People Partner starts it within 24 hours of the resignation email, working with the PEO vendor if applicable",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "situational",
+   "gold": "m056",
+   "question": "I just sent in my resignation. When will the offboarding steps get going?",
+   "answer": "Within 24 hours the People Partner initiates offboarding",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "lookalike",
+   "gold": "m055",
+   "question": "At what procurement amount is a purchase order required in Airbase?",
+   "answer": "Above the equivalent of 5,000 USD, attach the quote, estimate or contract draft",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "direct",
+   "gold": "m041",
+   "question": "How long should formal coaching last before deciding on improvement or a PIP?",
+   "answer": "2-4 weeks of formal coaching",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "situational",
+   "gold": "m041",
+   "question": "A teammate is struggling and I'm not sure when to move to a performance improvement plan. How long should I coach first?",
+   "answer": "Formal coaching for 2-4 weeks before deciding next steps",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "direct",
+   "gold": "m048",
+   "question": "How long do I have to exercise vested options after leaving, depending on hire date?",
+   "answer": "Hired May 2021 or earlier: 3 months unless extended up to 10 years; hired after May 2021: 10 years, ISOs convert to NSOs after 3 months",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "situational",
+   "gold": "m048",
+   "question": "I'm leaving the company and have vested stock options. How long before I lose them?",
+   "answer": "Depends on hire date: 3 months (extendable to 10 years) if hired by May 2021, else 10 years; ISOs become NSOs three months after separation",
+   "overlap": 0.125,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "direct",
+   "gold": "m032",
+   "question": "Is there an expectation to reply to chat messages outside working hours?",
+   "answer": "No, send anytime but no expectation of response on weekends, vacation or evenings",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "situational",
+   "gold": "m032",
+   "question": "It's my weekend and I just thought of something for a teammate in another timezone. Should I wait to message them?",
+   "answer": "No need to wait; send any time, and they can read when convenient with no expectation of weekend responsiveness",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "update",
+   "gold": "m061",
+   "question": "How often is a laptop eligible for replacement by department?",
+   "answer": "Engineering and Product 2.5 years, Technical Success 3 years, all others 4 years, with exceptions by approval",
+   "overlap": 0.6,
+   "old": "m004"
+  },
+  {
+   "id": "q030",
+   "type": "direct",
+   "gold": "m031",
+   "question": "When can a Slack channel get an exception to default retention?",
+   "answer": "Via #ask-it-tech-ops, approved by VP Talent & People and VP Operations if one criterion applies: strategic importance, business necessity, low data sensitivity, completed channel, legal requirement",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "situational",
+   "gold": "m031",
+   "question": "Our customer channel in Slack holds history we need to keep. Can we avoid it being deleted?",
+   "answer": "Request a retention exception in #ask-it-tech-ops meeting at least one criterion such as strategic importance or business necessity",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "direct",
+   "gold": "m047",
+   "question": "What is the default vesting schedule for option grants?",
+   "answer": "Monthly over four years with a 1-year cliff: 25% at one year, rest in 1/48th monthly amounts",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "situational",
+   "gold": "m047",
+   "question": "I just got my option grant and want to know when I can first vest any of it.",
+   "answer": "After 1 year cliff 25% vests, then monthly 1/48th over the remaining time",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "lookalike",
+   "gold": "m028",
+   "question": "How long does payment processing take for contractor invoices and how often is it processed?",
+   "answer": "Up to 7 days; accounting processes payment twice a week",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "lookalike",
+   "gold": "m012",
+   "question": "What feature is encouraged to delegate responsibilities when leaving town for more than 5 business days?",
+   "answer": "PTO by Deel Assign Roles in Slack, delegates must approve",
+   "overlap": 0.8889,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "direct",
+   "gold": "m016",
+   "question": "What is the nightly spending limit for hotels while traveling?",
+   "answer": "$300 USD per night including taxes, fees and parking; more needs Finance or People Ops approval",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "situational",
+   "gold": "m016",
+   "question": "I found a hotel for a work trip that costs more than usual. Is there a cap I should keep in mind?",
+   "answer": "$300 per night maximum, above that requires Finance or People Ops approval",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "direct",
+   "gold": "m020",
+   "question": "Is there a minimum tenure required to take parental leave?",
+   "answer": "No, all teammates are eligible from day 1",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I've only worked here two weeks and my partner is pregnant. Can I take parental leave?",
+   "answer": "Yes, no minimum tenure is required",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "direct",
+   "gold": "m052",
+   "question": "What handling and protection requirements apply to restricted data at the company?",
+   "answer": "Business need-to-know, logging and monitoring of access, copies outside approved systems pre-approved by Legal and Security",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "situational",
+   "gold": "m052",
+   "question": "I want to copy a file with restricted data to my personal drive to work offline. Is that allowed?",
+   "answer": "Not without pre-approval from both Legal and Security; restricted data copies outside approved systems need approval",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "direct",
+   "gold": "m035",
+   "question": "What are the steps and timelines for announcing a teammate's departure?",
+   "answer": "Align on final day, draft messaging within 24 hours, notify people managers within 48 hours, then team, department and cross-functional partners within 48 hours",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "situational",
+   "gold": "m035",
+   "question": "One of my reports is leaving. Who should I tell and how fast?",
+   "answer": "Manager drafts messaging in 24 hours, notifies people managers, team and broader department within 48 hours",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "direct",
+   "gold": "m015",
+   "question": "Which monthly allowances are paid automatically without expensing?",
+   "answer": "Internet $50, cell phone $75 and wellness $100 per month",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "situational",
+   "gold": "m015",
+   "question": "I pay for home internet and my phone. Do I need to submit receipts for these?",
+   "answer": "No, internet $50, phone $75 and wellness $100 monthly are added to pay automatically",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "direct",
+   "gold": "m038",
+   "question": "When should feedback for a retrospective be submitted?",
+   "answer": "24 hours before the meeting so everyone can pre-read it",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "situational",
+   "gold": "m038",
+   "question": "I'm preparing for our team retrospective tomorrow. When did I need to submit my feedback?",
+   "answer": "24 hours before the meeting for pre-reading",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "direct",
+   "gold": "m040",
+   "question": "Can a teammate stay in a split role when switching teams?",
+   "answer": "No, moves must be clean, no split roles or legacy work, both managers sign off on the transfer date with work fully handed off",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "situational",
+   "gold": "m040",
+   "question": "I'm moving to another team but want to finish a few projects for my old team first. Is that allowed?",
+   "answer": "No, no split roles or legacy projects after the switch; both managers must sign off and handoff completed",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "update",
+   "gold": "m062",
+   "question": "How much dependent-care reimbursement is available during company travel?",
+   "answer": "Up to $50 per day with a $250 maximum per trip",
+   "overlap": 0.5,
+   "old": "m005"
+  },
+  {
+   "id": "q051",
+   "type": "update",
+   "gold": "m059",
+   "question": "How much team connection travel budget does each exec allocate per teammate per year?",
+   "answer": "$1,850 USD per teammate per year",
+   "overlap": 0.7,
+   "old": "m002"
+  },
+  {
+   "id": "q052",
+   "type": "direct",
+   "gold": "m030",
+   "question": "What are the anniversary gift limits by year?",
+   "answer": "Year 1 $50, 2 $100, 3 $150, 4 $200, 5+ $250, 8+ $1,000, from team budget",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q053",
+   "type": "situational",
+   "gold": "m030",
+   "question": "My teammate hits their fifth work anniversary. How much can the team spend on a gift?",
+   "answer": "Up to $250 for year 5+, from the team budget",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "direct",
+   "gold": "m054",
+   "question": "How many written competitive quotes are required for purchases of various sizes?",
+   "answer": "1 quote up to $10,000, 2 for $10,000-$50,000, 3 for $50,000 or more",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "situational",
+   "gold": "m054",
+   "question": "I'm buying a vendor service worth about $30,000 a year. How many quotes do I need?",
+   "answer": "Two written quotes",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "direct",
+   "gold": "m053",
+   "question": "What code review is required before changes go to production?",
+   "answer": "Significant changes must be reviewed and approved by at least one other employee before merging into any production branch",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "situational",
+   "gold": "m053",
+   "question": "I'm about to merge a big change into main by myself. Does anyone have to look at it first?",
+   "answer": "Yes, at least one other employee must approve significant code changes before merging to a production branch",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "direct",
+   "gold": "m036",
+   "question": "What should you include when handing off work to colleagues in other timezones?",
+   "answer": "Provide context: what you did, what's missing, and why, so colleagues need no more input for the next 12+ hours",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I'm signing off and a teammate in another timezone will continue my work. How should I hand over?",
+   "answer": "Document everything with context: what's done, what's not and why, so they can proceed without asking",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "direct",
+   "gold": "m011",
+   "question": "How much advance notice should be given before taking PTO and where must it be recorded?",
+   "answer": "At least 5 business days if practicable; record in PTO by Deel and tell your manager",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "situational",
+   "gold": "m011",
+   "question": "I want to take a week off next month. What do I have to do first?",
+   "answer": "Tell your manager at least 5 business days ahead, and log the PTO in PTO by Deel",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "direct",
+   "gold": "m009",
+   "question": "How long do new US hires have to enroll in insurance and where?",
+   "answer": "30 days from start date through Rippling; coverage is waived if not selected",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "situational",
+   "gold": "m009",
+   "question": "I started last week and haven't picked health insurance yet. What's the deadline?",
+   "answer": "30 days from start date via Rippling, otherwise coverage is automatically waived",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "update",
+   "gold": "m058",
+   "question": "How many business days of PTO within 30 days require additional approval?",
+   "answer": "More than 10 business days within 30 days",
+   "overlap": 0.7778,
+   "old": "m001"
+  },
+  {
+   "id": "q065",
+   "type": "direct",
+   "gold": "m039",
+   "question": "How does voting on topics work in a team retrospective meeting?",
+   "answer": "Each person has ten votes, may vote for a topic multiple times, and must use all votes",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "situational",
+   "gold": "m039",
+   "question": "We're prioritizing topics in our retro. How many votes do I get and can I put them all on one topic?",
+   "answer": "Ten votes, can stack on one topic, and all must be used",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "update",
+   "gold": "m063",
+   "question": "In what increments can non-consecutive parental leave be taken?",
+   "answer": "1-month blocks, shorter blocks need approval through people-ops",
+   "overlap": 0.8,
+   "old": "m006"
+  },
+  {
+   "id": "q068",
+   "type": "direct",
+   "gold": "m049",
+   "question": "What must US taxpayers do after early exercising options to avoid extra taxes?",
+   "answer": "File the 83(b) election from Carta with the IRS within 30 days of the early exercise",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "situational",
+   "gold": "m049",
+   "question": "I just early exercised some stock options. Is there a tax filing deadline I should know about?",
+   "answer": "Yes, 83(b) election must be filed with the IRS within thirty days",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "direct",
+   "gold": "m021",
+   "question": "How early should I begin discussing parental leave plans with my manager?",
+   "answer": "No later than 1 month before the expected leave start, with manager and People Team",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "situational",
+   "gold": "m021",
+   "question": "My baby is due in a few months and I want to plan leave. When must I tell my manager?",
+   "answer": "At least 1 month before leave begins, discuss with manager and People Team",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "direct",
+   "gold": "m051",
+   "question": "How often are production system access rights reviewed?",
+   "answer": "Annually by system owners, reviewing user, admin and service accounts, documented",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "situational",
+   "gold": "m051",
+   "question": "I own a production system and wonder when we must audit who has access.",
+   "answer": "Annual access rights review of user, administrator and service accounts, documented",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "update",
+   "gold": "m064",
+   "question": "What mileage rate is reimbursed for driving a personal vehicle to a company event?",
+   "answer": "The IRS standard rate of $0.62 per mile for 2022",
+   "overlap": 0.875,
+   "old": "m007"
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m037",
+   "question": "What is the rule on meeting start and end times?",
+   "answer": "Meetings must start and end on time",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m037",
+   "question": "My meetings keep running over and people complain. What is the company expectation?",
+   "answer": "Meetings must start and end on time to respect everyone's time",
+   "overlap": 0.1429,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m057",
+   "question": "What must departing teammates do about their laptop and equipment?",
+   "answer": "Schedule a Tech Ops meeting before the last day to wipe it; buy at a discount or ship equipment back within 7 days of instructions",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m057",
+   "question": "It's my last week and I have my company laptop. What happens to it?",
+   "answer": "Meet Tech Ops to wipe it; either purchase at a discount or ship it back within 7 days",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m013",
+   "question": "Within how many days of a purchase must an expense report be filed?",
+   "answer": "60 days",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I bought something for work last month and haven't expensed it. Is there a deadline?",
+   "answer": "Expense reports must be filed within 60 days of eligible purchase",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "direct",
+   "gold": "m025",
+   "question": "How are expense reimbursements processed and how long do they take?",
+   "answer": "Through Airbase via Okta, routed to manager then Accounting; 7-10 days; itemized receipts for over $25",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "situational",
+   "gold": "m025",
+   "question": "I paid for a work item on my card and want my money back. What's the process and wait?",
+   "answer": "Submit in Airbase; manager then accounting approve; expect 7-10 days, itemized receipt needed over $25",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "direct",
+   "gold": "m023",
+   "question": "When should sick PTO be used versus a leave of absence?",
+   "answer": "PTO for medical concerns of 1 week or less, no doctor note; LOA for more than 1 week consecutively, doctor's note required",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "situational",
+   "gold": "m023",
+   "question": "I've been ill and may be out for two weeks. Should I use sick days or something else?",
+   "answer": "Take a leave of absence (more than 1 week), with doctor's note; sick PTO is for up to a week",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "direct",
+   "gold": "m033",
+   "question": "How should customers be referenced when writing an RFC document?",
+   "answer": "Never by name, even if on website; use code names like ACME and link first use to the actual customer",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I'm writing an RFC about a customer's problem and want to name them for clarity. How?",
+   "answer": "Don't name them; use a code name and link the first usage to the customer via the approved process",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "direct",
+   "gold": "m026",
+   "question": "What should I do for bills over $1,000 or that require invoicing?",
+   "answer": "Follow the finance handbook's guide for getting invoices paid instead of expensing",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "situational",
+   "gold": "m026",
+   "question": "A vendor sent me an invoice for a few thousand dollars. Should I put it on my credit card and expense it?",
+   "answer": "No, bills above $1,000 or needing invoicing go through the finance getting invoices paid process",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "direct",
+   "gold": "m018",
+   "question": "What is the daily food and drink limit while traveling?",
+   "answer": "$80 per day for all meals including alcohol, no rollover, receipts for expenses over $25",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "situational",
+   "gold": "m018",
+   "question": "I'm on a business trip and had an expensive dinner. How much of my meals will be reimbursed?",
+   "answer": "Up to $80 per day for all meals and drinks; extra is your own cost",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "direct",
+   "gold": "m017",
+   "question": "How far in advance must flights be booked?",
+   "answer": "At least 30 days to avoid premium fares; short notice needs Finance or People Ops approval",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "situational",
+   "gold": "m017",
+   "question": "I need to book a flight for a trip next week. Is that allowed?",
+   "answer": "Flights should be booked 30 days ahead; short notice requires approval from Finance or People Ops",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "lookalike",
+   "gold": "m042",
+   "question": "How long does a typical PIP process last and how often are check-ins?",
+   "answer": "About 4 weeks (30 days) with weekly check-ins",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "direct",
+   "gold": "m027",
+   "question": "How is a contractor's invoice amount for a partial month calculated?",
+   "answer": "Divide monthly amount by 173.33 hours and multiply by hours worked",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "situational",
+   "gold": "m027",
+   "question": "My contract started on the 20th and I don't know how much to invoice for the first month.",
+   "answer": "Prorate: monthly rate divided by 173.33 hours times hours worked",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "update",
+   "gold": "m060",
+   "question": "What is the default Slack message retention period for DMs and channels?",
+   "answer": "18 months for DMs, private and public channels; 5 years for support and trial channels",
+   "overlap": 0.8571,
+   "old": "m003"
+  },
+  {
+   "id": "q097",
+   "type": "lookalike",
+   "gold": "m024",
+   "question": "After how many days do expenses need approval from Finance?",
+   "answer": "Expenses more than 90 days old require Finance approval",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q098",
+   "type": "direct",
+   "gold": "m045",
+   "question": "When might a teammate's salary be raised after moving to a higher cost-of-labor zone?",
+   "answer": "Possibly, with advance approval; minimum 6 months employed, not more than one location change per 12 months, never guaranteed",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "situational",
+   "gold": "m045",
+   "question": "I'm moving to a more expensive city and want a raise to match. What are the conditions?",
+   "answer": "Request advance approval by email to manager, people team, finance; need 6 months tenure; one change per year; not guaranteed",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "direct",
+   "gold": "m010",
+   "question": "How much PTO does the company encourage teammates to take each year?",
+   "answer": "A minimum of 30 days total per calendar year, no set limit",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "situational",
+   "gold": "m010",
+   "question": "I'm not sure how much vacation I'm allowed to take. Is there a cap?",
+   "answer": "No set limit; flexible PTO built on trust, with at least 30 days encouraged per year",
+   "overlap": 0.2857,
+   "old": null
+  }
+ ]
+}

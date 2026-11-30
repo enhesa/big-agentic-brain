@@ -1,0 +1,2068 @@
+{
+ "repo": "rust-lang/rfcs",
+ "group": "business",
+ "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "old",
+   "title": "Crate authors may delete a single version within 72 hours of publishing it",
+   "body": "Besides deleting whole crates, the crate deletions RFC lets authors delete a version of a crate if that version was published less than 72 hours ago. Two API endpoints are planned, one to delete a crate and one to delete a version.",
+   "tags": [
+    "crates-io",
+    "deletion",
+    "policy"
+   ],
+   "aliases": [
+    "delete crate version",
+    "unpublish"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 1,
+   "kind": "old",
+   "title": "rust-lang GitHub org membership is managed by the org owners, and Core Team members may be owners",
+   "body": "Membership in the Rust-Lang GitHub organization is managed by the organization owners. Every member of the Core Team has the right to be an organization owner.",
+   "tags": [
+    "github",
+    "access-control",
+    "governance"
+   ],
+   "aliases": [
+    "org owners",
+    "github org membership"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 1,
+   "kind": "old",
+   "title": "Repo permission levels: Admin for team or working group leads, Write for contributors, Read for all",
+   "body": "In rust-lang repositories only team or working group leads should hold Admin. Contributors in GitHub teams may get Write at the leads' discretion, and triage team members also get Write so they can edit issue descriptions. Everyone has Read by default.",
+   "tags": [
+    "github",
+    "permissions",
+    "repositories"
+   ],
+   "aliases": [
+    "repo access levels",
+    "admin rights"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "old",
+   "title": "Language features with significant implementation design should get two RFCs",
+   "body": "Where implementing a language feature needs significant design work, the preferred workflow is two RFCs: one for the language design and one for the implementation design. The implementation RFC may come later.",
+   "tags": [
+    "compiler",
+    "rfc-process",
+    "policy"
+   ],
+   "aliases": [
+    "implementation RFC",
+    "compiler RFC"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 1,
+   "kind": "old",
+   "title": "Large refactorings or redesigns of the compiler need an RFC",
+   "body": "The list of compiler changes that need an RFC includes new lints and large refactorings or redesigns of the compiler.",
+   "tags": [
+    "compiler",
+    "rfc-process",
+    "refactoring"
+   ],
+   "aliases": [
+    "compiler redesign",
+    "when is an RFC needed"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 1,
+   "kind": "old",
+   "title": "Talk an RFC idea over on the official Discord server before writing it",
+   "body": "Common preparation for an RFC is to talk the idea over on the official Discord server, discuss it on the developer discussion forum and sometimes post a pre-RFC there. Issues filed on the rfcs repo are not actively looked at by the teams.",
+   "tags": [
+    "rfc-process",
+    "discussion",
+    "pre-rfc"
+   ],
+   "aliases": [
+    "where to discuss RFC",
+    "chat server"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 1,
+   "kind": "old",
+   "title": "Each sub-team triages its RFC pull requests and assigns a shepherd",
+   "body": "Each RFC pull request is labeled with the most relevant sub-team, which triages it. The sub-team either closes it or assigns a shepherd, a trusted developer who knows the process, moves the RFC forward and makes sure the right people review it.",
+   "tags": [
+    "rfc-process",
+    "triage",
+    "sub-team"
+   ],
+   "aliases": [
+    "RFC shepherd",
+    "RFC assignee"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 1,
+   "kind": "base",
+   "title": "All sub-team members must sign off before an RFC enters final comment period",
+   "body": "Before an RFC actually enters FCP, every member of the sub-team has to sign off. This is often when many of them first review the RFC in depth.",
+   "tags": [
+    "rfc-process",
+    "fcp",
+    "sub-team"
+   ],
+   "aliases": [
+    "final comment period",
+    "team checkoff"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 1,
+   "kind": "base",
+   "title": "RFC final comment period lasts ten calendar days",
+   "body": "The FCP for an RFC lasts ten calendar days, so that it is open for at least 5 business days. It is advertised widely, for example in This Week in Rust, so stakeholders can raise final objections.",
+   "tags": [
+    "rfc-process",
+    "fcp",
+    "timeline"
+   ],
+   "aliases": [
+    "final comment period",
+    "FCP length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 1,
+   "kind": "base",
+   "title": "Accepted RFCs take only very minor amendments; bigger changes need a new RFC",
+   "body": "Once accepted, an RFC should not be substantially changed. Only very minor changes go in as amendments, and anything larger is a new RFC with a note added to the original. The sub-team decides what counts as very minor.",
+   "tags": [
+    "rfc-process",
+    "amendments",
+    "policy"
+   ],
+   "aliases": [
+    "change accepted RFC",
+    "RFC amendment"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 1,
+   "kind": "base",
+   "title": "The RFCs repo is dual licensed MIT and Apache 2 for all new contributions",
+   "body": "RFC 2044 moves the RFCs repository to dual MIT and Apache 2 licensing. The terms are required for all new contributions, and earlier contributors are asked to agree to them.",
+   "tags": [
+    "licensing",
+    "rfc-process",
+    "contributions"
+   ],
+   "aliases": [
+    "RFC license",
+    "MIT/Apache"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 1,
+   "kind": "base",
+   "title": "Moderation bans escalate: 1 day, then 1 week, then permanent",
+   "body": "If problems persist, moderators can ban the offender. Bans should get progressively longer, for example 1 day, then 1 week, then permanent, with the moderation subteam setting the exact guidelines.",
+   "tags": [
+    "moderation",
+    "bans",
+    "governance"
+   ],
+   "aliases": [
+    "code of conduct enforcement",
+    "ban length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "base",
+   "title": "The compiler sub-team triages new compiler RFC PRs within a week",
+   "body": "Compiler RFCs are tagged T-compiler and managed by the compiler sub-team, which does an initial triage within a week of submission. Triage ends with the PR assigned to a member for shepherding, closed because no RFC is needed, or closed because it clearly should not be done.",
+   "tags": [
+    "compiler",
+    "rfc-process",
+    "triage"
+   ],
+   "aliases": [
+    "T-compiler",
+    "compiler RFC triage"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 2,
+   "kind": "base",
+   "title": "Changing a stable compiler flag needs an FCP but not an RFC",
+   "body": "Adding, removing or changing a stable compiler flag is on the list of changes that do not need an RFC. It still needs an FCP somewhere, such as on an MCP or directly on a PR.",
+   "tags": [
+    "compiler",
+    "flags",
+    "fcp"
+   ],
+   "aliases": [
+    "stable flag",
+    "compiler option change"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 2,
+   "kind": "base",
+   "title": "Nearly every language change needs an RFC, and new lints count as language changes",
+   "body": "Pretty much every change to the language needs an RFC. New lints, and major changes to an existing lint, are treated as changes to the language.",
+   "tags": [
+    "language",
+    "rfc-process",
+    "lints"
+   ],
+   "aliases": [
+    "T-lang",
+    "does a lint need an RFC"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 2,
+   "kind": "base",
+   "title": "Minor implementation deviations are handled with an amendment PR to the accepted RFC",
+   "body": "If implementing an RFC needs changes that are very minor and in the spirit of the accepted RFC, no new RFC is needed. The implementer submits a PR that amends the accepted RFC, which goes through the normal process but should move faster.",
+   "tags": [
+    "language",
+    "rfc-process",
+    "amendments"
+   ],
+   "aliases": [
+    "amendment RFC",
+    "RFC differs from implementation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 2,
+   "kind": "base",
+   "title": "After FCP a library API is stabilized, deprecated or has its FCP extended",
+   "body": "After the final comment period a library API should be stabilized if it is wanted and has consensus, or deprecated if it is unwanted and has consensus. Without consensus the FCP is extended, and if that still fails the options are a new RFC or deprecating it as too controversial for std.",
+   "tags": [
+    "libs",
+    "stabilization",
+    "fcp"
+   ],
+   "aliases": [
+    "std API stabilization",
+    "library FCP"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 2,
+   "kind": "base",
+   "title": "Problems with a newly stabilized std API during beta: strongly favour reverting",
+   "body": "If a problem turns up in a newly stabilized API during its beta period, the strong preference is to revert the stabilization so a bad API does not ship. Thanks to the release trains the delay is only about 2 to 3 months.",
+   "tags": [
+    "libs",
+    "stabilization",
+    "beta"
+   ],
+   "aliases": [
+    "revert stabilization",
+    "unstabilize API"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 2,
+   "kind": "base",
+   "title": "Every GitHub account that interacts with the rust-lang org must have 2FA enabled",
+   "body": "All GitHub accounts used with the Rust-Lang organization, owner or not, must have two-factor authentication turned on.",
+   "tags": [
+    "github",
+    "security",
+    "access-control"
+   ],
+   "aliases": [
+    "two factor",
+    "2FA requirement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 2,
+   "kind": "base",
+   "title": "rust-lang repositories are public by default",
+   "body": "Repositories should be public and readable by everyone by default. Some, such as security-related repositories, can have limited read access when needed.",
+   "tags": [
+    "github",
+    "repositories",
+    "visibility"
+   ],
+   "aliases": [
+    "private repo",
+    "repo visibility"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 3,
+   "kind": "base",
+   "title": "Published stable builds are never refreshed or overwritten",
+   "body": "Stable builds carry a bare version number such as 1.0.0 and are published at the start of each development cycle. Once published they are never refreshed or overwritten.",
+   "tags": [
+    "releases",
+    "stable-channel",
+    "policy"
+   ],
+   "aliases": [
+    "release immutability",
+    "stable build"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 3,
+   "kind": "base",
+   "title": "Release train: version numbers increase every six weeks on a fixed schedule",
+   "body": "Under the release train model the version number goes up automatically each cycle on a set schedule. 1.1.0 ships six weeks after 1.0.0, 1.2.0 six weeks after that, and so on.",
+   "tags": [
+    "releases",
+    "release-train",
+    "schedule"
+   ],
+   "aliases": [
+    "six week cycle",
+    "release cadence"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m019",
+   "session": 3,
+   "kind": "base",
+   "title": "Soundness fixes that break little code can land directly, tagged [breaking-change]",
+   "body": "For a fix that may break code, first measure the impact on crates.io crates, for example with crater. If the impact is small the fix can simply land. The commit message of any breaking change should contain [breaking-change] and say how to resolve the problem.",
+   "tags": [
+    "language",
+    "breaking-changes",
+    "semver"
+   ],
+   "aliases": [
+    "crater run",
+    "breaking change policy"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 3,
+   "kind": "base",
+   "title": "Rust compilers must support every existing edition",
+   "body": "A Rust compiler has to support all extant editions. One crate dependency graph may mix several different editions.",
+   "tags": [
+    "editions",
+    "compiler",
+    "compatibility"
+   ],
+   "aliases": [
+    "edition support",
+    "mixing editions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 3,
+   "kind": "base",
+   "title": "Warning-free code on edition N must compile on edition N+1 with the same behavior",
+   "body": "The edition rule in short: code that compiles without warnings on edition N must also compile on edition N+1 and behave the same.",
+   "tags": [
+    "editions",
+    "migration",
+    "compatibility"
+   ],
+   "aliases": [
+    "edition upgrade guarantee",
+    "edition breakage"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 3,
+   "kind": "base",
+   "title": "The compiler supports many editions but only one version of core Rust",
+   "body": "The compiler supports multiple editions but must support only a single core Rust, roughly MIR and the core trait system. Editions are therefore different desugarings into that core, which limits complexity and technical debt.",
+   "tags": [
+    "editions",
+    "compiler",
+    "design-constraints"
+   ],
+   "aliases": [
+    "core Rust",
+    "edition modes"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Editions may never split the ecosystem; crates on different editions must interoperate",
+   "body": "An edition is never allowed to split the ecosystem. Only changes that still let crates on different editions work together are permitted.",
+   "tags": [
+    "editions",
+    "compatibility",
+    "policy"
+   ],
+   "aliases": [
+    "edition interop",
+    "ecosystem split"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m021"
+  },
+  {
+   "id": "m046",
+   "session": 3,
+   "kind": "base",
+   "title": "The 2021 edition RFC sets no edition cadence; so far editions came every 3 years",
+   "body": "The RFC deliberately does not fix a release cadence for editions. Historically they arrived every 3 years, counting Rust 1.0 in 2015 as the original edition, and a cadence may be set after reviewing the 2018 and 2021 experience.",
+   "tags": [
+    "editions",
+    "schedule",
+    "planning"
+   ],
+   "aliases": [
+    "edition frequency",
+    "three year editions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 3,
+   "kind": "base",
+   "title": "Edition 2021 migration targets: 90% of crates migrate automatically, and in under an hour",
+   "body": "The easy-migration goals for the 2021 edition are that 90% of crates seen by crater migrate with no manual work, and that 90% of the crates moved to the new edition could be migrated in less than 1 hour.",
+   "tags": [
+    "editions",
+    "migration",
+    "metrics"
+   ],
+   "aliases": [
+    "cargo fix",
+    "edition success criteria"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 3,
+   "kind": "update",
+   "title": "RFC PRs are now assigned to a sub-team member; the shepherd role is gone",
+   "body": "An RFC pull request is labeled with the most relevant sub-team, triaged in a later team meeting and assigned to a member of that sub-team. The separate shepherd role was removed, and authors can ask the assignee for help finding stakeholders.",
+   "tags": [
+    "rfc-process",
+    "triage",
+    "sub-team"
+   ],
+   "aliases": [
+    "RFC shepherd",
+    "RFC assignee"
+   ],
+   "supersedes": "m007",
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 4,
+   "kind": "base",
+   "title": "Every compiler working group must have at least one compiler team member as a lead",
+   "body": "A compiler working group always needs at least one full compiler team member as a lead. It may have other leads who are not yet full members.",
+   "tags": [
+    "compiler-team",
+    "working-groups",
+    "governance"
+   ],
+   "aliases": [
+    "WG lead",
+    "working group leadership"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 4,
+   "kind": "base",
+   "title": "Adding a compiler team member needs all objections resolved and enough explicit support",
+   "body": "To finalize adding someone to the compiler team, every objection has to be resolved. There should also be a sufficient number of explicit e-mails in favor, including one from the team lead.",
+   "tags": [
+    "compiler-team",
+    "membership",
+    "decision-making"
+   ],
+   "aliases": [
+    "promote contributor",
+    "new team member"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 4,
+   "kind": "base",
+   "title": "A new tier 3 target needs approval from a single compiler team member",
+   "body": "A proposed tier 3 target must be reviewed and approved by one member of the compiler team against the tier 3 requirements. That reviewer may choose to check wider team consensus through a Major Change Proposal.",
+   "tags": [
+    "targets",
+    "tier-policy",
+    "compiler-team"
+   ],
+   "aliases": [
+    "tier 3 target",
+    "add new target"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "A new tier 2 target needs approval from the compiler team as a whole",
+   "body": "A proposed tier 2 target must be reviewed and approved by the compiler team against the tier 2 requirements. That review and approval may happen through a Major Change Proposal.",
+   "tags": [
+    "targets",
+    "tier-policy",
+    "compiler-team"
+   ],
+   "aliases": [
+    "tier 2 target",
+    "promote target"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m025"
+  },
+  {
+   "id": "m027",
+   "session": 4,
+   "kind": "base",
+   "title": "A tier 1 target's maintainer team must have at least 3 developers",
+   "body": "For a tier 1 target, the target maintainer team has to include at least 3 developers.",
+   "tags": [
+    "targets",
+    "tier-policy",
+    "maintainers"
+   ],
+   "aliases": [
+    "tier 1 target",
+    "target maintainers"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 4,
+   "kind": "base",
+   "title": "Project groups are created by team consensus and have a parent team",
+   "body": "A project group is created through team consensus, for example an RFC, and has one or more parent teams. The group then drives its project to completion by writing follow-up RFCs and doing design work.",
+   "tags": [
+    "project-groups",
+    "governance",
+    "teams"
+   ],
+   "aliases": [
+    "working group",
+    "create project group"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 4,
+   "kind": "base",
+   "title": "How a team reaches consensus to create a project group varies by team",
+   "body": "The second step in forming a project group is getting the team's consensus, naming the liaison and shepherds and writing a short motivation. Each team decides how consensus is reached: some need an RFC, others can decide in a meeting.",
+   "tags": [
+    "project-groups",
+    "consensus",
+    "teams"
+   ],
+   "aliases": [
+    "project group approval",
+    "liaison"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 4,
+   "kind": "base",
+   "title": "Compiler team leads serve for a limited time, on the order of 2 to 5 years",
+   "body": "With rolling leadership, compiler team leads expect to hold the role only for a limited time, roughly 2 to 5 years. That gives other members a chance to take on leadership.",
+   "tags": [
+    "compiler-team",
+    "leadership",
+    "rotation"
+   ],
+   "aliases": [
+    "co-leads",
+    "lead term length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 4,
+   "kind": "base",
+   "title": "Most compiler team decisions use an FCP with all but two members and no concerns",
+   "body": "The leads own decisions on behalf of the compiler team, but most team choices are consensus driven. The usual process is an FCP where all but two members agree and nobody has raised a concern.",
+   "tags": [
+    "compiler-team",
+    "fcp",
+    "decision-making"
+   ],
+   "aliases": [
+    "all-but-two",
+    "team FCP threshold"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 4,
+   "kind": "base",
+   "title": "Compiler team lead duties take about 8 hours a week on average",
+   "body": "Leadership duties for a compiler team lead are expected to take about 8 hours per week on average, with high variance. That is on top of any development work on Rust itself.",
+   "tags": [
+    "compiler-team",
+    "leadership",
+    "workload"
+   ],
+   "aliases": [
+    "lead time commitment"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 4,
+   "kind": "update",
+   "title": "Talk an RFC idea over on the official Zulip server, no longer Discord",
+   "body": "The README now points to the official Zulip server for talking over an RFC idea, where it used to name Discord. The developer discussion forum and pre-RFCs remain, and issues on the rfcs repo are still not actively looked at.",
+   "tags": [
+    "rfc-process",
+    "discussion",
+    "pre-rfc"
+   ],
+   "aliases": [
+    "where to discuss RFC",
+    "chat server"
+   ],
+   "supersedes": "m006",
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "A compiler major change proposal needs a reviewer, a second and a 10 day FCP",
+   "body": "To be accepted, an MCP needs one or more reviewers, a second from a compiler team member or contributor who is not the proposer, and a final comment period of 10 days. The FCP can be skipped if the change is easily reversed or objections are unlikely.",
+   "tags": [
+    "compiler",
+    "mcp",
+    "fcp"
+   ],
+   "aliases": [
+    "major change proposal",
+    "seconding"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m009"
+  },
+  {
+   "id": "m031",
+   "session": 5,
+   "kind": "base",
+   "title": "Compiler team leads make the final call when an MCP needs a tie breaker",
+   "body": "Experts in the area usually reach consensus on a major change proposal. If a tie-breaker vote or judgment call is needed, the compiler team leads decide.",
+   "tags": [
+    "compiler",
+    "mcp",
+    "decision-making"
+   ],
+   "aliases": [
+    "tie breaker",
+    "compiler leads"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 5,
+   "kind": "base",
+   "title": "An MCP that adds a stable feature such as a -C flag needs a full team checkoff",
+   "body": "If a major change proposes a new stable feature, for example a -C flag, a full compiler team checkoff is required before it can land. It is often better to start with an unstable -Z flag and stabilize later.",
+   "tags": [
+    "compiler",
+    "mcp",
+    "stability"
+   ],
+   "aliases": [
+    "stable compiler flag",
+    "-Z flag first"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 5,
+   "kind": "base",
+   "title": "Every rust-lang crate must be owned by a team on crates.io, not by personal accounts",
+   "body": "Each crate in the organization must be owned by at least one team on crates.io. Non-expatriated crates may not have personal accounts as owners, and a crate that needs extra owners gets a project group. Outsiders may still have repository access, they just cannot publish.",
+   "tags": [
+    "crates",
+    "ownership",
+    "crates-io"
+   ],
+   "aliases": [
+    "crate owners",
+    "publish rights"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 5,
+   "kind": "base",
+   "title": "A new Intentional Artifact crate must come with an RFC",
+   "body": "Teams may create new crates in any ownership category, but a crate in the Intentional Artifact category must be accompanied by an RFC. Teams should also notify the core team so such crates can be tracked.",
+   "tags": [
+    "crates",
+    "ownership",
+    "rfc-process"
+   ],
+   "aliases": [
+    "official crate",
+    "new rust-lang crate"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "Expatriating a crate needs an RFC and core team approval, and the crate name stays with Rust",
+   "body": "Moving a crate out of the project should basically never happen, and if it does it needs an RFC and core team approval. A team that stops work on a crate should deprecate it. The repository may be transferred, but the crates.io name stays with the Rust project.",
+   "tags": [
+    "crates",
+    "ownership",
+    "deprecation"
+   ],
+   "aliases": [
+    "transfer crate out",
+    "abandon crate"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m034"
+  },
+  {
+   "id": "m039",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "A lang team advisor's concern can be overruled when all but one lang team members agree",
+   "body": "Lang team advisors can raise blocking concerns but cannot sustain one. A concern raised by an advisor may be overruled if all but one of the full lang team members agree it was heard and understood.",
+   "tags": [
+    "lang-team",
+    "advisors",
+    "fcp"
+   ],
+   "aliases": [
+    "sustain a concern",
+    "advisor objection"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m037"
+  },
+  {
+   "id": "m040",
+   "session": 5,
+   "kind": "base",
+   "title": "The Leadership Council must have between 4 and 9 top-level teams",
+   "body": "There must be between 4 and 9 top-level teams inclusive, and preferably between 5 and 8. Each top-level team has a representative on the Leadership Council.",
+   "tags": [
+    "leadership-council",
+    "governance",
+    "teams"
+   ],
+   "aliases": [
+    "top-level teams",
+    "council size"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 5,
+   "kind": "base",
+   "title": "A team whose representative misses 3 consecutive weeks stops counting toward Council quorum",
+   "body": "If a team's representative and any alternates take no part in Council proceedings for 3 consecutive weeks, that representative no longer counts toward the decision-making quorum until the team supplies someone who can participate. The Council must tell the team before this takes effect.",
+   "tags": [
+    "leadership-council",
+    "quorum",
+    "representatives"
+   ],
+   "aliases": [
+    "inactive representative",
+    "council attendance"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 5,
+   "kind": "base",
+   "title": "Council affiliation cap: 1 per company with 5 or fewer representatives, 2 with 6 or more",
+   "body": "Council representatives must not come disproportionately from one company or related legal entities. With 5 or fewer representatives, at most 1 may share an affiliation. With 6 or more, at most 2 may.",
+   "tags": [
+    "leadership-council",
+    "affiliation",
+    "governance"
+   ],
+   "aliases": [
+    "employer limit",
+    "company representation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 5,
+   "kind": "update",
+   "title": "rust-lang GitHub org access is now managed through the team database by team-repo-admins",
+   "body": "Access to the Rust-Lang GitHub organization is managed with the rust-lang team database, which the team-repo-admins maintain. Selected Infrastructure Team members can be org owners if their work needs it, and the Core Team owner right is gone.",
+   "tags": [
+    "github",
+    "access-control",
+    "governance"
+   ],
+   "aliases": [
+    "org owners",
+    "github org membership"
+   ],
+   "supersedes": "m002",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 5,
+   "kind": "update",
+   "title": "Repo permission levels now: Admin for org owners only, Maintain or Write for owning teams",
+   "body": "No user or team except org owners should hold Admin on a rust-lang repository. The responsible team gets at least Write and may have Maintain. Triage is available for other teams, and Read is unnecessary and should not be used.",
+   "tags": [
+    "github",
+    "permissions",
+    "repositories"
+   ],
+   "aliases": [
+    "repo access levels",
+    "admin rights"
+   ],
+   "supersedes": "m003",
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 5,
+   "kind": "update",
+   "title": "Most compiler decisions beyond a simple PR now use an MCP, not an RFC",
+   "body": "The two-RFC workflow for language features is gone. Most compiler decisions that go beyond a simple PR are made through major change proposals, so you should probably file an MCP and not an RFC.",
+   "tags": [
+    "compiler",
+    "rfc-process",
+    "policy"
+   ],
+   "aliases": [
+    "implementation RFC",
+    "compiler RFC"
+   ],
+   "supersedes": "m004",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 5,
+   "kind": "update",
+   "title": "Large internal compiler refactorings no longer need an RFC, only an MCP",
+   "body": "Large internal refactorings or redesigns of the compiler moved to the list of changes that do not need an RFC. They need a major change proposal.",
+   "tags": [
+    "compiler",
+    "rfc-process",
+    "refactoring"
+   ],
+   "aliases": [
+    "compiler redesign",
+    "when is an RFC needed"
+   ],
+   "supersedes": "m005",
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 6,
+   "kind": "lookalike",
+   "title": "The Rust style team must have at least 3 and at most 8 members",
+   "body": "The style team has between 3 and 8 members. If it drops below 3, finding new members becomes its primary focus.",
+   "tags": [
+    "style-team",
+    "membership",
+    "governance"
+   ],
+   "aliases": [
+    "style team size"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m040"
+  },
+  {
+   "id": "m044",
+   "session": 6,
+   "kind": "base",
+   "title": "New style team members need agreement from every existing member, with zero objections",
+   "body": "Existing members nominate new style team members, and every existing member must affirmatively agree. A single objection blocks the addition. The team lead or another member also checks each nominee with the moderation team.",
+   "tags": [
+    "style-team",
+    "membership",
+    "decision-making"
+   ],
+   "aliases": [
+    "add team member",
+    "unanimous vote"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 6,
+   "kind": "base",
+   "title": "Crate owners cannot delete crates but can publish consent to transfer ownership",
+   "body": "Under the crates.io policy update, owners cannot delete crates, to keep the registry as immutable as possible. To open a crate for transfer, publish a new version whose README or description says you consent to transfer it to the first person who asks the support team.",
+   "tags": [
+    "crates-io",
+    "ownership",
+    "policy"
+   ],
+   "aliases": [
+    "give away crate",
+    "crate transfer"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 6,
+   "kind": "base",
+   "title": "crates.io publishes a database dump every 24 hours",
+   "body": "If the index dataset is not enough, crates.io also publishes a database dump every 24 hours. It holds most of the database apart from sensitive private information.",
+   "tags": [
+    "crates-io",
+    "data-access",
+    "policy"
+   ],
+   "aliases": [
+    "db dump",
+    "crates.io data"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 6,
+   "kind": "base",
+   "title": "Project goals run on a six-month cycle with about two months of discussion",
+   "body": "An annual goal process would be too slow to react and quarterly planning too much overhead. Six months was chosen as the compromise, leaving about 2 months for discussion.",
+   "tags": [
+    "project-goals",
+    "planning",
+    "cadence"
+   ],
+   "aliases": [
+    "goal period",
+    "roadmap cycle"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 6,
+   "kind": "base",
+   "title": "The first goal slate was to be selected over about 2 months, covering the second half of 2024",
+   "body": "The goal program started with a period of about 2 months to pick the initial slate. Goals come from Rust teams and the wider community and cover the highest priority work for the second half of 2024.",
+   "tags": [
+    "project-goals",
+    "planning",
+    "timeline"
+   ],
+   "aliases": [
+    "goal selection",
+    "2024 H2 goals"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 6,
+   "kind": "base",
+   "title": "A crate can be deleted within 72 hours, or later if single-owner, unused and rarely downloaded",
+   "body": "An author may delete a crate from crates.io if it was published less than 72 hours ago. After that it must have a single owner, no reverse dependencies on crates.io, and fewer than 100 downloads in each month since publication.",
+   "tags": [
+    "crates-io",
+    "deletion",
+    "policy"
+   ],
+   "aliases": [
+    "delete crate",
+    "unpublish crate"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 6,
+   "kind": "base",
+   "title": "crates.io API tokens can lack an expiry, work from anywhere and must be copied by hand",
+   "body": "The trusted publishing RFC lists three flaws of crates.io API tokens: they can have no expiration (the default became 90 days), they can be used from any source, and for automated workflows a human has to create and copy them in advance.",
+   "tags": [
+    "crates-io",
+    "tokens",
+    "security"
+   ],
+   "aliases": [
+    "API token risks",
+    "trusted publishing"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 6,
+   "kind": "update",
+   "title": "Version deletion was dropped from the crate deletions RFC; only whole crates can be deleted",
+   "body": "The crate deletions RFC was amended to remove version deletions. Authors can delete whole crates under the stated conditions through a single API endpoint, and the 72 hour version deletion no longer exists.",
+   "tags": [
+    "crates-io",
+    "deletion",
+    "policy"
+   ],
+   "aliases": [
+    "delete crate version",
+    "unpublish"
+   ],
+   "supersedes": "m001",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m022",
+   "question": "How many versions of core Rust must the compiler support across editions?",
+   "answer": "Only a single version of core Rust (roughly MIR and the core trait system); editions are desugarings into it",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I'm designing a compiler feature that differs between editions. How much of the compiler can vary per edition?",
+   "answer": "Only the desugaring layer; the compiler must support a single version of core Rust",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m029",
+   "question": "What does a team need to do before creating a project group?",
+   "answer": "Obtain team consensus, specify liaison and shepherds, write a short motivation and notes on possible solutions",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m029",
+   "question": "I want to start a project group for a new initiative. What approval and info do I need first?",
+   "answer": "Team consensus (an RFC or meeting depending on team), plus liaison, shepherd, motivation and solution notes",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m050",
+   "question": "How long is each project goals period and why was that length chosen?",
+   "answer": "Six months, a compromise between annual (not nimble) and quarterly (too much overhead), leaving about 2 months for discussion",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m050",
+   "question": "Someone suggests we plan goals every quarter instead of the current cadence. What was the reasoning?",
+   "answer": "Quarterly is regular overhead and annual isn't nimble, so six months was chosen with a ~2 month discussion period",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m014",
+   "question": "Do changes found during RFC implementation need a new RFC?",
+   "answer": "Only very minor changes in the spirit of the RFC (bug fixes), submitted as an amendment RFC PR",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m014",
+   "question": "While implementing an accepted RFC I had to tweak a detail. How do I record that?",
+   "answer": "Submit an RFC PR amending the accepted RFC; RFCs should reflect what was implemented",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "direct",
+   "gold": "m046",
+   "question": "How often are new Rust editions released, and is there a fixed cadence?",
+   "answer": "Historically every 3 years; the RFC does not set a cadence",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I'm planning when to migrate to the next Rust edition and wonder if there is a fixed release schedule.",
+   "answer": "No explicit cadence is specified; historically about every 3 years, to be reviewed after 2021",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "lookalike",
+   "gold": "m043",
+   "question": "What is the allowed size range for the Rust style team membership?",
+   "answer": "At least 3 and at most 8 members",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "direct",
+   "gold": "m008",
+   "question": "What must happen before an RFC enters final comment period?",
+   "answer": "All members of the subteam must sign off",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "situational",
+   "gold": "m008",
+   "question": "I'm a subteam member and want to start FCP on an RFC. What is required first?",
+   "answer": "All subteam members have to sign off before entering FCP",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "direct",
+   "gold": "m019",
+   "question": "How should a small breaking compiler fix be evaluated and labeled in a commit?",
+   "answer": "Check impact on crates.io crates with crater; if small, land it with a [breaking-change] note in the commit explaining how to migrate",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "situational",
+   "gold": "m019",
+   "question": "I'm landing a compiler fix that might break some code. How do I check the damage and tell users?",
+   "answer": "Run crater on crates.io; if impact is small land it and include [breaking-change] plus migration instructions in the commit message",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "direct",
+   "gold": "m034",
+   "question": "What is needed to create a new Intentional Artifact crate?",
+   "answer": "An RFC; teams notify core@example.com so the core team can track it",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "situational",
+   "gold": "m034",
+   "question": "My team wants to publish a new crate under the Rust organization on purpose. Is a process required?",
+   "answer": "Intentional Artifact crates need an RFC and a notice to core@example.com",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "direct",
+   "gold": "m044",
+   "question": "How are new members added to the Rust style team?",
+   "answer": "Nominated by existing members; all must agree with no objections; lead checks with moderation team about red flags",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "situational",
+   "gold": "m044",
+   "question": "I want to nominate someone for the style team but one member is skeptical. Can they still join?",
+   "answer": "No, any objection blocks the addition, and the moderation team is consulted about concerns",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "direct",
+   "gold": "m056",
+   "question": "What license change did the RFC repo move to?",
+   "answer": "Dual MIT/Apache2 licensing for all new contributions, asking previous contributors to agree",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "situational",
+   "gold": "m056",
+   "question": "I want to submit a new RFC to the repository. Under what license are my contributions released?",
+   "answer": "Dual MIT and Apache 2.0",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "direct",
+   "gold": "m055",
+   "question": "What are the default visibility and read access settings for Rust org repositories?",
+   "answer": "Public with read access for all by default; some may have limited read access, like security repos",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "situational",
+   "gold": "m055",
+   "question": "We're creating a new repo under the Rust GitHub org. Should it be private?",
+   "answer": "By default public and readable by all, private only when needed such as security-related",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "direct",
+   "gold": "m041",
+   "question": "What happens if a team's Council representative is absent for 3 consecutive weeks?",
+   "answer": "They stop counting toward the quorum until the team provides one, after the Council notifies them; alternates help avoid this",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "situational",
+   "gold": "m041",
+   "question": "Our team rep on the leadership council has been unavailable for weeks. Does it affect decisions?",
+   "answer": "After 3 weeks without participation they stop counting toward quorum, so ensure an alternate is available",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "direct",
+   "gold": "m048",
+   "question": "Can crate owners delete their crates and how can they offer transfer?",
+   "answer": "No, deletion is not possible to keep the registry immutable; publish a version with a message consenting to transfer to the first asker",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "situational",
+   "gold": "m048",
+   "question": "I no longer maintain my crate and want someone else to take it over. What are my options?",
+   "answer": "Flag it by publishing a version with a README message consenting to transfer to the first person who asks",
+   "overlap": 0.1429,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "direct",
+   "gold": "m032",
+   "question": "What is required to land a new stable compiler flag under the major change process?",
+   "answer": "A full team checkoff; often better to start with an unstable -Z flag",
+   "overlap": 0.8889,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "situational",
+   "gold": "m032",
+   "question": "I'm adding a new -C option for the compiler. What approval is needed to stabilize?",
+   "answer": "Full team checkoff; start unstable first and stabilize later",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "update",
+   "gold": "m061",
+   "question": "Should a large compiler design change be filed as an RFC?",
+   "answer": "Most compiler decisions beyond a simple PR use MCPs, so file an MCP instead of an RFC",
+   "overlap": 0.5,
+   "old": "m004"
+  },
+  {
+   "id": "q031",
+   "type": "direct",
+   "gold": "m031",
+   "question": "Who makes the final call when compiler experts can't agree on a major change?",
+   "answer": "The compiler team leads act as tie breakers",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "situational",
+   "gold": "m031",
+   "question": "Reviewers of a compiler change proposal are split. How is it settled?",
+   "answer": "Experts usually reach consensus, otherwise compiler team leads make the final judgment call",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "direct",
+   "gold": "m047",
+   "question": "What migration success targets were set for the 2021 edition?",
+   "answer": "90% of crater-seen crates migrate without manual intervention, and 90% of migrated crates in under an hour",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "situational",
+   "gold": "m047",
+   "question": "I'm checking whether our crate would migrate easily to the new edition. What benchmarks were aimed for?",
+   "answer": "90% automatic migration and 90% of manual migrations in less than 1 hour",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "direct",
+   "gold": "m028",
+   "question": "How are project groups created and what do they do?",
+   "answer": "Created via team consensus such as an RFC with parent teams; they drive the project, authoring follow-up RFCs and design work",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "situational",
+   "gold": "m028",
+   "question": "I lead a cross-team effort and wonder how it can be formalized in the Rust project. What is a project group?",
+   "answer": "Created by consensus of parent team(s), they drive projects to completion with RFCs and design work",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "direct",
+   "gold": "m012",
+   "question": "What approval is needed when changing a stable compiler flag?",
+   "answer": "An FCP, either on an MCP or on a PR",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "situational",
+   "gold": "m012",
+   "question": "I want to remove a stable rustc flag. Does that need an RFC?",
+   "answer": "It needs an FCP somewhere, like on an MCP or a PR",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "direct",
+   "gold": "m016",
+   "question": "What should be done if problems appear in a newly stabilized library API during beta?",
+   "answer": "Strongly favor reverting stability, a delay of about 2-3 months thanks to release trains",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "situational",
+   "gold": "m016",
+   "question": "We found a bug in an API that was just stabilized and is in beta. Should we fix forward or back out?",
+   "answer": "Prefer reverting stabilization to avoid shipping a bad API",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "direct",
+   "gold": "m020",
+   "question": "Must Rust compilers support all existing editions at once?",
+   "answer": "Yes, all extant editions, and one dependency graph may mix several editions",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "situational",
+   "gold": "m020",
+   "question": "My crate on edition 2015 depends on one using 2021. Will they work together in one build?",
+   "answer": "Yes, compilers support all editions and a graph can involve several",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "direct",
+   "gold": "m052",
+   "question": "Under what conditions can crate owners delete their crate from crates.io?",
+   "answer": "Published under 72 hours, or single owner, no reverse dependencies, and under 100 downloads per month of existence",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "situational",
+   "gold": "m052",
+   "question": "I published a crate a few months ago by mistake. When can I remove it myself?",
+   "answer": "Only if published less than 72 hours ago, or single owner with no dependents and under 100 downloads a month",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "lookalike",
+   "gold": "m035",
+   "question": "What are the requirements around expatriating a crate from the Rust organization?",
+   "answer": "Should basically never occur; needs an RFC and core team approval; the name stays with Rust project",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "direct",
+   "gold": "m015",
+   "question": "What outcomes should a library API take after the final comment period?",
+   "answer": "Stabilize if desired with consensus, deprecate if undesired, or extend the FCP if no consensus; possibly new RFC",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "situational",
+   "gold": "m015",
+   "question": "Our unstable std API FCP ended without consensus. What can we do?",
+   "answer": "Extend the FCP, and if still no consensus consider a new RFC or deprecate as too controversial for std",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "direct",
+   "gold": "m038",
+   "question": "How much time do compiler team leadership duties take?",
+   "answer": "About 8 hours per week on average with high variance, on top of development work",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "situational",
+   "gold": "m038",
+   "question": "I'm considering becoming a compiler team lead. How much time should I plan for beyond coding?",
+   "answer": "Around 8 hours a week on average, with high variance",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "direct",
+   "gold": "m040",
+   "question": "How many top-level teams should there be under the leadership council?",
+   "answer": "Between 4 and 9 inclusive, preferably 5 to 8",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "situational",
+   "gold": "m040",
+   "question": "We're restructuring the Rust project's teams and wonder how many top-level teams are acceptable.",
+   "answer": "4 to 9 top-level teams, preferably between 5 and 8",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "update",
+   "gold": "m062",
+   "question": "Does a large internal compiler refactoring need an RFC?",
+   "answer": "It needs an MCP, not an RFC",
+   "overlap": 1.0,
+   "old": "m005"
+  },
+  {
+   "id": "q053",
+   "type": "update",
+   "gold": "m059",
+   "question": "Who manages access to the Rust-Lang GitHub organization?",
+   "answer": "Managed through the rust-lang team database by team-repo-admins; selected infrastructure team members can be owners",
+   "overlap": 0.8,
+   "old": "m002"
+  },
+  {
+   "id": "q054",
+   "type": "lookalike",
+   "gold": "m030",
+   "question": "What three things does a compiler major change proposal need to be accepted?",
+   "answer": "Reviewers, a second from the compiler team, and a 10 day final comment period (skippable if easily reversed)",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m054",
+   "question": "Is two-factor authentication required for accounts in the Rust GitHub organization?",
+   "answer": "Yes, all accounts interacting with the org must have 2FA enabled",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m054",
+   "question": "I'm a contributor with a GitHub account that has no extra security. Can I be a member of the rust-lang org?",
+   "answer": "No, 2FA must be enabled for all accounts, owners and non-owners",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m053",
+   "question": "What security flaws exist with crates.io API tokens motivating trusted publishing?",
+   "answer": "Might not expire, can be used from anywhere, and must be created in advance and copied by humans into workflows",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m053",
+   "question": "Our CI publishes to crates.io with a stored API token. What are the risks?",
+   "answer": "Tokens can lack expiration, work from any source, and manual copying risks accidental exposure",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m036",
+   "question": "How long are compiler team leads expected to serve?",
+   "answer": "About 2 to 5 years, giving others chances to lead",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I'm nominated as compiler team lead. Is this role meant to be permanent?",
+   "answer": "No, the intent is limited service of roughly 2 to 5 years",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m011",
+   "question": "How soon does the compiler team triage new RFC pull requests?",
+   "answer": "Within a week; assigned to a member for shepherding, or closed if it needs no RFC or should clearly not be done",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m011",
+   "question": "I opened a compiler RFC and nobody has responded. When should I expect first feedback?",
+   "answer": "An initial triage within a week by the compiler sub-team",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m009",
+   "question": "How long does the final comment period last?",
+   "answer": "Ten calendar days, at least 5 business days, advertised widely e.g. in This Week in Rust",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m009",
+   "question": "Our RFC just entered FCP. How long until we can merge and who is told?",
+   "answer": "Ten calendar days, announced widely such as This Week in Rust",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "update",
+   "gold": "m058",
+   "question": "Can crate owners delete individual versions of a crate under the deletion proposal?",
+   "answer": "No, the proposal allows only deleting whole crates via DELETE on the crate endpoint",
+   "overlap": 0.4286,
+   "old": "m001"
+  },
+  {
+   "id": "q066",
+   "type": "lookalike",
+   "gold": "m039",
+   "question": "How can advisors in the lang team raise concerns compared with full members?",
+   "answer": "Advisors cannot sustain a concern; it can be overruled when all but one lang team members agree it was heard",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "update",
+   "gold": "m063",
+   "question": "Where does the RFC process suggest talking over an idea before writing an RFC?",
+   "answer": "The official Zulip server and the developer discussion forum",
+   "overlap": 0.5,
+   "old": "m006"
+  },
+  {
+   "id": "q068",
+   "type": "direct",
+   "gold": "m049",
+   "question": "How often is the crates.io database dump published?",
+   "answer": "Every 24 hours",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "situational",
+   "gold": "m049",
+   "question": "The crates.io index doesn't have the data I need for analysis. Is there another source?",
+   "answer": "A database dump published every 24 hours with most of the data",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "direct",
+   "gold": "m021",
+   "question": "What is the key compatibility rule between editions?",
+   "answer": "Warning-free code on edition N must compile on edition N+1 with the same behavior",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "situational",
+   "gold": "m021",
+   "question": "I'm designing a change to an edition and worry about breaking users upgrading. What guarantee must hold?",
+   "answer": "Warning free code on edition N compiles with same behavior on N+1",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "direct",
+   "gold": "m051",
+   "question": "How long was the initial project goals selection period and which timeframe did goals cover?",
+   "answer": "About 2 months starting April, covering priorities for the second half of 2024",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "situational",
+   "gold": "m051",
+   "question": "When does the project goals planning start and how long to choose the first slate?",
+   "answer": "ASAP in April with a roughly 2 month selection period, goals sourced from teams and community",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "update",
+   "gold": "m064",
+   "question": "What happens to an RFC pull request after it is labeled with a sub-team?",
+   "answer": "It is triaged by the team in a future meeting and assigned to a subteam member",
+   "overlap": 0.8333,
+   "old": "m007"
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m037",
+   "question": "How does the compiler team usually make decisions?",
+   "answer": "Consensus driven using the FCP all-but-two with no concerns process",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m037",
+   "question": "There's a disagreement in the compiler team about a proposal. What's the standard decision process?",
+   "answer": "Usual FCP all-but-two with no concerns",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m057",
+   "question": "How should moderators handle banning people who repeatedly violate the code of conduct?",
+   "answer": "Progressively longer bans such as 1 day, then 1 week, then permanent, with the moderation subteam determining specifics",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m057",
+   "question": "Someone keeps violating the code of conduct after warnings. What escalation applies for bans?",
+   "answer": "Progressively longer periods, e.g. 1 day, 1 week, permanent",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m013",
+   "question": "Which kinds of Rust language changes need an RFC to proceed?",
+   "answer": "Pretty much every language change, including new lints or major changes to existing lints",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I want to add a new lint to the compiler. Do I need to write an RFC?",
+   "answer": "Yes, new lints and major changes to existing lints count as language changes",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "direct",
+   "gold": "m025",
+   "question": "Who approves a proposed new tier 3 target?",
+   "answer": "A member of the compiler team, who may seek broader consensus via an MCP",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "situational",
+   "gold": "m025",
+   "question": "I want to add a new platform as a tier 3 target. Who has to approve it?",
+   "answer": "A compiler team member reviews against the requirements, optionally using an MCP",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "direct",
+   "gold": "m023",
+   "question": "What must working groups include in terms of compiler team members?",
+   "answer": "At least one compiler team member as a lead",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "situational",
+   "gold": "m023",
+   "question": "We're forming a compiler working group made up of contributors. Who must be part of its leadership?",
+   "answer": "At least one full compiler team member as a lead",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "direct",
+   "gold": "m033",
+   "question": "Who may own crates in the Rust organization on crates.io?",
+   "answer": "At least one team must own each crate; non-expatriated crates may not have personal accounts as owners; extra owners via project group",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "situational",
+   "gold": "m033",
+   "question": "A volunteer wants to publish our org crate from their own account. Is that allowed?",
+   "answer": "No, personal accounts can't be owners; publishing is limited to teams or project groups, though repo maintainers are fine",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "lookalike",
+   "gold": "m026",
+   "question": "Who approves a proposed new tier 2 target?",
+   "answer": "The compiler team, possibly via a Major Change Proposal",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "direct",
+   "gold": "m018",
+   "question": "How are version numbers incremented under the release train model?",
+   "answer": "Automatically each cycle: 1.1.0 six weeks after 1.0.0, then 1.2.0 six weeks later",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "situational",
+   "gold": "m018",
+   "question": "When should I expect the next minor Rust version after a release?",
+   "answer": "Six weeks after each release, incrementing the minor version",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "direct",
+   "gold": "m017",
+   "question": "How are stable Rust builds versioned and named in the release channels?",
+   "answer": "With a bare version number such as 1.0.0, same as past releases",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "situational",
+   "gold": "m017",
+   "question": "I'm trying to identify a stable toolchain release by its name. What format does it have?",
+   "answer": "Just the bare version number, for example 1.0.0",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "direct",
+   "gold": "m042",
+   "question": "How many Council representatives may share an affiliation?",
+   "answer": "No more than 1 per affiliation if 5 or fewer reps; no more than 2 if 6 or more",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "situational",
+   "gold": "m042",
+   "question": "Two candidates for the leadership council work for the same company. Can both serve?",
+   "answer": "Only if the Council has 6 or more representatives, allowing up to 2 per affiliation",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What is the minimum size of a target maintainer team?",
+   "answer": "At least 3 developers",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "situational",
+   "gold": "m027",
+   "question": "I want to add support for a new target and plan to maintain it alone. Is that enough?",
+   "answer": "No, the target maintainer team must include at least 3 developers",
+   "overlap": 0.125,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "update",
+   "gold": "m060",
+   "question": "Which GitHub permission levels should teams hold and what is the admin level restricted to?",
+   "answer": "Admin only for org owners; maintain at team discretion; write at least for responsible teams; triage optional; read unnecessary",
+   "overlap": 0.75,
+   "old": "m003"
+  },
+  {
+   "id": "q097",
+   "type": "direct",
+   "gold": "m024",
+   "question": "What is needed to add a new member to a compiler team?",
+   "answer": "All objections resolved and a sufficient number of explicit emails in favor, including the team lead",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q098",
+   "type": "situational",
+   "gold": "m024",
+   "question": "We want to promote a contributor to the compiler team. What support do we need?",
+   "answer": "No unresolved objections and enough explicit emails in favor, including the lead",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "lookalike",
+   "gold": "m045",
+   "question": "What is the rule that editions must never split the ecosystem?",
+   "answer": "Only allow changes that still let crates in different editions interoperate",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "direct",
+   "gold": "m010",
+   "question": "Can an accepted RFC be substantially changed after acceptance, or only slightly?",
+   "answer": "No, only very minor amendments; substantial changes need a new RFC with a note on the original; sub-team decides what is minor",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "situational",
+   "gold": "m010",
+   "question": "I want to rewrite a big section of an accepted RFC to match new ideas. How should I go about it?",
+   "answer": "Write a new RFC and add a note to the original; only minor changes should be amendments",
+   "overlap": 0.4444,
+   "old": null
+  }
+ ]
+}

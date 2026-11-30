@@ -1,0 +1,2114 @@
+{
+ "repo": "vitejs/vite",
+ "group": "code",
+ "commit": "7d0c054f41ba1107a1d7d9ddae23930d9d6b4f8e",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "base",
+   "title": "Vite's runtime dependencies go in devDependencies because the package is pre-bundled before publishing",
+   "body": "Vite bundles most of its dependencies with Rolldown before it is published, so even libraries used at runtime are added under devDependencies. Exceptions: type packages, dependencies with binary files that cannot be bundled (rolldown, lightningcss) and dependencies whose own types appear in Vite's public types. Avoid packages with heavy transitive dependencies.",
+   "tags": [
+    "contributing",
+    "dependencies",
+    "bundling"
+   ],
+   "aliases": [
+    "where to add a new dependency",
+    "devDependencies rule"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "base",
+   "title": "Vite commit headers must match type(scope)!: subject, with the type from a fixed list",
+   "body": "The header is checked with a regex: an optional 'revert: ', then one of feat, fix, docs, style, refactor, perf, test, build, ci or chore, an optional scope in brackets, an optional ! for a breaking change, a colon and a subject of 1 to 50 characters. PR titles follow the same rule because changelogs are generated from them.",
+   "tags": [
+    "commits",
+    "convention",
+    "changelog"
+   ],
+   "aliases": [
+    "commit message format",
+    "conventional commits",
+    "PR title format"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 1,
+   "kind": "base",
+   "title": "Commit subjects in Vite use the imperative present tense, no capital first letter and no final dot",
+   "body": "Write 'change', not 'changed' or 'changes'. Do not capitalize the first letter and do not end the subject with a period.",
+   "tags": [
+    "commits",
+    "convention",
+    "style"
+   ],
+   "aliases": [
+    "commit subject style"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 1,
+   "kind": "base",
+   "title": "The Vite dev server listens on port 5173 by default and moves to the next free port if taken",
+   "body": "server.port defaults to 5173. If the port is in use Vite tries the next available one, so the real port can differ. Set server.strictPort to true to exit instead.",
+   "tags": [
+    "dev-server",
+    "port",
+    "defaults"
+   ],
+   "aliases": [
+    "default dev port",
+    "strictPort"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 1,
+   "kind": "lookalike",
+   "title": "vite preview serves on port 4173 by default",
+   "body": "preview.port defaults to 4173 and, like the dev server, falls forward to the next free port when it is taken. preview.host and preview.allowedHosts default to the server.* values.",
+   "tags": [
+    "preview",
+    "port",
+    "defaults"
+   ],
+   "aliases": [
+    "default preview port"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m012"
+  },
+  {
+   "id": "m019",
+   "session": 1,
+   "kind": "base",
+   "title": "Only env variables prefixed with VITE_ reach client code, so never put secrets in them",
+   "body": "Variables starting with VITE_ are exposed on import.meta.env and bundled into the client source at build time; others stay undefined. All values arrive as strings. API keys and other secrets must not use the prefix; keep them behind a backend or serverless function.",
+   "tags": [
+    "env",
+    "security",
+    "client"
+   ],
+   "aliases": [
+    "import.meta.env exposure",
+    "VITE_ prefix"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 1,
+   "kind": "base",
+   "title": "Files in publicDir (default 'public') are served at / and copied to outDir untouched",
+   "body": "They are never transformed. The path can be absolute or relative to the project root, and publicDir: false turns the feature off.",
+   "tags": [
+    "assets",
+    "static",
+    "defaults"
+   ],
+   "aliases": [
+    "public folder",
+    "static assets directory"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 1,
+   "kind": "base",
+   "title": "Vite transpiles TypeScript but never type checks it",
+   "body": "Only transpilation is done on .ts files. Type checking is left to the IDE and to a separate step in the build process, such as running the compiler with no emit.",
+   "tags": [
+    "typescript",
+    "build",
+    "type-checking"
+   ],
+   "aliases": [
+    "no type errors in vite build",
+    "tsc --noEmit"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 1,
+   "kind": "old",
+   "title": "Vite's default build target is Chrome 107, Edge 107, Firefox 104 and Safari 16.0",
+   "body": "build.target defaults to 'baseline-widely-available', which stands for the browsers in Baseline Widely Available on 2025-05-01: chrome107, edge107, firefox104, safari16.0.",
+   "tags": [
+    "build",
+    "browser-support",
+    "target"
+   ],
+   "aliases": [
+    "baseline-widely-available",
+    "default browser target"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 1,
+   "kind": "old",
+   "title": "Vite minifies client JavaScript with esbuild by default",
+   "body": "build.minify defaults to 'esbuild' for the client build and false for the SSR build. Terser is the slower alternative with slightly better compression.",
+   "tags": [
+    "build",
+    "minify",
+    "defaults"
+   ],
+   "aliases": [
+    "default minifier",
+    "build.minify"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 1,
+   "kind": "old",
+   "title": "CSS minification in Vite follows build.minify, so esbuild minifies the CSS",
+   "body": "build.cssMinify defaults to the same value as build.minify for the client build and to 'esbuild' for SSR. Lightning CSS is an opt-in alternative.",
+   "tags": [
+    "build",
+    "css",
+    "minify"
+   ],
+   "aliases": [
+    "css minifier",
+    "build.cssMinify"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 1,
+   "kind": "old",
+   "title": "Only the previous Vite major keeps getting important fixes; older ones get security fixes at most",
+   "body": "The previous major receives important fixes and security patches. After that a version is updated only when there is a security concern.",
+   "tags": [
+    "releases",
+    "support",
+    "backports"
+   ],
+   "aliases": [
+    "supported versions",
+    "backport policy"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 1,
+   "kind": "old",
+   "title": "Vite formats changed files with Prettier in a pre-commit hook",
+   "body": "Contributors do not need to care about code style once dev dependencies are installed: simple-git-hooks runs Prettier on modified files at commit time.",
+   "tags": [
+    "contributing",
+    "formatting",
+    "git-hooks"
+   ],
+   "aliases": [
+    "code formatter",
+    "pre-commit formatting"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 1,
+   "kind": "old",
+   "title": "A Vite release is cut locally with pnpm release, then approved in GitHub Actions",
+   "body": "A maintainer with publish access pulls main, builds and runs pnpm release, which writes the changelog, creates the git tag and pushes both. The publish workflow then waits for a 'Review deployments' approval before it publishes to npm.",
+   "tags": [
+    "releases",
+    "publishing",
+    "maintainers"
+   ],
+   "aliases": [
+    "how to release",
+    "pnpm release"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 1,
+   "kind": "old",
+   "title": "Vite requires Node.js 18+ or 20+",
+   "body": "Some scaffolding templates need a newer Node.js than Vite itself; upgrade when the package manager warns.",
+   "tags": [
+    "node",
+    "requirements",
+    "compatibility"
+   ],
+   "aliases": [
+    "minimum node version",
+    "supported node"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m065",
+   "session": 1,
+   "kind": "old",
+   "title": "The Vite dev server allows CORS requests from any origin by default",
+   "body": "server.cors is enabled by default and accepts every origin. Pass an options object to tune it or false to turn it off.",
+   "tags": [
+    "dev-server",
+    "cors",
+    "security"
+   ],
+   "aliases": [
+    "server.cors",
+    "cross-origin dev requests"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 2,
+   "kind": "base",
+   "title": "A strict bug fix PR in Vite can be merged once two or more team members approve it",
+   "body": "A strict fix is one that repairs an obvious oversight with no side effects. The reviewer verifies it locally, checks code quality and asks for a test where one applies. It is merged with Squash and Merge after approval by at least two team members.",
+   "tags": [
+    "pull-requests",
+    "review",
+    "merge-policy"
+   ],
+   "aliases": [
+    "strict fix merge rule",
+    "PR approval count"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "A feature or non-strict fix PR in Vite needs two approvals plus a discussion in a team meeting",
+   "body": "Features and fixes that may have side effects are discussed first (necessity, implicit behavior changes, size of the change), added to the Team Board and, if needed, run through vite-ecosystem-ci. They are merged only when two or more team members approve and the PR has been discussed in a team meeting.",
+   "tags": [
+    "pull-requests",
+    "review",
+    "merge-policy"
+   ],
+   "aliases": [
+    "non-strict fix merge rule",
+    "feature PR approval"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m002"
+  },
+  {
+   "id": "m006",
+   "session": 2,
+   "kind": "base",
+   "title": "Vite minor releases always go through a beta phase and come out roughly every two months",
+   "body": "Vite has no fixed release cycle. Minor releases always contain new features, are released as needed and always have a beta pre-release phase. Patch releases come as needed, usually weekly.",
+   "tags": [
+    "releases",
+    "versioning",
+    "cadence"
+   ],
+   "aliases": [
+    "minor release cycle",
+    "beta phase"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "Vite major releases follow the Node.js EOL schedule and go through both alpha and beta phases",
+   "body": "Majors generally align with the Node.js end-of-life schedule, are announced ahead of time and usually happen about once a year. They go through long discussions with the ecosystem and have alpha and beta pre-releases.",
+   "tags": [
+    "releases",
+    "versioning",
+    "cadence"
+   ],
+   "aliases": [
+    "major release cycle",
+    "alpha phase"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m006"
+  },
+  {
+   "id": "m016",
+   "session": 2,
+   "kind": "base",
+   "title": "Assets under 4096 bytes are inlined as base64 by default (build.assetsInlineLimit)",
+   "body": "The default threshold is 4 KiB. Set it to 0 to turn inlining off, or pass a callback to decide per file. Git LFS placeholders are never inlined. In library mode (build.lib) the limit is ignored and assets are always inlined.",
+   "tags": [
+    "build",
+    "assets",
+    "defaults"
+   ],
+   "aliases": [
+    "inline limit",
+    "base64 inlining threshold"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 2,
+   "kind": "base",
+   "title": "Vite warns about chunks over 500 kB, measured on the uncompressed size",
+   "body": "build.chunkSizeWarningLimit defaults to 500 (kB). It is compared with the uncompressed chunk size because JavaScript size itself drives execution time.",
+   "tags": [
+    "build",
+    "chunks",
+    "defaults"
+   ],
+   "aliases": [
+    "chunk size warning",
+    "large chunk warning"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 2,
+   "kind": "base",
+   "title": "Vite empties outDir on build only when it sits inside the project root",
+   "body": "build.emptyOutDir defaults to true if outDir is inside root. When outDir is outside root Vite warns and does not delete, to avoid removing important files. Set the option (or --emptyOutDir) explicitly to silence the warning.",
+   "tags": [
+    "build",
+    "output",
+    "defaults"
+   ],
+   "aliases": [
+    "emptyOutDir",
+    "outDir outside root warning"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 2,
+   "kind": "base",
+   "title": "Env precedence in Vite: existing process variables beat .env.[mode], which beats .env",
+   "body": "Vite always loads .env and .env.local and then the mode-specific files, whose values win. Variables already set in the process when Vite starts have the highest priority and are never overwritten. Env files are read once at startup, so restart the server after editing them.",
+   "tags": [
+    "env",
+    "precedence",
+    "dotenv"
+   ],
+   "aliases": [
+    "env loading priority",
+    ".env.local"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 2,
+   "kind": "base",
+   "title": "Vite keeps its core lean: new needs should be met by plugins before core features",
+   "body": "The project supports the most common web app patterns out of the box and keeps the core maintainable. Diverse use cases are covered by strong primitives and APIs that plugins build on, so a feature request is first checked against what a plugin can do.",
+   "tags": [
+    "philosophy",
+    "plugins",
+    "scope"
+   ],
+   "aliases": [
+    "lean extendable core",
+    "why a feature was rejected"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 2,
+   "kind": "base",
+   "title": "Vite rebuilds its dependency cache in node_modules/.vite only when one of four inputs changes",
+   "body": "The inputs are the package manager lockfile, the modification time of the patches folder, the relevant fields of the Vite config and NODE_ENV. To force a rebuild start the dev server with --force or delete the folder.",
+   "tags": [
+    "pre-bundling",
+    "cache",
+    "dev-server"
+   ],
+   "aliases": [
+    "optimized deps cache",
+    "force re-bundle"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 2,
+   "kind": "base",
+   "title": "tsconfig must set isolatedModules to true in a Vite project",
+   "body": "Oxc transpiles one file at a time without type information, so const enums and implicit type-only imports do not work. With isolatedModules on, TypeScript warns about them. If a dependency trips over it, skipLibCheck: true hides the errors until upstream fixes it.",
+   "tags": [
+    "typescript",
+    "tsconfig",
+    "oxc"
+   ],
+   "aliases": [
+    "isolatedModules",
+    "const enum not working"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 2,
+   "kind": "base",
+   "title": "Reference files in Vite's public directory by root absolute path, and prefer imports otherwise",
+   "body": "public/icon.png is written as /icon.png in source. Public files are not hashed or processed, so import assets normally unless the file name must stay fixed, is referenced by name such as robots.txt, or you do not want to import it to get its URL.",
+   "tags": [
+    "assets",
+    "public-directory",
+    "urls"
+   ],
+   "aliases": [
+    "public folder path",
+    "/icon.png"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 3,
+   "kind": "base",
+   "title": "Vite may ship breaking TypeScript type changes in a minor release",
+   "body": "Types are a semver exception: TypeScript itself breaks between minors, and Vite sometimes needs newer TypeScript features, which raises the minimum TypeScript version. TypeScript users who want stability should lock the Vite minor and upgrade by hand.",
+   "tags": [
+    "releases",
+    "typescript",
+    "semver"
+   ],
+   "aliases": [
+    "semver edge cases",
+    "type definition breaking changes"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 3,
+   "kind": "base",
+   "title": "Never set server.allowedHosts to true; list the hosts you control",
+   "body": "By default the dev server answers only localhost, .localhost domains and IP addresses, and the check is skipped under HTTPS. A leading dot allows a host and all its subdomains. Setting the option to true lets any website reach the server through DNS rebinding and download source code, and a top-level domain like .com must never be added.",
+   "tags": [
+    "dev-server",
+    "security",
+    "hosts"
+   ],
+   "aliases": [
+    "blocked request host not allowed",
+    "DNS rebinding"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 3,
+   "kind": "base",
+   "title": "Setting server.fs.deny replaces the default blocklist, so repeat the defaults you still want",
+   "body": "The default list blocks .env, .env.*, certificate and key files, .npmrc, .yarnrc.yml and .git. It outranks server.fs.allow. A custom value replaces the whole list. The blocklist does not apply to the public directory, whose files are always served unfiltered.",
+   "tags": [
+    "dev-server",
+    "security",
+    "filesystem"
+   ],
+   "aliases": [
+    "fs deny list",
+    "sensitive files blocklist"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 3,
+   "kind": "base",
+   "title": "Escape a dollar sign with a backslash in Vite .env values",
+   "body": "Vite runs dotenv-expand on env files, so $NAME is expanded. A literal $ must be written as \\$, otherwise the text after it is treated as a variable and may vanish.",
+   "tags": [
+    "env",
+    "dotenv",
+    "gotcha"
+   ],
+   "aliases": [
+    "dotenv-expand",
+    "dollar sign in env value"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 3,
+   "kind": "base",
+   "title": "envPrefix must never be an empty string; Vite throws an error if it is",
+   "body": "An empty prefix would expose every environment variable to the client. To expose one unprefixed variable use define, for example 'import.meta.env.ENV_VARIABLE': JSON.stringify(process.env.ENV_VARIABLE).",
+   "tags": [
+    "env",
+    "security",
+    "config"
+   ],
+   "aliases": [
+    "expose unprefixed env variable",
+    "envPrefix empty"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 3,
+   "kind": "base",
+   "title": "appType defaults to 'spa'; use 'mpa' or 'custom' to drop the SPA fallback or HTML middlewares",
+   "body": "'spa' includes the HTML middlewares and the SPA fallback. 'mpa' keeps the HTML middlewares without the fallback. 'custom' removes the HTML middlewares, for SSR and frameworks that handle HTML themselves.",
+   "tags": [
+    "config",
+    "dev-server",
+    "ssr"
+   ],
+   "aliases": [
+    "SPA fallback",
+    "history fallback"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 3,
+   "kind": "base",
+   "title": "Avoid barrel files in Vite projects; import from the concrete file",
+   "body": "Importing one export from an index file that re-exports a directory makes the dev server fetch and transform every file behind it, because any of them may hold the export or side effects. This slows the first page load.",
+   "tags": [
+    "performance",
+    "imports",
+    "dev-server"
+   ],
+   "aliases": [
+    "index re-export files",
+    "slow page load"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 3,
+   "kind": "base",
+   "title": "Write import paths with their extension to cut Vite's resolve work",
+   "body": "An extensionless import is guessed by trying each entry of resolve.extensions in order, so './Component' for a .jsx file costs six filesystem checks. Explicit extensions avoid that. Narrowing resolve.extensions also helps but must still work for node_modules.",
+   "tags": [
+    "performance",
+    "resolve",
+    "imports"
+   ],
+   "aliases": [
+    "resolve.extensions",
+    "implicit extensions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Pre-bundled deps are cached in the browser for a year, so local edits to a dep need a cache reset",
+   "body": "Dependency requests are sent with max-age=31536000, immutable and never hit the dev server again until the version query changes. To debug a dependency with local edits: disable the cache in the browser network tab, restart Vite with --force and reload.",
+   "tags": [
+    "pre-bundling",
+    "cache",
+    "browser"
+   ],
+   "aliases": [
+    "stale dependency in browser",
+    "immutable cache headers"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m029"
+  },
+  {
+   "id": "m031",
+   "session": 3,
+   "kind": "base",
+   "title": "Linked monorepo packages are treated as source by Vite and must be ESM",
+   "body": "A dependency not resolved from node_modules is not pre-bundled; Vite analyses its dependency list instead. If the linked package is not ESM, add it to optimizeDeps.include. After changing a linked dep, restart the dev server with --force.",
+   "tags": [
+    "pre-bundling",
+    "monorepo",
+    "linked-deps"
+   ],
+   "aliases": [
+    "workspace package not optimized",
+    "linked dependency"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 3,
+   "kind": "base",
+   "title": "A custom build.target cannot go below es2015, and Vite still needs Chrome 64, Firefox 67, Safari 11.1, Edge 79",
+   "body": "Those minimums hold whatever target is set, because Vite's output relies on native ESM dynamic import and import.meta. Older browsers need @vitejs/plugin-legacy.",
+   "tags": [
+    "build",
+    "browser-support",
+    "target"
+   ],
+   "aliases": [
+    "lowest supported browsers",
+    "es2015 floor"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 3,
+   "kind": "base",
+   "title": "Vite transforms syntax only and adds no polyfills",
+   "body": "The build lowers syntax to the target but does not polyfill missing APIs. Add polyfills yourself or use @vitejs/plugin-legacy, which generates legacy chunks with the matching polyfills and loads them only in browsers without native ESM.",
+   "tags": [
+    "build",
+    "polyfills",
+    "browser-support"
+   ],
+   "aliases": [
+    "missing polyfill",
+    "plugin-legacy"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 3,
+   "kind": "base",
+   "title": "Use enforce 'pre' or 'post' to fix where a plugin runs in Vite's plugin order",
+   "body": "Some Rollup plugins need a set position to work with Vite. Wrap the plugin with enforce: 'pre' to run before Vite's core plugins or 'post' to run after the build plugins; without it the plugin runs after the core plugins.",
+   "tags": [
+    "plugins",
+    "ordering",
+    "config"
+   ],
+   "aliases": [
+    "plugin order",
+    "enforce pre"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Use apply 'build' or 'serve' to run a Vite plugin in only one of the two commands",
+   "body": "Plugins run for both serve and build by default. Setting apply to 'build' or 'serve' limits the plugin to that command.",
+   "tags": [
+    "plugins",
+    "config",
+    "conditional"
+   ],
+   "aliases": [
+    "build-only plugin",
+    "apply property"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m042"
+  },
+  {
+   "id": "m009",
+   "session": 4,
+   "kind": "base",
+   "title": "Oxc in Vite 8 cannot lower native decorators yet; use Babel or SWC for that step",
+   "body": "The Oxc transformer does not lower native decorators because the specification is still moving. Until it does, add @rolldown/plugin-babel with @babel/plugin-proposal-decorators, or @rollup/plugin-swc, and filter it to files that contain '@'.",
+   "tags": [
+    "migration",
+    "oxc",
+    "decorators"
+   ],
+   "aliases": [
+    "decorator lowering workaround",
+    "native decorators not transformed"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 4,
+   "kind": "base",
+   "title": "Vite 8 resolves the default import of a CommonJS module the same way in dev and build",
+   "body": "The default import is module.exports when the importer is .mjs or .mts, when the importer's closest package.json has type module, or when the CJS module does not set __esModule to true. Otherwise it is module.exports.default. Code that breaks can set the deprecated legacy.inconsistentCjsInterop: true for now.",
+   "tags": [
+    "migration",
+    "commonjs",
+    "interop"
+   ],
+   "aliases": [
+    "CJS default import",
+    "legacy.inconsistentCjsInterop"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 4,
+   "kind": "base",
+   "title": "Vite 8 dropped the object form of output.manualChunks and deprecated the function form",
+   "body": "Rolldown does not support the object form of manualChunks, and the function form is deprecated. Use Rolldown's codeSplitting option for manual chunking.",
+   "tags": [
+    "migration",
+    "chunking",
+    "rolldown"
+   ],
+   "aliases": [
+    "manualChunks removed",
+    "codeSplitting"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 4,
+   "kind": "base",
+   "title": "Use server.warmup for files that are slow to transform and used on every load",
+   "body": "Vite transforms files on request, so a slow file delays everything it imports. Find candidates with vite --debug transform and list them under server.warmup.clientFiles. Warm up only frequently used files, otherwise startup gets overloaded.",
+   "tags": [
+    "performance",
+    "dev-server",
+    "warmup"
+   ],
+   "aliases": [
+    "request waterfall",
+    "pre-transform files"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 4,
+   "kind": "base",
+   "title": "Requests that hang forever on a Linux Vite dev server usually mean file descriptor limits",
+   "body": "Vite serves many unbundled files, so browsers open many requests and hit the limit. Raise it with ulimit -Sn 10000 and raise the inotify limits (max_queued_events 16384, max_user_instances 8192, max_user_watches 524288). If that fails set DefaultLimitNOFILE=65536 in the systemd config and restart.",
+   "tags": [
+    "troubleshooting",
+    "linux",
+    "dev-server"
+   ],
+   "aliases": [
+    "stalled requests",
+    "ulimit"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "ENOSPC on Linux means the file watcher limit was hit; raise fs.inotify.max_user_watches",
+   "body": "Projects with very many files exceed the default limit of roughly 8,192 to 10,000 watchers. Set fs.inotify.max_user_watches=524288 (persist it in /etc/sysctl.conf), or exclude big folders with server.watch.ignored, or switch to server.watch.usePolling at the cost of more CPU.",
+   "tags": [
+    "troubleshooting",
+    "linux",
+    "file-watcher"
+   ],
+   "aliases": [
+    "System limit for number of file watchers reached",
+    "inotify"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m032"
+  },
+  {
+   "id": "m034",
+   "session": 4,
+   "kind": "base",
+   "title": "An ampersand in the project path breaks the vite binary under npm on Windows",
+   "body": "The error is 'Cannot find module ...vite.js'. It is an npm cmd-shim bug with & in paths. Rename the folder or use pnpm or yarn.",
+   "tags": [
+    "troubleshooting",
+    "windows",
+    "npm"
+   ],
+   "aliases": [
+    "Cannot find module vite.js",
+    "path with &"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 4,
+   "kind": "base",
+   "title": "In Vite SSR, dependencies are externalized by default; add ssr.noExternal for ones that need transforming",
+   "body": "Externalizing speeds up dev and build. A dependency that ships untranspiled code using Vite features goes in ssr.noExternal. Linked dependencies are not externalized, so HMR works for them; put one in ssr.external to test it as if it were installed.",
+   "tags": [
+    "ssr",
+    "dependencies",
+    "externals"
+   ],
+   "aliases": [
+    "ssr externals",
+    "noExternal"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 4,
+   "kind": "base",
+   "title": "Append ?inline or ?no-inline to an asset import to override Vite's inlining decision",
+   "body": "?inline forces a base64 data URL and ?no-inline forces a separate file, whatever assetsInlineLimit says. Related suffixes: ?url returns the URL of any file and ?raw returns its content as a string.",
+   "tags": [
+    "assets",
+    "imports",
+    "inlining"
+   ],
+   "aliases": [
+    "force inline asset",
+    "import query suffix"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 4,
+   "kind": "base",
+   "title": "Vite-only plugins are named vite-plugin-*; Rolldown compatible ones rolldown-plugin-*",
+   "body": "A plugin that uses no Vite specific hooks should take the rolldown-plugin- prefix and carry both rolldown-plugin and vite-plugin keywords. Vite-only plugins use vite-plugin-, the vite-plugin keyword and a docs section saying why they are Vite-only. Framework specific ones add the framework, for example vite-plugin-vue-.",
+   "tags": [
+    "plugins",
+    "naming",
+    "convention"
+   ],
+   "aliases": [
+    "plugin naming convention",
+    "plugin package name"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 4,
+   "kind": "base",
+   "title": "Vite loads its config by bundling it with Rolldown; --configLoader native runs it directly",
+   "body": "By default the config is bundled into a temporary file and loaded. With --configLoader native the runtime executes the original file, which gives accurate breakpoints, but the runtime must understand the syntax: Node.js 22.18+ for TypeScript configs.",
+   "tags": [
+    "config",
+    "debugging",
+    "cli"
+   ],
+   "aliases": [
+    "config loader",
+    "debug vite.config.ts"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 4,
+   "kind": "base",
+   "title": ".env files are not loaded while vite.config runs; call loadEnv to read them there",
+   "body": "During config evaluation only variables already in process.env exist, because root and envDir, which decide where the files are, come from the config itself. Use loadEnv(mode, process.cwd(), '') inside a config function when .env values must set things like server.port.",
+   "tags": [
+    "config",
+    "env",
+    "loadEnv"
+   ],
+   "aliases": [
+    "process.env undefined in vite config",
+    "env in config file"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 4,
+   "kind": "update",
+   "title": "Vite support now covers three tiers: current minor, previous major and minor, second-to-last major and minor",
+   "body": "The current minor gets regular fixes. The previous major (latest minor only) and the previous minor get important fixes and security patches. The second-to-last major (latest minor only) and second-to-last minor get security patches. Anything older is unsupported.",
+   "tags": [
+    "releases",
+    "support",
+    "backports"
+   ],
+   "aliases": [
+    "supported versions",
+    "backport policy"
+   ],
+   "supersedes": "m057",
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 4,
+   "kind": "update",
+   "title": "Vite now requires Node.js 20.19+ or 22.12+",
+   "body": "Node.js 18 is no longer supported. Some templates still need a higher version than Vite itself; upgrade when the package manager warns.",
+   "tags": [
+    "node",
+    "requirements",
+    "compatibility"
+   ],
+   "aliases": [
+    "minimum node version",
+    "supported node"
+   ],
+   "supersedes": "m063",
+   "lookalike_of": null
+  },
+  {
+   "id": "m066",
+   "session": 4,
+   "kind": "update",
+   "title": "The Vite dev server now allows CORS only from localhost, 127.0.0.1 and ::1 by default",
+   "body": "server.cors defaults to an origin pattern that matches localhost, its subdomains, 127.0.0.1 and ::1. Setting it to true allows any origin again, which lets any website request and download your source, so list explicit origins instead.",
+   "tags": [
+    "dev-server",
+    "cors",
+    "security"
+   ],
+   "aliases": [
+    "server.cors",
+    "cross-origin dev requests"
+   ],
+   "supersedes": "m065",
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 5,
+   "kind": "base",
+   "title": "Listen for vite:preloadError to recover when a deploy removed old chunks",
+   "body": "Vite fires the event when a dynamic import fails; event.payload holds the error and preventDefault stops it from being thrown. The usual cause is a new deployment that deleted the assets an open tab still points at, so the handler typically reloads the page.",
+   "tags": [
+    "build",
+    "deploy",
+    "dynamic-import"
+   ],
+   "aliases": [
+    "failed to fetch dynamically imported module",
+    "stale chunks after deploy"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 5,
+   "kind": "base",
+   "title": "Set ssr.noExternal to true to bundle an SSR build into one file for webworker runtimes",
+   "body": "With true every dependency is treated as noExternal, so the server bundle is self-contained, and importing a Node.js built-in becomes an error. This is meant for runtimes such as webworkers that cannot load node_modules.",
+   "tags": [
+    "ssr",
+    "bundling",
+    "webworker"
+   ],
+   "aliases": [
+    "single file ssr bundle",
+    "edge runtime ssr"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 5,
+   "kind": "base",
+   "title": "HMR only works when the source contains the exact text import.meta.hot.accept(",
+   "body": "Vite finds accepting modules by static analysis and the match is whitespace sensitive. Aliasing the call or formatting it differently makes the module stop accepting updates.",
+   "tags": [
+    "hmr",
+    "static-analysis",
+    "gotcha"
+   ],
+   "aliases": [
+    "hot reload not working",
+    "hot.accept not detected"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 5,
+   "kind": "base",
+   "title": "Always call import.meta.hot.accept, even when the module invalidates itself right away",
+   "body": "Without the accept call the HMR client stops listening for later changes to that self-accepting module. Call invalidate inside the accept callback to make the intent clear.",
+   "tags": [
+    "hmr",
+    "invalidate",
+    "gotcha"
+   ],
+   "aliases": [
+    "hot.invalidate",
+    "self-accepting module"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "update",
+   "title": "Vite's default build target is now Chrome 111, Edge 111, Firefox 114 and Safari 16.4",
+   "body": "'baseline-widely-available' is fixed per major. For this major it is Baseline Widely Available as of 2026-01-01: chrome111, edge111, firefox114, safari16.4, ios16.4. The previous major used 107, 107, 104 and 16.0.",
+   "tags": [
+    "build",
+    "browser-support",
+    "target"
+   ],
+   "aliases": [
+    "baseline-widely-available",
+    "default browser target"
+   ],
+   "supersedes": "m051",
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 5,
+   "kind": "update",
+   "title": "Vite now minifies client JavaScript with the Oxc minifier by default",
+   "body": "build.minify defaults to 'oxc' for the client build and false for SSR. The value 'esbuild' is deprecated, will be removed, and needs esbuild installed as a dev dependency; 'terser' needs terser installed.",
+   "tags": [
+    "build",
+    "minify",
+    "defaults"
+   ],
+   "aliases": [
+    "default minifier",
+    "build.minify"
+   ],
+   "supersedes": "m053",
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 5,
+   "kind": "update",
+   "title": "Vite now minifies CSS with Lightning CSS by default",
+   "body": "build.cssMinify defaults to 'lightningcss', or false when build.minify is disabled for the client build. Set it to 'esbuild' to go back, which needs esbuild installed. CSS output can grow slightly because of better syntax lowering.",
+   "tags": [
+    "build",
+    "css",
+    "minify"
+   ],
+   "aliases": [
+    "css minifier",
+    "build.cssMinify"
+   ],
+   "supersedes": "m055",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 5,
+   "kind": "update",
+   "title": "Vite now formats changed files with Oxfmt, not Prettier, in the pre-commit hook",
+   "body": "simple-git-hooks runs Oxfmt on modified files at commit time, so contributors still do not format by hand. The repository moved from Prettier to Oxfmt.",
+   "tags": [
+    "contributing",
+    "formatting",
+    "git-hooks"
+   ],
+   "aliases": [
+    "code formatter",
+    "pre-commit formatting"
+   ],
+   "supersedes": "m059",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 6,
+   "kind": "update",
+   "title": "Vite releases are now driven by a release PR instead of a local pnpm release run",
+   "body": "Run the Prepare Release workflow from main, choosing the target branch, the package and the release type. It opens a PR with the version bump and changelog. Merging it with its 'release: <tag>' subject triggers the publish job, which a maintainer approves in the Release environment; the workflow then publishes, tags and creates the GitHub release.",
+   "tags": [
+    "releases",
+    "publishing",
+    "maintainers"
+   ],
+   "aliases": [
+    "how to release",
+    "prepare release workflow"
+   ],
+   "supersedes": "m061",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "lookalike",
+   "gold": "m015",
+   "question": "What is the default port of the preview server for a production build, and what if it is busy?",
+   "answer": "4173; if the port is in use, Vite automatically tries the next available one.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "direct",
+   "gold": "m022",
+   "question": "Which environment variables are exposed to client code, and how do I expose one without the prefix?",
+   "answer": "Those starting with envPrefix (default VITE_) via import.meta.env; envPrefix must not be empty; expose others with define.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "situational",
+   "gold": "m022",
+   "question": "My client code cannot see an env variable that has no VITE_ prefix and I considered setting the prefix to an empty string. Is that fine?",
+   "answer": "No; an empty envPrefix leaks all env variables and Vite throws an error. Expose the single variable via the define option instead.",
+   "overlap": 0.5833,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "direct",
+   "gold": "m039",
+   "question": "How do I bundle my SSR build into a single JavaScript file?",
+   "answer": "Set ssr.noExternal to true, which treats all dependencies as noExternal and throws if Node.js built-ins are imported.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "situational",
+   "gold": "m039",
+   "question": "I deploy my server rendered app to a webworker runtime and need everything in one file. What setting do I use and what are the side effects?",
+   "answer": "ssr.noExternal: true, which bundles all dependencies and errors if any Node built-in is imported.",
+   "overlap": 0.4167,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "lookalike",
+   "gold": "m007",
+   "question": "When are major Vite releases made, how are they timed, and what pre-release phases do they go through?",
+   "answer": "Roughly yearly, aligned with the Node.js EOL schedule and announced ahead, after long ecosystem discussions, with alpha and beta pre-release phases.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m040",
+   "question": "Does Vite perform type checking when it builds or serves TypeScript files?",
+   "answer": "No; it only transpiles .ts files and assumes type checking is done by your IDE and build process.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m040",
+   "question": "My build succeeds even though my TypeScript code has type errors. Is Vite supposed to catch them?",
+   "answer": "No, Vite only transpiles TypeScript without type checking; run type checking separately in your IDE or build.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "direct",
+   "gold": "m037",
+   "question": "What event does Vite emit when a dynamic import fails to load, and how can I handle it?",
+   "answer": "vite:preloadError; call event.preventDefault() to stop the error being thrown, for example reload the page; the original error is in event.payload.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "situational",
+   "gold": "m037",
+   "question": "After a new deployment, users with an old tab see errors importing a lazy loaded chunk that no longer exists. How can I handle this?",
+   "answer": "Listen for the vite:preloadError event and reload the page; set Cache-Control no-cache on the HTML file so old assets are not still referenced.",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "direct",
+   "gold": "m001",
+   "question": "Where should runtime dependencies be added in package.json for Vite packages, and why?",
+   "answer": "Mostly in devDependencies, because Rolldown pre-bundles most dependencies before publishing; exceptions are type packages, binary deps and deps whose types are in public types.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "situational",
+   "gold": "m001",
+   "question": "I'm adding a new runtime npm dependency to Vite's source and also want to lazy load it. How should I add and import it?",
+   "answer": "Add it to devDependencies, and lazy load with (await import('somedep')).default instead of require, since require calls are ignored in ESM bundles.",
+   "overlap": 0.4615,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "direct",
+   "gold": "m012",
+   "question": "What does server.strictPort do and what is the default dev server port?",
+   "answer": "Default port is 5173; strictPort true exits if the port is in use instead of trying the next available.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "situational",
+   "gold": "m012",
+   "question": "My dev server started on a different port than I configured because the port was busy. How can I make it fail instead?",
+   "answer": "Set server.strictPort to true so it exits when the port is already in use.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "direct",
+   "gold": "m028",
+   "question": "What is the stated philosophy on Vite core versus plugins?",
+   "answer": "Keep core lean and maintainable, provide strong primitives and APIs that plugins build on; the plugin system is a superset of Rollup's, with Rolldown compatible.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "situational",
+   "gold": "m028",
+   "question": "I want Vite to support a niche feature out of the box. How will the maintainers likely respond?",
+   "answer": "They aim to keep core lean and prefer plugins built on strong primitives, while expanding core to make Vite more extensible.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "lookalike",
+   "gold": "m033",
+   "question": "How do I fix the ENOSPC system limit for file watchers reached error on Linux?",
+   "answer": "Raise fs.inotify.max_user_watches with sysctl (for example 524288) and make it permanent, or exclude folders via server.watch.ignored, or use polling.",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "direct",
+   "gold": "m050",
+   "question": "Why are values from .env files not available in process.env inside my Vite config, and how can I load them?",
+   "answer": "Vite defers loading .env files until after config resolution since they depend on root, envDir and mode; use the loadEnv helper manually.",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "situational",
+   "gold": "m050",
+   "question": "I want to set server.port from a variable defined in my .env file, but it is undefined inside vite.config. What should I do?",
+   "answer": "Call loadEnv(mode, process.cwd(), '') in a config function to load the env files manually, since they are not injected into process.env at config time.",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "direct",
+   "gold": "m027",
+   "question": "How can I reduce request waterfalls in the dev server for frequently used files?",
+   "answer": "Use server.warmup with clientFiles listing the frequently used files; find them by running vite --debug transform.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "situational",
+   "gold": "m027",
+   "question": "My dev server loads a big component whose imports transform slowly one after another. How can I speed it up?",
+   "answer": "Warm up the files you know are frequently used with server.warmup.clientFiles; only warm up frequently used ones.",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "update",
+   "gold": "m060",
+   "question": "How is code formatted on commit in the Vite repo?",
+   "answer": "Modified files are automatically formatted with Oxfmt on commit through simple-git-hooks.",
+   "overlap": 0.6,
+   "old": "m059"
+  },
+  {
+   "id": "q023",
+   "type": "direct",
+   "gold": "m042",
+   "question": "How can I control the order in which a plugin runs relative to Vite core plugins?",
+   "answer": "Use the enforce modifier: pre runs before Vite core plugins, default after them, post after Vite build plugins.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "situational",
+   "gold": "m042",
+   "question": "A Rollup plugin must run before Vite's own plugins to work properly. How do I set it up?",
+   "answer": "Spread the plugin and add enforce: 'pre' to place it before the core plugins.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "direct",
+   "gold": "m025",
+   "question": "Why should I avoid barrel files and what should I do instead?",
+   "answer": "Importing one API from a barrel loads and transforms all re-exported files, slowing page load; import individual APIs directly from their files.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "situational",
+   "gold": "m025",
+   "question": "My dev page loads very slowly and I import a single helper from a utils index file. What could be the cause?",
+   "answer": "The barrel file forces all its re-exported modules to be fetched and transformed with their side effects; import from the specific file.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "update",
+   "gold": "m058",
+   "question": "Which Vite versions currently receive fixes and security patches?",
+   "answer": "Current minor gets regular fixes; previous major (latest minor) and previous minor get important fixes and security patches; second-to-last major and minor get security patches only.",
+   "overlap": 0.7143,
+   "old": "m057"
+  },
+  {
+   "id": "q028",
+   "type": "direct",
+   "gold": "m024",
+   "question": "What does the appType option control and what are its values?",
+   "answer": "It selects spa (default; HTML middlewares and SPA fallback), mpa (HTML middlewares only) or custom (no HTML middlewares, for SSR and frameworks).",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "situational",
+   "gold": "m024",
+   "question": "I'm building a server rendered app with my own HTML handling and Vite keeps serving index.html as a fallback. What setting changes that?",
+   "answer": "Set appType to custom so no HTML middlewares are included; spa adds the SPA fallback.",
+   "overlap": 0.2143,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "direct",
+   "gold": "m041",
+   "question": "Why must isolatedModules be true in tsconfig when using Vite?",
+   "answer": "The Oxc transformer transpiles without type information and does not support const enum or implicit type-only imports; the flag makes TypeScript warn about them.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "situational",
+   "gold": "m041",
+   "question": "My const enum works in tsc but breaks at runtime under Vite. What tsconfig setting helps me catch this?",
+   "answer": "Set isolatedModules to true so TypeScript warns about features unsupported by isolated transpilation; skipLibCheck can silence dependency errors.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "direct",
+   "gold": "m021",
+   "question": "How do I use variable expansion and a literal dollar sign in env files?",
+   "answer": "Vite expands variables with dotenv-expand, for example NEW_KEY=test$KEY; escape a literal dollar with a backslash.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "situational",
+   "gold": "m021",
+   "question": "My env value contains a dollar sign, like a password, and part of it vanishes after loading. How do I fix it?",
+   "answer": "Escape the dollar with a backslash, since dotenv-expand treats $name as a variable reference.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "direct",
+   "gold": "m005",
+   "question": "What rules apply to the subject line of a commit message?",
+   "answer": "Imperative present tense, no capital first letter, and no trailing dot.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "situational",
+   "gold": "m005",
+   "question": "I'm writing a commit message and wonder whether to write Fixed the bug. at the start. What style is expected?",
+   "answer": "Use imperative present tense, lowercase first letter, and no period at the end, for example fix the bug.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "direct",
+   "gold": "m009",
+   "question": "Does the Oxc transformer lower native decorators, and what can I use instead?",
+   "answer": "No, not yet while waiting for the spec; use Babel or SWC to lower native decorators.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "situational",
+   "gold": "m009",
+   "question": "My code uses native decorators and the build output does not transform them for older targets. What can I do?",
+   "answer": "Oxc does not lower native decorators currently; use Babel or SWC as a workaround.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "direct",
+   "gold": "m013",
+   "question": "How do I configure which hostnames the dev server responds to?",
+   "answer": "Use server.allowedHosts, a list of hosts (leading dot allows subdomains) or true for any; localhost and IPs are allowed by default; true is dangerous due to DNS rebinding.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I access my dev server via a custom domain and get a blocked request error. How should I allow it safely?",
+   "answer": "Add the domain to server.allowedHosts (for example .example.com for subdomains) rather than true, only hosts you control; or use the env variable for extra hosts.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "direct",
+   "gold": "m046",
+   "question": "What naming conventions and package keywords should a Vite plugin follow when published?",
+   "answer": "Vite-only plugins use vite-plugin- prefix and keyword; Rolldown-compatible ones use rolldown-plugin- with both keywords; framework-specific ones add the framework like vite-plugin-vue-.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I'm publishing a plugin that only works with React and uses Vite-specific hooks. How should I name and document it?",
+   "answer": "Name it with the vite-plugin-react- prefix, add the vite-plugin keyword, and explain in the docs why it is Vite only.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "direct",
+   "gold": "m034",
+   "question": "Why do I get Cannot find module for vite.js when my project folder path contains an ampersand on Windows?",
+   "answer": "An ampersand in the path breaks npm on Windows; switch to another package manager such as pnpm or yarn, or remove the ampersand from the path.",
+   "overlap": 0.8889,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "situational",
+   "gold": "m034",
+   "question": "On Windows my project in a folder named bar&baz fails to start with a module not found error for vite.js. What should I do?",
+   "answer": "Rename the folder to remove the ampersand or use a different package manager like pnpm or yarn.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "direct",
+   "gold": "m008",
+   "question": "Can minor Vite versions change TypeScript definitions in incompatible ways?",
+   "answer": "Yes, because TypeScript itself changes, or newer TS features raise the minimum version; lock the current minor with a semver range and upgrade manually.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "situational",
+   "gold": "m008",
+   "question": "After a minor Vite upgrade my project got new type errors. Is that covered by semver?",
+   "answer": "Yes, TypeScript definitions are a semver edge case; lock to a minor with a semver range and upgrade deliberately.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "direct",
+   "gold": "m049",
+   "question": "How does Vite load the config file and how can I use native loading?",
+   "answer": "It bundles the config with Rolldown into a temporary file; use --configLoader native for runtimes supporting TypeScript or plain JS; native is planned as default in a future major.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "situational",
+   "gold": "m049",
+   "question": "My vite.config.ts bundling step is slow or confusing and I run Node 22.18 or newer. Can the config load without bundling?",
+   "answer": "Yes, use --configLoader native so the runtime loads the config directly.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "direct",
+   "gold": "m048",
+   "question": "Should I call import.meta.hot.accept if I invalidate the module immediately?",
+   "answer": "Yes, always call accept even if you invalidate right after, or the HMR client will not listen for future changes; call invalidate within the accept callback.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "situational",
+   "gold": "m048",
+   "question": "My module calls import.meta.hot.invalidate and then HMR stops reacting to later edits. What am I missing?",
+   "answer": "You must still call import.meta.hot.accept, preferably invalidating within its callback, so the client keeps listening.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "direct",
+   "gold": "m044",
+   "question": "When should assets go in the public directory, and how should I reference them?",
+   "answer": "For assets never referenced in source, needing exact file names, or not wanting to import them; they are served at / and copied as-is; reference with root absolute path like /icon.png.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "situational",
+   "gold": "m044",
+   "question": "I have robots.txt and an icon whose file names must not be hashed. Where do I put them and how do I link them in code?",
+   "answer": "In the public directory under the project root (or publicDir), referenced as /icon.png not public/icon.png.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "update",
+   "gold": "m062",
+   "question": "How do I cut a release of a publishable package in this repo?",
+   "answer": "Run the Prepare Release workflow from main, pick target branch, package and release type; merge the generated release PR keeping its release subject; approve the Release deployment in the Publish workflow.",
+   "overlap": 0.4,
+   "old": "m061"
+  },
+  {
+   "id": "q053",
+   "type": "direct",
+   "gold": "m036",
+   "question": "Does Vite include polyfills for older browsers, and how do I support legacy browsers?",
+   "answer": "Not by default, only syntax transforms; use @vitejs/plugin-legacy, which generates legacy chunks with polyfills loaded only where native ESM is missing.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "situational",
+   "gold": "m036",
+   "question": "My app breaks on an old browser that lacks native ES modules even after building. What should I add?",
+   "answer": "Add @vitejs/plugin-legacy for legacy chunks and polyfills, since Vite alone does not cover polyfills.",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m023",
+   "question": "What is the publicDir option and how can I disable it?",
+   "answer": "Directory of static assets, default public, served at / in dev and copied as-is to outDir; set to false to disable.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m023",
+   "question": "I don't want any folder copied verbatim into my build output. How do I turn off the static assets directory feature?",
+   "answer": "Set publicDir to false.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m031",
+   "question": "How does Vite handle a linked package in a monorepo during dependency pre-bundling?",
+   "answer": "It treats the linked dep as source code and does not bundle it; it must be ESM, otherwise add it to optimizeDeps.include; restart the dev server with --force after changes.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m031",
+   "question": "In my monorepo I changed a linked workspace package but the dev server still serves the old code. What do I do?",
+   "answer": "Restart the dev server with the --force flag so changes to the linked dep take effect; non-ESM linked deps go into optimizeDeps.include.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m047",
+   "question": "Does the exact spelling and whitespace of import.meta.hot.accept matter for HMR?",
+   "answer": "Yes, it must appear as import.meta.hot.accept( with no whitespace variation because Vite uses static analysis to enable HMR for the module.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m047",
+   "question": "I aliased import.meta.hot to a variable and called accept through it, and HMR no longer works for my module. Why?",
+   "answer": "Vite statically analyzes for the literal text import.meta.hot.accept(, which is whitespace-sensitive; aliasing breaks detection.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m029",
+   "question": "What causes Vite to re-run dependency pre-bundling and how do I force it?",
+   "answer": "A change in the lockfile, patches folder modification time, relevant config fields or NODE_ENV; force with --force or by deleting node_modules/.vite.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m029",
+   "question": "I edited a dependency in node_modules and Vite keeps using the old pre-bundled version. How do I make it re-bundle?",
+   "answer": "Start the dev server with --force or delete the node_modules/.vite cache directory.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m004",
+   "question": "What format must commit messages follow in the Vite repo?",
+   "answer": "A regex format: optional revert prefix, a type like feat, fix, docs, style, refactor, perf, test, build, ci or chore, optional scope, optional !, a colon, and a short description.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m004",
+   "question": "I'm writing a commit for a breaking refactor in the repo and unsure of the message prefix format. What does it have to match?",
+   "answer": "type(scope)!: description, where type is one of feat, fix, docs, style, refactor, perf, test, build, ci, chore, matching the commit regex.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "direct",
+   "gold": "m002",
+   "question": "What steps do reviewers take for a strict bug fix pull request, and how many approvals are needed to merge?",
+   "answer": "Verify the fix locally, review code quality, require a test if applicable, add labels; merge when approved by two or more team members using squash and merge.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "situational",
+   "gold": "m002",
+   "question": "I am reviewing a small PR that fixes an obvious oversight with no side effects. How should I handle and merge it?",
+   "answer": "Treat it as a strict fix: verify locally, check code quality, require a test, approve, and squash merge once two or more team members approve, with the commit message following convention.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "update",
+   "gold": "m054",
+   "question": "What is the default minifier for client builds and how does it compare with terser?",
+   "answer": "Oxc, which is 30 to 90 times faster than terser with only 0.5 to 2 percent worse compression; esbuild is deprecated.",
+   "overlap": 0.6667,
+   "old": "m053"
+  },
+  {
+   "id": "q068",
+   "type": "direct",
+   "gold": "m032",
+   "question": "How do I fix requests stalling forever in the dev server on Linux?",
+   "answer": "Increase file descriptor limits with ulimit and the inotify limits with sysctl, or set DefaultLimitNOFILE in systemd config (or limits.conf on Ubuntu); restart required.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "situational",
+   "gold": "m032",
+   "question": "My dev server hangs and browser requests never finish on Linux because there are many unbundled files. What limits should I raise?",
+   "answer": "The file descriptor limit via ulimit -Sn and inotify max_queued_events, max_user_instances and max_user_watches via sysctl.",
+   "overlap": 0.6923,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "update",
+   "gold": "m064",
+   "question": "Which Node.js versions does Vite require to run currently?",
+   "answer": "Node.js 20.19+ or 22.12+; some templates need a higher version.",
+   "overlap": 0.3333,
+   "old": "m063"
+  },
+  {
+   "id": "q071",
+   "type": "lookalike",
+   "gold": "m043",
+   "question": "How can I make a plugin apply only during build or only during serve?",
+   "answer": "Use the apply property with the value build or serve on the plugin.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "direct",
+   "gold": "m014",
+   "question": "What does server.fs.deny do and what are its defaults?",
+   "answer": "A blocklist of sensitive files the dev server will not serve, default .env files, key and certificate files, .npmrc, .yarnrc.yml and .git folders; it overrides allow and does not apply to the public directory.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I set server.fs.deny to block my custom secrets file and now .env files are being served. What happened?",
+   "answer": "Setting the option replaces the default list entirely; include the default patterns you want to keep.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "direct",
+   "gold": "m045",
+   "question": "How can I import an asset as a URL, inline or as a raw string?",
+   "answer": "Use the ?url suffix for a URL, ?inline or ?no-inline to control inlining, and ?raw to import the content as a string.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q075",
+   "type": "situational",
+   "gold": "m045",
+   "question": "I want to read a GLSL shader file as text in my code and import an image forcing it to be inlined. What import suffixes do I use?",
+   "answer": "?raw for the shader as a string, and ?inline for the image to inline it.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "update",
+   "gold": "m066",
+   "question": "What is the default CORS behavior of the dev server?",
+   "answer": "Only localhost, 127.0.0.1 and ::1 origins are allowed by default; true allows any origin, which is dangerous.",
+   "overlap": 0.8,
+   "old": "m065"
+  },
+  {
+   "id": "q077",
+   "type": "lookalike",
+   "gold": "m030",
+   "question": "How is the browser caching of resolved dependency requests handled and how do I debug local edits?",
+   "answer": "They are cached with max-age=31536000,immutable and invalidated by a version query; to debug, disable cache in devtools, restart with --force and reload.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "update",
+   "gold": "m052",
+   "question": "Which browsers does the default build target cover now?",
+   "answer": "baseline-widely-available as of 2026-01-01: chrome111, edge111, firefox114, safari16.4 and ios16.4.",
+   "overlap": 0.6667,
+   "old": "m051"
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m006",
+   "question": "Does Vite have a fixed release schedule, and how often do patch and minor releases come out?",
+   "answer": "No fixed cycle; patches are released as needed, usually weekly, and minors as needed with a beta phase, usually every two months.",
+   "overlap": 0.7778,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m006",
+   "question": "I'm waiting for a bug fix and a new feature in Vite and want to plan upgrades. How often do patch and minor versions usually ship?",
+   "answer": "Patch releases about every week as needed, and minor releases with new features about every two months after a beta phase.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "direct",
+   "gold": "m018",
+   "question": "When does the build empty the output directory, and what happens if it is outside the root?",
+   "answer": "By default it empties outDir if inside the project root; outside root it warns, and you can set emptyOutDir explicitly to suppress the warning.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "situational",
+   "gold": "m018",
+   "question": "I build into a folder outside the project and get a warning about the output directory. What is it and how do I silence it?",
+   "answer": "Vite does not empty an outDir outside root to avoid deleting important files and warns; set build.emptyOutDir explicitly (or --emptyOutDir).",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "direct",
+   "gold": "m016",
+   "question": "What is the default asset inline limit and how can I disable inlining?",
+   "answer": "4096 bytes (4 KiB); smaller assets are inlined as base64; set build.assetsInlineLimit to 0 to disable, or pass a callback.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "situational",
+   "gold": "m016",
+   "question": "Small images in my build end up as base64 inside my JavaScript and I want them as files. What setting should I change?",
+   "answer": "Set build.assetsInlineLimit to 0, or use a callback to opt out per file; with build.lib it is ignored and assets are always inlined.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "direct",
+   "gold": "m026",
+   "question": "Why can implicit import paths without extensions slow resolution and what should I do about it?",
+   "answer": "Vite guesses extensions via resolve.extensions with several filesystem checks per import; use explicit import paths or narrow the extensions list.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "situational",
+   "gold": "m026",
+   "question": "My dev server resolves imports slowly in a project where I import components without file extensions. What can I change?",
+   "answer": "Write explicit extensions in imports and/or shorten resolve.extensions so fewer filesystem checks are needed.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "direct",
+   "gold": "m019",
+   "question": "Which env variables are exposed to client code and what type are they?",
+   "answer": "Only those prefixed with VITE_ via import.meta.env, always as strings; do not put secrets in them since they are bundled into source.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "situational",
+   "gold": "m019",
+   "question": "I set DB_PASSWORD in my env file and want to use it in the browser code, and a numeric VITE_ value behaves like a string. What should I know?",
+   "answer": "Only VITE_ variables reach client code, never use it for secrets; values are strings, so convert numbers and booleans yourself.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "direct",
+   "gold": "m011",
+   "question": "What happened to the manualChunks option in the Rollup output options?",
+   "answer": "The object form is no longer supported and the function form is deprecated; use Rolldown's codeSplitting option instead.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "situational",
+   "gold": "m011",
+   "question": "After upgrading my build config with manualChunks as an object throws or is ignored. What should I use instead?",
+   "answer": "Rolldown's codeSplitting option, since the object form of manualChunks is removed.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "direct",
+   "gold": "m010",
+   "question": "How is the default import from a CommonJS module resolved now?",
+   "answer": "It is module.exports if the importer is .mjs or .mts, or its package.json has type module, or the CJS module is not marked __esModule; otherwise module.exports.default.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "situational",
+   "gold": "m010",
+   "question": "After upgrading, a default import from a CJS dependency gives me an object where I expected a function. Why did behavior change?",
+   "answer": "CommonJS interop is now consistent: default is module.exports in ESM importers or when __esModule is not true, else module.exports.default.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "direct",
+   "gold": "m035",
+   "question": "What are the minimum browser versions Vite requires even with a low build target?",
+   "answer": "Chrome 64, Firefox 67, Safari 11.1 and Edge 79, since it relies on native ESM dynamic import and import.meta; lowest target is es2015.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "situational",
+   "gold": "m035",
+   "question": "I set build.target to es2015 hoping to support very old browsers. Will the output run on all of them?",
+   "answer": "No, Vite still requires native dynamic import and import.meta support, so at least Chrome 64, Firefox 67, Safari 11.1 and Edge 79.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "direct",
+   "gold": "m020",
+   "question": "What is the priority order when loading env files and existing environment variables?",
+   "answer": "Mode-specific .env.[mode] beats generic .env; .env and .env.local always load; variables already in the process environment have highest priority; restart after changes.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I changed my .env.production values but the running dev server still shows the old ones, and a shell variable seems to win. What is going on?",
+   "answer": "Env files load at startup, so restart; and existing process environment variables have the highest priority and are not overwritten by env files.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "update",
+   "gold": "m056",
+   "question": "What is the default CSS minifier for builds?",
+   "answer": "lightningcss, unless build.minify is disabled for the client build, in which case false.",
+   "overlap": 0.75,
+   "old": "m055"
+  },
+  {
+   "id": "q098",
+   "type": "direct",
+   "gold": "m017",
+   "question": "What is the default chunk size warning limit and what size does it compare?",
+   "answer": "500 kB, compared against the uncompressed chunk size.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "situational",
+   "gold": "m017",
+   "question": "My build prints a warning that some chunks are larger than expected. What setting controls the threshold and does it use gzip size?",
+   "answer": "build.chunkSizeWarningLimit, default 500 kB, based on uncompressed size.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "direct",
+   "gold": "m038",
+   "question": "How are dependencies handled in SSR and when should I use ssr.noExternal?",
+   "answer": "They are externalized by default for speed; add dependencies that use untranspiled Vite features to ssr.noExternal; linked deps are not externalized unless added to ssr.external.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "situational",
+   "gold": "m038",
+   "question": "In my SSR build a dependency uses Vite-specific imports and fails when loaded by Node directly. What can I change?",
+   "answer": "Add the dependency to ssr.noExternal so Vite transforms it instead of externalizing it.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q102",
+   "type": "lookalike",
+   "gold": "m003",
+   "question": "How should a pull request that is a feature or a non strict bug fix be reviewed and approved?",
+   "answer": "Discuss necessity and side effects, review code, add labels and milestone, run ecosystem CI if needed, approve, and merge only after two approvals and a team meeting discussion.",
+   "overlap": 0.2222,
+   "old": null
+  }
+ ]
+}

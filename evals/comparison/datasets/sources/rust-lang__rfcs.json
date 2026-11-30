@@ -1,0 +1,463 @@
+{
+ "repo": "rust-lang/rfcs",
+ "items": [
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "text/2052-epochs.md",
+   "lines": "229",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "text/2856-project-groups.md",
+   "lines": "77-82",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": "text/3614-project-goals.md",
+   "lines": "184",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": "lang_changes.md",
+   "lines": "19-26",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m046",
+   "kind": "base",
+   "path": "text/3085-edition-2021.md",
+   "lines": "86",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m043",
+   "kind": "lookalike",
+   "path": "text/3309-style-team.md",
+   "lines": "38",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "other": {
+    "path": "text/3392-leadership-council.md",
+    "lines": "134"
+   }
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "README.md",
+   "lines": "150-152",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "text/1122-language-semver.md",
+   "lines": "48-55",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "text/3119-rust-crate-ownership.md",
+   "lines": "111",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m044",
+   "kind": "base",
+   "path": "text/3309-style-team.md",
+   "lines": "40",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m056",
+   "kind": "base",
+   "path": "text/2044-license-rfcs.md",
+   "lines": "9-11",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m055",
+   "kind": "base",
+   "path": "text/2872-github-access-policy.md",
+   "lines": "56",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "text/3392-leadership-council.md",
+   "lines": "184",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m048",
+   "kind": "base",
+   "path": "text/3463-crates-io-policy-update.md",
+   "lines": "114-120",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "text/2904-compiler-major-change-process.md",
+   "lines": "217",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m061",
+   "kind": "update",
+   "path": "compiler_changes.md",
+   "lines": "11-12",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "compiler_changes.md",
+    "lines": "16-19",
+    "commit": "089e1f3f4454877276d94c664470ac7cbad6b94d"
+   }
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "text/2904-compiler-major-change-process.md",
+   "lines": "154",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "text/3085-edition-2021.md",
+   "lines": "222-226",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "text/2856-project-groups.md",
+   "lines": "9-12",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": "compiler_changes.md",
+   "lines": "31-32",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "libs_changes.md",
+   "lines": "109-112",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "text/2052-epochs.md",
+   "lines": "122-123",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m052",
+   "kind": "base",
+   "path": "text/3660-crates-io-crate-deletions.md",
+   "lines": "29-35",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m035",
+   "kind": "lookalike",
+   "path": "text/3119-rust-crate-ownership.md",
+   "lines": "121",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "other": {
+    "path": "text/3119-rust-crate-ownership.md",
+    "lines": "111"
+   }
+  },
+  {
+   "id": "m015",
+   "kind": "base",
+   "path": "libs_changes.md",
+   "lines": "102-107",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m038",
+   "kind": "base",
+   "path": "text/3262-compiler-team-rolling-leads.md",
+   "lines": "120-122",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m040",
+   "kind": "base",
+   "path": "text/3392-leadership-council.md",
+   "lines": "134",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m062",
+   "kind": "update",
+   "path": "compiler_changes.md",
+   "lines": "25",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "compiler_changes.md",
+    "lines": "22-25",
+    "commit": "089e1f3f4454877276d94c664470ac7cbad6b94d"
+   }
+  },
+  {
+   "id": "m059",
+   "kind": "update",
+   "path": "text/2872-github-access-policy.md",
+   "lines": "27-29",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "text/2872-github-access-policy.md",
+    "lines": "24-26",
+    "commit": "f2c4c4fbd3fd4c37eb746d5f930dd3edf100c3a0"
+   }
+  },
+  {
+   "id": "m030",
+   "kind": "lookalike",
+   "path": "text/2904-compiler-major-change-process.md",
+   "lines": "54-58",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "other": {
+    "path": "README.md",
+    "lines": "153-157"
+   }
+  },
+  {
+   "id": "m054",
+   "kind": "base",
+   "path": "text/2872-github-access-policy.md",
+   "lines": "31",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m053",
+   "kind": "base",
+   "path": "text/3691-trusted-publishing-cratesio.md",
+   "lines": "27-32",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "text/3262-compiler-team-rolling-leads.md",
+   "lines": "34-36",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m011",
+   "kind": "base",
+   "path": "compiler_changes.md",
+   "lines": "3-9",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m009",
+   "kind": "base",
+   "path": "README.md",
+   "lines": "153-157",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "text/3660-crates-io-crate-deletions.md",
+   "lines": "37-39",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "text/3660-crates-io-crate-deletions.md",
+    "lines": "37-44",
+    "commit": "0929b1d01b7026adc6173742d38845b51d53f2f7"
+   }
+  },
+  {
+   "id": "m039",
+   "kind": "lookalike",
+   "path": "text/3327-lang-team-advisors.md",
+   "lines": "71",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "other": {
+    "path": "text/3262-compiler-team-rolling-leads.md",
+    "lines": "84-85"
+   }
+  },
+  {
+   "id": "m063",
+   "kind": "update",
+   "path": "README.md",
+   "lines": "87-91",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "README.md",
+    "lines": "90-94",
+    "commit": "a01f0eacf79820a658369ae6fb9ba54b135e5417"
+   }
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "text/3463-crates-io-policy-update.md",
+   "lines": "135-137",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m021",
+   "kind": "base",
+   "path": "text/2052-epochs.md",
+   "lines": "218-219",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m051",
+   "kind": "base",
+   "path": "text/3614-project-goals.md",
+   "lines": "43",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m064",
+   "kind": "update",
+   "path": "README.md",
+   "lines": "119-121",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "README.md",
+    "lines": "114-119",
+    "commit": "046fbe7c626f714e32f0a4744e7fd4ab162dceec"
+   }
+  },
+  {
+   "id": "m037",
+   "kind": "base",
+   "path": "text/3262-compiler-team-rolling-leads.md",
+   "lines": "84-85",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m057",
+   "kind": "base",
+   "path": "text/1068-rust-governance.md",
+   "lines": "599-602",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m013",
+   "kind": "base",
+   "path": "lang_changes.md",
+   "lines": "3-5",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m025",
+   "kind": "base",
+   "path": "text/2803-target-tier-policy.md",
+   "lines": "139-141",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m023",
+   "kind": "base",
+   "path": "text/2689-compiler-team-contributors.md",
+   "lines": "180-182",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m033",
+   "kind": "base",
+   "path": "text/3119-rust-crate-ownership.md",
+   "lines": "45",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m026",
+   "kind": "lookalike",
+   "path": "text/2803-target-tier-policy.md",
+   "lines": "261-263",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "other": {
+    "path": "text/2803-target-tier-policy.md",
+    "lines": "139-141"
+   }
+  },
+  {
+   "id": "m018",
+   "kind": "base",
+   "path": "text/0507-release-channels.md",
+   "lines": "119-122",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m017",
+   "kind": "base",
+   "path": "text/0507-release-channels.md",
+   "lines": "110-113",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "text/3392-leadership-council.md",
+   "lines": "202",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "text/2803-target-tier-policy.md",
+   "lines": "538",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "text/2872-github-access-policy.md",
+   "lines": "45-50",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "old": {
+    "path": "text/2872-github-access-policy.md",
+    "lines": "38-40",
+    "commit": "86b1be26c1deaacc71b6e2b106f40a52826f4795"
+   }
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "text/2689-compiler-team-contributors.md",
+   "lines": "201-204",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  },
+  {
+   "id": "m045",
+   "kind": "lookalike",
+   "path": "text/3085-edition-2021.md",
+   "lines": "14",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada",
+   "other": {
+    "path": "text/2052-epochs.md",
+    "lines": "218-219"
+   }
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": "README.md",
+   "lines": "185-189",
+   "commit": "34360006f345dda204edd8a40e53342f7d025ada"
+  }
+ ]
+}

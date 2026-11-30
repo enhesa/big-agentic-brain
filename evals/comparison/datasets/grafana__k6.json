@@ -1,0 +1,2110 @@
+{
+ "repo": "grafana/k6",
+ "group": "code",
+ "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "base",
+   "title": "k6 full test run uses the race detector and a 210 second timeout",
+   "body": "The standard way to run all k6 tests is `make tests`, which runs `go test -race -timeout 210s ./...`. The race detector is always on and the whole run must finish within 210 seconds.",
+   "tags": [
+    "testing",
+    "make",
+    "go"
+   ],
+   "aliases": [
+    "run all tests",
+    "go test race"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 1,
+   "kind": "base",
+   "title": "The k6 JavaScript runtime is Sobek, a fork of Goja",
+   "body": "k6 runs test scripts on Sobek, a fork of the Goja engine. The core execution engine sits in `internal/js/`, built-in modules in `js/modules/` and shared runtime helpers in `js/common/`.",
+   "tags": [
+    "architecture",
+    "javascript",
+    "sobek"
+   ],
+   "aliases": [
+    "JS engine",
+    "goja fork"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 1,
+   "kind": "base",
+   "title": "What a k6 pull request description and author checklist must cover",
+   "body": "A k6 PR description answers two questions: What? and Why? The author then confirms a self-review, comments where needed, added tests, and a passing `make check`.",
+   "tags": [
+    "pull-request",
+    "contributing",
+    "checklist"
+   ],
+   "aliases": [
+    "PR template",
+    "PR description"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 1,
+   "kind": "base",
+   "title": "Where k6 questions, bugs and feature ideas belong",
+   "body": "How-to questions and error help go to the community forum or Stack Overflow, not GitHub. Confirmed bugs go to GitHub issues. For an idea, search existing issues and add a thumbs up. Timing questions are answered by the public roadmap, which is not a promise.",
+   "tags": [
+    "support",
+    "community",
+    "issues"
+   ],
+   "aliases": [
+    "ask a question",
+    "report a bug"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 1,
+   "kind": "base",
+   "title": "make all in k6 cleans, formats, tests and builds",
+   "body": "`make all` runs the targets clean, format, tests and build in that order. It does not run the linter.",
+   "tags": [
+    "make",
+    "build"
+   ],
+   "aliases": [
+    "make all target"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 1,
+   "kind": "lookalike",
+   "title": "make check in k6 runs the linter and the tests",
+   "body": "`make check` runs lint and then tests. It is the target to run before opening a PR. Unlike `make all` it lints but does not format or build.",
+   "tags": [
+    "make",
+    "lint",
+    "testing"
+   ],
+   "aliases": [
+    "make check target",
+    "pre-PR check"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m032"
+  },
+  {
+   "id": "m051",
+   "session": 1,
+   "kind": "old",
+   "title": "k6 supports building with the two latest Go versions",
+   "body": "k6 aims to build with the two latest versions of Go, the same support policy as the Go team itself.",
+   "tags": [
+    "go",
+    "policy",
+    "build"
+   ],
+   "aliases": [
+    "supported go versions"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 1,
+   "kind": "old",
+   "title": "Linting k6 locally needs golangci-lint installed at the pinned version",
+   "body": "CI lints with golangci-lint at the version written on the first line of `.golangci.yml` in the k6 repo. To lint locally, install that version yourself and run `make lint`.",
+   "tags": [
+    "lint",
+    "golangci-lint",
+    "setup"
+   ],
+   "aliases": [
+    "run linter locally"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 1,
+   "kind": "old",
+   "title": "The k6 version number is bumped in lib/consts/consts.go",
+   "body": "The release checklist says to merge the PR that bumps the k6 Go project's version in `lib/consts/consts.go`.",
+   "tags": [
+    "release",
+    "version",
+    "files"
+   ],
+   "aliases": [
+    "version bump file"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 1,
+   "kind": "old",
+   "title": "go.mod of k6 declares Go 1.25.0",
+   "body": "The k6 module `go.k6.io/k6` declares `go 1.25.0` as its minimum Go version.",
+   "tags": [
+    "go",
+    "go-mod",
+    "version"
+   ],
+   "aliases": [
+    "minimum go version"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 1,
+   "kind": "old",
+   "title": "The --no-summary flag of k6 is deprecated",
+   "body": "`--no-summary` and `K6_NO_SUMMARY` are deprecated in favour of the `disabled` summary mode. They still work.",
+   "tags": [
+    "summary",
+    "cli",
+    "deprecation"
+   ],
+   "aliases": [
+    "disable summary"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 2,
+   "kind": "base",
+   "title": "Git operations agents must never do in the k6 repo",
+   "body": "In the k6 repository do not force push, do not run `git reset --hard`, do not rebase, do not push straight to master and do not override the commit author. Work on a branch cut from master instead.",
+   "tags": [
+    "git",
+    "contributing",
+    "agents"
+   ],
+   "aliases": [
+    "forbidden git commands",
+    "no force push"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 2,
+   "kind": "base",
+   "title": "k6 contributors must sign the CLA before a PR can be accepted",
+   "body": "A pull request to k6 needs a signed Contributor License Agreement. The signing happens through cla-assistant.io when the PR is opened.",
+   "tags": [
+    "contributing",
+    "legal",
+    "pull-request"
+   ],
+   "aliases": [
+    "contributor license agreement"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 2,
+   "kind": "base",
+   "title": "When k6 updates its direct dependencies",
+   "body": "k6 updates its direct dependencies right after a release, so they get a full cycle of testing. During the cycle a dependency is only updated when development needs it or when it brings a really important fix or feature.",
+   "tags": [
+    "dependencies",
+    "release",
+    "process"
+   ],
+   "aliases": [
+    "dependency update timing",
+    "bump deps"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 2,
+   "kind": "base",
+   "title": "A k6 release cycle starts with a release-v{major}.{minor}.0 branch",
+   "body": "At the start of a k6 release cycle, create the branch `release-v{major}.{minor}.0` and add the release notes file to it, copied from `release notes/template.md`. This branch is for preparing the notes.",
+   "tags": [
+    "release",
+    "branching",
+    "release-notes"
+   ],
+   "aliases": [
+    "release notes branch",
+    "start of cycle"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "On release day k6 creates a long-lived v{major}.{minor}.x branch",
+   "body": "On release day, after the version bump and release notes PRs are merged, create the long-lived branch `v{major}.{minor}.x` from master and push the tag `v{major}.{minor}.0`. This is a different branch from the `release-v...` one used to prepare notes.",
+   "tags": [
+    "release",
+    "branching",
+    "tags"
+   ],
+   "aliases": [
+    "release day branch",
+    "version tag"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m010"
+  },
+  {
+   "id": "m015",
+   "session": 2,
+   "kind": "base",
+   "title": "When a k6 change needs a feature brief",
+   "body": "A feature brief is a short Markdown document about a user problem, opened as a PR and reviewed before any implementation. It is needed for new features and significant behaviour changes, not for bug fixes, small improvements or refactors.",
+   "tags": [
+    "feature-brief",
+    "process",
+    "design"
+   ],
+   "aliases": [
+    "feature proposal",
+    "do I need a brief"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m019",
+   "session": 2,
+   "kind": "base",
+   "title": "Grafana Cloud k6 questions do not go to the k6 repository",
+   "body": "Questions about the Grafana Cloud k6 product are handled through the Grafana Cloud documentation and support, not through the open source k6 repository.",
+   "tags": [
+    "support",
+    "cloud"
+   ],
+   "aliases": [
+    "cloud support"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 2,
+   "kind": "base",
+   "title": "Refresh the recorded tc39 failures with go test -update",
+   "body": "When a Sobek change alters which tc39 tests fail or how, update the `breaking_test_errors-*.json` files by running `go test -update` in `internal/js/tc39`. Review the diff case by case instead of accepting it blindly, since some new errors should be fixed.",
+   "tags": [
+    "tc39",
+    "testing",
+    "sobek"
+   ],
+   "aliases": [
+    "breaking_test_errors",
+    "update tc39 expectations"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 2,
+   "kind": "base",
+   "title": "k6 experimental modules live in their own repos and may break",
+   "body": "Modules under the `k6/experimental` import path are implemented in separate xk6 extension repositories and are not part of the stable k6 release. They can get breaking changes at any time until declared stable.",
+   "tags": [
+    "experimental",
+    "modules",
+    "stability"
+   ],
+   "aliases": [
+    "k6/experimental stability",
+    "xk6 modules"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 2,
+   "kind": "base",
+   "title": "The k6 Docker image runs as non-root user 12345",
+   "body": "The official k6 image creates a user `k6` with uid and gid 12345, runs as that user, uses `/home/k6` as working directory and has `k6` as entrypoint. Mounted files must be readable by uid 12345.",
+   "tags": [
+    "docker",
+    "security",
+    "image"
+   ],
+   "aliases": [
+    "container user",
+    "k6 image uid"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 2,
+   "kind": "old",
+   "title": "k6 development needs Go 1.23 or newer",
+   "body": "The agent guide says to use Go 1.23 or newer when working on k6.",
+   "tags": [
+    "go",
+    "setup",
+    "agents"
+   ],
+   "aliases": [
+    "required go version"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m063",
+   "session": 2,
+   "kind": "old",
+   "title": "K6_OTEL_EXPORTER_TYPE is deprecated for the OpenTelemetry output",
+   "body": "`K6_OTEL_EXPORTER_TYPE` is deprecated in favour of `K6_OTEL_EXPORTER_PROTOCOL`, to match OpenTelemetry naming. The old variable still works.",
+   "tags": [
+    "opentelemetry",
+    "config",
+    "deprecation"
+   ],
+   "aliases": [
+    "otel exporter setting"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m065",
+   "session": 2,
+   "kind": "old",
+   "title": "The k6/experimental/redis module is deprecated",
+   "body": "`k6/experimental/redis` is deprecated and will be removed in a future release. Users should move to an alternative such as the official k6 Redis extension.",
+   "tags": [
+    "redis",
+    "modules",
+    "deprecation"
+   ],
+   "aliases": [
+    "redis client module"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 3,
+   "kind": "base",
+   "title": "Code comments in k6 wrap at 100 characters",
+   "body": "k6 has no hard line length limit for code, but comments should be wrapped at 100 characters.",
+   "tags": [
+    "style",
+    "comments",
+    "go"
+   ],
+   "aliases": [
+    "comment line width"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Text printed to the terminal by k6 wraps at 80 characters",
+   "body": "Any text k6 prints for users in the terminal must wrap at 80 characters, so it stays readable on a classic 80x25 terminal. This is narrower than the 100 character wrap used for code comments.",
+   "tags": [
+    "style",
+    "cli",
+    "output"
+   ],
+   "aliases": [
+    "terminal output width",
+    "80 columns"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m005"
+  },
+  {
+   "id": "m009",
+   "session": 3,
+   "kind": "base",
+   "title": "Dependency updates in k6 go in three separate PRs",
+   "body": "A k6 dependency update round is split into three pull requests: one for Sobek, one for `golang.org/x/*` packages and one for everything else. Each dependency is its own commit, usually five or six small updates per PR.",
+   "tags": [
+    "dependencies",
+    "pull-request",
+    "sobek"
+   ],
+   "aliases": [
+    "dependency PR split",
+    "update commits"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 3,
+   "kind": "base",
+   "title": "k6 PRs are not merged until the maintainer documentation checklist is filled",
+   "body": "Before merging a k6 PR, a maintainer fills the documentation checklist: milestone and labels, a release notes entry, a k6-docs issue and a TypeScript definitions issue where they apply. Do not merge until this is done.",
+   "tags": [
+    "pull-request",
+    "maintainers",
+    "docs"
+   ],
+   "aliases": [
+    "docs checklist",
+    "merge gate"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 3,
+   "kind": "base",
+   "title": "Length limits for a k6 feature brief",
+   "body": "A k6 feature brief may hold at most 1,200 words of prose, with a soft target of 800. The problem statement is at most three sentences and a Cost of inaction section is required. CI enforces the word count; headings and HTML comments do not count.",
+   "tags": [
+    "feature-brief",
+    "limits",
+    "ci"
+   ],
+   "aliases": [
+    "brief word count",
+    "feature brief size"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 3,
+   "kind": "base",
+   "title": "k6 feature flag surfaces: the highest supplied one wins outright",
+   "body": "Feature flags can come from the `--features` CLI flag, the `K6_FEATURES` environment variable or the `features` key in the JSON config, in that priority. A supplied higher surface replaces the lower ones completely; lists are never merged across surfaces, so a higher surface can switch a flag off.",
+   "tags": [
+    "feature-flags",
+    "config",
+    "precedence"
+   ],
+   "aliases": [
+    "features precedence",
+    "K6_FEATURES vs --features"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Repeated --features flags on one k6 command line are merged",
+   "body": "Passing `--features a --features b` gives the activation set a and b: multiple `--features` flags on the same command line form a union. This merge happens only inside the CLI surface, never between CLI, environment and JSON config.",
+   "tags": [
+    "feature-flags",
+    "cli",
+    "precedence"
+   ],
+   "aliases": [
+    "multiple features flags",
+    "features union"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m020"
+  },
+  {
+   "id": "m024",
+   "session": 3,
+   "kind": "base",
+   "title": "k6 keeps its test262 checkout on the same commit as Sobek",
+   "body": "The tc39 tests in k6 aim to use the same test262 commit hash as Sobek uses. When Sobek moves to a newer test suite, k6 follows, and the block and skip lists in `tc39_test.go` are re-evaluated.",
+   "tags": [
+    "tc39",
+    "testing",
+    "sobek"
+   ],
+   "aliases": [
+    "test262 version",
+    "tc39 checkout"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 3,
+   "kind": "base",
+   "title": "Running the Autobahn WebSocket test suite against k6",
+   "body": "Start the `crossbario/autobahn-testsuite` container as a fuzzing server with the config and reports folders mounted and ports 9001 and 8080 open, run the client script with `./k6 run ./script.js`, then open `http://localhost:8080` for the report.",
+   "tags": [
+    "websockets",
+    "testing",
+    "docker"
+   ],
+   "aliases": [
+    "autobahn tests",
+    "websocket conformance"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 3,
+   "kind": "base",
+   "title": "The browser-enabled k6 image is a separate build stage with Chromium",
+   "body": "The Dockerfile has a `with-browser` stage on top of the release image. It installs `chromium` and `chromium-swiftshader` as root, switches back to user 12345 and sets `CHROME_BIN` to `/usr/bin/chromium-browser`.",
+   "tags": [
+    "docker",
+    "browser",
+    "image"
+   ],
+   "aliases": [
+    "with-browser image",
+    "chromium in docker"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 3,
+   "kind": "base",
+   "title": "List the available k6 feature flags with k6 features",
+   "body": "k6 v2.1.0 introduced opt-in feature flags. `k6 features` prints each flag with its lifecycle and description, and `k6 features --json` gives the same as JSON. The first flag was `native-histograms`, which is experimental.",
+   "tags": [
+    "feature-flags",
+    "cli",
+    "v2"
+   ],
+   "aliases": [
+    "discover flags",
+    "native-histograms"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 3,
+   "kind": "base",
+   "title": "Why k6 only lets scripts open files in the init context",
+   "body": "k6 runs the init context once, collects the resources it finds there, including files, and ships them to the instances that run VU code. That design for distributed and cloud execution is why files cannot be opened from VU functions.",
+   "tags": [
+    "files",
+    "init-context",
+    "design"
+   ],
+   "aliases": [
+    "open() in VU code",
+    "file loading restriction"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 4,
+   "kind": "base",
+   "title": "Why k6 waits for the .1 patch of a new Go release",
+   "body": "k6 does not adopt a new Go version at .0. Reasons: no feature pressure, early bugs on ARM and Windows, tools such as golangci-lint lag behind, caches and infrastructure need time, the release cycle is aligned with Grafana Cloud k6, and waiting avoids early CVEs.",
+   "tags": [
+    "go",
+    "dependencies",
+    "policy"
+   ],
+   "aliases": [
+    "go upgrade delay",
+    "wait for patch release"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 4,
+   "kind": "base",
+   "title": "k6 release notes in k6-docs must be in next and the highest version folder",
+   "body": "When publishing k6 release notes to k6-docs, put the file in `next` and in the highest version folder, with front matter. Only the highest version tree is published as latest, so notes left only in an older folder are lost, and a file without front matter is missing from the index.",
+   "tags": [
+    "release",
+    "docs",
+    "gotcha"
+   ],
+   "aliases": [
+    "release notes missing from docs",
+    "k6-docs version folder"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 4,
+   "kind": "base",
+   "title": "A merged k6 feature brief is never edited again",
+   "body": "Once a feature brief is merged it is final. Later changes of direction or follow-up ideas go into a new brief instead of editing the old one.",
+   "tags": [
+    "feature-brief",
+    "process",
+    "docs"
+   ],
+   "aliases": [
+    "amend a brief",
+    "brief is final"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 4,
+   "kind": "base",
+   "title": "k6 feature flags cannot be set from the script options block",
+   "body": "A `features` key inside a script's exported `options` is not supported. k6 logs a warning that names the supported surfaces, ignores the key and continues the run.",
+   "tags": [
+    "feature-flags",
+    "options",
+    "gotcha"
+   ],
+   "aliases": [
+    "options.features",
+    "flags in script"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 4,
+   "kind": "base",
+   "title": "Upgrading a k6 experimental module needs a real merge commit",
+   "body": "Experimental modules depend on k6 and k6 depends on them. To upgrade one: remove the extension in a commit on the feature branch, point the extension at that commit and tag it, re-add the new version, then merge with a merge commit. Rebasing or squashing would lose the commit the extension depends on.",
+   "tags": [
+    "experimental",
+    "modules",
+    "git"
+   ],
+   "aliases": [
+    "cyclic dependency upgrade",
+    "no rebase"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 4,
+   "kind": "base",
+   "title": "Since k6 v2.0.0 the HTTP API server is off by default",
+   "body": "k6 used to listen on `localhost:6565` on every run. From v2.0.0 the REST API server only starts when an address is given with `--address` or `K6_ADDRESS`, for example `--address=localhost:6565`.",
+   "tags": [
+    "rest-api",
+    "breaking-change",
+    "v2"
+   ],
+   "aliases": [
+    "port 6565",
+    "K6_ADDRESS"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 4,
+   "kind": "base",
+   "title": "Cloud runs aborted for non-threshold reasons exit with code 97",
+   "body": "From k6 v2.0.0 a cloud run aborted by the system, a limit, a script error, the user or a timeout exits with code 97 instead of 0. Threshold aborts still exit with 99 and finished runs with 0, so CI must not treat only 99 as failure.",
+   "tags": [
+    "cloud",
+    "exit-code",
+    "ci"
+   ],
+   "aliases": [
+    "exit code 97",
+    "cloud abort"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 4,
+   "kind": "base",
+   "title": "The handleSummary() time limit in k6 is configurable",
+   "body": "The `handleSummary()` callback used to have a fixed 120 second budget. Since k6 v2.2.0 it can be changed with the `handleSummaryTimeout` option or `K6_HANDLE_SUMMARY_TIMEOUT`, for example `5m`, for tests with heavy summaries.",
+   "tags": [
+    "summary",
+    "timeout",
+    "options"
+   ],
+   "aliases": [
+    "handleSummary timed out",
+    "K6_HANDLE_SUMMARY_TIMEOUT"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 4,
+   "kind": "base",
+   "title": "The new k6 HTTP API is designed on top of lower-level network APIs",
+   "body": "The design for the new HTTP API builds HTTP on composable lower-level APIs such as TCP, UDP and DNS, so other application protocols can reuse them. It follows runtimes like Node and Deno instead of being a k6-only HTTP library.",
+   "tags": [
+    "http",
+    "design",
+    "api"
+   ],
+   "aliases": [
+    "new-http design",
+    "net namespace"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 4,
+   "kind": "base",
+   "title": "The k6 fs module design leaves file writes out of scope",
+   "body": "The file API proposal is a drop-in replacement for `open` and covers read-only operations only. Writing files was left out because it needs a large implementation effort and k6 has no immediate need for it.",
+   "tags": [
+    "files",
+    "design",
+    "scope"
+   ],
+   "aliases": [
+    "fs write support",
+    "read-only files"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 4,
+   "kind": "update",
+   "title": "The --no-summary flag was removed in k6 v2.0.0",
+   "body": "`--no-summary` no longer exists. Use `--summary-mode=disabled` to switch off the end-of-test summary.",
+   "tags": [
+    "summary",
+    "cli",
+    "breaking-change"
+   ],
+   "aliases": [
+    "disable summary",
+    "summary-mode disabled"
+   ],
+   "supersedes": "m061",
+   "lookalike_of": null
+  },
+  {
+   "id": "m064",
+   "session": 4,
+   "kind": "update",
+   "title": "K6_OTEL_EXPORTER_TYPE was removed in k6 v2.0.0",
+   "body": "The `exporterType` option of the OpenTelemetry output is gone. Use `K6_OTEL_EXPORTER_PROTOCOL`, which accepts `grpc` and `http/protobuf`.",
+   "tags": [
+    "opentelemetry",
+    "config",
+    "breaking-change"
+   ],
+   "aliases": [
+    "otel exporter setting",
+    "exporter protocol"
+   ],
+   "supersedes": "m063",
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 5,
+   "kind": "base",
+   "title": "Why k6 records failing tc39 tests instead of skipping them",
+   "body": "Goja simply skips tc39 tests it is known to fail, so nobody notices when they start passing or fail differently. k6 instead records every expected failure with its error and checks that nothing changes, which shows both fixes and new breakage.",
+   "tags": [
+    "tc39",
+    "testing",
+    "decision"
+   ],
+   "aliases": [
+    "expected failures",
+    "skip list rationale"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 5,
+   "kind": "base",
+   "title": "Temporary zlib upgrade in the k6 Docker image",
+   "body": "The release stage runs `apk upgrade --no-cache zlib` because the pinned Alpine base image ships a zlib with a known CVE. Remove that line once the base image includes the fixed zlib.",
+   "tags": [
+    "docker",
+    "security",
+    "workaround"
+   ],
+   "aliases": [
+    "zlib CVE",
+    "apk upgrade"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 5,
+   "kind": "base",
+   "title": "k6 v2.0.0 removed the externally-controlled executor and its commands",
+   "body": "The `externally-controlled` executor is gone in k6 v2.0.0, together with the commands that relied on it: `k6 pause`, `k6 resume`, `k6 scale` and `k6 status`. There is no replacement; scripts using that executor fail to start and must move to another executor.",
+   "tags": [
+    "executors",
+    "breaking-change",
+    "v2"
+   ],
+   "aliases": [
+    "k6 pause",
+    "k6 scale removed"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 5,
+   "kind": "base",
+   "title": "The merge-run-tags flag stops script tags being discarded",
+   "body": "Without it, `options.tags` in a script is dropped as a whole when `--tag` or `K6_TAGS` is also used. The experimental `merge-run-tags` feature flag merges run tags per key across config layers, with the higher layer winning only on conflicting keys.",
+   "tags": [
+    "feature-flags",
+    "tags",
+    "config"
+   ],
+   "aliases": [
+    "options.tags ignored",
+    "K6_TAGS"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "The freeze-env flag makes __ENV read-only in k6 scripts",
+   "body": "The experimental `freeze-env` feature flag freezes the `__ENV` object. Script code that modifies it then throws a TypeError in strict mode, instead of the change silently carrying over to other iterations and scenarios.",
+   "tags": [
+    "feature-flags",
+    "environment",
+    "scripts"
+   ],
+   "aliases": [
+    "__ENV mutation",
+    "frozen env"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m039"
+  },
+  {
+   "id": "m041",
+   "session": 5,
+   "kind": "base",
+   "title": "Run only some scenarios of a k6 script with --scenario",
+   "body": "Since k6 v2.3.0 the `--scenario` flag selects named scenarios to run, so there is no need to edit the script, add environment variable switches or split the script into several files.",
+   "tags": [
+    "scenarios",
+    "cli",
+    "v2"
+   ],
+   "aliases": [
+    "subset of scenarios",
+    "scenario filter"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 5,
+   "kind": "base",
+   "title": "Planned building blocks of the new k6 HTTP API: Dialer, Transport, Client",
+   "body": "Fetch alone cannot express global and transport options, so the design adds Go-like entities. A Dialer configures TCP, TLS and DNS; a Transport configures proxies and HTTP versions; a Client is the entry point for requests. A script may create several Clients, each with its own configuration and sane defaults.",
+   "tags": [
+    "http",
+    "design",
+    "api"
+   ],
+   "aliases": [
+    "http Client object",
+    "per-VU transport options"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "update",
+   "title": "k6 supports the two latest Go versions only once the newest has a .1 patch",
+   "body": "k6 builds with the two latest Go versions, but the newest only counts after its first patch release. Example: 1.24 and 1.25 stay the supported pair until 1.26.1 is out.",
+   "tags": [
+    "go",
+    "policy",
+    "build"
+   ],
+   "aliases": [
+    "supported go versions",
+    "go .1 rule"
+   ],
+   "supersedes": "m051",
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 5,
+   "kind": "update",
+   "title": "The k6 version number is bumped in internal/build/version.go",
+   "body": "The k6 version lives in `internal/build/version.go`. For a release, a separate PR bumps it there and is merged on release day.",
+   "tags": [
+    "release",
+    "version",
+    "files"
+   ],
+   "aliases": [
+    "version bump file",
+    "where is the k6 version"
+   ],
+   "supersedes": "m055",
+   "lookalike_of": null
+  },
+  {
+   "id": "m066",
+   "session": 5,
+   "kind": "update",
+   "title": "k6/experimental/redis was removed from k6 core in v2.0.0",
+   "body": "The Redis module is no longer in the k6 binary. Import `k6/x/redis` instead; automatic extension resolution then provisions the xk6-redis extension.",
+   "tags": [
+    "redis",
+    "modules",
+    "breaking-change"
+   ],
+   "aliases": [
+    "redis client module",
+    "k6/x/redis"
+   ],
+   "supersedes": "m065",
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 6,
+   "kind": "base",
+   "title": "Use --once to run a k6 script a single time",
+   "body": "`--once` is the recommended way to run a script once, for protocol and browser tests. It keeps the scenario's function and browser configuration, works only for scripts with at most one scenario, and is accepted by `k6 run`, `k6 cloud run` and `k6 archive`.",
+   "tags": [
+    "cli",
+    "scenarios",
+    "debugging"
+   ],
+   "aliases": [
+    "single iteration",
+    "run once"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 6,
+   "kind": "base",
+   "title": "InfluxDB and Prometheus remote-write outputs are deprecated in k6 v2.4.0",
+   "body": "The built-in `influxdb` and `experimental-prometheus-rw` outputs still work in v2.4.0 but log a deprecation warning and are planned for removal in k6 v3. The recommended replacement is the `opentelemetry` output.",
+   "tags": [
+    "outputs",
+    "deprecation",
+    "opentelemetry"
+   ],
+   "aliases": [
+    "influxdb output",
+    "prometheus remote write"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 6,
+   "kind": "base",
+   "title": "Extension authors: nil Go slices no longer become empty JS arrays",
+   "body": "From k6 v2.4.0, Sobek converts a nil Go slice to null or undefined, not an empty array, and `Runtime.ToValue()` dereferences only one pointer level. An extension API that must return an empty JavaScript array has to return a non-nil empty slice.",
+   "tags": [
+    "extensions",
+    "sobek",
+    "gotcha"
+   ],
+   "aliases": [
+    "nil slice conversion",
+    "ToValue pointer"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 6,
+   "kind": "base",
+   "title": "browser_data_received changed meaning in k6 v2.4.0",
+   "body": "`browser_data_received` now reports the encoded transfer size from Chrome DevTools when a response finishes, including redirects. Values can differ from before, mainly for compressed responses, so thresholds and baselines on this metric need a recheck after upgrading.",
+   "tags": [
+    "browser",
+    "metrics",
+    "upgrade"
+   ],
+   "aliases": [
+    "received data threshold",
+    "transfer size"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 6,
+   "kind": "base",
+   "title": "How k6 splits a distributed test: execution segments",
+   "body": "Each k6 instance in a distributed test gets an execution segment, a non-overlapping part of the interval from 0 to 1. If the segments cover the whole interval, the instances together behave like one big test, and each knows its share without talking to the others.",
+   "tags": [
+    "distributed",
+    "execution",
+    "design"
+   ],
+   "aliases": [
+    "execution segment",
+    "split test across instances"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 6,
+   "kind": "update",
+   "title": "k6 lint config comes from grafana/k6-ci and needs no local install",
+   "body": "The golangci-lint base config and version now live in `grafana/k6-ci`; k6-specific changes are a patch. `make lint` downloads the config into `build/lint/`, applies the patch and runs the matching linter version with `go run`. To change the config, edit `build/lint/.golangci.yml` and run `make update-lint-patch`.",
+   "tags": [
+    "lint",
+    "golangci-lint",
+    "setup"
+   ],
+   "aliases": [
+    "run linter locally",
+    "update-lint-patch"
+   ],
+   "supersedes": "m053",
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 6,
+   "kind": "update",
+   "title": "Take the minimum Go version for k6 from go.mod, not from a fixed number",
+   "body": "The agent guide no longer names a Go version. The minimum Go version for working on k6 is whatever `go.mod` declares.",
+   "tags": [
+    "go",
+    "setup",
+    "agents"
+   ],
+   "aliases": [
+    "required go version",
+    "go toolchain"
+   ],
+   "supersedes": "m057",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 6,
+   "kind": "update",
+   "title": "go.mod of k6 declares Go 1.26.0 and module path go.k6.io/k6/v2",
+   "body": "The k6 module is now `go.k6.io/k6/v2` and declares `go 1.26.0` as its minimum Go version.",
+   "tags": [
+    "go",
+    "go-mod",
+    "version"
+   ],
+   "aliases": [
+    "minimum go version",
+    "module path"
+   ],
+   "supersedes": "m059",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m015",
+   "question": "When do I need to write a feature brief, and when can I skip it?",
+   "answer": "Write one for new features or significant changes to existing behavior; not needed for bug fixes, small improvements or refactors.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m015",
+   "question": "I want to propose a new feature for the load testing tool and am about to start coding. Is there a proposal step first?",
+   "answer": "Yes, submit a short feature brief describing the user problem as a pull request for team review before implementation.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m022",
+   "question": "Can feature flags be set from inside a script's options block?",
+   "answer": "No; it is unsupported, and an options.features key emits a WARN naming --features, K6_FEATURES and JSON config, is ignored, and the run continues.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I put a features key in the options object of my test script to turn on an experimental flag, but nothing seems to happen. Why?",
+   "answer": "Setting feature flags from script options is not supported; a warning is logged and the key ignored; use the --features flag, K6_FEATURES or the JSON config.",
+   "overlap": 0.3077,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m039",
+   "question": "How are run tags merged between the script options and the command line or environment?",
+   "answer": "Tags merge per key across config layers, so options.tags are no longer discarded when --tag or K6_TAGS is used; higher priority layers win on conflicting keys.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m039",
+   "question": "I define tags in my script options and also pass a tag on the command line. Do I lose the script tags?",
+   "answer": "No; tags are merged per key, with the higher-priority layer winning only on conflicting keys, instead of replacing the whole map.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m007",
+   "question": "When should direct dependencies be updated relative to a release?",
+   "answer": "Just after the release is made; during the rest of the cycle only if required for development or a particular fix or feature is really important.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m007",
+   "question": "It is mid-cycle and a dependency has a new version out. Should I bump it now?",
+   "answer": "Generally no; update direct dependencies just after a release, unless needed for development or for an important bug fix or feature.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "lookalike",
+   "gold": "m040",
+   "question": "What happens when script code modifies the __ENV object after the env freeze change?",
+   "answer": "__ENV is frozen, so modifications throw a TypeError in strict mode instead of silently persisting across iterations and scenarios.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "direct",
+   "gold": "m037",
+   "question": "How do I enable an opt-in experimental feature flag and list the available ones?",
+   "answer": "Use the --features flag, K6_FEATURES or the features key in config.json; list them with k6 features (or --json); the first is native-histograms.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "situational",
+   "gold": "m037",
+   "question": "I want to try the experimental native histograms for trend metrics without changing existing runs. How do I turn it on?",
+   "answer": "Run with --features native-histograms or K6_FEATURES=native-histograms; it works with k6 run and k6 cloud run.",
+   "overlap": 0.0909,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "direct",
+   "gold": "m001",
+   "question": "What command runs all the tests with race detection?",
+   "answer": "make tests, or go test -race -timeout 210s ./...",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "situational",
+   "gold": "m001",
+   "question": "I changed some Go code and want to run the whole test suite the way the project expects, catching data races. What do I run?",
+   "answer": "Run make tests, which is go test with -race and a 210s timeout over all packages.",
+   "overlap": 0.3846,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "direct",
+   "gold": "m012",
+   "question": "What must the docs release notes PR include so the notes appear and are not lost on later releases?",
+   "answer": "A new version file in the next release-notes folder with front matter, copied into the highest version folder as well, since only the highest tree is published as latest.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "situational",
+   "gold": "m012",
+   "question": "During a release I copied the release notes only into the new version folder of the docs repo. What might go wrong?",
+   "answer": "The notes must also be in next and the highest version folder, since only the highest tree publishes as latest and notes in older folders are lost; front matter is needed for the index.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "direct",
+   "gold": "m028",
+   "question": "How do I run the Autobahn WebSocket test suite with k6?",
+   "answer": "Start the crossbario/autobahn-testsuite docker server with config and reports mounted and ports 9001 and 8080, run ./k6 run ./script.js, and open localhost:8080 for the report.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "situational",
+   "gold": "m028",
+   "question": "I want to check the WebSocket module for protocol conformance with a fuzzing server. What setup do I need?",
+   "answer": "Run the autobahn-testsuite container as the fuzzing server, run the k6 autobahn script, and view the report in the browser on port 8080.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "lookalike",
+   "gold": "m033",
+   "question": "What does the make check target run in the k6 repository?",
+   "answer": "The linters and the tests (lint and tests).",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "direct",
+   "gold": "m050",
+   "question": "How does distributed execution split a test run between k6 instances?",
+   "answer": "Each instance gets an execution segment, a non-overlapping subinterval of 0 to 1 such as 0:1/4, plus the sequence of all segments, and only runs its own share of VUs and iterations.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "situational",
+   "gold": "m050",
+   "question": "I want to split one big test across four machines so the combined load matches a single large machine. How does k6 partition it?",
+   "answer": "Give each instance an execution segment (0:1/4, 1/4:1/2, 1/2:3/4, 3/4:1) and the segment sequence; covering the whole 0 to 1 interval behaves like one big run.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What is the procedure to upgrade an experimental extension's version given the cyclic dependency with k6?",
+   "answer": "Remove the extension in a feature-branch commit, update the extension repo to that commit and tag it, re-add the new version in k6, then merge with a merge commit without rebasing.",
+   "overlap": 0.7,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "situational",
+   "gold": "m027",
+   "question": "I need to bump an xk6 extension used by an experimental module and the PR must not lose the commit the extension depends on. How do I merge?",
+   "answer": "Use a merge commit (Create a merge commit) and never rebase the feature branch after the removal commit, so the commit used by the extension is preserved.",
+   "overlap": 0.6364,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "update",
+   "gold": "m060",
+   "question": "What module path do I import for the k6 Go module in my extension?",
+   "answer": "go.k6.io/k6/v2 and go 1.26.0.",
+   "overlap": 0.6667,
+   "old": "m059"
+  },
+  {
+   "id": "q024",
+   "type": "direct",
+   "gold": "m042",
+   "question": "What is the recommended way to run a script once, and what are its limits?",
+   "answer": "The --once flag, for protocol and browser tests, supporting scripts with at most one scenario, with k6 run, k6 cloud run and k6 archive.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "situational",
+   "gold": "m042",
+   "question": "I want a quick one-shot execution of my test function for debugging, keeping scenario configuration. What flag should I use?",
+   "answer": "Use --once; it works for at most one scenario and with run, cloud run and archive.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "direct",
+   "gold": "m025",
+   "question": "Why does k6 record breaking test errors for the tc39 tests?",
+   "answer": "k6 does not pass all interesting tests; Goja skips known failures, so recording what breaks and checking it does not change catches tests that start passing and changed breakage.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "situational",
+   "gold": "m025",
+   "question": "A tc39 test that I expected to be skipped suddenly passes or fails differently after an upgrade. Where is this tracked and why?",
+   "answer": "In breaking_test_errors.json, recorded to detect changes; someone must re-enable tests that stop failing, and breakage a user could work around may change.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "update",
+   "gold": "m058",
+   "question": "Which Go version do I need to build k6 and where is the minimum specified?",
+   "answer": "The minimum required Go version is whatever go.mod specifies (currently Go 1.26.0), not a fixed 1.23+.",
+   "overlap": 0.6667,
+   "old": "m057"
+  },
+  {
+   "id": "q029",
+   "type": "direct",
+   "gold": "m024",
+   "question": "How should the tc39 test suite version be kept in sync with Sobek?",
+   "answer": "Keep the same test suite commit as Sobek uses and update when Sobek does; re-evaluate featuresBlockList, skipList and other lists in tc39_test.go.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "situational",
+   "gold": "m024",
+   "question": "Sobek was upgraded and brings new JavaScript functionality. What do I need to check in the tc39 test package?",
+   "answer": "Update the test suite to Sobek's commit and re-evaluate the feature block list, skip list and other lists in tc39_test.go.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "direct",
+   "gold": "m041",
+   "question": "How can I run only some of the named scenarios in a script?",
+   "answer": "Use the new --scenario flag to select named scenarios without editing the script.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "situational",
+   "gold": "m041",
+   "question": "My script defines scenarios for several services and I only want to work on one without splitting the script or adding env var logic. What can I use?",
+   "answer": "The --scenario flag, which selects named scenarios at run time.",
+   "overlap": 0.2308,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "lookalike",
+   "gold": "m021",
+   "question": "If I pass the features flag several times on the command line, how are the values combined?",
+   "answer": "They merge into a single union, so --features a --features b activates both a and b.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "direct",
+   "gold": "m005",
+   "question": "What is the guideline for the length and wrapping of source code comments?",
+   "answer": "Wrap comments at 100 characters, with no maximum length; include anything a reader might not already know.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "situational",
+   "gold": "m005",
+   "question": "I'm adding a tricky function and wonder how detailed and how wide my code comments should be.",
+   "answer": "Be thorough, explaining what a reader may not know (not basics like goroutines), and wrap lines at 100 characters.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "direct",
+   "gold": "m009",
+   "question": "How should dependency update pull requests be split?",
+   "answer": "Into three: Sobek, golang.org/x/*, and everything else (usually 5 or 6 small updates); split further if PRs get too big.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "situational",
+   "gold": "m009",
+   "question": "I'm preparing the post-release dependency bumps and have a long list of modules. Should I open one PR?",
+   "answer": "No, make multiple PRs: one for Sobek, one for golang.org/x modules and one for the rest, splitting further when large.",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "direct",
+   "gold": "m013",
+   "question": "What does the pull request template ask contributors to fill in and check?",
+   "answer": "What and Why sections plus a checklist: self-review, comments on hard code, tests added, and make check run locally.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I'm about to open a PR for k6. What should I run locally and which checklist items will I be asked to confirm?",
+   "answer": "Run make check (linter and tests); confirm self-review, commented code, added tests and local pass.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "direct",
+   "gold": "m046",
+   "question": "Why is the new HTTP API proposed to be built on top of lower level networking APIs?",
+   "answer": "HTTP relies on TCP, UDP and DNS, so a flexible API needs those exposed, and it lets other protocols like WebSockets and gRPC be built on the same primitives, like Node and Deno.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "situational",
+   "gold": "m046",
+   "question": "Why does the design for the new HTTP API also introduce TCP and other transport APIs rather than just HTTP?",
+   "answer": "Because some requested features need low-level access and a composable networking namespace allows protocols to be implemented on top.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "direct",
+   "gold": "m034",
+   "question": "Does the k6 REST API server start by default in v2?",
+   "answer": "No; it starts only when an address is given with --address or K6_ADDRESS; before it always listened on localhost:6565.",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "situational",
+   "gold": "m034",
+   "question": "After upgrading to v2 my scripts that call the local k6 REST API on port 6565 get connection refused. What changed?",
+   "answer": "The HTTP API server no longer starts by default; pass --address=localhost:6565 or set K6_ADDRESS to re-enable it.",
+   "overlap": 0.4615,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "direct",
+   "gold": "m008",
+   "question": "Why does the project wait for the .1 patch of a new Go major release before adopting it?",
+   "answer": "Early .0 releases carry regressions, toolchain and CI lag, cache propagation, release-cycle alignment, and the .1 patch fixes CVEs introduced in .0.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "situational",
+   "gold": "m008",
+   "question": "Go 1.26.0 was released today and I'd like to bump the go directive. Is that wise?",
+   "answer": "Wait for the .1 patch, which usually arrives within weeks; the .0 release often has regressions and CI tooling lags.",
+   "overlap": 0.125,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "direct",
+   "gold": "m049",
+   "question": "Does the proposed file API support write operations?",
+   "answer": "No; writes are out of scope since the proposal is a drop-in replacement for open, needs substantial effort and there is no immediate need.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "situational",
+   "gold": "m049",
+   "question": "I'd like to save generated results to a file from my test using the new file API proposal. Is that planned?",
+   "answer": "No, write operations are explicitly out of scope of the proposal.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "direct",
+   "gold": "m048",
+   "question": "Why can files only be opened in the init context and not from VU code?",
+   "answer": "Because of the distributed execution design: init context runs once, gathers resources like files and sends them to other instances where VU code runs.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "situational",
+   "gold": "m048",
+   "question": "My test calls open() inside the default function and fails. Why is that not allowed?",
+   "answer": "Files are only available in the init context since resources gathered there are shipped to remote instances running VU code.",
+   "overlap": 0.125,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "direct",
+   "gold": "m044",
+   "question": "What conversion changes affect extension authors with Sobek values?",
+   "answer": "Nil slices become null or undefined rather than empty arrays, and ToValue dereferences only one pointer level; return a non-nil empty slice for an empty JS array.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "situational",
+   "gold": "m044",
+   "question": "After upgrading, my extension API that returned an empty Go slice now gives null in JavaScript. What changed and how do I fix it?",
+   "answer": "Sobek now converts nil slices to null or undefined; return a non-nil empty slice to get an empty JavaScript array.",
+   "overlap": 0.5385,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "update",
+   "gold": "m062",
+   "question": "What replaces the old --no-summary flag for disabling the end-of-test summary?",
+   "answer": "It was removed; use --summary-mode=disabled.",
+   "overlap": 0.5714,
+   "old": "m061"
+  },
+  {
+   "id": "q053",
+   "type": "direct",
+   "gold": "m036",
+   "question": "Which CLI commands for controlling a running test were removed in v2.0.0?",
+   "answer": "pause, resume, scale and status, removed with the externally-controlled executor; there is no replacement.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "situational",
+   "gold": "m036",
+   "question": "My script uses the externally-controlled executor and I scale VUs with the k6 command line. It stopped working in v2. What now?",
+   "answer": "Both were removed with no replacement; the executor fails to start, so migrate to ramping-vus, constant-vus or constant-arrival-rate.",
+   "overlap": 0.3846,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m023",
+   "question": "How do I update the recorded breaking test errors for the tc39 tests after a Sobek change?",
+   "answer": "Run go test -update on the tc39 package, then review the diff and decide case by case whether to update the error or fix the test.",
+   "overlap": 0.8889,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m023",
+   "question": "After a Sobek upgrade a previously passing tc39 test now fails with a different error. Should I just regenerate the expected errors?",
+   "answer": "Regenerate with go test -update, but check the diff and balance updating the list against actually fixing the failures.",
+   "overlap": 0.3077,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m031",
+   "question": "Why does the Dockerfile run apk upgrade on zlib?",
+   "answer": "The pinned base image ships a vulnerable zlib 1.3.2-r1 (CVE-2026-4738, fixed in 1.4-r0); remove it once the base image includes the fix.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m031",
+   "question": "I see an apk upgrade for zlib in the image build and wonder if I can delete it. When is that safe?",
+   "answer": "Once the base image already ships the fixed zlib version that addresses the CVE.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m047",
+   "question": "What entities does the proposed new HTTP JavaScript API have, modeled on Go net/http?",
+   "answer": "Dialer for TCP/IP, TLS and DNS options, Transport for HTTP connection options such as proxies, and Client as the entrypoint with sane defaults; scripts can create several clients.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m047",
+   "question": "In the new HTTP API design I want separate configurations for two different services in one script. How would that work?",
+   "answer": "Create more than one Client, each with its own configuration, built on a Dialer and Transport that have sane defaults.",
+   "overlap": 0.4167,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m029",
+   "question": "Which user does the k6 container image run as and what is its entrypoint?",
+   "answer": "A non-root user with uid 12345 named k6, working directory /home/k6, entrypoint k6.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m029",
+   "question": "My Kubernetes policy rejects containers running as root. Does the official k6 image comply?",
+   "answer": "Yes; it creates a k6 user with uid 12345 and runs as USER 12345 with k6 as the entrypoint.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m004",
+   "question": "What legal step must contributors complete before their pull request can be merged?",
+   "answer": "Sign the Contributor License Agreement through cla-assistant.io, integrated into the pull request flow.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m004",
+   "question": "I opened my first PR to k6 and a bot is asking me for something before review. What is it?",
+   "answer": "The Contributor License Agreement, signed via cla-assistant.io as part of the PR flow.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "direct",
+   "gold": "m002",
+   "question": "Which git operations are strictly forbidden for agents working in this repo?",
+   "answer": "Force pushes, history rewriting (reset --hard, rebase), direct pushes to master, and overriding the commit author.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "situational",
+   "gold": "m002",
+   "question": "My branch diverged and I want to rebase and force push to clean up history. Am I allowed to as an AI agent here?",
+   "answer": "No; force pushes, rebase and hard reset are strictly forbidden, as are direct pushes to master and author overrides.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "update",
+   "gold": "m054",
+   "question": "How do I run the linter locally with the same version and configuration as CI?",
+   "answer": "Run make lint; it downloads the config into build/lint, applies the k6 patch and runs the matching golangci-lint via go run, no install needed; make update-lint-patch regenerates the patch.",
+   "overlap": 0.6667,
+   "old": "m053"
+  },
+  {
+   "id": "q068",
+   "type": "direct",
+   "gold": "m032",
+   "question": "What does the default make target do when no target is given?",
+   "answer": "The all target runs clean, format, tests and build.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "situational",
+   "gold": "m032",
+   "question": "I ran plain make with no target in the repo. What steps will it perform?",
+   "answer": "It runs the all target: clean, format, tests, then build.",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "update",
+   "gold": "m064",
+   "question": "Which environment variable sets the OpenTelemetry output exporter protocol, and what values does it accept?",
+   "answer": "K6_OTEL_EXPORTER_PROTOCOL with grpc or http/protobuf; K6_OTEL_EXPORTER_TYPE was removed.",
+   "overlap": 0.4444,
+   "old": "m063"
+  },
+  {
+   "id": "q071",
+   "type": "direct",
+   "gold": "m043",
+   "question": "Which built-in metrics outputs are deprecated in v2.4.0 and what should I migrate to?",
+   "answer": "The influxdb and experimental-prometheus-rw outputs, planned for removal in v3; migrate to the opentelemetry output.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "situational",
+   "gold": "m043",
+   "question": "I send k6 metrics to InfluxDB and now see a deprecation warning after upgrading. What should I do?",
+   "answer": "Plan a migration to the opentelemetry metrics output; influxdb still works in v2.4.0 but is slated for removal in v3.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "direct",
+   "gold": "m014",
+   "question": "What documentation checklist items must maintainers complete before merging a pull request?",
+   "answer": "Add the milestone and labels, update the release notes, and update or add issues in k6-docs and the TypeScript definitions repo if applicable.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I'm a maintainer merging a feature PR that adds a new API. Which follow-ups should be tracked before merge?",
+   "answer": "Milestone and labels, a release notes link, and an issue in the docs repo and in the DefinitelyTyped type definitions where relevant.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m045",
+   "question": "How is browser_data_received computed now and what should I recheck after upgrading?",
+   "answer": "It uses the encoded transfer size from Chrome DevTools when a response finishes, possibly differing for compressed responses; recheck thresholds and baselines using it.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m045",
+   "question": "After upgrading k6, my browser test thresholds on received data started failing although nothing changed in my site. Why?",
+   "answer": "browser_data_received now uses the encoded transfer size reported by Chrome, which differs especially for compressed responses; recheck thresholds.",
+   "overlap": 0.5385,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "update",
+   "gold": "m066",
+   "question": "How do I import Redis support in a script now that the experimental module is gone?",
+   "answer": "Import from k6/x/redis; with auto extension resolution k6 provisions the xk6-redis extension automatically.",
+   "overlap": 0.5,
+   "old": "m065"
+  },
+  {
+   "id": "q078",
+   "type": "direct",
+   "gold": "m030",
+   "question": "How does the browser-enabled Docker image get Chromium?",
+   "answer": "A with-browser stage installs chromium and chromium-swiftshader via apk and sets CHROME_BIN to /usr/bin/chromium-browser, running as user 12345.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "situational",
+   "gold": "m030",
+   "question": "I want to run browser tests in a container. What does the browser variant of the image add?",
+   "answer": "Chromium and chromium-swiftshader installed with apk, and CHROME_BIN set to the chromium-browser path.",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "update",
+   "gold": "m052",
+   "question": "Which Go versions does k6 support for building the binary, and when is an old version dropped?",
+   "answer": "The two latest Go versions, but only once the latest has at least its .1 patch release; for example 1.24 and 1.25 until 1.26.1 is out, then 1.25 and 1.26.",
+   "overlap": 0.3333,
+   "old": "m051"
+  },
+  {
+   "id": "q081",
+   "type": "lookalike",
+   "gold": "m006",
+   "question": "How wide should long blocks of help text written to a terminal be wrapped?",
+   "answer": "At 80 characters, so they display properly at the default 80x25 terminal size.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "direct",
+   "gold": "m018",
+   "question": "Where should I ask a usage question versus report a bug versus suggest a feature for k6?",
+   "answer": "Usage questions and error questions go to community.k6.io or Stack Overflow; sure bugs get a GitHub issue; ideas are searched in issues and discussed on the forum first.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "situational",
+   "gold": "m018",
+   "question": "I have an idea for a new k6 feature and want to know the right channel before creating an issue. What should I do?",
+   "answer": "Search GitHub issues and give a thumbs up if it exists; otherwise discuss it on community.k6.io before opening an issue.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "direct",
+   "gold": "m016",
+   "question": "What are the length and structure limits for a feature brief?",
+   "answer": "Total prose at most 1,200 words (soft target 800), problem statement at most 3 sentences, and a required Cost of inaction section; word count is enforced in CI.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "situational",
+   "gold": "m016",
+   "question": "My feature brief PR failed a CI check on size. What constraints apply to the document?",
+   "answer": "Prose must stay within 1,200 words (aim for 800), the problem statement within 3 sentences, and a Cost of inaction section is required.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "direct",
+   "gold": "m026",
+   "question": "Where do the k6 experimental modules live and how stable are they?",
+   "answer": "In their own xk6 repositories, not part of the stable release; they may get new features or breaking changes at any time until stable, so use at your own risk.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "situational",
+   "gold": "m026",
+   "question": "I'm considering relying on an experimental k6 module such as websockets in production scripts. Is it safe against breaking changes?",
+   "answer": "Not guaranteed; experimental modules may break at any time until released as stable.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "direct",
+   "gold": "m019",
+   "question": "Where do I get support for the commercial Grafana Cloud k6 service?",
+   "answer": "Use the options on the dedicated support page in the Grafana Cloud documentation.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "situational",
+   "gold": "m019",
+   "question": "My cloud load test run fails in the hosted service and I am not sure whether to open a GitHub issue. Where should I go?",
+   "answer": "For the commercial Grafana Cloud k6 service check the Grafana Cloud support options rather than the open source project channels.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "lookalike",
+   "gold": "m011",
+   "question": "At release time, how is the long-lived release branch created and how is the release tag named?",
+   "answer": "Create a v{major}.{minor}.x branch from master and push a v{major}.{minor}.0 tag, after merging the version bump and release notes PRs.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "direct",
+   "gold": "m010",
+   "question": "How does the release process start regarding branches and release notes?",
+   "answer": "Create a release-v{major}.{minor}.0 branch and add a new release notes file from the template in the release notes folder.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "situational",
+   "gold": "m010",
+   "question": "I'm starting to prepare the next minor release. What branch do I create first and what document do I write?",
+   "answer": "A release-v{major}.{minor}.0 branch, and a new release notes file in the repository's release notes folder based on the template.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "direct",
+   "gold": "m035",
+   "question": "What exit code do cloud runs return when aborted for reasons other than thresholds?",
+   "answer": "97; previously it was 0, while threshold aborts still return 99 and finished runs 0.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "situational",
+   "gold": "m035",
+   "question": "My CI treats exit code 0 as success for cloud test runs, but a run was aborted by a timeout. How does this behave after v2?",
+   "answer": "Such aborts now exit with code 97 instead of 0, so review pipeline logic that treats 0 as success.",
+   "overlap": 0.6429,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "direct",
+   "gold": "m020",
+   "question": "What is the priority order of feature flag configuration sources and are they merged?",
+   "answer": "CLI flag highest, then the K6_FEATURES environment variable, then config file features; a supplied higher source completely overrides lower ones with no merging.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "situational",
+   "gold": "m020",
+   "question": "The environment variable enables a flag but my command-line flag lists a different one. Which flags end up active?",
+   "answer": "Only the CLI ones; a supplied higher-priority surface fully overrides lower ones, so omitting a feature disables it.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "update",
+   "gold": "m056",
+   "question": "Which file holds the k6 version that is bumped as part of a release?",
+   "answer": "internal/build/version.go.",
+   "overlap": 0.7143,
+   "old": "m055"
+  },
+  {
+   "id": "q098",
+   "type": "direct",
+   "gold": "m017",
+   "question": "How are feature briefs reviewed and can a merged brief be changed?",
+   "answer": "Reviewed as pull requests with discussion in the PR comments; once merged it is final and follow-up changes go into a new brief.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "situational",
+   "gold": "m017",
+   "question": "My feature brief was merged last week but I want to amend the requirements. Can I edit it?",
+   "answer": "No, merged briefs are treated as final; write a new brief for follow-up changes.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "direct",
+   "gold": "m038",
+   "question": "How can I change the timeout for the handleSummary callback?",
+   "answer": "Set the handleSummaryTimeout option or K6_HANDLE_SUMMARY_TIMEOUT; it was hardcoded to 120 seconds.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "situational",
+   "gold": "m038",
+   "question": "My long test fails at the end with handleSummary execution timed out because it builds a heavy report. What can I do?",
+   "answer": "Raise the time budget with options.handleSummaryTimeout (for example 5m) or K6_HANDLE_SUMMARY_TIMEOUT.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q102",
+   "type": "direct",
+   "gold": "m003",
+   "question": "Where is the JavaScript runtime and built-in modules code located in the repo?",
+   "answer": "internal/js/ has the core execution engine on Sobek (a Goja fork); js/modules has built-in modules like http and html, and js/common shared utilities.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q103",
+   "type": "situational",
+   "gold": "m003",
+   "question": "I need to find where k6 executes JavaScript and where the http module is implemented. Which directories do I look at?",
+   "answer": "internal/js for the Sobek-based execution engine and js/modules for the built-in modules such as http and html.",
+   "overlap": 0.2222,
+   "old": null
+  }
+ ]
+}

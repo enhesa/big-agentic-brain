@@ -1,0 +1,2034 @@
+{
+ "repo": "dotnet/aspnetcore",
+ "group": "code",
+ "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "base",
+   "title": "Pick aspnetcore issues labeled help wanted; for anything else open an issue before a PR",
+   "body": "The team closed many PRs in areas it did not plan to expand, so it marks issues open to community work with help wanted (and good first issue for newcomers). For a change outside that set, first open an issue describing the change and the problem so it can be discussed.",
+   "tags": [
+    "contributing",
+    "issues",
+    "community"
+   ],
+   "aliases": [
+    "help wanted label",
+    "up for grabs"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 1,
+   "kind": "base",
+   "title": "Get a design proposal agreed with the aspnetcore team before writing a non-trivial PR",
+   "body": "PRs have been rejected because the solution did not fit the framework design. File a design-proposal issue, wait for team members to agree the design is solid, then prepare the PR.",
+   "tags": [
+    "contributing",
+    "design-proposal",
+    "pull-requests"
+   ],
+   "aliases": [
+    "design proposal issue",
+    "before writing code"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 1,
+   "kind": "base",
+   "title": "After git pull in aspnetcore, run git submodule update to move submodules to the expected commits",
+   "body": "Pulling does not move submodules. The parent repo records a URL and an exact commit hash per submodule (never a branch or tag), and git submodule update checks out that commit.",
+   "tags": [
+    "git",
+    "submodules",
+    "setup"
+   ],
+   "aliases": [
+    "submodule out of date",
+    "git submodule update"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 1,
+   "kind": "base",
+   "title": "Run restore.cmd in the aspnetcore repo root before opening any project in Visual Studio",
+   "body": "The script installs the required dependencies, including the repo-local .NET SDK. Then open one area with startvs.cmd from that area's folder instead of loading everything.",
+   "tags": [
+    "setup",
+    "visual-studio",
+    "build"
+   ],
+   "aliases": [
+    "restore.cmd",
+    "startvs.cmd"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 1,
+   "kind": "base",
+   "title": "Activate the repo-local .NET with activate.ps1 or activate.sh before dotnet build in aspnetcore",
+   "body": "After restore finishes, run . ./activate.ps1 (PowerShell) or source activate.sh so dotnet resolves to the SDK installed in the repo. If activation fails because the SDK is missing, run restore, wait for it to finish and activate again.",
+   "tags": [
+    "setup",
+    "dotnet-sdk",
+    "build"
+   ],
+   "aliases": [
+    "activate script",
+    "local dotnet"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 1,
+   "kind": "old",
+   "title": "aspnetcore triage parks feature requests and non-urgent bugs in the .NET 8 Planning milestone",
+   "body": "Issues labeled enhancement, higher-impact bugs, investigations and docs requests are moved there for review at a sprint planning meeting.",
+   "tags": [
+    "triage",
+    "milestones",
+    "planning"
+   ],
+   "aliases": [
+    "planning milestone",
+    "triage milestone"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 1,
+   "kind": "old",
+   "title": "Report ASP.NET Core security issues to MSRC via msrc.microsoft.com or email to secure@example.com",
+   "body": "Reports are private and should get a response within 24 hours. The FAQ also offers the MSRC PGP key for encrypted mail.",
+   "tags": [
+    "security",
+    "vulnerability-reporting",
+    "msrc"
+   ],
+   "aliases": [
+    "report security bug",
+    "MSRC email"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 1,
+   "kind": "old",
+   "title": "The full aspnetcore Helix matrix includes a Redhat7 queue",
+   "body": "Full matrix: Windows 10 and 11, Ubuntu 18.04 and 20.04, Debian 11, Redhat 7 and Arm64 (Windows 10, Debian 11). Required queues are Windows10, OSX and Ubuntu1804.",
+   "tags": [
+    "helix",
+    "queues",
+    "test-matrix"
+   ],
+   "aliases": [
+    "helix queue matrix",
+    "redhat queue"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m057",
+   "session": 1,
+   "kind": "old",
+   "title": "In aspnetcore, implementation of a new API starts only after the proposal gets api-approved",
+   "body": "The owner drives a design proposal, it is reviewed, and once labeled api-approved the owner is free to implement. If the implementation needs changes to the proposal, the review is obsolete and the process starts again.",
+   "tags": [
+    "api-review",
+    "process",
+    "implementation"
+   ],
+   "aliases": [
+    "API approval order",
+    "api-approved"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 1,
+   "kind": "old",
+   "title": "Install Visual Studio for aspnetcore with ./eng/scripts/InstallVisualStudio.ps1 Enterprise Preview",
+   "body": "Edition and channel are passed as two positional arguments. The preview channel is needed because the repo builds with a preview SDK.",
+   "tags": [
+    "setup",
+    "visual-studio",
+    "windows"
+   ],
+   "aliases": [
+    "InstallVisualStudio.ps1",
+    "install VS components"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m061",
+   "session": 1,
+   "kind": "old",
+   "title": "A new project in aspnetcore's root src folder is added to both DotNetProjects lists in eng/Build.props",
+   "body": "Both lists in eng/Build.props need an entry for the new folder so the project is built and its tests are found.",
+   "tags": [
+    "new-project",
+    "build-props",
+    "msbuild"
+   ],
+   "aliases": [
+    "eng/Build.props lists",
+    "DotNetProjects"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 2,
+   "kind": "base",
+   "title": "An aspnetcore PR goes stale after two weeks without activity and is closed four days later",
+   "body": "To keep the backlog of inactive PRs small, a PR with no activity for two weeks is marked stale. If nothing happens for another four days it is closed.",
+   "tags": [
+    "pull-requests",
+    "stale",
+    "automation"
+   ],
+   "aliases": [
+    "stale PR",
+    "inactive pull request"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 2,
+   "kind": "base",
+   "title": "A new aspnetcore src project needs PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt added by hand",
+   "body": "API baselines are on by default for implementation projects. Copy eng/PublicAPI.empty.txt to both file names in the new project folder. Non-shipping or test-only projects turn the analyzer off in the project file instead.",
+   "tags": [
+    "public-api",
+    "api-baselines",
+    "new-project"
+   ],
+   "aliases": [
+    "PublicAPI files",
+    "public API analyzer"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 2,
+   "kind": "base",
+   "title": "Never edit PublicAPI.Shipped.txt in aspnetcore; only the build team changes it after a major release",
+   "body": "Shipped.txt holds the APIs released in the last major version. New, removed and changed APIs go in PublicAPI.Unshipped.txt; after a major release the build team moves that content into Shipped.txt with scripts.",
+   "tags": [
+    "public-api",
+    "api-baselines",
+    "release"
+   ],
+   "aliases": [
+    "Shipped.txt",
+    "mark shipped"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 2,
+   "kind": "base",
+   "title": "An aspnetcore issue labeled Needs: Author Feedback closes automatically after 7 days without a reply",
+   "body": "When more information is needed, the label is applied and the author has 7 days to respond. If they answer within 7 days after the automatic close, the issue reopens by itself.",
+   "tags": [
+    "issues",
+    "automation",
+    "triage"
+   ],
+   "aliases": [
+    "needs author feedback",
+    "auto close issue"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "An aspnetcore PR labeled pr: pending author input closes automatically after 14 days without an update",
+   "body": "When a team member asks the author for follow-up changes, the PR gets this label. No response or push within 14 days closes it; a response within 7 days after closing reopens it.",
+   "tags": [
+    "pull-requests",
+    "automation",
+    "triage"
+   ],
+   "aliases": [
+    "pending author input",
+    "auto close PR"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m010"
+  },
+  {
+   "id": "m019",
+   "session": 2,
+   "kind": "base",
+   "title": "aspnetcore milestones are about a month long, each preceded by a planning meeting",
+   "body": "Before a milestone the team goes through the issues parked in the planning milestone and picks the most important and impactful ones, a mix of features, bugs and investigations.",
+   "tags": [
+    "triage",
+    "milestones",
+    "planning"
+   ],
+   "aliases": [
+    "sprint planning",
+    "milestone length"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m024",
+   "session": 2,
+   "kind": "base",
+   "title": "aspnetcore build output under artifacts/packages/<Configuration>/Shipping holds the packages customers get",
+   "body": "Shipping contains the product: NuGet packages for nuget.org, Java packages for Maven Central and npm packages for npmjs.org. Together with the installers they are what ships.",
+   "tags": [
+    "build",
+    "artifacts",
+    "packages"
+   ],
+   "aliases": [
+    "Shipping folder",
+    "shipping packages"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 2,
+   "kind": "lookalike",
+   "title": "artifacts/packages/<Configuration>/NonShipping holds NuGet packages for internal hand-off only",
+   "body": "NonShipping packages are used to pass bits to Microsoft partner teams. They are not meant for customers and do not go to nuget.org.",
+   "tags": [
+    "build",
+    "artifacts",
+    "packages"
+   ],
+   "aliases": [
+    "NonShipping folder",
+    "internal packages"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m024"
+  },
+  {
+   "id": "m034",
+   "session": 2,
+   "kind": "base",
+   "title": "Every project file in aspnetcore needs a unique name, or the build fails with BUILD003",
+   "body": "All projects share artifacts/bin/$(ProjectName) and artifacts/obj/$(ProjectName). Two csproj files with the same name would write to the same output folder, so the build rejects them.",
+   "tags": [
+    "build",
+    "project-naming",
+    "errors"
+   ],
+   "aliases": [
+    "BUILD003",
+    "duplicate project name"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 2,
+   "kind": "base",
+   "title": "Before using plain dotnet build in aspnetcore, run build.cmd -noBuildNative -noBuildManaged once",
+   "body": "Without the generated files the build fails with MSB4019 about artifacts/bin/GenerateFiles/Directory.Build.props. The command above (./build.sh --no-build-managed on Linux and macOS) generates them.",
+   "tags": [
+    "build",
+    "setup",
+    "errors"
+   ],
+   "aliases": [
+    "MSB4019 GenerateFiles",
+    "generate required files"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 2,
+   "kind": "base",
+   "title": "Do not run overlapping aspnetcore builds or tests at the same time; they share the artifacts directory",
+   "body": "All projects write to the repository artifacts folder. Concurrent invocations whose project graphs overlap can corrupt each other's outputs, so run them one after another unless outputs are isolated.",
+   "tags": [
+    "build",
+    "concurrency",
+    "gotcha"
+   ],
+   "aliases": [
+    "parallel builds",
+    "shared artifacts folder"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 3,
+   "kind": "base",
+   "title": "Changing an aspnetcore API needs two Unshipped.txt entries: *REMOVED* for the old one plus the new one",
+   "body": "A removed API is recorded as a line prefixed with *REMOVED*. An updated API, including one that only became nullable aware, needs that removal line and a line for the new signature.",
+   "tags": [
+    "public-api",
+    "api-baselines",
+    "nullability"
+   ],
+   "aliases": [
+    "*REMOVED* entry",
+    "updated API baseline"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 3,
+   "kind": "base",
+   "title": "If your API is scheduled for the weekly aspnetcore API review, someone must represent it in the meeting",
+   "body": "The API review team meets weekly and takes proposals labeled api-ready-for-review at the next meeting. A proposal without a representative present is not reviewed; small changes can instead be handled by pinging the review crew for a quick conversation.",
+   "tags": [
+    "api-review",
+    "meetings",
+    "process"
+   ],
+   "aliases": [
+    "API review meeting",
+    "api-ready-for-review"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 3,
+   "kind": "base",
+   "title": "An aspnetcore API proposal is review-ready only with a short description and the API in ref-assembly format",
+   "body": "The description must help reviewers who do not know the area and say why the API is needed, not just what is added. The API shape is written in ref-assembly style (signatures without bodies or docs) because that is easier to scan for patterns in the meeting.",
+   "tags": [
+    "api-review",
+    "api-proposal",
+    "documentation"
+   ],
+   "aliases": [
+    "ref-assembly format",
+    "ready-for-review checklist"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 3,
+   "kind": "base",
+   "title": "Closed aspnetcore issues are locked after 30 days without activity; open a new issue instead",
+   "body": "Locking avoids confusion about where to comment. If the problem still occurs, file a new issue and link the closed one. Duplicates are fine: the team finds them easier to close than to untangle several root causes in one thread.",
+   "tags": [
+    "issues",
+    "automation",
+    "policy"
+   ],
+   "aliases": [
+    "locked issue",
+    "comment on closed issue"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 3,
+   "kind": "base",
+   "title": "An aspnetcore servicing fix must hit many users, have no workaround and change no public API",
+   "body": "A patch fix is generally accepted only if all hold: a significant number of users are affected, no suitable workaround exists, public API is untouched (apps must stay binary compatible across patches of a major.minor), and behavior changes only fix failures or sit behind opt-in configuration.",
+   "tags": [
+    "servicing",
+    "patch-releases",
+    "compatibility"
+   ],
+   "aliases": [
+    "servicing bar",
+    "patch criteria"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 3,
+   "kind": "base",
+   "title": "Request aspnetcore servicing approval with a ready PR to the release/ branch labeled servicing-consider",
+   "body": "Open the PR against the target release branch (for example release/3.1). It must have a review approval, passing builds, not be a draft and carry the servicing template in its description. Then apply servicing-consider; Shiproom, which meets about twice a week, sets servicing-approved, servicing-more-info or servicing-rejected.",
+   "tags": [
+    "servicing",
+    "shiproom",
+    "labels"
+   ],
+   "aliases": [
+    "servicing-consider",
+    "shiproom approval"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 3,
+   "kind": "base",
+   "title": "aspnetcore-quarantined-pr runs quarantined tests on required Helix queues: on PRs and every 4 hours on main",
+   "body": "Quarantined tests are kept out of the required PR check. This pipeline exercises them on the required queues for each PR and on main every 4 hours.",
+   "tags": [
+    "helix",
+    "quarantined-tests",
+    "ci"
+   ],
+   "aliases": [
+    "quarantined PR pipeline",
+    "flaky test pipeline"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m017",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "aspnetcore-quarantined-tests runs quarantined tests on all Helix queues once a day at 11 PM, main only",
+   "body": "This is the wide run of quarantined tests: every queue in the matrix, but only on public main and only once a day.",
+   "tags": [
+    "helix",
+    "quarantined-tests",
+    "ci"
+   ],
+   "aliases": [
+    "quarantined tests pipeline",
+    "nightly quarantine run"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m016"
+  },
+  {
+   "id": "m018",
+   "session": 3,
+   "kind": "base",
+   "title": "Skip a test on Helix with [SkipOnHelix(issue url)] or a whole project with BuildHelixPayload=false",
+   "body": "BuildHelixPayload in the csproj defaults to IsTestProject; set it to false to keep the project off Helix. For one test use the SkipOnHelix attribute. In both cases file an issue and reference it next to the skip.",
+   "tags": [
+    "helix",
+    "testing",
+    "skip"
+   ],
+   "aliases": [
+    "SkipOnHelix",
+    "opt out of helix"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 3,
+   "kind": "base",
+   "title": "aspnetcore only investigates parked issues that gathered enough upvotes or comments",
+   "body": "During milestone planning an issue with few votes or comments may be closed without investigation, because its impact is narrow and the cause is often in user code. The suggestion is to ask on Stack Overflow instead.",
+   "tags": [
+    "triage",
+    "upvotes",
+    "prioritization"
+   ],
+   "aliases": [
+    "issue upvotes",
+    "close low-impact issues"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 3,
+   "kind": "base",
+   "title": "The ASP.NET Core shared framework takes no third-party dependencies",
+   "body": "Everything in Microsoft.AspNetCore.App must be fully serviceable by Microsoft, so no outside packages. The complete dependency closure must be inside the shared framework or the base framework Microsoft.NETCore.App.",
+   "tags": [
+    "shared-framework",
+    "dependencies",
+    "policy"
+   ],
+   "aliases": [
+    "Microsoft.AspNetCore.App contents",
+    "3rd party dependencies"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 3,
+   "kind": "base",
+   "title": "APIs in the ASP.NET Core shared framework must not break in patch or minor releases",
+   "body": "Breaking changes are strongly discouraged for shared framework assemblies, so anything added must be broadly useful and supportable for several years. New API can ship as an out-of-band package first and move in later.",
+   "tags": [
+    "shared-framework",
+    "breaking-changes",
+    "compatibility"
+   ],
+   "aliases": [
+    "shared framework API stability",
+    "out-of-band package"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 3,
+   "kind": "base",
+   "title": "Shared framework membership comes from IsAspNetCoreApp=true plus eng/SharedFramework.External.props",
+   "body": "eng/SharedFramework.Local.props is generated from projects in the repo that set IsAspNetCoreApp to true; run ./eng/scripts/GenerateProjectList.ps1 to refresh it. SharedFramework.External.props lists assemblies built in other repositories.",
+   "tags": [
+    "shared-framework",
+    "msbuild",
+    "generated-files"
+   ],
+   "aliases": [
+    "GenerateProjectList.ps1",
+    "SharedFramework.Local.props"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 3,
+   "kind": "base",
+   "title": "aspnetcore code stays Task-based async end to end: no .Result, .Wait() or sync-over-async",
+   "body": "The cross-cutting guidance asks for async through the whole call chain and forbids blocking wrappers, also because synchronous exception behavior then differs from the async contract. Library code that should not capture a context uses ConfigureAwait(false).",
+   "tags": [
+    "async",
+    "coding-guidelines",
+    "review"
+   ],
+   "aliases": [
+    "sync over async",
+    "ConfigureAwait"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 3,
+   "kind": "base",
+   "title": "Use TryAdd or TryAddEnumerable for aspnetcore DI registrations that may be called repeatedly",
+   "body": "Registration methods should be idempotent so repeated calls compose with services the user already registered. DI lifetimes must also match the dependencies a service captures.",
+   "tags": [
+    "dependency-injection",
+    "coding-guidelines",
+    "options"
+   ],
+   "aliases": [
+    "idempotent registration",
+    "TryAddEnumerable"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 3,
+   "kind": "base",
+   "title": "Projects in the aspnetcore repo must run on Kestrel, not IIS Express",
+   "body": "The ASP.NET Core Module for IIS is not supported for repo projects and gives HTTP Error 500.33, ANCM Request Handler Load Failure. After startvs.cmd, pick the launch option named after the project.",
+   "tags": [
+    "debugging",
+    "iis",
+    "visual-studio"
+   ],
+   "aliases": [
+    "500.33 ANCM",
+    "IIS Express not supported"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 3,
+   "kind": "base",
+   "title": "IsShipping in an aspnetcore project means the project output is meant for customers",
+   "body": "It defaults to true for analyzer, implementation and specification test projects and to false for everything else.",
+   "tags": [
+    "msbuild",
+    "project-properties",
+    "shipping"
+   ],
+   "aliases": [
+    "IsShipping property",
+    "shipping project"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m038",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "IsShippingPackage says the package from an aspnetcore project is for customers; it defaults to IsShipping",
+   "body": "It can be true even when IsPackable is false. IsPackable itself only says whether a package is produced, and defaults to true for analyzer and implementation projects.",
+   "tags": [
+    "msbuild",
+    "project-properties",
+    "packaging"
+   ],
+   "aliases": [
+    "IsShippingPackage property",
+    "IsPackable"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m037"
+  },
+  {
+   "id": "m039",
+   "session": 3,
+   "kind": "base",
+   "title": "Set TestDependsOnMssql=true in an aspnetcore test project that needs SQL Server",
+   "body": "The property makes Helix install LocalDB before the distributed tests run. It defaults to false.",
+   "tags": [
+    "testing",
+    "helix",
+    "sql-server"
+   ],
+   "aliases": [
+    "LocalDB on Helix",
+    "TestDependsOnMssql"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 4,
+   "kind": "base",
+   "title": "The champion of a community-submitted API change presents it in API review as if it were their own",
+   "body": "When a team member is assigned to champion a community change, they come to the meeting ready to explain why the addition is needed and to defend the design, exactly as for their own proposal.",
+   "tags": [
+    "api-review",
+    "community",
+    "ownership"
+   ],
+   "aliases": [
+    "API champion",
+    "community API proposal"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 4,
+   "kind": "base",
+   "title": "Only a repository admin can merge into aspnetcore release/* branches",
+   "body": "Once branches open for a patch release, admins merge the PRs that are labeled servicing-approved and target that patch. Authors do not merge servicing PRs themselves.",
+   "tags": [
+    "servicing",
+    "branch-protection",
+    "merging"
+   ],
+   "aliases": [
+    "release branch merge",
+    "servicing-approved"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 4,
+   "kind": "base",
+   "title": "Low-priority aspnetcore Backlog issues older than 2 releases are closed during release planning",
+   "body": "When the Backlog milestone is reviewed at the end of a release cycle, issues that stayed there for more than two releases with low priority are closed as cleanup.",
+   "tags": [
+    "triage",
+    "backlog",
+    "cleanup"
+   ],
+   "aliases": [
+    "backlog cleanup",
+    "close old issues"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 4,
+   "kind": "base",
+   "title": "The aspnetcore Backlog milestone is reviewed once a year, after work on the next major release is done",
+   "body": "Issues collect in Backlog all year. The review happens once, takes several sessions, and filters candidates for the next major release in phases: individual prioritization, rough costing, team review, capacity planning and a cut line.",
+   "tags": [
+    "release-planning",
+    "backlog",
+    "process"
+   ],
+   "aliases": [
+    "yearly backlog review",
+    "release planning phases"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 4,
+   "kind": "base",
+   "title": "aspnetcore release planning commits only 50% of team capacity to planned work",
+   "body": "Team capacity for the coming year is counted in weeks and half of it is used for planned issues. The other half is kept for feedback and incoming issues that arrive during the year.",
+   "tags": [
+    "release-planning",
+    "capacity",
+    "process"
+   ],
+   "aliases": [
+    "capacity planning",
+    "50 percent rule"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 4,
+   "kind": "base",
+   "title": "Annotate ASP.NET Core assemblies for trimming from the bottom of the dependency graph up",
+   "body": "Annotating an assembly changes what its dependents must annotate, so start with the lowest one to avoid churn. Example: Microsoft.AspNetCore.Http.Abstractions before Microsoft.AspNetCore.Http.",
+   "tags": [
+    "trimming",
+    "annotations",
+    "order"
+   ],
+   "aliases": [
+    "trim order",
+    "bottom-up trimming"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 4,
+   "kind": "base",
+   "title": "Trim warnings for an aspnetcore assembly only show up completely through LinkabilityChecker",
+   "body": "Building one assembly alone lacks the type information to report every trim warning. Set IsTrimmable to true in the project, run eng/scripts/GenerateProjectList.ps1 so it lands in eng/TrimmableProjects.props, add it to src/Tools/Tools.slnf and build LinkabilityChecker.",
+   "tags": [
+    "trimming",
+    "tooling",
+    "illink"
+   ],
+   "aliases": [
+    "LinkabilityChecker",
+    "IsTrimmable"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 4,
+   "kind": "base",
+   "title": "An aspnetcore trimming test passes only when its program exits with code 100",
+   "body": "Trimming tests are standalone published executables, not xunit tests, because trimming happens at publish. Each is a C# file with a main method; 100 is a magic number chosen to prevent accidental passes, and any other exit code or a crash is a failure.",
+   "tags": [
+    "trimming",
+    "testing",
+    "exit-codes"
+   ],
+   "aliases": [
+    "TrimmingTests.proj",
+    "exit code 100"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 4,
+   "kind": "base",
+   "title": "Benchmark local aspnetcore changes with the Crank CLI against the perf lab machines",
+   "body": "This is the recommended route and needs no PR, but only .NET team members have access. Install Microsoft.Crank.Controller as a global tool, copy a command line from the performance dashboard, build your change in release and add --application.options.outputFiles <folder>.",
+   "tags": [
+    "benchmarks",
+    "crank",
+    "performance"
+   ],
+   "aliases": [
+    "crank local run",
+    "perf lab"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "Benchmark an aspnetcore PR by commenting /benchmark on it",
+   "body": "Use the PR bot for community PRs or when the change is not available locally. A bare /benchmark comment makes the bot list the available benchmarks, profiles and components, which can take up to 10 minutes.",
+   "tags": [
+    "benchmarks",
+    "pull-requests",
+    "bot"
+   ],
+   "aliases": [
+    "/benchmark comment",
+    "crank PR bot"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m043"
+  },
+  {
+   "id": "m048",
+   "session": 4,
+   "kind": "base",
+   "title": "EventSource events in ASP.NET Core use the suffixes Start, Stop and Failure",
+   "body": "Do not use Begin, Started, Stopped, End or Ended. Fire Stop even when a Failure event is fired, like a finally block, and use present-tense verbs such as Timeout rather than TimedOut.",
+   "tags": [
+    "eventsource",
+    "naming",
+    "diagnostics"
+   ],
+   "aliases": [
+    "event naming pattern",
+    "Start Stop events"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 4,
+   "kind": "base",
+   "title": "An exception in an ASP.NET Core EventSource event is written as three string payloads",
+   "body": "Payloads can only be primitives, so an exception is expanded to exceptionType (assembly-qualified type name), exceptionMessage and exceptionDetails (the ToString output).",
+   "tags": [
+    "eventsource",
+    "exceptions",
+    "diagnostics"
+   ],
+   "aliases": [
+    "event payload",
+    "exception payload"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m054",
+   "session": 4,
+   "kind": "update",
+   "title": "Report ASP.NET Core security issues through the MSRC Researcher Portal",
+   "body": "The security policy no longer gives the email address as a reporting channel; reports go through the portal form. A response is still expected within 24 hours, and reports may qualify for the .NET bug bounty.",
+   "tags": [
+    "security",
+    "vulnerability-reporting",
+    "msrc"
+   ],
+   "aliases": [
+    "report security bug",
+    "MSRC portal"
+   ],
+   "supersedes": "m053",
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 4,
+   "kind": "update",
+   "title": "The full aspnetcore Helix matrix uses AlmaLinux8 in place of Redhat7",
+   "body": "Full matrix: Windows 10 and 11, Ubuntu 18.04 and 20.04, Debian 11, AlmaLinux 8 and Arm64 (Windows 10, Debian 11). The required queues did not change.",
+   "tags": [
+    "helix",
+    "queues",
+    "test-matrix"
+   ],
+   "aliases": [
+    "helix queue matrix",
+    "almalinux queue"
+   ],
+   "supersedes": "m055",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 4,
+   "kind": "update",
+   "title": "Install Visual Studio for aspnetcore with InstallVisualStudio.ps1 -Edition Enterprise -Channel Preview",
+   "body": "The script now takes named parameters. Replace Enterprise with Professional or Community as needed; the preview channel is still required.",
+   "tags": [
+    "setup",
+    "visual-studio",
+    "windows"
+   ],
+   "aliases": [
+    "InstallVisualStudio.ps1",
+    "install VS components"
+   ],
+   "supersedes": "m059",
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 5,
+   "kind": "base",
+   "title": "aspnetcore bumps the major version in main before the TFM, which waits for dotnet/runtime",
+   "body": "The major version only needs agreement that main now targets the next release: in eng/Versions.props raise AspNetCoreMajorVersion, set PreReleaseVersionIteration to 1 and PreReleaseVersionLabel to alpha. The TFM changes later, in the dependency update PR that brings in runtime's new TFM.",
+   "tags": [
+    "versioning",
+    "tfm",
+    "release-cycle"
+   ],
+   "aliases": [
+    "update major version",
+    "branding version"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 5,
+   "kind": "base",
+   "title": "Update CurrentLtsTargetFramework in aspnetcore only when the new TFM is an LTS release",
+   "body": "When moving to a new TFM, DefaultNetCoreTargetFramework in eng/Versions.props always goes up by one. CurrentLtsTargetFramework is set to the same value if and only if the new release is long-term support.",
+   "tags": [
+    "versioning",
+    "tfm",
+    "lts"
+   ],
+   "aliases": [
+    "CurrentLtsTargetFramework",
+    "DefaultNetCoreTargetFramework"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 5,
+   "kind": "base",
+   "title": "Blazor's minified JS files live in the BlazorMinifiedJs submodule and are updated through a PR there",
+   "body": "To avoid constant merge conflicts the built files are not committed in aspnetcore. Build them with npm run build (or take the Minified_JS_Files artifact from the PR build), open a PR in dotnet/blazorminifiedjs, and after it merges point src/submodules/BlazorMinifiedJs at the new commit in your aspnetcore PR.",
+   "tags": [
+    "blazor",
+    "submodules",
+    "javascript"
+   ],
+   "aliases": [
+    "update minified js",
+    "BlazorMinifiedJs"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "update",
+   "title": "aspnetcore triage parks feature requests and non-urgent bugs in the .NET 11 Planning milestone",
+   "body": "The parking milestone was renamed for the current cycle: the same kinds of issues now go to .NET 11 Planning.",
+   "tags": [
+    "triage",
+    "milestones",
+    "planning"
+   ],
+   "aliases": [
+    "planning milestone",
+    "triage milestone"
+   ],
+   "supersedes": "m051",
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 5,
+   "kind": "update",
+   "title": "In aspnetcore, API review may happen before, during or after implementation, but before RTM",
+   "body": "An implementation PR can be opened and even merged before the proposal is api-approved. The proposal is a separate issue linked to the work, and the owner must make sure the approved shape matches the final API before it ships in an RTM release.",
+   "tags": [
+    "api-review",
+    "process",
+    "implementation"
+   ],
+   "aliases": [
+    "API approval order",
+    "api-approved"
+   ],
+   "supersedes": "m057",
+   "lookalike_of": null
+  },
+  {
+   "id": "m062",
+   "session": 5,
+   "kind": "update",
+   "title": "A new project in aspnetcore's root src folder goes into a ProjectsWithTestsSubsetN list and DotNetProjects",
+   "body": "Since Helix tests were split into subsets, eng/Build.props has ProjectsWithTestsSubset1 and ProjectsWithTestsSubset2. Add the folder to whichever is shorter, and to the DotNetProjects list as before.",
+   "tags": [
+    "new-project",
+    "build-props",
+    "msbuild"
+   ],
+   "aliases": [
+    "eng/Build.props lists",
+    "ProjectsWithTestsSubset"
+   ],
+   "supersedes": "m061",
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "direct",
+   "gold": "m015",
+   "question": "Who is allowed to merge pull requests into release branches, and which label do they look for?",
+   "answer": "Only repository admins; they merge PRs labelled servicing-approved that target the patch release being opened.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q002",
+   "type": "situational",
+   "gold": "m015",
+   "question": "My fix has been approved for a patch release and I want it on the release branch. Can I merge it myself?",
+   "answer": "No. Only a repo admin can merge to release branches, and admins merge the servicing-approved PRs once the patch release opens.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q003",
+   "type": "direct",
+   "gold": "m022",
+   "question": "How often are the issues in the Backlog milestone reviewed, and when does that review happen?",
+   "answer": "Once a year, after the work on the upcoming major release is complete.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q004",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I want an old backlog issue considered for the next major release. How does the team pick candidate issues?",
+   "answer": "A multi-phase filtering process: individual prioritization, rough costing, team review and priority adjustment, capacity planning, then defining the cut line.",
+   "overlap": 0.5455,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "direct",
+   "gold": "m042",
+   "question": "How do I get the submodules when cloning the repo, and how do I sync them after pulling?",
+   "answer": "Clone with --recursive (or run git submodule update --init after cloning); after git pull run git submodule update to match the parent repo's commit.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "situational",
+   "gold": "m042",
+   "question": "I pulled the latest main but my submodule folders are empty or out of date. What should I do?",
+   "answer": "Initialize with git submodule update --init, and after pulls run git submodule update, because submodules do not follow the parent automatically.",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "direct",
+   "gold": "m007",
+   "question": "How does an API change proposal get reviewed, which label marks it ready, and how often does the review meeting happen?",
+   "answer": "Owner adds the api-ready-for-review label and notifies the API review team; a weekly meeting reviews it and the owner must have a representative there.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "situational",
+   "gold": "m007",
+   "question": "I drafted a new public API proposal in an issue and think it is solid. What do I do next to get it reviewed?",
+   "answer": "Mark the issue api-ready-for-review, notify the API review team, and be represented at the next weekly review meeting; quick conversational reviews are possible by pinging them.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "update",
+   "gold": "m060",
+   "question": "What is the command to install Visual Studio for building this repo, and which channel does it need?",
+   "answer": "./eng/scripts/InstallVisualStudio.ps1 -Edition Enterprise -Channel Preview (named parameters; Preview channel is required for the preview SDK).",
+   "overlap": 0.5714,
+   "old": "m059"
+  },
+  {
+   "id": "q010",
+   "type": "direct",
+   "gold": "m036",
+   "question": "Why do I get HTTP Error 500.33 ANCM Request Handler Load Failure when running a project from this repo in Visual Studio?",
+   "answer": "ANCM for IIS is not supported in this repo; use the Kestrel web host option (project name) instead of IIS Express.",
+   "overlap": 0.7692,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I opened a solution through the repo's Visual Studio launcher, ran it with IIS Express and the site fails to start with a 500 error. What is wrong?",
+   "answer": "IIS Express and ANCM are unsupported here; choose the Kestrel launch profile named after the project.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "direct",
+   "gold": "m001",
+   "question": "Which labels mark issues that community members or first-time contributors can pick up?",
+   "answer": "help wanted for community contributions and good first issue for first-time contributors.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "situational",
+   "gold": "m001",
+   "question": "I am new and want to contribute a fix to the framework. How do I find something the team would actually accept?",
+   "answer": "Look at issues labelled help wanted or good first issue; for areas not documented, open an issue first to discuss before sending a PR.",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "direct",
+   "gold": "m012",
+   "question": "Does the team mind receiving duplicate issues, and why?",
+   "answer": "No, duplicates are fine; it is easier for the team to close a duplicate than to discuss multiple root causes on one issue.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "situational",
+   "gold": "m012",
+   "question": "I found a closed issue related to my bug and want to add a comment there. Will the team see it?",
+   "answer": "Probably not; closed issues are not in triage. Open a new issue and link to the closed one instead.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What are the general requirements for an API or assembly to be included in the shared framework?",
+   "answer": "Broadly useful and supported for years, no breaking changes in minor or patch releases, open source, full closure inside the shared or base framework, no third-party dependencies.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "situational",
+   "gold": "m027",
+   "question": "I plan a breaking API change in an assembly that ships in the shared framework, in a minor release. Is that allowed?",
+   "answer": "No. APIs of shared framework assemblies must not make breaking changes in patch or minor releases; breaking changes are highly discouraged.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "direct",
+   "gold": "m037",
+   "question": "What does the IsShipping MSBuild property mean and what is its default value?",
+   "answer": "True when project output is intended for customers; defaults to true for analyzer, implementation and specification test projects, false otherwise.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "situational",
+   "gold": "m037",
+   "question": "I am adding a new project and am unsure whether the build treats its output as something shipped to customers. How is that decided by default?",
+   "answer": "IsShipping defaults to true for analyzer, implementation and specification test projects and false for others; set it explicitly to override.",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "direct",
+   "gold": "m048",
+   "question": "What naming conventions should EventSource events follow for the start, stop and failure of an operation?",
+   "answer": "Use Start and Stop suffixes (not Begin, Started, Stopped, End, Ended), Failure suffix for errors, and present-tense verbs such as Timeout.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "situational",
+   "gold": "m048",
+   "question": "I am adding events to an EventSource for an operation that can fail. Should I still fire the stop event when it fails?",
+   "answer": "Yes. Fire Stop even when a Failure event is also fired; treat Stop like a finally block.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "direct",
+   "gold": "m047",
+   "question": "Is it safe to run several build or test commands at the same time in this repo given the shared artifacts directory?",
+   "answer": "Avoid concurrent invocations whose project graphs overlap; run them sequentially unless outputs are isolated or tests use an already-built graph.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "situational",
+   "gold": "m047",
+   "question": "My build failed with a CS2012 file in use error while two test commands were running together. What should I do?",
+   "answer": "Retry the affected command serially before treating it as a source failure.",
+   "overlap": 0.1,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "direct",
+   "gold": "m034",
+   "question": "What does the build error BUILD003 about multiple project files with the same name mean?",
+   "answer": "Two project files share a name; the repo uses a common output directory per project name, so every project file must have a unique name.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "situational",
+   "gold": "m034",
+   "question": "I added a new csproj with the same file name as one in another folder and the build now fails on a uniqueness check. Why?",
+   "answer": "Output goes to artifacts/bin and artifacts/obj per project name, so duplicate project file names conflict; give the project a unique name.",
+   "overlap": 0.4615,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "direct",
+   "gold": "m040",
+   "question": "What changes are required in the repo when bumping to the next major version?",
+   "answer": "In eng/Versions.props increment AspNetCoreMajorVersion, set PreReleaseVersionIteration to 1 and PreReleaseVersionLabel to alpha; add new feeds to NuGet.config; update template package installer; hardcode LangVersion on the previous release branch.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "situational",
+   "gold": "m040",
+   "question": "Main is moving to the next .NET major and I must update the version branding. What order should I do the version and target framework updates in?",
+   "answer": "Update the major version first, since it only needs agreement that main is done with the old release; the TFM waits until dotnet/runtime updates theirs.",
+   "overlap": 0.4615,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "lookalike",
+   "gold": "m025",
+   "question": "What are the NonShipping nupkg packages in the build artifacts used for?",
+   "answer": "Internal-use NuGet packages used to hand off bits to Microsoft partner teams; not intended for customers.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "update",
+   "gold": "m054",
+   "question": "How do I privately report a security vulnerability, and what do I get back?",
+   "answer": "Report through the MSRC Researcher Portal; expect a response within 24 hours, and follow up by email if not. It may qualify for the .NET Core Bug Bounty.",
+   "overlap": 0.4,
+   "old": "m053"
+  },
+  {
+   "id": "q030",
+   "type": "direct",
+   "gold": "m024",
+   "question": "What kinds of packages end up in the Shipping packages folder of the build artifacts, and where do they get published?",
+   "answer": "Customer-facing packages: nupkg to nuget.org, jar to Maven Central and others, tgz to npmjs.org; with installers they represent the product.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "situational",
+   "gold": "m024",
+   "question": "I am building a package for customers and need to know where each output type like nupkg, jar or tgz gets published.",
+   "answer": "In the Shipping folder: nupkg ship to nuget.org, jar to Maven Central and others, tgz to npmjs.org.",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "direct",
+   "gold": "m039",
+   "question": "What does the TestDependsOnMssql property do and what is its default?",
+   "answer": "Set to true when tests depend on SQL Server so Helix test distribution installs LocalDB; defaults to false.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "situational",
+   "gold": "m039",
+   "question": "My new tests need a SQL Server database and fail on the Helix machines. What project setting should I use?",
+   "answer": "Set TestDependsOnMssql to true so Helix installs LocalDB on the machines that run the tests.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "direct",
+   "gold": "m021",
+   "question": "When does the team close old issues from the Backlog milestone?",
+   "answer": "During the yearly cleanup in release planning, low priority issues that stayed in the backlog for more than 2 releases are closed.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "situational",
+   "gold": "m021",
+   "question": "My feature request has sat in the backlog for several releases with no activity. Should I expect it to be addressed?",
+   "answer": "Likely not; low priority issues that stay in the backlog more than 2 releases get closed during cleanup.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "direct",
+   "gold": "m005",
+   "question": "What is the difference between the shipped and unshipped public API baseline files, and who may edit the shipped one?",
+   "answer": "Shipped lists APIs from the last major version and is only modified by the build team after a major release; Unshipped lists new APIs since then.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "situational",
+   "gold": "m005",
+   "question": "I added a new public API and the analyzer complains it is missing from the baseline. Which API file should I update?",
+   "answer": "The unshipped API file; never edit the shipped file, which only the build team changes after a major release.",
+   "overlap": 0.1,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "direct",
+   "gold": "m009",
+   "question": "What is expected of someone assigned to champion a community-submitted change in API review?",
+   "answer": "Treat it as your own change: come to the meeting ready to explain why the addition is needed and why it is the best approach.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "situational",
+   "gold": "m009",
+   "question": "I was assigned a community contributor's API proposal to bring to the review meeting. How should I prepare?",
+   "answer": "Act as if it were your own change and be ready to justify the need and why this approach is best.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "direct",
+   "gold": "m013",
+   "question": "What criteria must a fix meet to be accepted into a servicing release?",
+   "answer": "It affects a significant number of users, has no suitable workaround, does not change public API, and behavior changes only fix failures or are opt-in (or opt-out where value is high).",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I have a bug fix that changes a public method signature and want it in the next patch release. Will it be accepted?",
+   "answer": "No. Servicing fixes must not change public API because apps must stay binary-compatible with all patches of a major.minor version.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "lookalike",
+   "gold": "m044",
+   "question": "How do I benchmark a community contributed pull request that I do not have locally using the bot?",
+   "answer": "Comment /benchmark on the pull request; the Crank PR bot replies (up to 10 minutes) with the available benchmarks and usage of /benchmark.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "direct",
+   "gold": "m028",
+   "question": "How do I change which assemblies are part of the shared framework?",
+   "answer": "Set IsAspNetCoreApp true in the project and regenerate SharedFramework.Local.props with the GenerateProjectList script; externally built assemblies are listed in SharedFramework.External.props.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "situational",
+   "gold": "m028",
+   "question": "I created a new library project and want it included in Microsoft.AspNetCore.App. What do I need to do?",
+   "answer": "Set IsAspNetCoreApp to true in the csproj and run the GenerateProjectList script to regenerate the local shared framework props file.",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "direct",
+   "gold": "m008",
+   "question": "What must an issue contain before it is marked api-ready-for-review?",
+   "answer": "A short description for reviewers unfamiliar with the area, and the API changes in ref-assembly format.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "situational",
+   "gold": "m008",
+   "question": "I wrote a proposal titled just \"Adding a string overload for Widget.ConfigureFactory\" and want API review. Is that enough?",
+   "answer": "No. Add a short explanatory description of what the API is for and why, plus the API shape in ref-assembly format; larger changes need more context.",
+   "overlap": 0.2,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "direct",
+   "gold": "m031",
+   "question": "How do the trimming tests work, given trimming only happens at publish time?",
+   "answer": "Source files are wrapped in configured projects, published as standalone executables and run; the outcome is the exit code, with 100 meaning success.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "situational",
+   "gold": "m031",
+   "question": "I want to add a test verifying that a type is trimmed away after publish. What should my test program do to pass?",
+   "answer": "Write a C# program with a main method that checks the behavior (for example Type.GetType) and exits with code 100; any other exit code or crash is a failure.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "direct",
+   "gold": "m033",
+   "question": "What guidance applies to dependency injection lifetimes and service registration in library code?",
+   "answer": "Match DI lifetimes to the dependencies they capture, and use idempotent TryAdd or TryAddEnumerable registration so repeated calls compose with user services.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I'm writing an AddXyz extension method that registers services and users might call it twice or register their own. How should I register?",
+   "answer": "Use TryAdd or TryAddEnumerable so registration is idempotent and composes with user services, and match lifetimes to captured dependencies.",
+   "overlap": 0.0833,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "update",
+   "gold": "m058",
+   "question": "Do I have to wait for API approval before merging a pull request that adds public API, and how do I file the proposal?",
+   "answer": "No. Review can happen before, during or after implementation and the PR can merge before api-approved; file a separate proposal issue with api-suggestion and api-proposal labels linking the issue and PR.",
+   "overlap": 0.3,
+   "old": "m057"
+  },
+  {
+   "id": "q052",
+   "type": "update",
+   "gold": "m052",
+   "question": "Which milestone do feature request issues get moved into for review at sprint planning?",
+   "answer": "The .NET 11 Planning milestone, usually automatically.",
+   "overlap": 0.5,
+   "old": "m051"
+  },
+  {
+   "id": "q053",
+   "type": "direct",
+   "gold": "m023",
+   "question": "How much of the team's capacity is reserved when planning work for the next release?",
+   "answer": "Only 50%, to leave room for incoming feedback during the year.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "situational",
+   "gold": "m023",
+   "question": "I'm estimating the team's capacity in weeks for next year's release planning. How much of it should I count?",
+   "answer": "Calculate capacity in weeks for the year and use half of that number.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m046",
+   "question": "How do I activate the locally installed .NET SDK after the restore script finishes?",
+   "answer": "On Linux or Mac run source activate.sh; on Windows run . ./activate.ps1 with a leading period and space.",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I tried to activate the repo's .NET before restoring and the SDK was missing. What now?",
+   "answer": "Run the platform's restore script from the repo root, wait for it to finish, then activate again.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m045",
+   "question": "What do I run before opening a project in Visual Studio and how do I launch Visual Studio for one project area?",
+   "answer": "Run restore.cmd in the repo root, then build in the project folder and run startvs.cmd there.",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m045",
+   "question": "I only work on the Http project and want Visual Studio to open just that area. How do I set it up and build?",
+   "answer": "Run restore.cmd at the root, cd to src/Http, run its local build.cmd then startvs.cmd; the eng build.cmd builds the whole tree.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m029",
+   "question": "In what order should assemblies be annotated for trimming?",
+   "answer": "Bottom up, starting with dependencies, since annotating an assembly affects its dependents.",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m029",
+   "question": "I am annotating Microsoft.AspNetCore.Http for trimming warnings, and it depends on another assembly. Where should I start?",
+   "answer": "Annotate the dependency (Http.Abstractions) first, working bottom up to reduce churn.",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m004",
+   "question": "What do I need to do for API baselines when creating a new src project?",
+   "answer": "Copy the empty PublicAPI file into PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt in the new folder, or set AddPublicApiAnalyzers to false for non-shipping or test projects.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m004",
+   "question": "I created a new implementation project and the build now complains about missing public API files. How do I fix it?",
+   "answer": "Add PublicAPI.Shipped.txt and PublicAPI.Unshipped.txt by copying eng/PublicAPI.empty.txt, or disable the analyzers if the project is non-shipping or test-only.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m002",
+   "question": "Should I discuss my design with the team before writing a pull request for an existing issue, and how?",
+   "answer": "Yes; file a design proposal issue linking the issue and explaining your approach, and prepare the PR after the team agrees.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m002",
+   "question": "I have a solution in mind for an issue and am about to start coding a PR. Is there anything I should do first?",
+   "answer": "File a design proposal issue, link the original issue, and wait for team agreement on the design before preparing the PR.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "direct",
+   "gold": "m050",
+   "question": "How do I update the minified Blazor JavaScript files in a pull request?",
+   "answer": "Build the node components, copy the generated minified files into a branch of the BlazorMinifiedJs repo, merge a PR there, then update the submodule commit in your PR.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "situational",
+   "gold": "m050",
+   "question": "My change alters Blazor web JS and the minified output differs, causing merge conflicts. Where do those files live and how do I update them?",
+   "answer": "They are kept in the BlazorMinifiedJs submodule repo; push updated files there via PR and point the submodule at that commit (or take the PR build's Minified_JS_Files artifact).",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "direct",
+   "gold": "m032",
+   "question": "What are the guidelines for async code, cancellation tokens and ConfigureAwait in library code?",
+   "answer": "Use Task-based async end to end without .Result or .Wait, flow CancellationToken to async I/O, and use ConfigureAwait(false) in library code.",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q068",
+   "type": "situational",
+   "gold": "m032",
+   "question": "I'm writing a library method that calls an async API and I am tempted to block on .Result. What is the guidance?",
+   "answer": "Avoid sync-over-async; use async through the call chain, flow the CancellationToken, and use ConfigureAwait(false) in library code.",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "direct",
+   "gold": "m041",
+   "question": "When updating the target framework for a new major version, which properties in Versions.props change?",
+   "answer": "Increment DefaultNetCoreTargetFramework by 1, and update CurrentLtsTargetFramework to match only if the new TFM is LTS.",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "situational",
+   "gold": "m041",
+   "question": "We are moving main to a new TFM and I'm unsure whether to touch the current LTS target framework setting. When should I?",
+   "answer": "Only if the new TFM is an LTS release; then set CurrentLtsTargetFramework equal to DefaultNetCoreTargetFramework.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "direct",
+   "gold": "m014",
+   "question": "How do I request approval for a servicing fix from Shiproom?",
+   "answer": "Open a PR to the release branch that is ready to merge, has the servicing template in its description, then apply the servicing-consider label.",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "situational",
+   "gold": "m014",
+   "question": "I have a PR targeting a release branch and want it considered for a patch. What conditions must be met first and what label do I add?",
+   "answer": "Needs one approval, passing builds, non-draft, the template in the description; then add servicing-consider. External contributors ask a team member to do it.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "direct",
+   "gold": "m043",
+   "question": "How do I benchmark my local changes on the ASP.NET Core perf lab?",
+   "answer": "Install the Crank dotnet tool, pick a scenario command line from the dashboard, run it in a shell, optionally pointing it at local changes; only .NET team members have permission.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "situational",
+   "gold": "m043",
+   "question": "I want to check whether my uncommitted change causes a performance regression but there is no PR yet. What tool and flow should I use?",
+   "answer": "Use the Crank CLI: pick a benchmark command from the dashboard and run it against your local changes; this is the recommended method.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q075",
+   "type": "update",
+   "gold": "m062",
+   "question": "When adding a new project to the root src directory, which lists in the build props file must I add it to?",
+   "answer": "Both a ProjectsWithTestsSubsetN list (the shorter of Subset1 or Subset2) and the DotNetProjects list in eng/Build.props.",
+   "overlap": 0.5,
+   "old": "m061"
+  },
+  {
+   "id": "q076",
+   "type": "direct",
+   "gold": "m030",
+   "question": "What are the steps to make an ASP.NET Core assembly trimmable and get it checked by the linkability checker?",
+   "answer": "Set IsTrimmable true, run GenerateProjectList.ps1, add the project to Tools.slnf via LinkabilityCheck direct dependencies, then build LinkabilityChecker.",
+   "overlap": 0.1111,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "situational",
+   "gold": "m030",
+   "question": "I annotated my assembly for trimming and built it alone with no warnings, but the CI reports new trim warnings. Why?",
+   "answer": "Building alone lacks type information; LinkabilityChecker, which runs ILLink on referenced assemblies and runs on the build server, is needed for the complete list of trim warnings.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "direct",
+   "gold": "m049",
+   "question": "What payload types can EventSource events use and how should exceptions be logged?",
+   "answer": "Payload values must be primitives (use NonEvent wrapper methods for rich objects); exceptions expand to exceptionType, exceptionMessage and exceptionDetails string parameters.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "situational",
+   "gold": "m049",
+   "question": "I want my EventSource event to include an exception object and some richer data. How should I pass them?",
+   "answer": "Expand into primitives, via a NonEvent wrapper if needed; for exceptions pass type (AssemblyQualifiedName), message and ToString() details as three strings.",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "direct",
+   "gold": "m006",
+   "question": "How do I record a removed or changed public API in the API baseline file?",
+   "answer": "Add entries to PublicAPI.Unshipped.txt: an *REMOVED* line for the old signature, and for updates also a line with the new signature.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "situational",
+   "gold": "m006",
+   "question": "I changed a public property from string to nullable string and the analyzer flags the baseline. What entries should I add?",
+   "answer": "In PublicAPI.Unshipped.txt add a *REMOVED* entry for the old non-nullable signature and a new entry for the nullable one.",
+   "overlap": 0.3,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "direct",
+   "gold": "m018",
+   "question": "How can I opt a test project or an individual test out of running on Helix?",
+   "answer": "Set BuildHelixPayload to false in the csproj for the project, or mark the test with SkipOnHelix and a GitHub issue URL; file an issue for any skipped test.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "situational",
+   "gold": "m018",
+   "question": "One test is failing only on Helix machines and I need to skip it for now. What is the right way to do that?",
+   "answer": "Use the SkipOnHelix attribute with the URL of a GitHub issue, and file that issue.",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q084",
+   "type": "direct",
+   "gold": "m016",
+   "question": "How often does the quarantined PR pipeline run, and which queues does it use?",
+   "answer": "It runs only quarantined tests against the required queues on PRs and on main every 4 hours.",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q085",
+   "type": "situational",
+   "gold": "m016",
+   "question": "I want to know when tests marked quarantined run against pull requests and the main branch. Is there a pipeline for that?",
+   "answer": "Yes, aspnetcore-quarantined-pr runs only quarantined tests on required queues on PRs and on main every 4 hours.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q086",
+   "type": "direct",
+   "gold": "m026",
+   "question": "What must be true of the dependency closure of an assembly in the shared framework?",
+   "answer": "All assemblies in its closure must be in the shared framework or in the base framework Microsoft.NETCore.App, with no third-party dependencies.",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q087",
+   "type": "situational",
+   "gold": "m026",
+   "question": "My library for the shared framework references a package from a third-party vendor. Can it ship that way?",
+   "answer": "No; third-party dependencies are not allowed, and all packages must be fully serviceable by Microsoft.",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "direct",
+   "gold": "m019",
+   "question": "How long are milestones and what happens in the planning meetings before each one?",
+   "answer": "Milestones are about a month long; planning meetings go through the accumulated .NET 11 Planning issues and choose the most important ones for the next milestone.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "situational",
+   "gold": "m019",
+   "question": "I filed a feature request. How and when will the team decide to work on it?",
+   "answer": "At milestone planning meetings before each roughly month-long milestone they pick the most important issues from the Planning milestone.",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "lookalike",
+   "gold": "m011",
+   "question": "How many days does a pull request labelled pending author input wait for the author before it is automatically closed?",
+   "answer": "14 days; if the author responds within 7 days after closing, it is reopened.",
+   "overlap": 0.4545,
+   "old": null
+  },
+  {
+   "id": "q091",
+   "type": "direct",
+   "gold": "m010",
+   "question": "How long does an issue labelled Needs Author Feedback wait before being closed automatically?",
+   "answer": "7 days; if the author responds within 7 days after closing it is reopened.",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q092",
+   "type": "situational",
+   "gold": "m010",
+   "question": "The team asked me for more details on my bug report but I will be away for a couple of weeks. What happens to my issue?",
+   "answer": "It gets the Needs Author Feedback label and closes automatically after 7 days without response, but reopens if you reply within 7 days after closing.",
+   "overlap": 0.1,
+   "old": null
+  },
+  {
+   "id": "q093",
+   "type": "direct",
+   "gold": "m035",
+   "question": "What does error MSB4019 about the missing generated Directory.Build.props mean and how do I fix it?",
+   "answer": "Required files were not generated before using dotnet directly; run build.cmd -noBuildNative -noBuildManaged (or build.sh --no-build-managed) first.",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q094",
+   "type": "situational",
+   "gold": "m035",
+   "question": "I ran dotnet build on a project in this repo and it says an imported project under artifacts GenerateFiles was not found. What do I do?",
+   "answer": "Generate the files first with the repo build script using the no-build-managed options, then build with dotnet.",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q095",
+   "type": "direct",
+   "gold": "m020",
+   "question": "Will the team investigate every issue, and which ones may be closed instead?",
+   "answer": "Only issues with enough upvotes or comments showing wider impact; those with few votes may be closed, with a suggestion to ask on StackOverflow.",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q096",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I opened a bug yesterday and nobody has commented or upvoted it. Will the team look into it?",
+   "answer": "Possibly not; issues without many votes or comments may be closed as narrowly scoped or user-code problems, and StackOverflow is suggested.",
+   "overlap": 0.0,
+   "old": null
+  },
+  {
+   "id": "q097",
+   "type": "update",
+   "gold": "m056",
+   "question": "Which Helix queues are required, and what is the full queue matrix?",
+   "answer": "Required: Windows10, OSX, Ubuntu1804. Full: Windows 10 and 11, Ubuntu 1804 and 2004, Debian11, AlmaLinux8, and Arm64 (Win10, Debian11).",
+   "overlap": 1.0,
+   "old": "m055"
+  },
+  {
+   "id": "q098",
+   "type": "lookalike",
+   "gold": "m017",
+   "question": "When does the pipeline that runs quarantined tests against all queues on public main run?",
+   "answer": "Once a day at 11 PM; aspnetcore-quarantined-tests, only on public main.",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q099",
+   "type": "lookalike",
+   "gold": "m038",
+   "question": "What does IsShippingPackage default to, and can it be true for a project that is not packable?",
+   "answer": "It defaults to IsShipping, and may be true even when IsPackable is false.",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q100",
+   "type": "direct",
+   "gold": "m003",
+   "question": "When is a pull request marked stale and when is it closed if I do not respond?",
+   "answer": "Marked stale after two weeks of no activity, then closed after another four days.",
+   "overlap": 0.8333,
+   "old": null
+  },
+  {
+   "id": "q101",
+   "type": "situational",
+   "gold": "m003",
+   "question": "I opened a PR three weeks ago and have not touched it since a reviewer commented. What is likely to happen?",
+   "answer": "It is marked stale after two weeks of inactivity and closed four days later.",
+   "overlap": 0.1818,
+   "old": null
+  }
+ ]
+}

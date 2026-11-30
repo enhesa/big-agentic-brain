@@ -1,0 +1,447 @@
+{
+ "repo": "dotnet/aspnetcore",
+ "items": [
+  {
+   "id": "m015",
+   "kind": "base",
+   "path": "docs/Servicing.md",
+   "lines": "60-62",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "docs/ReleasePlanning.md",
+   "lines": "3-14",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "docs/Submodules.md",
+   "lines": "9-41",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m007",
+   "kind": "base",
+   "path": "docs/APIReviewProcess.md",
+   "lines": "42-44",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "docs/BuildFromSource.md",
+   "lines": "38-42",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "old": {
+    "path": "docs/BuildFromSource.md",
+    "lines": "38",
+    "commit": "763e3a4319da59f6d1e6ca4fefa722955c8ff92c"
+   }
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "docs/BuildErrors.md",
+   "lines": "86-90",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m001",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "42-50",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": "docs/IssueManagementPolicies.md",
+   "lines": "5-31",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "docs/SharedFramework.md",
+   "lines": "9-20",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m037",
+   "kind": "base",
+   "path": "docs/ProjectProperties.md",
+   "lines": "9",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m048",
+   "kind": "base",
+   "path": "docs/EventSourceAndCounters.md",
+   "lines": "24-29",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "docs/BuildFromSource.md",
+   "lines": "200",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "docs/BuildErrors.md",
+   "lines": "7-12",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m040",
+   "kind": "base",
+   "path": "docs/UpdatingMajorVersionAndTFM.md",
+   "lines": "9-38",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m025",
+   "kind": "lookalike",
+   "path": "docs/Artifacts.md",
+   "lines": "29-30",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "other": {
+    "path": "docs/Artifacts.md",
+    "lines": "23-28"
+   }
+  },
+  {
+   "id": "m054",
+   "kind": "update",
+   "path": "SECURITY.md",
+   "lines": "7-13",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "old": {
+    "path": "SECURITY.md",
+    "lines": "7-11",
+    "commit": "afbbf446fb9af3fe66abc4318cae9490d27947eb"
+   }
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "docs/Artifacts.md",
+   "lines": "23-28",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m039",
+   "kind": "base",
+   "path": "docs/ProjectProperties.md",
+   "lines": "12",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m021",
+   "kind": "base",
+   "path": "docs/TriageProcess.md",
+   "lines": "73-74",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m005",
+   "kind": "base",
+   "path": "docs/APIBaselines.md",
+   "lines": "17-23",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m009",
+   "kind": "base",
+   "path": "docs/APIReviewProcess.md",
+   "lines": "77-79",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m013",
+   "kind": "base",
+   "path": "docs/Servicing.md",
+   "lines": "9-18",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m044",
+   "kind": "lookalike",
+   "path": "docs/Benchmarks.md",
+   "lines": "39-53",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "other": {
+    "path": "docs/Benchmarks.md",
+    "lines": "3-37"
+   }
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "docs/SharedFramework.md",
+   "lines": "22-29",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "docs/APIReviewProcess.md",
+   "lines": "52-75",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "docs/Trimming.md",
+   "lines": "57-83",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m033",
+   "kind": "base",
+   "path": "docs/CrossCuttingGuidance.md",
+   "lines": "76",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "docs/APIReviewProcess.md",
+   "lines": "39-46",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "old": {
+    "path": "docs/APIReviewProcess.md",
+    "lines": "19-21",
+    "commit": "a7c124aaf9bebc6969ed91e0daf7928ef67d3e1f"
+   }
+  },
+  {
+   "id": "m052",
+   "kind": "update",
+   "path": "docs/TriageProcess.md",
+   "lines": "31",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "old": {
+    "path": "docs/TriageProcess.md",
+    "lines": "31",
+    "commit": "043e1d9d001166483359cf041f7012079d9a569d"
+   }
+  },
+  {
+   "id": "m023",
+   "kind": "base",
+   "path": "docs/ReleasePlanning.md",
+   "lines": "37-39",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m046",
+   "kind": "base",
+   "path": "docs/BuildFromSource.md",
+   "lines": "109-121",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m045",
+   "kind": "base",
+   "path": "docs/BuildFromSource.md",
+   "lines": "56-69",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "docs/Trimming.md",
+   "lines": "11-15",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m004",
+   "kind": "base",
+   "path": "docs/APIBaselines.md",
+   "lines": "8-13",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m002",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "52-56",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": "docs/UpdatingMinifiedJsFiles.md",
+   "lines": "3-14",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "docs/CrossCuttingGuidance.md",
+   "lines": "39-43",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "docs/UpdatingMajorVersionAndTFM.md",
+   "lines": "42-43",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": "docs/Servicing.md",
+   "lines": "35-58",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m043",
+   "kind": "base",
+   "path": "docs/Benchmarks.md",
+   "lines": "3-37",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m062",
+   "kind": "update",
+   "path": "docs/AddingNewProjects.md",
+   "lines": "31-37",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "old": {
+    "path": "docs/AddingNewProjects.md",
+    "lines": "31",
+    "commit": "795e202b3a65986f95c069b5c165f0d2f245ef5b"
+   }
+  },
+  {
+   "id": "m030",
+   "kind": "base",
+   "path": "docs/Trimming.md",
+   "lines": "17-29",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "docs/EventSourceAndCounters.md",
+   "lines": "21-22",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m006",
+   "kind": "base",
+   "path": "docs/APIBaselines.md",
+   "lines": "34-51",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m018",
+   "kind": "base",
+   "path": "docs/Helix.md",
+   "lines": "116-123",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "docs/Helix.md",
+   "lines": "29",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m026",
+   "kind": "base",
+   "path": "docs/SharedFramework.md",
+   "lines": "12-13",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "docs/TriageProcess.md",
+   "lines": "56-59",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m011",
+   "kind": "lookalike",
+   "path": "docs/IssueManagementPolicies.md",
+   "lines": "17-19",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "other": {
+    "path": "docs/IssueManagementPolicies.md",
+    "lines": "11-15"
+   }
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": "docs/IssueManagementPolicies.md",
+   "lines": "11-15",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m035",
+   "kind": "base",
+   "path": "docs/BuildErrors.md",
+   "lines": "28-41",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "docs/TriageProcess.md",
+   "lines": "61-62",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  },
+  {
+   "id": "m056",
+   "kind": "update",
+   "path": "docs/Helix.md",
+   "lines": "21-22",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "old": {
+    "path": "docs/Helix.md",
+    "lines": "21-22",
+    "commit": "867ffcc6a9c5008ed50c36414f3af17d003be87c"
+   }
+  },
+  {
+   "id": "m017",
+   "kind": "lookalike",
+   "path": "docs/Helix.md",
+   "lines": "31",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "other": {
+    "path": "docs/Helix.md",
+    "lines": "29"
+   }
+  },
+  {
+   "id": "m038",
+   "kind": "lookalike",
+   "path": "docs/ProjectProperties.md",
+   "lines": "8-10",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3",
+   "other": {
+    "path": "docs/ProjectProperties.md",
+    "lines": "9"
+   }
+  },
+  {
+   "id": "m003",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "77-79",
+   "commit": "ba2a2584971cd590f98dd5ed16c6eba4e30c23e3"
+  }
+ ]
+}

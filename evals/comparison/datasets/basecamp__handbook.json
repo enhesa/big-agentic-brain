@@ -1,0 +1,1889 @@
+{
+ "repo": "basecamp/handbook",
+ "group": "business",
+ "commit": "c9536061f26d0b5bd9f2f900d63e27e9f4deb4ed",
+ "memories": [
+  {
+   "id": "m001",
+   "session": 1,
+   "kind": "old",
+   "title": "Profit sharing shares accrue monthly from year two and max out at 10 years",
+   "body": "You join profit sharing after two years at 37signals, then earn one share a month from your second anniversary. Shares max out at 10 years of tenure.",
+   "tags": [
+    "profit-sharing",
+    "benefits",
+    "tenure"
+   ],
+   "aliases": [
+    "profit share cap",
+    "bonus shares"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m002",
+   "session": 1,
+   "kind": "old",
+   "title": "US staff get a MetLife short-term disability policy only: 70% of salary, 12 weeks, $3,000 a week",
+   "body": "37signals pays for a MetLife short-term disability policy for all US employees. It can replace up to 70% of salary weekly for up to 12 weeks, capped at $3,000 a week, after a 7-calendar-day waiting period. There is no long-term policy.",
+   "tags": [
+    "disability",
+    "insurance",
+    "benefits"
+   ],
+   "aliases": [
+    "STD",
+    "short term disability"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m003",
+   "session": 1,
+   "kind": "old",
+   "title": "Medical insurance payroll deduction is $84.18 per pay period for employee-only cover",
+   "body": "Per pay period deductions for the US medical plan: $84.18 employee only, $172.37 employee plus partner, $170.44 employee plus children, $258.66 family.",
+   "tags": [
+    "medical-insurance",
+    "payroll",
+    "benefits"
+   ],
+   "aliases": [
+    "health premium",
+    "medical deduction"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m004",
+   "session": 1,
+   "kind": "old",
+   "title": "No performance improvement plans during a new hire's first three months",
+   "body": "New hires get an outline of expected performance metrics for their first 3 months. 37signals does not run full performance improvement plans in those first three months; if it looks like a bad fit, the manager says so early and explains why.",
+   "tags": [
+    "onboarding",
+    "performance",
+    "pip"
+   ],
+   "aliases": [
+    "first 90 days",
+    "probation"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m005",
+   "session": 1,
+   "kind": "old",
+   "title": "Severance: 4 weeks under a year, then 2 more weeks per 6 months, capped at 6 months",
+   "body": "If you are terminated with less than a year of service you are offered 4 weeks of severance pay. After a year you get 2 more weeks for every 6 months of employment beyond the first year, up to a maximum of 6 months of pay.",
+   "tags": [
+    "severance",
+    "termination",
+    "pay"
+   ],
+   "aliases": [
+    "severance package",
+    "termination pay"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m006",
+   "session": 1,
+   "kind": "old",
+   "title": "Every new hire gets a new MacBook; Finance approves replacements",
+   "body": "37signals orders a new MacBook for everyone it hires. You choose model and specs within reason, and you can upgrade when it breaks, ages or a better model would help your work, after Finance approves the purchase.",
+   "tags": [
+    "hardware",
+    "laptop",
+    "benefits"
+   ],
+   "aliases": [
+    "computer policy",
+    "work laptop"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m007",
+   "session": 1,
+   "kind": "old",
+   "title": "Medical FSA contribution limit is $3,200 a year per person in the household",
+   "body": "The flexible spending account for out-of-pocket medical costs is capped at $3,200 a year per person in your household. The dependent care FSA is separate. Both accounts are held with Paychex, the payroll provider.",
+   "tags": [
+    "fsa",
+    "benefits",
+    "tax"
+   ],
+   "aliases": [
+    "flexible spending account",
+    "FSA max"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m008",
+   "session": 1,
+   "kind": "base",
+   "title": "The handbook can change at any time and staff must keep up with updates themselves",
+   "body": "The handbook may be updated at any time and it is each employee's job to stay current, although the company tries to announce major changes. Watching the GitHub repo is the suggested way to follow changes.",
+   "tags": [
+    "handbook",
+    "policy-changes"
+   ],
+   "aliases": [
+    "handbook updates"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m009",
+   "session": 1,
+   "kind": "base",
+   "title": "Questions about anything in the handbook go to People Ops or your manager",
+   "body": "If something in the handbook is unclear, ask the People Ops team or your own manager.",
+   "tags": [
+    "handbook",
+    "people-ops"
+   ],
+   "aliases": [
+    "who to ask about policy"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m010",
+   "session": 2,
+   "kind": "base",
+   "title": "Ops, SIP and product Ruby programmers must run Omarchy; everyone else picks Omarchy or a Mac",
+   "body": "People Ops orders your computer and accessories before you start, with the specs you ask for. Anyone working on ops, SIP, or writing Ruby for product should run Omarchy (Linux). Everyone else may choose Omarchy or a Mac.",
+   "tags": [
+    "onboarding",
+    "hardware",
+    "omarchy"
+   ],
+   "aliases": [
+    "which OS",
+    "linux or mac"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m011",
+   "session": 2,
+   "kind": "base",
+   "title": "Onboarding runs from a personal Basecamp project called \"Welcome, [your name]!\"",
+   "body": "On day one you log in to Basecamp and find a project named \"Welcome, [your name]!\". It holds to-do lists tailored to your role with the accounts and services to set up, plus the lists your Ops buddy and manager work through.",
+   "tags": [
+    "onboarding",
+    "basecamp"
+   ],
+   "aliases": [
+    "welcome project",
+    "first day"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m012",
+   "session": 2,
+   "kind": "base",
+   "title": "Each new hire gets a 37signals buddy from outside their own team",
+   "body": "Your buddy is a long-tenured person who is not on your immediate team. They introduce themselves in your first week, point you to the right place when you do not know who to ask, and check in periodically over your first couple of months.",
+   "tags": [
+    "onboarding",
+    "buddy"
+   ],
+   "aliases": [
+    "onboarding buddy",
+    "mentor"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m013",
+   "session": 2,
+   "kind": "base",
+   "title": "All teams work in 6-week cycles",
+   "body": "Work runs in fixed 6-week cycles, the same cadence for every team. The fixed length creates urgency, stops projects from ballooning, and gives a regular point to decide what to work on next.",
+   "tags": [
+    "cycles",
+    "planning",
+    "shape-up"
+   ],
+   "aliases": [
+    "six week cycle",
+    "work cadence"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m016",
+   "session": 2,
+   "kind": "base",
+   "title": "Pay targets the top 10% of the industry at San Francisco rates wherever you live",
+   "body": "37signals pays at the top 10% for the industry at San Francisco salary levels, regardless of where the employee lives. The comparison data comes from Radford, which polls compensation data across the industry.",
+   "tags": [
+    "compensation",
+    "salary",
+    "radford"
+   ],
+   "aliases": [
+    "pay benchmark",
+    "90th percentile pay"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m033",
+   "session": 2,
+   "kind": "base",
+   "title": "PTO is 20 vacation days plus 11 local holidays, and the vacation bank is capped at 27 days",
+   "body": "Staff get 20 vacation and personal days plus 11 local holidays a year, prorated in the first year. Unused vacation rolls over but the bank never exceeds 27 days. On leaving, banked vacation days are paid out; unused holidays are not.",
+   "tags": [
+    "pto",
+    "vacation",
+    "benefits"
+   ],
+   "aliases": [
+    "time off",
+    "holiday allowance",
+    "vacation rollover"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m014",
+   "session": 3,
+   "kind": "base",
+   "title": "Team heartbeats are due on the first Friday of cooldown",
+   "body": "Every team must write a heartbeat, due the first Friday of the cooldown period. It summarizes and celebrates the work finished in the previous cycle and should roughly match what the cycle kickoff planned.",
+   "tags": [
+    "heartbeat",
+    "cooldown",
+    "communication"
+   ],
+   "aliases": [
+    "cycle summary",
+    "heartbeat deadline"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m015",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "Team kickoffs are due on the second Friday of cooldown",
+   "body": "Every team submits a kickoff for the upcoming cycle, due the second Friday of the cooldown period. It summarizes the work the team has scheduled for that cycle.",
+   "tags": [
+    "kickoff",
+    "cooldown",
+    "communication"
+   ],
+   "aliases": [
+    "cycle plan",
+    "kickoff deadline"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m014"
+  },
+  {
+   "id": "m017",
+   "session": 3,
+   "kind": "base",
+   "title": "A Junior hire is expected to reach Senior within 4 years",
+   "body": "People hired as Junior should reach Senior in 4 years: 2 years to Mid-level and 2 more to Senior. Those who cannot level up in that time, after ample opportunity, are usually judged a poor long-term fit and let go.",
+   "tags": [
+    "career",
+    "levels",
+    "promotion"
+   ],
+   "aliases": [
+    "leveling timeline",
+    "L1 to L3"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m018",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "A Mid-level hire is expected to reach Senior within 2 years",
+   "body": "People hired at Mid-level (L2) should reach Senior in 2 years. As with juniors, not getting there after ample opportunity usually leads to parting ways.",
+   "tags": [
+    "career",
+    "levels",
+    "promotion"
+   ],
+   "aliases": [
+    "leveling timeline",
+    "L2 to L3"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m017"
+  },
+  {
+   "id": "m019",
+   "session": 3,
+   "kind": "base",
+   "title": "Work Macs are centrally managed with Kandji, which configures but does not monitor",
+   "body": "Kandji applies a standard configuration to every work Mac (disk encryption, firewall, password rules), installs essential apps, keeps security updates current, and can remotely wipe a lost device or a leaver's device. It is configuration management, not employee tracking.",
+   "tags": [
+    "security",
+    "devices",
+    "kandji"
+   ],
+   "aliases": [
+    "MDM",
+    "mac management"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m021",
+   "session": 3,
+   "kind": "base",
+   "title": "VPN, company code and secrets go only on a work device, and no personal data on it",
+   "body": "Installing the VPN, checking out 37signals code and storing secrets must only happen on a work computer, never a personal one. Keep personal data off the work computer too: the company may seize it or its data for subpoenas, lawsuits or security incidents.",
+   "tags": [
+    "security",
+    "devices",
+    "secrets"
+   ],
+   "aliases": [
+    "personal device rule",
+    "BYOD"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m025",
+   "session": 3,
+   "kind": "base",
+   "title": "Only log in as a customer in Queenbee after the customer gives explicit permission",
+   "body": "Queenbee is the invoice, accounting and identity system; it can look up accounts, refund invoices and log in as a customer. Logging in as a customer is done only after explicit permission, never preemptively, because customers expect their data to be confidential even from staff.",
+   "tags": [
+    "queenbee",
+    "privacy",
+    "support"
+   ],
+   "aliases": [
+    "impersonate customer",
+    "billing system"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m028",
+   "session": 3,
+   "kind": "base",
+   "title": "The whole company meets in person twice a year for a one-week meet-up",
+   "body": "Meet-ups happen twice a year in a different city each time and last a week: most people arrive Sunday, sessions run Monday to Thursday, and travel home is Friday. You only book flights; lodging and agenda are arranged. Everyone should attend, though skipping one for an engagement you cannot cancel is fine.",
+   "tags": [
+    "meet-up",
+    "travel",
+    "rituals"
+   ],
+   "aliases": [
+    "company offsite",
+    "retreat"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m034",
+   "session": 3,
+   "kind": "base",
+   "title": "A primary caregiver of a new child gets up to 16 weeks of leave at full pay",
+   "body": "If you become the primary caregiver of a child you can take up to 16 weeks of leave at 100% pay, with optional extra unpaid leave. All parental leave must be taken within the first year after the birth or placement.",
+   "tags": [
+    "parental-leave",
+    "family-leave",
+    "benefits"
+   ],
+   "aliases": [
+    "maternity leave",
+    "primary caregiver leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m035",
+   "session": 3,
+   "kind": "lookalike",
+   "title": "A secondary caregiver of a new child gets up to 6 weeks of leave at full pay",
+   "body": "If you become the secondary caregiver of a new child you can take up to 6 weeks of leave at 100% pay, with optional extra unpaid leave, all within the child's first year after birth or placement.",
+   "tags": [
+    "parental-leave",
+    "family-leave",
+    "benefits"
+   ],
+   "aliases": [
+    "paternity leave",
+    "secondary caregiver leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m034"
+  },
+  {
+   "id": "m057",
+   "session": 3,
+   "kind": "update",
+   "title": "No full PIPs during the whole first year; formal reviews at 3, 6 and 12 months",
+   "body": "The no-PIP window was extended from the first three months to the first year. New hires have formal reviews at the 3-, 6- and 12-month marks, and if it looks like a bad fit the manager says so early. After the first anniversary reviews drop to once a year.",
+   "tags": [
+    "onboarding",
+    "performance",
+    "pip"
+   ],
+   "aliases": [
+    "first year",
+    "probation"
+   ],
+   "supersedes": "m004",
+   "lookalike_of": null
+  },
+  {
+   "id": "m020",
+   "session": 4,
+   "kind": "base",
+   "title": "Linux work machines run Omarchy and are not centrally managed",
+   "body": "Omarchy ships with the required configuration (full-disk encryption, firewall), so there is no managed process like Kandji for Linux. Access is controlled through 1Password for credential onboarding and offboarding and the Tailscale VPN for internal systems.",
+   "tags": [
+    "security",
+    "devices",
+    "omarchy",
+    "linux"
+   ],
+   "aliases": [
+    "linux device management"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m022",
+   "session": 4,
+   "kind": "base",
+   "title": "A side business is fine if it differs from your day job and takes only a few hours a week",
+   "body": "Running a side business unrelated to your job is allowed as long as the commitment is only a few hours a week. Trying to start a full-time business on the side would hurt your performance and is not OK.",
+   "tags": [
+    "moonlighting",
+    "side-work",
+    "conflict-of-interest"
+   ],
+   "aliases": [
+    "side hustle",
+    "outside work"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m023",
+   "session": 4,
+   "kind": "lookalike",
+   "title": "Advisory or board roles are fine under a few hours a month, with 37signals first on conflicts",
+   "body": "You may advise another company or sit on a board if there is no conflict of interest and the time commitment stays under a few hours a month. If schedules clash, 37signals gets priority.",
+   "tags": [
+    "moonlighting",
+    "advisory",
+    "conflict-of-interest"
+   ],
+   "aliases": [
+    "board seat",
+    "advisor role"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m022"
+  },
+  {
+   "id": "m024",
+   "session": 4,
+   "kind": "base",
+   "title": "You cannot work full time or part time for another company in the same industry",
+   "body": "Working for another company in 37signals' industry, full time or part time, is not allowed. If you are unsure whether something counts as the same industry, ask the founders about your specific situation.",
+   "tags": [
+    "moonlighting",
+    "conflict-of-interest",
+    "competitors"
+   ],
+   "aliases": [
+    "second job",
+    "working for a competitor"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m026",
+   "session": 4,
+   "kind": "base",
+   "title": "Programming exceptions are tracked in Sentry and watched by SIP through on-call",
+   "body": "Every \"Oops, something went wrong!\" screen a customer sees has a matching entry in Sentry explaining why. Keeping exceptions monitored and under control is mainly the job of the SIP team via on-call.",
+   "tags": [
+    "sentry",
+    "errors",
+    "on-call"
+   ],
+   "aliases": [
+    "exception tracking",
+    "error monitoring"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m027",
+   "session": 4,
+   "kind": "base",
+   "title": "Shipshape still checks work Macs but is gradually being replaced by Kandji",
+   "body": "Shipshape is the original in-house tool that checks a work Mac is safe and secure. It still runs and periodically tests your machine, alerting you and the SIP team to problems, but Kandji is gradually superseding it. You run it once you have access to the company GitHub account.",
+   "tags": [
+    "shipshape",
+    "security",
+    "devices"
+   ],
+   "aliases": [
+    "laptop security check"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m029",
+   "session": 4,
+   "kind": "base",
+   "title": "An All Hands meeting is held at the end of every cycle and is run by the COO",
+   "body": "At the end of each cycle the whole company joins a Zoom call (or meets in person at meet-ups) to hear about product development, business operations, new hires and other news. The COO runs it and people from any department may present.",
+   "tags": [
+    "all-hands",
+    "meetings",
+    "rituals"
+   ],
+   "aliases": [
+    "company meeting",
+    "town hall"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m030",
+   "session": 4,
+   "kind": "base",
+   "title": "Everyone on Support (EOS): all staff are encouraged to do periodic support shifts",
+   "body": "Everyone in the company is encouraged to take periodic customer support shifts, called Everyone on Support. Talking to customers shows what is right and wrong with the products. The Support team helps you write answers, which go out through Help Scout.",
+   "tags": [
+    "support",
+    "eos",
+    "rituals"
+   ],
+   "aliases": [
+    "support shift",
+    "all hands support"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m048",
+   "session": 4,
+   "kind": "base",
+   "title": "Tech leads review substantial PRs, hold project kick-offs and review on-call handoffs",
+   "body": "A tech lead reviews a report's substantial PRs before they ship, has a kick-off conversation on every substantial project, reviews on-call work and handoff after each shift, gives People Ops the key input for annual reviews, and escalates slips in performance or process to People Ops.",
+   "tags": [
+    "programming",
+    "tech-lead",
+    "code-review"
+   ],
+   "aliases": [
+    "tech lead duties",
+    "PR review"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m049",
+   "session": 4,
+   "kind": "base",
+   "title": "Lead (L4) and Principal (L5) programmers are the tech leads; Principals report to the CTO",
+   "body": "On the Web, SIP and Mobile programming teams, Lead and Principal Programmers act as tech leads for Junior to Senior programmers (L1-3). All Principals report directly to the CTO.",
+   "tags": [
+    "programming",
+    "tech-lead",
+    "reporting-line"
+   ],
+   "aliases": [
+    "who manages programmers",
+    "org structure"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m055",
+   "session": 4,
+   "kind": "update",
+   "title": "US staff now get both short-term and long-term MetLife disability cover at no cost",
+   "body": "Short Term Disability replaces up to 70% of salary for up to 12 weeks, capped at $3,000 a week, after a 7-calendar-day wait. A Long Term policy was added: up to 60% of salary, capped at $12,000 a month, after a 90-day wait. Both start on day one and end on the last day of employment.",
+   "tags": [
+    "disability",
+    "insurance",
+    "benefits"
+   ],
+   "aliases": [
+    "STD",
+    "LTD",
+    "long term disability"
+   ],
+   "supersedes": "m002",
+   "lookalike_of": null
+  },
+  {
+   "id": "m058",
+   "session": 4,
+   "kind": "update",
+   "title": "Severance is now 4 weeks under a year, plus 2 weeks per year of service, capped at 4 months",
+   "body": "In most cases under 1 year of service gets a lump sum of 4 weeks of pay. Over 1 year you get 2 additional weeks for every year of employment, with a maximum of 4 months. This replaced the older rule of 2 weeks per 6 months with a 6-month cap, and now also covers terminated contracts.",
+   "tags": [
+    "severance",
+    "termination",
+    "pay"
+   ],
+   "aliases": [
+    "severance package",
+    "termination pay"
+   ],
+   "supersedes": "m005",
+   "lookalike_of": null
+  },
+  {
+   "id": "m059",
+   "session": 4,
+   "kind": "update",
+   "title": "New hires get a new computer, no longer specifically a MacBook; Finance approves replacements",
+   "body": "The computer policy now says a new computer where it used to say MacBook. You still choose model and specs within reason, can upgrade when it breaks, ages or a better model would help, and need Finance approval before buying.",
+   "tags": [
+    "hardware",
+    "laptop",
+    "benefits"
+   ],
+   "aliases": [
+    "computer policy",
+    "work laptop"
+   ],
+   "supersedes": "m006",
+   "lookalike_of": null
+  },
+  {
+   "id": "m031",
+   "session": 5,
+   "kind": "base",
+   "title": "Severance also covers health insurance, unused vacation and sabbatical earned in the last year",
+   "body": "Besides the lump sum, a severance package includes health insurance for you and your dependents for the same period (if you were on the company policies), pay for unused vacation, and pay for an unused sabbatical with a 1-year look back.",
+   "tags": [
+    "severance",
+    "termination",
+    "health-insurance"
+   ],
+   "aliases": [
+    "severance benefits"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m032",
+   "session": 5,
+   "kind": "base",
+   "title": "No severance when terminated for cause, and a general release is required to receive it",
+   "body": "To receive severance you are asked to sign a general release of liabilities and standard termination terms. If you are terminated for cause, such as misconduct, policy violations, insubordination or substance abuse at work, you are not eligible unless management decides otherwise.",
+   "tags": [
+    "severance",
+    "termination",
+    "for-cause"
+   ],
+   "aliases": [
+    "fired for cause",
+    "release of claims"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m036",
+   "session": 5,
+   "kind": "base",
+   "title": "California paid family leave for bonding pays up to 8 weeks but gives no job protection",
+   "body": "California residents can claim Paid Family Leave to bond with a new baby or a newly placed adopted or foster child. CA-PFL only pays monetary benefits, for up to 8 weeks, and does not protect the job.",
+   "tags": [
+    "state-leave",
+    "california",
+    "parental-leave"
+   ],
+   "aliases": [
+    "CA-PFL",
+    "California bonding leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m037",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "Colorado paid family leave for bonding runs up to 16 weeks and includes job protection",
+   "body": "Colorado residents can take paid leave to bond with a new baby or a newly placed adopted or foster child for up to 16 weeks. Colorado's programs provide both monetary benefits and job protection.",
+   "tags": [
+    "state-leave",
+    "colorado",
+    "parental-leave"
+   ],
+   "aliases": [
+    "FAMLI",
+    "Colorado bonding leave"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m036"
+  },
+  {
+   "id": "m038",
+   "session": 5,
+   "kind": "base",
+   "title": "Massachusetts paid medical leave for your own serious condition runs up to 20 weeks a year",
+   "body": "Massachusetts residents can take Paid Medical Leave to manage their own serious health condition for up to 20 weeks per benefit year. The state's programs give job protection as well as monetary benefits.",
+   "tags": [
+    "state-leave",
+    "massachusetts",
+    "medical-leave"
+   ],
+   "aliases": [
+    "MA PFML"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m039",
+   "session": 5,
+   "kind": "base",
+   "title": "The QA title ladder documents only two levels: Senior QA Tester (L3) and Lead QA Tester (L4)",
+   "body": "Unlike the five-level ladders of other functions, the QA expectations table covers only Senior QA Tester (L3) and Lead QA Tester (L4).",
+   "tags": [
+    "qa",
+    "titles",
+    "levels"
+   ],
+   "aliases": [
+    "QA career ladder"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m040",
+   "session": 5,
+   "kind": "base",
+   "title": "The Lead QA Tester oversees all product QA across a cycle, including third-party testing firms",
+   "body": "A Lead QA Tester defines the QA approach, sets the team standard and oversees all product QA across a cycle, including coordinating third-party testing firms and making sure security, performance and accessibility risks are considered. A Senior tester can take responsibility for coordinating vendor testing work.",
+   "tags": [
+    "qa",
+    "titles",
+    "vendors"
+   ],
+   "aliases": [
+    "QA lead scope",
+    "external testers"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m042",
+   "session": 5,
+   "kind": "base",
+   "title": "The designer title ladder starts at Designer (L2); there is no Junior Designer level",
+   "body": "The designer expectations table has four levels: Designer (L2), Senior Designer (L3), Lead Designer (L4) and Principal Designer (L5). No L1 junior level is documented.",
+   "tags": [
+    "design",
+    "titles",
+    "levels"
+   ],
+   "aliases": [
+    "designer career ladder"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m043",
+   "session": 5,
+   "kind": "base",
+   "title": "Designers up to Senior run 2-week small-batch projects; Leads run 4-6 week big-batch projects",
+   "body": "Scope by level: L2 and L3 designers run point on small-batch (2-week) projects from concept to shipping with a programmer. Lead designers (L4) run big-batch (4-6 week) projects autonomously, and Principals take the most complex ones such as new products and major redesigns.",
+   "tags": [
+    "design",
+    "titles",
+    "scope"
+   ],
+   "aliases": [
+    "small batch",
+    "big batch"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m045",
+   "session": 5,
+   "kind": "base",
+   "title": "On-call by SRE level: Juniors shadow, L2 works with senior backing, Seniors take full shifts",
+   "body": "A Junior SRE (L1) shadows on-call shifts and helps triage. An SRE (L2) takes shifts with the backing of a more senior teammate. A Senior SRE (L3) is a full participant in the regular rotation, and Leads can lead the resolution of any problem.",
+   "tags": [
+    "ops",
+    "on-call",
+    "titles"
+   ],
+   "aliases": [
+    "SRE on-call",
+    "pager duty"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m050",
+   "session": 5,
+   "kind": "base",
+   "title": "One SIP tech lead doubles as SIP Coordinator and sets the team's cycle priorities",
+   "body": "A tech lead on the SIP team also acts as SIP Coordinator: they set cycle priorities, liaise with other project teams and keep general oversight of the team's resources.",
+   "tags": [
+    "programming",
+    "sip",
+    "planning"
+   ],
+   "aliases": [
+    "SIP coordinator"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m051",
+   "session": 5,
+   "kind": "base",
+   "title": "A Customer Support Manager (M1) manages a cohort of 2-4 reps",
+   "body": "An M1 support manager coaches and runs performance management for 2-4 reps: 3/6/12 reviews, onboarding, recommending promotions. PIPs and terminations at this level are administered only when recommended by leadership.",
+   "tags": [
+    "support",
+    "management",
+    "titles"
+   ],
+   "aliases": [
+    "support manager",
+    "M1"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m052",
+   "session": 5,
+   "kind": "lookalike",
+   "title": "A Senior Customer Support Manager (M2) manages a cohort of 5 or more reps",
+   "body": "An M2 support manager coaches and runs performance management for 5+ reps and, unlike an M1, recommends as well as administers PIPs and terminations.",
+   "tags": [
+    "support",
+    "management",
+    "titles"
+   ],
+   "aliases": [
+    "senior support manager",
+    "M2"
+   ],
+   "supersedes": null,
+   "lookalike_of": "m051"
+  },
+  {
+   "id": "m054",
+   "session": 5,
+   "kind": "update",
+   "title": "Profit sharing shares now max out at 6 years, plus 10 bonus shares at the 10th anniversary",
+   "body": "You still join profit sharing after two years and earn one share a month from your second anniversary, but shares now max out at 6 years (previously 10). On your 10th anniversary you receive an extra 10 bonus shares.",
+   "tags": [
+    "profit-sharing",
+    "benefits",
+    "tenure"
+   ],
+   "aliases": [
+    "profit share cap",
+    "bonus shares"
+   ],
+   "supersedes": "m001",
+   "lookalike_of": null
+  },
+  {
+   "id": "m056",
+   "session": 5,
+   "kind": "update",
+   "title": "Medical insurance payroll deduction is now $96.05 per pay period for employee-only cover",
+   "body": "Current per pay period deductions for the US medical plan: $96.05 employee only, $197.27 employee plus partner, $186.44 employee plus children, $287.65 family. Employee-only was $84.18 before.",
+   "tags": [
+    "medical-insurance",
+    "payroll",
+    "benefits"
+   ],
+   "aliases": [
+    "health premium",
+    "medical deduction"
+   ],
+   "supersedes": "m003",
+   "lookalike_of": null
+  },
+  {
+   "id": "m060",
+   "session": 5,
+   "kind": "update",
+   "title": "Medical FSA limit is now $3,300 a year per person, and both FSAs are run through FLEX",
+   "body": "The medical FSA cap rose from $3,200 to $3,300 a year per person in the household. The dependent care FSA is capped at $7,500 a year, or $3,750 if split with a partner. Enrollment is in December for a January 1 start, and the accounts moved from Paychex to FLEX.",
+   "tags": [
+    "fsa",
+    "benefits",
+    "tax"
+   ],
+   "aliases": [
+    "flexible spending account",
+    "FSA max"
+   ],
+   "supersedes": "m007",
+   "lookalike_of": null
+  },
+  {
+   "id": "m041",
+   "session": 6,
+   "kind": "base",
+   "title": "The Lead QA Tester maintains the 'Top 5' bug lists and keeps them from growing",
+   "body": "Under ownership, the Lead QA Tester defines and upholds QA standards and maintains the 'Top 5' lists, preventing overpopulation, working with product and engineering leadership to get those fixes delivered. A Senior tester owns feature QA end to end.",
+   "tags": [
+    "qa",
+    "titles",
+    "bugs"
+   ],
+   "aliases": [
+    "top five list",
+    "bug triage"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m044",
+   "session": 6,
+   "kind": "base",
+   "title": "A Lead Designer can manage 1-2 designers; a Principal can lead teams of 3 or more",
+   "body": "Leadership expectations: a Lead Designer (L4) mentors, coaches and can manage 1-2 L1-L3 designers. A Principal Designer (L5) is capable of leading teams of 3+.",
+   "tags": [
+    "design",
+    "titles",
+    "leadership"
+   ],
+   "aliases": [
+    "design manager",
+    "team size"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m046",
+   "session": 6,
+   "kind": "base",
+   "title": "SRE maintenance by level: low-risk with help at L1, independent at L2, Leads run high-risk work",
+   "body": "Junior SREs do low-risk maintenance with help. L2 SREs plan and perform low-risk maintenance independently by following existing procedures. Seniors plan maintenance independently and take part in higher-risk work, and Lead SREs lead high-risk maintenance with little or no customer impact.",
+   "tags": [
+    "ops",
+    "maintenance",
+    "titles"
+   ],
+   "aliases": [
+    "production changes",
+    "SRE levels"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m047",
+   "session": 6,
+   "kind": "base",
+   "title": "A Senior SRE is the subject matter expert for at least one major system; a Lead for several",
+   "body": "Tooling expectations rise from using the common tools (L1) and knowing all major tools and docs (L2) to being the subject matter expert in at least one major system at Senior (L3) and in multiple systems at Lead (L4), who also helps make strategic decisions on major components.",
+   "tags": [
+    "ops",
+    "titles",
+    "expertise"
+   ],
+   "aliases": [
+    "SME",
+    "system owner"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  },
+  {
+   "id": "m053",
+   "session": 6,
+   "kind": "base",
+   "title": "Junior support reps (L1) focus on customer communication with little or no project work",
+   "body": "Scope by support level: L1 works mainly on customer communication with no or limited project work, L2 joins projects under a senior teammate, L3 runs small projects independently, L4 is a major contributor on special projects and L5 conceives and runs large special projects.",
+   "tags": [
+    "support",
+    "titles",
+    "scope"
+   ],
+   "aliases": [
+    "support rep levels",
+    "project work"
+   ],
+   "supersedes": null,
+   "lookalike_of": null
+  }
+ ],
+ "questions": [
+  {
+   "id": "q001",
+   "type": "update",
+   "gold": "m056",
+   "question": "How much is the per-pay-period medical insurance deduction for employee-only coverage?",
+   "answer": "$96.05 per pay period (partner $197.27, child(ren) $186.44, family $287.65)",
+   "overlap": 0.5714,
+   "old": "m003"
+  },
+  {
+   "id": "q002",
+   "type": "update",
+   "gold": "m059",
+   "question": "What kind of computer does the company buy for a new hire, and who must approve a purchase?",
+   "answer": "A new computer (model and specs chosen within reason); Finance approval needed before buying",
+   "overlap": 0.2222,
+   "old": "m006"
+  },
+  {
+   "id": "q003",
+   "type": "update",
+   "gold": "m057",
+   "question": "How long is the early performance review schedule for new hires, and when do people move to yearly reviews?",
+   "answer": "Formal reviews at 3, 6 and 12 months; after the first anniversary, once-yearly reviews if both sides are happy",
+   "overlap": 0.4545,
+   "old": "m004"
+  },
+  {
+   "id": "q004",
+   "type": "direct",
+   "gold": "m019",
+   "question": "What tool manages and secures company Macs, and what can it do remotely?",
+   "answer": "Kandji: applies standard config, installs apps, patches them, and can remotely wipe devices",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q005",
+   "type": "situational",
+   "gold": "m019",
+   "question": "I'm setting up my new work Mac and worry about being tracked. What manages the device and what does it do?",
+   "answer": "Kandji configuration management; enforces encryption, firewall, password rules; remote wipe; not monitoring",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q006",
+   "type": "direct",
+   "gold": "m008",
+   "question": "How do new staff stay informed when the employee handbook changes?",
+   "answer": "It may change anytime; staff must keep up, major changes are announced, and the GitHub repo lets you follow changes",
+   "overlap": 0.7143,
+   "old": null
+  },
+  {
+   "id": "q007",
+   "type": "situational",
+   "gold": "m008",
+   "question": "I just joined and want to know if I'll be told when company policies get revised. What should I do?",
+   "answer": "Review the handbook; it can change anytime and you are responsible for keeping up; follow the GitHub repo",
+   "overlap": 0.1429,
+   "old": null
+  },
+  {
+   "id": "q008",
+   "type": "direct",
+   "gold": "m041",
+   "question": "What does the Manager of One ownership expectation look like for senior and lead QA testers?",
+   "answer": "Senior: oversees feature QA end to end, logs bugs, helps fixes reach production. Lead: defines QA standards, maintains Top 5 lists, works with product and engineering leadership",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q009",
+   "type": "situational",
+   "gold": "m041",
+   "question": "I'm a QA tester wanting to move up. What changes in how I own QA work at the lead level?",
+   "answer": "Lead defines and upholds QA standards, maintains the Top 5 lists to prevent overpopulation, and works with product and engineering leadership on fixes",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q010",
+   "type": "direct",
+   "gold": "m047",
+   "question": "What is expected of ops team members regarding tech and tooling at each level?",
+   "answer": "Progresses from using common tools daily, to knowing all major tools, to expert in one system, expert in multiple systems, to team leader managing critical projects",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q011",
+   "type": "situational",
+   "gold": "m047",
+   "question": "I'm in ops and want to be promoted. How deep must my knowledge of our systems be at each step?",
+   "answer": "Familiar with all major tools, then subject matter expert in one system, then several systems with strategic input, then team leader",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q012",
+   "type": "direct",
+   "gold": "m034",
+   "question": "How many weeks of paid parental leave do primary and secondary caregivers get?",
+   "answer": "Primary caregiver 16 weeks at 100% pay; secondary 6 weeks; extra unpaid leave allowed; take within first year",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q013",
+   "type": "situational",
+   "gold": "m034",
+   "question": "My partner and I are expecting a baby soon. What leave can I take and by when must I use it?",
+   "answer": "Up to 16 weeks (primary) or 6 weeks (secondary) at full pay, optional extra unpaid, all within the first year of birth or placement",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q014",
+   "type": "direct",
+   "gold": "m020",
+   "question": "What do Linux users run on their work laptops and how are access and credentials handled?",
+   "answer": "Omarchy with built-in encryption and firewall; 1password for credential access and Tailscale VPN for internal systems; no Kandji-style managed process",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q015",
+   "type": "situational",
+   "gold": "m020",
+   "question": "I'm using a Linux laptop for work. Is there a device management agent I need to install?",
+   "answer": "No managed process like Kandji; Omarchy has standard config, 1password handles credential onboarding, Tailscale VPN controls access",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q016",
+   "type": "direct",
+   "gold": "m030",
+   "question": "What is Everyone on Support and how do I get help answering customers?",
+   "answer": "Everyone does periodic customer support shifts; support team helps write answers via Help Scout",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q017",
+   "type": "situational",
+   "gold": "m030",
+   "question": "I'm not in the support team but heard I might have to talk to customers. What is expected and who helps?",
+   "answer": "Everyone on Support (EOS) shifts are encouraged; Support team assists through Help Scout",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q018",
+   "type": "direct",
+   "gold": "m038",
+   "question": "What paid medical leave is available to Massachusetts residents for their own serious health condition?",
+   "answer": "Up to 20 weeks per benefit year under MA paid medical leave; continuous or intermittent, with job protection",
+   "overlap": 0.8889,
+   "old": null
+  },
+  {
+   "id": "q019",
+   "type": "situational",
+   "gold": "m038",
+   "question": "I live in Massachusetts and need time off for my own illness. What state leave program might cover me?",
+   "answer": "MA-PMFL: continuous or intermittent leave with job protection and benefits; up to 20 weeks per benefit year of medical leave",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q020",
+   "type": "direct",
+   "gold": "m044",
+   "question": "What leadership expectations apply to designers at different levels?",
+   "answer": "From creating tools and documentation, to mentoring new designers, to coaching and managing 1-2 L1-L3 designers, to leading teams of 3+ at company level",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q021",
+   "type": "situational",
+   "gold": "m044",
+   "question": "I'm a senior designer interested in people management. At what level am I expected to manage others and how many?",
+   "answer": "Lead Designer (L4) can manage 1-2 L1-L3 designers; Principal (L5) can lead teams of 3+",
+   "overlap": 0.1818,
+   "old": null
+  },
+  {
+   "id": "q022",
+   "type": "direct",
+   "gold": "m043",
+   "question": "What project scope are designers expected to run at each level?",
+   "answer": "L2/L3 small-batch 2-week projects; L4 big-batch 4-6 week projects autonomously; L5 most complex critical projects as sole designer",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q023",
+   "type": "situational",
+   "gold": "m043",
+   "question": "I'm a designer and not sure how big a project I should be leading by myself at my level. What's expected?",
+   "answer": "Small-batch (2 weeks) with a programmer at lower levels; big-batch 4-6 weeks at Lead; most complex products at Principal",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q024",
+   "type": "direct",
+   "gold": "m012",
+   "question": "What is the new hire buddy and when do they reach out?",
+   "answer": "Someone outside your team, long tenured, who introduces themselves in week one and checks in periodically for a couple of months",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q025",
+   "type": "situational",
+   "gold": "m012",
+   "question": "I'm starting next week and won't know where to turn with questions. Is someone assigned to help me?",
+   "answer": "Yes, a company buddy from outside your team introduces themselves in your first week and checks in over the first couple months",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q026",
+   "type": "direct",
+   "gold": "m014",
+   "question": "When are team heartbeats due and what do they cover?",
+   "answer": "Due on the first Friday of the cooldown period; summarize and celebrate work completed in the previous cycle, matching the kickoff",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q027",
+   "type": "situational",
+   "gold": "m014",
+   "question": "Our cycle just ended and I need to report what my team shipped. What must we submit and by when?",
+   "answer": "A heartbeat, due the first Friday of cooldown, summarizing completed work",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q028",
+   "type": "direct",
+   "gold": "m049",
+   "question": "Who acts as tech leads on programming teams and who do principals report to?",
+   "answer": "Lead (L4) and Principal (L5) programmers are tech leads for L1-3 programmers on Web, SIP and Mobile; principals report to the CTO",
+   "overlap": 0.8571,
+   "old": null
+  },
+  {
+   "id": "q029",
+   "type": "situational",
+   "gold": "m049",
+   "question": "I'm a junior programmer wondering who guides my team's technical direction and how senior folks are organized.",
+   "answer": "Lead and Principal programmers act as tech leads; all principals report directly to the CTO",
+   "overlap": 0.1667,
+   "old": null
+  },
+  {
+   "id": "q030",
+   "type": "lookalike",
+   "gold": "m015",
+   "question": "By which day of the cooldown period must each team submit its kickoff for the upcoming cycle?",
+   "answer": "The second Friday of the cooldown period",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q031",
+   "type": "direct",
+   "gold": "m032",
+   "question": "Is severance paid for unused PTO, and when is someone not eligible for severance?",
+   "answer": "PTO compensated at hourly rate; release of liabilities required; terminated for cause (misconduct, policy violation, insubordination, substance abuse) not eligible unless management decides",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q032",
+   "type": "situational",
+   "gold": "m032",
+   "question": "I'm being let go for a policy violation. Will I still get a severance package and my unused time off?",
+   "answer": "PTO payout is calculated at hourly rate, but for-cause termination means no severance unless management determines otherwise",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q033",
+   "type": "direct",
+   "gold": "m036",
+   "question": "What does California paid family leave for bonding cover and does it protect my job?",
+   "answer": "Up to 8 weeks of monetary benefits for bonding with a new baby or adopted/foster child; no job protection",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q034",
+   "type": "situational",
+   "gold": "m036",
+   "question": "I live in California and am having a baby. Will state paid family leave keep my job safe and how long does it last?",
+   "answer": "CA-PFL gives money up to 8 weeks but no job protection",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q035",
+   "type": "direct",
+   "gold": "m040",
+   "question": "What is a senior or lead QA tester's scope regarding third-party testing vendors?",
+   "answer": "Senior can coordinate third-party vendors' testing; Lead oversees all product QA across a cycle including third-party testing firms",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q036",
+   "type": "situational",
+   "gold": "m040",
+   "question": "I want to be the person who sets QA standards and handles outside testing firms. What level is that and what else is required?",
+   "answer": "Lead QA Tester defines QA approach, coordinates third-party firms, ensures security, performance, accessibility risks considered, levels up junior QA",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q037",
+   "type": "direct",
+   "gold": "m016",
+   "question": "How does the company set pay compared with the market and where does the data come from?",
+   "answer": "Top 10% of industry at San Francisco salary levels regardless of location; data from Radford",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q038",
+   "type": "situational",
+   "gold": "m016",
+   "question": "I work remotely from a cheap-cost area. Will my salary be adjusted down for where I live?",
+   "answer": "No, pay is at top 10% for San Francisco levels regardless of location, benchmarked by Radford",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q039",
+   "type": "direct",
+   "gold": "m050",
+   "question": "What extra duties does the SIP team tech lead have?",
+   "answer": "Acts as SIP Coordinator: sets cycle priorities, liaises with other project teams, oversees team resources",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q040",
+   "type": "situational",
+   "gold": "m050",
+   "question": "Who decides what the SIP team works on each cycle and talks to other project teams?",
+   "answer": "The SIP tech lead, as SIP Coordinator",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q041",
+   "type": "direct",
+   "gold": "m029",
+   "question": "When is the company All Hands held and who runs it?",
+   "answer": "At the end of every cycle on Zoom or in person at meetups; the COO runs it, others present",
+   "overlap": 1.0,
+   "old": null
+  },
+  {
+   "id": "q042",
+   "type": "situational",
+   "gold": "m029",
+   "question": "I'd like to hear company-wide updates on products and new hires. Is there a regular meeting for that?",
+   "answer": "All Hands at the end of every cycle on Zoom, run by the COO",
+   "overlap": 0.4444,
+   "old": null
+  },
+  {
+   "id": "q043",
+   "type": "direct",
+   "gold": "m028",
+   "question": "How often does the whole company meet in person and how long is each meet-up?",
+   "answer": "Twice a year, one week long, Monday to Thursday meeting days, travel Friday; you book your flights",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q044",
+   "type": "situational",
+   "gold": "m028",
+   "question": "I'm planning my year and wonder about travel for company gatherings. What is expected and who pays for lodging?",
+   "answer": "Two in-person meet-ups a year, one week each, you book flights, lodging and meeting space planned by company; attendance expected but skipping occasionally is okay",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q045",
+   "type": "direct",
+   "gold": "m031",
+   "question": "What does a severance package include beyond pay?",
+   "answer": "Health insurance for you and dependents, unused vacation pay, and unused sabbatical pay (1 year look back)",
+   "overlap": 0.6,
+   "old": null
+  },
+  {
+   "id": "q046",
+   "type": "situational",
+   "gold": "m031",
+   "question": "I'm leaving the company involuntarily. Beyond the lump sum, what else will be covered?",
+   "answer": "Health insurance for you and dependents if on policy for the same periods, vacation payout, and sabbatical compensation if applicable",
+   "overlap": 0.3333,
+   "old": null
+  },
+  {
+   "id": "q047",
+   "type": "direct",
+   "gold": "m053",
+   "question": "What does the scope expectation for support team members look like at the lowest level?",
+   "answer": "Works primarily on customer communication with no or limited project work; progressing to project work under oversight, then independently on small projects",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q048",
+   "type": "situational",
+   "gold": "m053",
+   "question": "I'm a new support rep and want to do project work too. When will that be expected of me?",
+   "answer": "Beyond entry level: first with oversight from a senior, then independent on small projects, later special projects",
+   "overlap": 0.5714,
+   "old": null
+  },
+  {
+   "id": "q049",
+   "type": "direct",
+   "gold": "m022",
+   "question": "Can employees run a side business, and how much time may it take?",
+   "answer": "Yes if different from the day job and only a few hours a week; exhaustion affecting performance is a problem",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q050",
+   "type": "situational",
+   "gold": "m022",
+   "question": "I want to start a small business on weekends. Is that allowed while employed here?",
+   "answer": "Allowed if different from your day job and just a few hours a week, not at the cost of your performance",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q051",
+   "type": "direct",
+   "gold": "m011",
+   "question": "What happens on a new hire's first day with onboarding?",
+   "answer": "You log into Basecamp to a project called \"Welcome, [your name]!\" with to-do lists tailored to your role; Ops buddy and manager help",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q052",
+   "type": "situational",
+   "gold": "m011",
+   "question": "It's my first morning at the company and I don't know what to set up. Where do I look first?",
+   "answer": "The Basecamp onboarding project \"Welcome, [your name]!\" with role-specific to-do lists linking to accounts to set up",
+   "overlap": 0.2222,
+   "old": null
+  },
+  {
+   "id": "q053",
+   "type": "direct",
+   "gold": "m009",
+   "question": "Who should I contact with questions about the information in the handbook?",
+   "answer": "People Ops team or your manager",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q054",
+   "type": "situational",
+   "gold": "m009",
+   "question": "I read something in the employee handbook that I don't understand. Who do I ask?",
+   "answer": "Reach out to People Ops or your manager",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q055",
+   "type": "direct",
+   "gold": "m039",
+   "question": "Which QA job levels does the QA title ladder cover?",
+   "answer": "Senior QA Tester (L3) and Lead QA Tester (L4)",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q056",
+   "type": "situational",
+   "gold": "m039",
+   "question": "I'm a QA tester trying to find out what the next title above senior is and what level number it has.",
+   "answer": "Lead QA Tester (L4) follows Senior QA Tester (L3)",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q057",
+   "type": "direct",
+   "gold": "m046",
+   "question": "What production maintenance work is expected from ops staff at different levels?",
+   "answer": "Low-risk maintenance with help at entry, independent planning mid, complex work like capacity planning and load testing at senior, leading high-risk maintenance with little customer impact at higher levels",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q058",
+   "type": "situational",
+   "gold": "m046",
+   "question": "I'm an ops engineer and have never done production maintenance alone. When am I expected to lead risky maintenance?",
+   "answer": "After performing maintenance independently, higher levels lead high-risk maintenance with limited to no customer impact",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q059",
+   "type": "direct",
+   "gold": "m021",
+   "question": "Which activities must be done only on a work device, and can I store personal data on it?",
+   "answer": "VPN install, checking out code and storing secrets only on work device; no personal data, company may seize device for subpoenas, lawsuits or incidents",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q060",
+   "type": "situational",
+   "gold": "m021",
+   "question": "I want to use my personal laptop to clone the company code for a quick fix. Is that fine?",
+   "answer": "No, checking out code, installing the VPN and storing secrets must only happen on a work device",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q061",
+   "type": "direct",
+   "gold": "m048",
+   "question": "What responsibilities do programming tech leads have toward their reports?",
+   "answer": "Review substantial PRs, kick-off conversations on substantial projects, review on-call work and handoff, give People Ops input for annual reviews, escalate slips",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q062",
+   "type": "situational",
+   "gold": "m048",
+   "question": "I just became a tech lead for a few programmers. What am I accountable for?",
+   "answer": "Reviewing PRs before shipping, kickoff on each substantial project, reviewing on-call handoffs, input to annual performance reviews, escalating performance or process slips to People Ops",
+   "overlap": 0.4,
+   "old": null
+  },
+  {
+   "id": "q063",
+   "type": "direct",
+   "gold": "m013",
+   "question": "How long are the company's work cycles and which teams use them?",
+   "answer": "6-week cycles, same cadence for all teams",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q064",
+   "type": "situational",
+   "gold": "m013",
+   "question": "I'm planning a project and want to know how long we have to ship before we replan. What is the planning rhythm?",
+   "answer": "Six-week cycles, fixed cadence for all teams, with scope and budget defined upfront (Shape Up)",
+   "overlap": 0.125,
+   "old": null
+  },
+  {
+   "id": "q065",
+   "type": "direct",
+   "gold": "m025",
+   "question": "What is Queenbee and under what condition can staff log in as a customer?",
+   "answer": "Invoice, accounting and identity system; login as a customer only with explicit permission, never preemptively",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q066",
+   "type": "situational",
+   "gold": "m025",
+   "question": "A customer account looks broken and I want to log in as them to check. May I do that?",
+   "answer": "Only after being given explicit permission by the customer, never preemptively",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q067",
+   "type": "direct",
+   "gold": "m033",
+   "question": "How many vacation days do employees get, how much can roll over, and is unused time paid out?",
+   "answer": "20 vacation and personal days plus 11 local holidays; max bank 27 days; unused vacation paid at departure, holidays not",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q068",
+   "type": "situational",
+   "gold": "m033",
+   "question": "I'm leaving the company next month with leftover time off. Will I be paid for it?",
+   "answer": "Unused vacation days are paid out prorated; unused holidays are not",
+   "overlap": 0.375,
+   "old": null
+  },
+  {
+   "id": "q069",
+   "type": "direct",
+   "gold": "m026",
+   "question": "Where are programming exceptions tracked and who is responsible?",
+   "answer": "Sentry; SIP and the on-call programmer keep exceptions under control",
+   "overlap": 0.75,
+   "old": null
+  },
+  {
+   "id": "q070",
+   "type": "situational",
+   "gold": "m026",
+   "question": "A customer reported seeing an \"Oops, something went wrong\" screen. Where can I find out why?",
+   "answer": "Look in Sentry, there's an entry for that error; SIP via on-call monitors it",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q071",
+   "type": "direct",
+   "gold": "m017",
+   "question": "How quickly must junior and mid-level employees reach senior level?",
+   "answer": "Juniors in 4 years (2 to mid, 2 to senior); mid-level in 2 years",
+   "overlap": 0.625,
+   "old": null
+  },
+  {
+   "id": "q072",
+   "type": "situational",
+   "gold": "m017",
+   "question": "I was hired as a junior and want to know how long I have to level up before it becomes a problem.",
+   "answer": "Reach Senior within 4 years (2 to Mid, 2 to Senior); failure to level up after ample chances is a bad fit and may lead to parting ways",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q073",
+   "type": "direct",
+   "gold": "m042",
+   "question": "Which designer levels does the designer title ladder include?",
+   "answer": "Designer (L2), Senior Designer (L3), Lead Designer (L4), Principal Designer (L5)",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q074",
+   "type": "situational",
+   "gold": "m042",
+   "question": "I'm a designer wondering what the career levels above me are called and numbered.",
+   "answer": "Senior Designer L3, Lead Designer L4, Principal Designer L5 after Designer L2",
+   "overlap": 0.4286,
+   "old": null
+  },
+  {
+   "id": "q075",
+   "type": "direct",
+   "gold": "m027",
+   "question": "What is Shipshape and how does it relate to Kandji?",
+   "answer": "In-house tool that checks Mac laptop security and reports to the SIP team; still used but being superseded by Kandji",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q076",
+   "type": "situational",
+   "gold": "m027",
+   "question": "I got access to the company GitHub and want to verify my Mac meets security requirements. What do I run?",
+   "answer": "Shipshape, which tests your machine periodically and informs you and SIP",
+   "overlap": 0.6667,
+   "old": null
+  },
+  {
+   "id": "q077",
+   "type": "direct",
+   "gold": "m024",
+   "question": "Can employees work for another company in the same industry?",
+   "answer": "No, no full or part time work for another company in our industry; ask the founders if unclear",
+   "overlap": 0.8,
+   "old": null
+  },
+  {
+   "id": "q078",
+   "type": "situational",
+   "gold": "m024",
+   "question": "A competitor offered me a part time contract. Can I take it alongside my job?",
+   "answer": "No, you can't work full or part time for another company in the industry",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q079",
+   "type": "direct",
+   "gold": "m045",
+   "question": "What on-call expectations apply to ops staff at each level?",
+   "answer": "Shadow shifts at entry, participate with backing, full participant, lead resolution, and lead critical incident response at the top",
+   "overlap": 0.5,
+   "old": null
+  },
+  {
+   "id": "q080",
+   "type": "situational",
+   "gold": "m045",
+   "question": "I'm new on the ops team. When will I be expected to handle on-call issues without a senior backing me?",
+   "answer": "At the third level, full participant in regular on-call shifts, confident to handle or triage production issues",
+   "overlap": 0.3636,
+   "old": null
+  },
+  {
+   "id": "q081",
+   "type": "direct",
+   "gold": "m010",
+   "question": "Who orders a new hire's computer and which operating systems are used by which roles?",
+   "answer": "People team orders it; ops, SIP and Ruby product developers run Omarchy; others choose Omarchy or Mac",
+   "overlap": 0.25,
+   "old": null
+  },
+  {
+   "id": "q082",
+   "type": "situational",
+   "gold": "m010",
+   "question": "I'm joining as a Ruby developer and need to choose a laptop. What should I request?",
+   "answer": "People team orders it with your specs; Ruby product developers run Omarchy",
+   "overlap": 0.2857,
+   "old": null
+  },
+  {
+   "id": "q083",
+   "type": "update",
+   "gold": "m058",
+   "question": "How much severance is offered to someone with more than a year at the company and what is the cap?",
+   "answer": "Additional 2 weeks pay per year of employment on top of 4 weeks, maximum of 4 months",
+   "overlap": 0.4286,
+   "old": "m005"
+  },
+  {
+   "id": "q084",
+   "type": "update",
+   "gold": "m055",
+   "question": "What does the company's short term disability policy replace and how long is the waiting period?",
+   "answer": "Up to 70% of salary up to 12 weeks and $3,000 per week, 7 calendar day waiting period (long term: up to 60% up to $12,000 monthly after 90 days)",
+   "overlap": 0.5,
+   "old": "m002"
+  },
+  {
+   "id": "q085",
+   "type": "update",
+   "gold": "m060",
+   "question": "What is the maximum yearly FSA contribution for medical expenses and for dependent care?",
+   "answer": "$3,300 per person medical; dependent care $7,500 per year or $3,750 if split with a partner",
+   "overlap": 0.5,
+   "old": "m007"
+  },
+  {
+   "id": "q086",
+   "type": "update",
+   "gold": "m054",
+   "question": "At what tenure do profit sharing shares max out?",
+   "answer": "Shares max out at 6 years, with 10 bonus shares at the 10th anniversary",
+   "overlap": 1.0,
+   "old": "m001"
+  },
+  {
+   "id": "q087",
+   "type": "lookalike",
+   "gold": "m037",
+   "question": "How long is Colorado paid family leave for bonding with a new child?",
+   "answer": "Up to 16 weeks",
+   "overlap": 0.875,
+   "old": null
+  },
+  {
+   "id": "q088",
+   "type": "lookalike",
+   "gold": "m023",
+   "question": "Can I serve on another company's board or be an advisor, and what time limit applies?",
+   "answer": "Yes if no conflict of interest and under a few hours a month; 37signals has priority on conflicts",
+   "overlap": 0.5556,
+   "old": null
+  },
+  {
+   "id": "q089",
+   "type": "direct",
+   "gold": "m051",
+   "question": "What mastery expectations apply to support team members who coach cohorts of reps and manage performance?",
+   "answer": "Coach cohorts of 2-4 reps (senior 5+); run 3/6/12 performance reviews, administer PIPs and terminations recommended by leadership, onboard new hires",
+   "overlap": 0.2727,
+   "old": null
+  },
+  {
+   "id": "q090",
+   "type": "situational",
+   "gold": "m051",
+   "question": "I just became a support team lead with a few reps reporting to me. What am I expected to do for their performance management?",
+   "answer": "Regular communication and coaching of 2-4 reps, run 3/6/12 reviews, administer PIPs, perform terminations as recommended, onboard and train hires, recommend promotions",
+   "overlap": 0.4444,
+   "old": null
+  }
+ ]
+}

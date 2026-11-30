@@ -1,0 +1,471 @@
+{
+ "repo": "grafana/k6",
+ "items": [
+  {
+   "id": "m015",
+   "kind": "base",
+   "path": "docs/features/README.md",
+   "lines": "3-7",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m022",
+   "kind": "base",
+   "path": "openspec/specs/feature-flags/spec.md",
+   "lines": "95-103",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m039",
+   "kind": "base",
+   "path": "release notes/v2.2.0.md",
+   "lines": "102",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m007",
+   "kind": "base",
+   "path": "Dependencies.md",
+   "lines": "9-17",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m040",
+   "kind": "lookalike",
+   "path": "release notes/v2.2.0.md",
+   "lines": "103",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "other": {
+    "path": "release notes/v2.2.0.md",
+    "lines": "102"
+   }
+  },
+  {
+   "id": "m037",
+   "kind": "base",
+   "path": "release notes/v2.1.0.md",
+   "lines": "31-48",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m001",
+   "kind": "base",
+   "path": "AGENTS.md",
+   "lines": "14-17",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m012",
+   "kind": "base",
+   "path": ".github/ISSUE_TEMPLATE/release.md",
+   "lines": "57-61",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m028",
+   "kind": "base",
+   "path": "internal/js/modules/k6/websockets/autobahn_tests/README.md",
+   "lines": "5-25",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m033",
+   "kind": "lookalike",
+   "path": "Makefile",
+   "lines": "96-97",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "other": {
+    "path": "Makefile",
+    "lines": "47"
+   }
+  },
+  {
+   "id": "m050",
+   "kind": "base",
+   "path": "docs/design/020-distributed-execution-and-test-suites.md",
+   "lines": "34-40",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m027",
+   "kind": "base",
+   "path": "internal/js/modules/k6/experimental/README.md",
+   "lines": "15-22",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m060",
+   "kind": "update",
+   "path": "go.mod",
+   "lines": "1-3",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "go.mod",
+    "lines": "1-3",
+    "commit": "07ca31e2fc086c40184d2225df4d1f7c7565e244"
+   }
+  },
+  {
+   "id": "m042",
+   "kind": "base",
+   "path": "release notes/v2.3.0.md",
+   "lines": "63-65",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m025",
+   "kind": "base",
+   "path": "internal/js/tc39/README.md",
+   "lines": "26-38",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m058",
+   "kind": "update",
+   "path": "AGENTS.md",
+   "lines": "113",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "AGENTS.md",
+    "lines": "113",
+    "commit": "e0887846143ab176d4b5483c9d52cf3b3e009f1a"
+   }
+  },
+  {
+   "id": "m024",
+   "kind": "base",
+   "path": "internal/js/tc39/README.md",
+   "lines": "19-20",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m041",
+   "kind": "base",
+   "path": "release notes/v2.3.0.md",
+   "lines": "12-14",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m021",
+   "kind": "lookalike",
+   "path": "openspec/specs/feature-flags/spec.md",
+   "lines": "25-27",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "other": {
+    "path": "openspec/specs/feature-flags/spec.md",
+    "lines": "11-13"
+   }
+  },
+  {
+   "id": "m005",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "86",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m009",
+   "kind": "base",
+   "path": "Dependencies.md",
+   "lines": "90-95",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m013",
+   "kind": "base",
+   "path": ".github/pull_request_template.md",
+   "lines": "1-19",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m046",
+   "kind": "base",
+   "path": "docs/design/018-new-http-api.md",
+   "lines": "24-28",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m034",
+   "kind": "base",
+   "path": "release notes/v2.0.0.md",
+   "lines": "186-190",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m008",
+   "kind": "base",
+   "path": "Dependencies.md",
+   "lines": "38-62",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m049",
+   "kind": "base",
+   "path": "docs/design/019-file-api.md",
+   "lines": "44-47",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m048",
+   "kind": "base",
+   "path": "docs/design/019-file-api.md",
+   "lines": "19-21",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m044",
+   "kind": "base",
+   "path": "release notes/v2.4.0.md",
+   "lines": "16-18",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m062",
+   "kind": "update",
+   "path": "release notes/v2.0.0.md",
+   "lines": "82-86",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "release notes/v1.3.0.md",
+    "lines": "14-15",
+    "commit": "07ca31e2fc086c40184d2225df4d1f7c7565e244"
+   }
+  },
+  {
+   "id": "m036",
+   "kind": "base",
+   "path": "release notes/v2.0.0.md",
+   "lines": "45-60",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m023",
+   "kind": "base",
+   "path": "internal/js/tc39/README.md",
+   "lines": "21-23",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m031",
+   "kind": "base",
+   "path": "Dockerfile",
+   "lines": "12-14",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m047",
+   "kind": "base",
+   "path": "docs/design/018-new-http-api.md",
+   "lines": "59-69",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m029",
+   "kind": "base",
+   "path": "Dockerfile",
+   "lines": "16-22",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m004",
+   "kind": "base",
+   "path": "CONTRIBUTING.md",
+   "lines": "33",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m002",
+   "kind": "base",
+   "path": "AGENTS.md",
+   "lines": "167-171",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m054",
+   "kind": "update",
+   "path": "CONTRIBUTING.md",
+   "lines": "50-61",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "CONTRIBUTING.md",
+    "lines": "50",
+    "commit": "461c779cd20de5c7cca5d99e1bcd7a6a338b205e"
+   }
+  },
+  {
+   "id": "m032",
+   "kind": "base",
+   "path": "Makefile",
+   "lines": "47",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m064",
+   "kind": "update",
+   "path": "release notes/v2.0.0.md",
+   "lines": "126-130",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "release notes/v1.4.0.md",
+    "lines": "17",
+    "commit": "07ca31e2fc086c40184d2225df4d1f7c7565e244"
+   }
+  },
+  {
+   "id": "m043",
+   "kind": "base",
+   "path": "release notes/v2.4.0.md",
+   "lines": "20-24",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m014",
+   "kind": "base",
+   "path": ".github/pull_request_template.md",
+   "lines": "21-28",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m045",
+   "kind": "base",
+   "path": "release notes/v2.4.0.md",
+   "lines": "12-14",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m066",
+   "kind": "update",
+   "path": "release notes/v2.0.0.md",
+   "lines": "120-124",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "release notes/v1.5.0.md",
+    "lines": "18",
+    "commit": "07ca31e2fc086c40184d2225df4d1f7c7565e244"
+   }
+  },
+  {
+   "id": "m030",
+   "kind": "base",
+   "path": "Dockerfile",
+   "lines": "24-34",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m052",
+   "kind": "update",
+   "path": "Dependencies.md",
+   "lines": "27-36",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": "Dependencies.md",
+    "lines": "29",
+    "commit": "0fea5f6d2489815d469d824ac161206526a80730"
+   }
+  },
+  {
+   "id": "m006",
+   "kind": "lookalike",
+   "path": "CONTRIBUTING.md",
+   "lines": "104-113",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "other": {
+    "path": "CONTRIBUTING.md",
+    "lines": "86"
+   }
+  },
+  {
+   "id": "m018",
+   "kind": "base",
+   "path": "SUPPORT.md",
+   "lines": "5-10",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m016",
+   "kind": "base",
+   "path": "docs/features/README.md",
+   "lines": "21-27",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m026",
+   "kind": "base",
+   "path": "internal/js/modules/k6/experimental/README.md",
+   "lines": "5-11",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m019",
+   "kind": "base",
+   "path": "SUPPORT.md",
+   "lines": "12",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m011",
+   "kind": "lookalike",
+   "path": ".github/ISSUE_TEMPLATE/release.md",
+   "lines": "66-75",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "other": {
+    "path": ".github/ISSUE_TEMPLATE/release.md",
+    "lines": "16-17"
+   }
+  },
+  {
+   "id": "m010",
+   "kind": "base",
+   "path": ".github/ISSUE_TEMPLATE/release.md",
+   "lines": "16-17",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m035",
+   "kind": "base",
+   "path": "release notes/v2.0.0.md",
+   "lines": "162-172",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m020",
+   "kind": "base",
+   "path": "openspec/specs/feature-flags/spec.md",
+   "lines": "11-13",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m056",
+   "kind": "update",
+   "path": ".github/ISSUE_TEMPLATE/release.md",
+   "lines": "66",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027",
+   "old": {
+    "path": ".github/ISSUE_TEMPLATE/release.md",
+    "lines": "58",
+    "commit": "3d8bf3e10747f9994a33a8c070f2231390eb09e8"
+   }
+  },
+  {
+   "id": "m017",
+   "kind": "base",
+   "path": "docs/features/README.md",
+   "lines": "17",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m038",
+   "kind": "base",
+   "path": "release notes/v2.2.0.md",
+   "lines": "88-95",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  },
+  {
+   "id": "m003",
+   "kind": "base",
+   "path": "AGENTS.md",
+   "lines": "65-68",
+   "commit": "14c4018eb64d3f9f3a3d1bf16471ea40cb0f5027"
+  }
+ ]
+}
