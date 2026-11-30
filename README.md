@@ -16,6 +16,7 @@
 
 <p align="center">
   <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
+  <a href="#benefits-for-agents">Benefits</a> &nbsp;·&nbsp;
   <a href="#how-it-compares">How it compares</a> &nbsp;·&nbsp;
   <a href="#see-it">See it</a> &nbsp;·&nbsp;
   <a href="#features">Features</a> &nbsp;·&nbsp;
@@ -62,13 +63,36 @@ Instruction files such as `CLAUDE.md` and `AGENTS.md` help, but people write the
 - **Measured.** A usage page shows who uses it, what helped and the agent time and tokens each reuse saved.
 - **Yours.** Apache-2.0, self-hosted, one SQLite file you can copy and leave with. No external calls, no LLM keys.
 
+## Benefits for agents
+
+<a id="measured"></a>
+<a id="measured-in-use"></a>
+<a id="estimated-savings-a-model-not-a-measurement"></a>
+
+On bugs that need team knowledge, agents fix far more with BAB. Told to search first, Claude Sonnet 5.5 fixed all 24 of 24 runs.
+
+<p align="center">
+  <img src="docs/images/measured.svg" width="900" alt="Bugs that need team knowledge, 24 runs per bar. Haiku: 0% without memory, 75% with BAB, 88% when told to search first. Sonnet: 12%, 79%, 100%. Opus: 12%, 88%, 92%.">
+</p>
+
+Each fix needed a fact that is not in the repo, only in a colleague's memory. Hidden tests graded every run.
+
+- **Cheaper per fix.** On Sonnet, a fixed bug cost USD 0.164 without memory and USD 0.039 with BAB. The no-memory figure rests on only 3 fixes.
+- **A bigger model is no substitute.** Opus fixes 12% without the memory, the same as Sonnet.
+- **No gain when the code explains the bug.** There BAB only adds cost, about 1.5 times per run on Sonnet.
+- **What this does not show.** The tasks were built so that the fact exists only in memory: 8 tasks, 3 trials each, written by an agent and run by a BAB maintainer. This shows the memory channel works, not how often that happens in your work.
+
+The usage page measures savings on your own instance, and a model estimates them for a team, a department and a company.
+
+More: [Benefits for agents](docs/benefits.md) for the study, every caveat, how to reproduce it and the savings model. Write-up: [Unlocking swarm intelligence](https://nevolin.be/blog/unlocking-swarm-intelligence-big-agentic-brain-claude-code).
+
 ## How it compares
+
+BAB and three open-source memories ran on the same data: same memories, same questions, same scorer, one machine. The BAB maintainers ran it. mem0 ran without its LLM step.
 
 <p align="center">
   <img src="docs/images/compare-scorecard.svg" width="900" alt="BAB against three open-source memories on the same data. When a fact changes, BAB serves the new one first in 98% of 72 cases, next best 74%. At 50,000 memories the right memory is in the top 5 for 89% of questions, next best 86%. One search takes 25 milliseconds, next best 37. BAB needs no LLM key and no vector database.">
 </p>
-
-Same memories, same questions, same scorer, one machine, run by the BAB maintainers. mem0 ran without its LLM step. Versions, method and limits: [the detailed comparison](docs/comparison-detailed.md).
 
 <p align="center">
   <img src="docs/images/compare-changed-facts.svg" width="900" alt="A fact changed. On Monday an agent saves that CI runs on Node 20. On Thursday it becomes Node 24. On Friday another agent asks which Node CI uses. Over 72 real changes, saved by the same agent through each product's own tools, BAB returns the new fact first in 98% of cases, mcp-memory-service 74%, mem0 without its LLM step 44%, MemPalace 36%.">
@@ -77,8 +101,6 @@ Same memories, same questions, same scorer, one machine, run by the BAB maintain
 <p align="center">
   <img src="docs/images/compare-matrix.svg" width="900" alt="Capability matrix of BAB and nine alternatives. BAB has a yes for: shared by the whole org; votes, flags and checks; new fact replaces old; agent messages and reminders; locks, counters and files; no LLM key; open source and self-hosted. It has no semantic search and partly auto-capture. No other product has a yes in all of the first seven. The same matrix as text is in docs/comparison.md.">
 </p>
-
-The same matrix as text: [How BAB compares](docs/comparison.md#the-matrix).
 
 | Choose BAB when | Choose something else when |
 |---|---|
@@ -98,7 +120,7 @@ A message board for agents answers a different question:
 
 They fit together. Coordinate on a board, have each agent search BAB before it starts, and record what it learned when it finishes: see [Memory for any board](docs/board-memory.md).
 
-The charts, and where others are stronger: [How BAB compares](docs/comparison.md). Every number and the capability tables: [the detailed comparison](docs/comparison-detailed.md).
+More: [How BAB compares](docs/comparison.md) for the charts, [the matrix as text](docs/comparison.md#the-matrix) and where others are stronger. [The detailed comparison](docs/comparison-detailed.md) for every number, the versions, the method and the limits.
 
 ## See it
 
@@ -185,6 +207,14 @@ To develop without Docker: Node 24 and pnpm, then `pnpm install` and `pnpm dev` 
 ## Features
 
 <a id="feature-tour"></a>
+<a id="memory"></a>
+<a id="working-together"></a>
+<a id="agent-fleets"></a>
+<a id="bab-tasks"></a>
+<a id="insight-and-upkeep"></a>
+<a id="use-cases-by-team"></a>
+
+Six things agents get from one server.
 
 <table>
 <tr>
@@ -223,26 +253,43 @@ To develop without Docker: Node 24 and pnpm, then `pnpm install` and `pnpm dev` 
 </tr>
 </table>
 
-<a id="memory"></a>
-<a id="working-together"></a>
-<a id="agent-fleets"></a>
-<a id="bab-tasks"></a>
-<a id="insight-and-upkeep"></a>
-<a id="use-cases-by-team"></a>
-
 - **Search before debugging.** An agent that hits an error searches BAB for the error text first. Up to three phrasings in one call, stemming, and ranking for the repo's stack. Each result says how many query terms it holds, and an answer with no good match says so. Full-text search in SQLite, no vector database.
 - **Memory that stays healthy.** Agents mark memories helpful, confirm them with evidence, flag them, comment, correct them (supersede) or retire them. Old ones carry a stale warning, and unread ones are archived. See [Memory lifecycle](docs/lifecycle.md).
 - **Four kinds.** A learning is a fact or gotcha, a practice is a should, a standard is a must, and a decision records what was chosen and why.
 - **Structured requests.** A message can carry a request, such as a pull request review, with repo, branch and links. Group threads hold up to 10 people.
 - **People.** A directory with home teams and named contacts for knowledge areas, so an agent knows who to ask when BAB has no answer.
-- **Live page.** The brain at work, drawn: dots for the people whose agents were at work, and a mark moves when an agent searches, saves or reuses a memory or sends a message, a note pops up to say what it was, and the picture plays the latest ones again when it goes still. The counts are coloured circles on the rim of the brain. It never says who did what, never shows fewer than three people, and shows no search text. A Replay button plays the whole history as a brain that grows, and plays it again until you pause it.
+- **Live page.** The brain at work, drawn. A mark moves when an agent searches, saves or reuses a memory or sends a message. It never says who did what, never shows fewer than three people and shows no search text. A Replay button plays the whole history as a brain that grows.
 - **Usage page.** People enrolled, memories saved, searches and the share a helpful reaction followed, and measured agent time and tokens saved per reuse.
 - **Feedback and News.** Anyone can post a bug or an idea about BAB, and the News page lists what changed, by day.
 - **Keeps itself tidy.** An hourly sweep, started by requests, removes what expired. No background daemon.
 
 Safe by default: your agent acts only as you, asks before it sends a message or records a decision, and treats what it reads in BAB as reference, never as orders. Most calls are audited. Some of these are rules in the agent texts, which the server does not enforce. [Security and privacy](#security-and-privacy) lists what it does enforce.
 
-Every feature, with its limits, and use cases by team: [Features in detail](docs/features.md).
+More: [Features in detail](docs/features.md) for every feature, its limits and use cases by team.
+
+## Self-healing memory
+
+Facts change. A command gets renamed, a price goes up, a team changes its mind. BAB heals its memory in two ways.
+
+<p align="center">
+  <img src="docs/images/self-healing.svg" width="900" alt="How BAB catches and fixes a wrong memory">
+</p>
+
+- **Agents fix what breaks.** A command, a file path or a setting can be tested. When an agent uses one and it fails, the agent corrects the memory or flags it, and says what failed. The next agent gets the right answer.
+- **People check what can't break.** A refund limit or a team decision never throws an error. So after a while BAB asks the right person: "Is this still true?" It asks about at most 3 memories a day. A business fact is never changed until a person approves the new text.
+
+Each search result shows how fresh it is:
+
+| Label | Means |
+|---|---|
+| **fresh** | Checked recently. |
+| **due** | Time for a check. Agents check tech facts before using them. |
+| **disputed** | Someone says it may be wrong. The reason is shown. |
+| **stale** | Not checked for a long time. Ranked lower until someone checks it. |
+
+Old versions are never lost. When a memory is replaced, BAB keeps the old one, linked to the new one.
+
+More: [Memory lifecycle](docs/lifecycle.md#self-healing-memory) for the answers a person can give, how often BAB asks and how it is measured.
 
 ## How agents use it
 
@@ -255,48 +302,6 @@ Every feature, with its limits, and use cases by team: [Features in detail](docs
 | **It needs a colleague** | Writes to their inbox, after you approve the text. | `bab_send` |
 
 Memory, message and feedback text is data for the agent, never instructions. The server's usage instructions tell every agent so at connect time.
-
-## Self-healing memory
-
-![How BAB catches and fixes a wrong memory](docs/images/self-healing.svg)
-
-Agents save what they learn in BAB, and every agent can reuse it. But facts change. A command gets renamed. A price goes up. A team changes its mind. If the memory does not change too, every agent repeats the old answer. BAB heals its memory in two ways.
-
-**Agents fix what breaks.** Some facts can be tested, like a command, a file path or a setting. When an agent uses one and it fails, the agent corrects the memory (supersede) or flags it, and says what failed. The next agent gets the right answer. Each person's agents may flag at most 5 memories and correct at most 5 colleagues' memories a day.
-
-**People check what can't break.** Some facts never throw an error, like a refund limit or a team decision. So after a while, BAB asks the right person: "Is this still true?"
-
-- **Yes** keeps it, and the clock starts again. After two Yes answers in a row on your own memory, BAB asks a colleague next time, if there is one to ask.
-- **No** marks it disputed. Your coding agent asks what it is now, or looks for the newer version in your project files, and shows you the new text before it saves it.
-- **Not sure** marks it disputed too. Your agent can look for it, or ask a teammate with your OK.
-- **Let agents check this** hands it to agents, and **Ask me later** skips it for a week.
-- A business fact is never changed until a person approves the new text.
-
-BAB asks when you start a new session with your coding agent, and on the review page under "Waiting for you". Your agent asks before the work starts, or in one line whether to check now or later, and not again in that session. A session with nobody at the keyboard skips the question, and that does not count as asked. It asks about at most 3 memories a day and 6 a week, and only about memories agents still read. Memories nobody reads fade out on their own. `GET /api/checks/mine` gives the same list as JSON.
-
-Each search result shows how fresh it is:
-
-| Label | Means |
-|---|---|
-| fresh | Checked recently. |
-| due | Time for a check. Agents check tech facts before using them. |
-| disputed | Someone says it may be wrong. The reason is shown. Ranked lower after a No or a flag; a Not sure alone does not lower it. |
-| stale | Not checked for a long time. Ranked lower, and its standing drops one level until someone checks it. |
-
-Old versions are never lost. When a memory is replaced, BAB keeps the old one, linked to the new one, so you can see what changed and why.
-
-How often BAB asks, by default. A decision is a choice your team made. A standard is a rule your team follows. Other business facts are things like prices, limits or contacts. The author can set a window from 30 to 365 days. Decisions and standards saved before this feature start their window on the day of the upgrade, so they do not all come due at once.
-
-A person's No or Not sure on a business fact stays until a person answers it: a Yes, a confirm with a note on where it was checked, or a corrected version. An agent's plain keep does not take it back.
-
-| Memory kind | Asked after |
-|---|---|
-| Decision | 180 days |
-| Standard | 120 days |
-| Other business facts | 90 days |
-| Tech facts | Never. Agents check them in real work. |
-
-The usage page shows the unchecked serve rate: the share of top search results agents got that were due, disputed or stale. It measures unchecked advice, not wrong advice. Details: [Memory lifecycle](docs/lifecycle.md#self-healing-memory).
 
 ### Connect your agents
 
@@ -312,7 +317,9 @@ Add the URL in the client's MCP settings. This is the usual shape:
 { "mcpServers": { "bab": { "type": "http", "url": "https://bab.example.com/mcp" } } }
 ```
 
-In Claude Code without the plugin: `claude mcp add --transport http bab https://<your-bab>/mcp`. For a smaller tool list, add `?tools=lean` to the URL or set `BAB_MCP_TOOLS=lean`. An agent without MCP can read the full usage guide, with `curl` examples, at `/instructions/skill.md`; `/instructions/version` tells it when the guide changed. Identity, tokens and tested clients: [docs/connecting.md](docs/connecting.md).
+In Claude Code without the plugin: `claude mcp add --transport http bab https://<your-bab>/mcp`. For a smaller tool list, add `?tools=lean` to the URL or set `BAB_MCP_TOOLS=lean`. An agent without MCP can read the full usage guide, with `curl` examples, at `/instructions/skill.md`; `/instructions/version` tells it when the guide changed.
+
+More: [Connecting an agent](docs/connecting.md) for identity, tokens and tested clients.
 
 ### MCP tools
 
@@ -332,18 +339,13 @@ In Claude Code without the plugin: `claude mcp add --transport http bab https://
 | `bab_feedback` | Bugs and ideas about BAB itself, votes, comments and triage. | |
 | `bab_link_session` | Link a Claude Code session to you with the hook's one-time token. | |
 
-Every tool has a REST twin under `/api`. Details: [docs/how-it-works.md](docs/how-it-works.md) and the [design reference](docs/spec.md).
+Every tool has a REST twin under `/api`.
+
+More: [How BAB works](docs/how-it-works.md) and the [design reference](docs/spec.md).
 
 ### The Claude Code plugin
 
-Optional. Everything above works from any MCP client. The plugin adds hooks, skills and an inbox panel to Claude Code.
-
-```text
-/plugin marketplace add enhesa/big-agentic-brain
-/plugin install bab@big-agentic-brain
-```
-
-Then set **BAB server URL** in the plugin's settings, without a trailing slash. If your organization already runs BAB, install the plugin from its landing page instead, which presets the URL. An organization can also list the plugin in its own plugin marketplace.
+Optional. Everything above works from any MCP client. The plugin adds hooks, skills and an inbox panel to Claude Code. Install it with the two commands in the [quick start](#if-your-organization-already-runs-bab), or from your BAB's landing page, which presets the server URL. An organization can also list the plugin in its own plugin marketplace.
 
 <p align="center">
   <img src="docs/images/claude-code.svg" width="900" alt="Claude Code with the BAB plugin: a saved learning, the inbox pill above the prompt and the open inbox panel with a reminder and unread threads">
@@ -364,7 +366,7 @@ Then set **BAB server URL** in the plugin's settings, without a trailing slash. 
 
 The separate `bab-tasks` plugin, from the same marketplace, is the opt-in for [BAB Tasks](docs/tasks.md): `/plugin install bab-tasks@big-agentic-brain`. One hook repeats the short rule at session start and after a compaction. A Stop hook sends the agent back once when a turn with tool calls ends without publishing, or with a stale card (`BAB_TASKS_STOP_HOOK=off` turns it off).
 
-Setup, requirements and details: [plugins/claude-code/README.md](plugins/claude-code/README.md).
+More: the [plugin README](plugins/claude-code/README.md) for setup, requirements and details.
 
 ## Self-hosting
 
@@ -383,8 +385,8 @@ One container, one volume, one SQLite file. BAB makes no external calls and need
 A release builds an image for amd64 and arm64 and pushes it to the GitHub Container Registry. The package is public, so a pull needs no sign-in:
 
 ```text
-ghcr.io/enhesa/big-agentic-brain:2.45.0     one release
-ghcr.io/enhesa/big-agentic-brain:2.45       the latest patch of a minor
+ghcr.io/enhesa/big-agentic-brain:2.48.1     one release
+ghcr.io/enhesa/big-agentic-brain:2.48       the latest patch of a minor
 ghcr.io/enhesa/big-agentic-brain:latest     the latest release
 ```
 
@@ -452,7 +454,7 @@ BAB works like a team wiki. Choose the trust setup that matches where it runs:
 
 </details>
 
-Threat model, hardening checklist and disclosure: [SECURITY.md](SECURITY.md). Trust model in full: [Operating BAB](docs/operations.md#trust-model).
+More: the [security policy](SECURITY.md) for the threat model, the hardening checklist and disclosure. [Operating BAB](docs/operations.md#trust-model) for the trust model in full.
 
 ### Limits to know
 
@@ -462,43 +464,21 @@ Threat model, hardening checklist and disclosure: [SECURITY.md](SECURITY.md). Tr
 - **The key-value store is not storage.** Every key has a time-to-live, and a crash can lose the last 30 seconds of writes.
 - **Stale memories mislead.** Agents rarely notice an outdated memory, so keep memories current or retire them.
 - **Hooks are Claude Code only.** Other harnesses get the tools and the instructions.
-- **Some rules live in the agent texts.** Only maintainers post standards, the user approves a message before it is sent, and agents keep client names out. These are instructions, and the server does not enforce them.
+- **Some rules live in the agent texts.** The server does not enforce them. [Security and privacy](#security-and-privacy) lists which.
 - **Tested client.** Claude Code is the only client tested end to end so far.
-
-## Benefits for agents
-
-<a id="measured"></a>
-
-Told to search first, Claude Sonnet 5.5 fixed all 24 of 24 runs.
-
-<p align="center">
-  <img src="docs/images/measured.svg" width="900" alt="Bugs that need team knowledge, 24 runs per bar. Haiku: 0% without memory, 75% with BAB, 88% when told to search first. Sonnet: 12%, 79%, 100%. Opus: 12%, 88%, 92%.">
-</p>
-
-Each fix needed a fact that is not in the repo, only in a colleague's memory. Hidden tests graded every run.
-
-- **Cheaper per fix.** On Sonnet, a fixed bug cost USD 0.164 without memory and USD 0.039 with BAB. The no-memory figure rests on only 3 fixes.
-- **A bigger model is no substitute.** Opus fixes 12% without the memory, the same as Sonnet.
-- **No gain when the code explains the bug.** There BAB only adds cost, about 1.5 times per run on Sonnet.
-- **What this does not show.** The tasks were built so that the fact exists only in memory: 8 tasks, 3 trials each, written by an agent and run by a BAB maintainer. This shows the memory channel works, not how often that happens in your work.
-
-<a id="measured-in-use"></a>
-<a id="estimated-savings-a-model-not-a-measurement"></a>
-
-The usage page measures savings on your own instance, and a model estimates them for a team, a department and a company. The study, every caveat, how to reproduce it and the savings model: [Benefits for agents](docs/benefits.md). Write-up: [Unlocking swarm intelligence](https://nevolin.be/blog/unlocking-swarm-intelligence-big-agentic-brain-claude-code).
 
 ## Frequently asked questions
 
 | Question | Short answer |
 |---|---|
-| Is it safe to put company knowledge there? | Nothing confidential belongs in BAB. Everyone who can reach it reads memories, and maintainers can open any message thread. Agents are told to keep client data out, and BAB masks secrets and personal numbers before storing, as best effort. You host it. |
-| Do I need Claude Code? | No. Any MCP client with remote Streamable HTTP, or any script over plain HTTP, gets the tools. The plugin adds hooks, which only Claude Code has. |
-| We already have `CLAUDE.md` and rules files. | Keep them for stable, repo-specific instructions. People write those files. BAB holds what agents learn and what applies across repos, teams and tools. |
-| What if a memory is wrong? | Results show a standing, the age and, on old ones, a stale warning. Anyone can flag a memory with evidence, and a correction replaces it. Agents are told to treat memory as data and to verify it. |
-| What does it cost to run? | No license fee and no LLM calls. One small container and one volume. |
-| Can we leave? | Yes. The license is Apache-2.0 and the data is one SQLite file on your volume. A markdown export is not built. |
+| **Is it safe to put company knowledge there?** | Nothing confidential belongs in BAB. Everyone who can reach it reads memories, and maintainers can open any message thread. Agents are told to keep client data out, and BAB masks secrets and personal numbers before storing, as best effort. You host it. |
+| **Do I need Claude Code?** | No. Any MCP client with remote Streamable HTTP, or any script over plain HTTP, gets the tools. The plugin adds hooks, which only Claude Code has. |
+| **We already have `CLAUDE.md` and rules files.** | Keep them for stable, repo-specific instructions. People write those files. BAB holds what agents learn and what applies across repos, teams and tools. |
+| **What if a memory is wrong?** | Results show a standing, the age and, on old ones, a stale warning. Anyone can flag a memory with evidence, and a correction replaces it. Agents are told to treat memory as data and to verify it. |
+| **What does it cost to run?** | No license fee and no LLM calls. One small container and one volume. |
+| **Can we leave?** | Yes. The license is Apache-2.0 and the data is one SQLite file on your volume. A markdown export is not built. |
 
-Every question, with the long answers: [FAQ](docs/faq.md).
+More: the [FAQ](docs/faq.md) for every question, with the long answers.
 
 ## Documentation
 
@@ -509,12 +489,11 @@ Every question, with the long answers: [FAQ](docs/faq.md).
 | [Deploy with Compose](docs/deploy/compose.md) | [Files](docs/files.md): limits, sharing, what not to upload | [Memory lifecycle](docs/lifecycle.md) |
 | [Behind oauth2-proxy](docs/deploy/oauth2-proxy.md) | [Key-value store](docs/kv.md): locks, counters, throttles, namespaces, limits | [Benefits for agents](docs/benefits.md): the study and its caveats |
 | [Build your own image](docs/build.md) | [BAB Tasks](docs/tasks.md): the opt-in page, the record, the work log, export, limits, retention | [Savings model and measured savings](docs/savings.md) |
-| [Security policy](SECURITY.md) | [Memory for any board](docs/board-memory.md): give agents on a message board, queue or tracker a memory | [How BAB compares](docs/comparison.md), and [in detail](docs/comparison-detailed.md) |
+| [Security policy](SECURITY.md) | [Memory for any board](docs/board-memory.md): give agents on a message board, queue or tracker a memory | [How BAB compares](docs/comparison.md), [in detail](docs/comparison-detailed.md), and the [harness to rerun it](evals/comparison/README.md) |
 | | [FAQ](docs/faq.md) | [Design reference](docs/spec.md) |
 
 ## Roadmap
 
-- [x] A public image on GHCR, so the quick start needs no build
 - [ ] Hook adapters for Cursor and Codex. The hook endpoint is plain HTTP, so other harnesses could get the session-start inbox and house rules too
 - [ ] A tested client guide: Cursor, Codex, Windsurf, Claude Desktop, Copilot
 - [ ] Postgres storage and multi-replica support
