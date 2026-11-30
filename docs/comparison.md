@@ -49,10 +49,10 @@ BAB answers a save with the memories it conflicts with, so the agent replaces th
 ### The store grows. Who still finds the right memory?
 
 <p align="center">
-  <img src="images/compare-store-size.svg" width="900" alt="Share of 880 questions with the right memory in the top 5, at 2,000, 5,000, 10,000 and 50,000 memories. BAB 95.0, 93.9, 92.7 and 89.3%. mem0 without its LLM step 96.4, 94.4, 92.7 and 86.2%. MemPalace 95.6, 93.5, 90.8 and 82.6%. mcp-memory-service 94.8, 92.7 and 90.1%, not measured at 50,000.">
+  <img src="images/compare-store-size.svg" width="900" alt="Share of 880 questions with the right memory in the top 5, at 2,000, 5,000, 10,000 and 50,000 memories. BAB 95.0, 93.9, 92.7 and 89.3%. mem0 without its LLM step 96.4, 94.4, 92.7 and 86.2%. MemPalace 95.6, 93.5, 90.8 and 82.6%. mcp-memory-service 94.8, 92.7, 90.1 and 78.6%.">
 </p>
 
-Up to 10,000 memories the four are within 3 points of each other. At 50,000 BAB is 3 points ahead of mem0 and 7 ahead of MemPalace.
+Up to 10,000 memories the four are within 3 points of each other. At 50,000 BAB is 3 points ahead of mem0, 7 ahead of MemPalace and 11 ahead of mcp-memory-service.
 
 ### How long does an agent wait?
 

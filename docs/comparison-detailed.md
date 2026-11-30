@@ -73,9 +73,9 @@ Right memory in the top 5 / first, in percent of 880 questions. BAB 2.48.1, ever
 | 2,000 | 95.0 / 81.6 | 96.4 / 81.8 | 95.6 / 81.1 | 94.8 / 79.1 |
 | 5,000 | 93.9 / 79.5 | 94.4 / 77.4 | 93.5 / 78.6 | 92.7 / 75.1 |
 | 10,000 | 92.7 / 77.3 | 92.7 / 73.8 | 90.8 / 74.4 | 90.1 / 70.2 |
-| 50,000 | **89.3 / 70.5** | 86.2 / 62.3 | 82.6 / 63.9 | not measured |
+| 50,000 | **89.3 / 70.5** | 86.2 / 62.3 | 82.6 / 63.9 | 78.6 / 57.6 |
 
-- **At 50,000 BAB leads.** Against mem0 by 3.1 points in the top 5 (95% interval 1.1 to 5.2) and 8.2 on first place. Against MemPalace by 6.7 points (4.3 to 9.2) and 6.6.
+- **At 50,000 BAB leads.** Against mem0 by 3.1 points in the top 5 (95% interval 1.1 to 5.2) and 8.2 on first place. Against MemPalace by 6.7 points (4.3 to 9.2) and 6.6. Against mcp-memory-service by 10.7 points (8.1 to 13.8) and 12.8.
 - **At 10,000 it is level in the top 5 and ahead on first place.** By 3.5 points against mem0, 2.8 against MemPalace and 7.0 against mcp-memory-service.
 - **At 2,000 mem0 leads** by 1.4 points in the top 5 (0.1 to 2.5).
 
