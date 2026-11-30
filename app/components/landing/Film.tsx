@@ -4,7 +4,7 @@ import FilmScroll, { type Act } from "./FilmScroll";
 import FilmSvg, { FILM_SVG_ID } from "./FilmSvg";
 
 /**
- * The film: the whole story as a 45 second motion graphic, and the centre of the page.
+ * The film: the whole story as a 38 second motion graphic, and the centre of the page.
  *
  * It is drawn live as one animated SVG (FilmSvg), on the page's own paper, so it has no frame:
  * the page itself seems to move. It is sharp at any size and needs no download.

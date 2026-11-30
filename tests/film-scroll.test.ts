@@ -52,8 +52,8 @@ describe("the film played by scroll", () => {
     expect(filmTimeAt(2)).toBe(LAST_SECOND);
     // The last stretch of scroll holds the closing frame.
     expect(filmTimeAt(0.95)).toBe(LAST_SECOND);
-    expect(filmTimeAt(0.5)).toBeGreaterThan(20);
-    expect(filmTimeAt(0.5)).toBeLessThan(26);
+    expect(filmTimeAt(0.5)).toBeGreaterThan(LAST_SECOND * 0.5);
+    expect(filmTimeAt(0.5)).toBeLessThan(LAST_SECOND * 0.6);
     // Forward only: more scroll is never an earlier moment.
     for (let p = 0; p < 1; p += 0.01) expect(filmTimeAt(p + 0.01)).toBeGreaterThanOrEqual(filmTimeAt(p));
   });

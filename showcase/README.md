@@ -1,6 +1,6 @@
 # The showcase film
 
-A 45 second motion graphic about Big Agentic Brain. It is one animated SVG, drawn in code, so it can be changed and drawn again. It has no sound and needs no script to play.
+A 38 second motion graphic about Big Agentic Brain. It is one animated SVG, drawn in code, so it can be changed and drawn again. It has no sound and needs no script to play.
 
 | File | What it is |
 |---|---|
@@ -32,5 +32,5 @@ On a wide screen the landing page pins the film and its scroll is the film's clo
 - **Words.** `WORDS` in `lib/film-story.mjs` holds every caption. Keep captions short.
 - **Numbers.** `MEASURED` in `lib/film-story.mjs` repeats the figures in the main README. Change both together.
 - **Colours and type.** `COLORS` in `lib/film-story.mjs` matches `app/globals.css`. The fonts are the ones the app ships.
-- **Moves.** How a scene moves is in `FilmSvg.tsx`. Every animation runs on one clock of 45 seconds, so the film loops by itself.
+- **Moves.** How a scene moves is in `FilmSvg.tsx`. Every animation runs on one clock of 38 seconds, so the film loops by itself.
 - **Keep it small.** The file travels with the README. The test holds it under 300 KB.
