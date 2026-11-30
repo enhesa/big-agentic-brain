@@ -1053,8 +1053,10 @@ only gates access (`lib/gate.ts`) and leaves identity to the steps below. The br
   `revoked_at` on the row; the route keeps its old name (`/me/devices/revoke`) and needs the app's
   own `Origin`. Audited `device-revoke`. A device the viewer's sessions still mention as new (an open
   row in `device_bind_notices`, at most 7 days old) is marked **New**, and **These are mine**
-  (`POST /me/devices/seen`, no fields, own `Origin`) sets `seen_at` on the viewer's open notices, so
-  no session mentions those devices again. Audited `device-notices-seen`.
+  (`POST /me/devices/seen`, field `upTo`, own `Origin`) sets `seen_at` on the viewer's open notices
+  up to the newest one the page showed, so no session mentions those devices again. A device connected
+  after the page was drawn stays news; a missing or bad `upTo` closes nothing. Audited
+  `device-notices-seen`.
 - **Admin**: `/admin/links` (maintainers) also lists every live device (person, label, address,
   identified, last seen) with Revoke (`POST /admin/links/devices/revoke`, JSON,
   `BAB_MAINTAINERS`).

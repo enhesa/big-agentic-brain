@@ -1650,8 +1650,10 @@ describe("new-device notice (POST /api/hook)", () => {
     await identifyAs(ME, "b", "MINGW64 second-pc");
     const { acknowledgeDeviceNotices, recentDeviceNotices } = await import("../lib/devices");
     expect(recentDeviceNotices(ME)).toHaveLength(1);
-    expect(acknowledgeDeviceNotices(ME)).toBe(1);
-    expect(acknowledgeDeviceNotices(ME)).toBe(0);
+    const shown = recentDeviceNotices(ME)[0].id;
+    expect(acknowledgeDeviceNotices(ME, shown - 1)).toBe(0);
+    expect(acknowledgeDeviceNotices(ME, shown)).toBe(1);
+    expect(acknowledgeDeviceNotices(ME, shown)).toBe(0);
     expect(recentDeviceNotices(ME)).toEqual([]);
     await linkOn("sess-ack-1", laptop);
     await linkSession("sess-ack-2", ME);

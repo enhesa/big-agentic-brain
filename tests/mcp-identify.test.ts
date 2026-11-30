@@ -514,3 +514,20 @@ describe("bab_identify on a token-bound connection", () => {
     expect(JSON.parse(text(out)).identifiedAs.email).toBe(MARIE);
   });
 });
+
+describe("bab_link_session from a known device", () => {
+  it("stores the device on the session it links, and none when the caller has no device", async () => {
+    await call("bab_identify", { email: ALICE, name: "Alice Example" }, { ...DEVICE("c"), "X-Bab-Device-Label": "Linux laptop-1" });
+    const { mintOrReuseLinkToken } = await import("../lib/session-links");
+    const { getDb } = await import("../lib/db");
+    const out = await call("bab_link_session", { token: mintOrReuseLinkToken("sess-on-device") }, DEVICE("c"));
+    expect(out.result.isError).toBeFalsy();
+    const device = getDb().prepare("SELECT id FROM devices WHERE label = ?").get("Linux laptop-1") as { id: string };
+    expect({ ...getDb().prepare("SELECT owner_id, device_id FROM sessions WHERE id = ?").get("sess-on-device") }).toEqual({ owner_id: ALICE, device_id: device.id });
+
+    await call("bab_identify", { email: ALICE, name: "Alice Example" }, SESS("u"));
+    const bare = await call("bab_link_session", { token: mintOrReuseLinkToken("sess-no-device") }, SESS("u"));
+    expect(bare.result.isError).toBeFalsy();
+    expect({ ...getDb().prepare("SELECT owner_id, device_id FROM sessions WHERE id = ?").get("sess-no-device") }).toEqual({ owner_id: ALICE, device_id: null });
+  });
+});

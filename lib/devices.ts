@@ -297,11 +297,15 @@ export function recentDeviceNotices(userId: string, now: number = clock()): Devi
 
 /**
  * The person says the newly connected devices are theirs ("These are mine" on /me/devices): every
- * open notice of theirs is closed, so no session mentions those devices again. A device that is
- * connected as them later is news again. Returns how many notices were closed.
+ * open notice of theirs up to upToId, the newest one the page showed them, is closed, so no session
+ * mentions those devices again. A device that is connected as them later is news again. Returns
+ * how many notices were closed.
  */
-export function acknowledgeDeviceNotices(userId: string): number {
-  const res = getDb().prepare("UPDATE device_bind_notices SET seen_at = ? WHERE user_id = ? AND seen_at IS NULL").run(clock(), userId);
+export function acknowledgeDeviceNotices(userId: string, upToId: number): number {
+  // Only the notices the person was shown: one that arrives after the page was drawn stays open.
+  const res = getDb()
+    .prepare("UPDATE device_bind_notices SET seen_at = ? WHERE user_id = ? AND seen_at IS NULL AND id <= ?")
+    .run(clock(), userId, upToId);
   return Number(res.changes ?? 0);
 }
 

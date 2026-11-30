@@ -61,7 +61,10 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
   const devices = listDevices(email);
   const connections = listRecentConnections(email);
   // Devices the person's sessions still mention as new (lib/devices.ts recentDeviceNotices).
-  const fresh = new Set(recentDeviceNotices(email).map((n) => n.deviceId));
+  const notices = recentDeviceNotices(email);
+  const fresh = new Set(notices.map((n) => n.deviceId));
+  // "These are mine" closes the notices up to this one only: a later device stays news.
+  const newest = Math.max(0, ...notices.map((n) => n.id));
   return (
     <>
       <Profile email={email} error={profileError} />
@@ -80,6 +83,7 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
         <div className={`card ${styles.section}`}>
           {fresh.size > 0 ? (
             <form method="post" action="/me/devices/seen" className={styles.fresh}>
+              <input type="hidden" name="upTo" value={newest} />
               <span>
                 {fresh.size === 1
                   ? "One device was connected as you in the last 7 days. It is marked New below, and your Claude sessions mention it until you say it is yours."
