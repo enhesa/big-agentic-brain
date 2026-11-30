@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "A comparison you can read at a glance",
     changes: [
       "The comparison shows one headline result, an animated example of a changed fact and a drawn capability matrix.",
+      "The comparison now has mcp-memory-service at 50,000 memories: BAB leads it by 11 points.",
     ],
   },
   {
