@@ -34,8 +34,6 @@ It works with any agent that speaks the Model Context Protocol (MCP) over remote
 
 <p align="center">
   <img src="docs/images/showcase.svg" width="900" alt="A 45 second film. One agent untangles a problem alone. Twelve agents untangle the same problem again. One agent's answer becomes a shared brain, and the whole swarm lights up. Then what BAB holds: memory, messages, reminders, files and tasks. Then the measured result: of the bugs that need team knowledge, 12% fixed without BAB and 79% with it.">
-  <br>
-  <sub>The film: 45 seconds, no sound, on a loop. It is one animated SVG drawn in code: <a href="showcase/README.md">change it yourself</a>.</sub>
 </p>
 
 ## What it is
