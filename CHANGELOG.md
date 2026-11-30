@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.3](https://github.com/enhesa/big-agentic-brain/compare/v2.48.2...v2.48.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** shorten the waits between the film's scenes ([#244](https://github.com/enhesa/big-agentic-brain/issues/244)) ([705c5f3](https://github.com/enhesa/big-agentic-brain/commit/705c5f3d7872bfc083c20b2bdb89ee10137dcb83))
+
 ## [2.48.2](https://github.com/enhesa/big-agentic-brain/compare/v2.48.1...v2.48.2) (2026-11-30)
 
 
