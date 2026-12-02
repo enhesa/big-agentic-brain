@@ -105,7 +105,7 @@ function Board({ view }: { view: CcView }) {
         {projects.length === 0 ? <Empty /> : <Columns records={projects} />}
         {view.offPage ? (
           <p className={styles.offPage}>
-            {view.offPage} {view.offPage === 1 ? "initiative is" : "initiatives are"} off this page: parked, silent, or done over 14 days ago. They stay in your log.
+            {view.offPage} {view.offPage === 1 ? "initiative is" : "initiatives are"} off this page: parked, silent, done upkeep, or done over 14 days ago. They stay in your log.
           </p>
         ) : null}
       </section>
@@ -490,7 +490,8 @@ function Detail({ r }: { r: Rec }) {
           <Deadline r={r} />
           {r.silent ? <span className={`${styles.tag} ${styles.tagWarn}`}>silent: no push for 14+ days</span> : null}
           {r.twoWriters ? <span className={`${styles.tag} ${styles.tagWarn}`}>two sessions this hour</span> : null}
-          {r.openQuestions ? (
+          {/* A done card asks nothing: its leftover questions show below, each tagged possibly stale. */}
+          {r.openQuestions && r.state !== "done" ? (
             <span className={`${styles.tag} ${styles.tagInfo}`}>
               {r.openQuestions} {r.openQuestions === 1 ? "question" : "questions"}
             </span>

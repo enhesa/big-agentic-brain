@@ -542,7 +542,33 @@ describe("/tasks page", () => {
     expect(col("finished")).toContain('data-initiative="fin"');
     expect(col("finished")).toContain('data-count="1"');
     expect(col("needs_you")).toContain('data-empty=""');
-    expect(html).toContain("3 initiatives are off this page: parked, silent, or done over 14 days ago. They stay in your log.");
+    expect(html).toContain("3 initiatives are off this page: parked, silent, done upkeep, or done over 14 days ago. They stay in your log.");
+  });
+
+  it("folds done cards newest first, greys a paused one, and a done card's question is stale and asks nothing", async () => {
+    const cc = await import("../lib/tasks");
+    const a = agent(ALICE);
+    const extra: Record<number, Record<string, unknown>> = { 0: { questions: [{ id: "q", text: "Still needed?" }] }, 1: { priority: "paused" } };
+    for (let i = 0; i < 4; i++) {
+      vi.setSystemTime(NOW + i * 60_000);
+      cc.ccPublish(a, ALICE, { v: 1, id: `d${i}`, title: `Done ${i}`, state: "done", ...extra[i] }, "mcp");
+    }
+    asViewer(ALICE, "Alice A");
+    const html = await render();
+    const col = html.slice(html.indexOf('data-column="finished"'), html.indexOf("</section>", html.indexOf('data-column="finished"')));
+    expect(col).toContain('data-count="4"');
+    const more = col.indexOf("<details");
+    for (const id of ["d3", "d2", "d1"]) expect(col.indexOf(`data-initiative="${id}"`)).toBeLessThan(more);
+    expect(col.indexOf('data-initiative="d0"')).toBeGreaterThan(more);
+    expect(col.indexOf('data-initiative="d3"')).toBeLessThan(col.indexOf('data-initiative="d2"'));
+    expect(col).toMatch(/data-more-cards="1"/);
+    expect(cardOf(html, "d1")).toMatch(/class="[^"]*greyed/);
+    expect(cardOf(html, "d1")).toContain('data-status="finished"');
+    // The drawer keeps the question, tagged possibly stale, and shows no question count chip.
+    expect(panelOf(html, "d0")).toContain("Still needed?");
+    expect(panelOf(html, "d0")).toContain("possibly stale");
+    expect(panelOf(html, "d0")).not.toMatch(/>1<!-- --> question</);
+    expect(panelOf(html, "d0")).not.toMatch(/tagInfo/);
   });
 
   it("has no log download and no report apps, even when report apps are set up", async () => {

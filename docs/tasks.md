@@ -371,8 +371,8 @@ The old opt-in switch is two columns on `users`, kept and no longer read.
 
 Retention, one rule each: the page shows active initiatives that are not silent, and a done
 project for 14 days after its last write (in the Finished column). Parked, silent, long-done and
-done recurring ones are off the page and stay in `list` and in the log. Any other record goes 30 days after its last
-write. A parked or paused one goes after 180 days: it was set aside on purpose, but a backfill also
+done recurring ones are off the page and stay in `list` and in the log. Any other record goes
+30 days after its last write. A parked or paused one goes after 180 days: it was set aside on purpose, but a backfill also
 creates parked records nobody chose, so it is not kept forever. Each `list` item carries
 `expiresInDays`, the whole days left before the sweep deletes it. The log
 is kept `BAB_TASKS_LOG_DAYS` days (default 400). Cleared questions stay 7 days. Writes
@@ -415,7 +415,8 @@ Claude and the drawer: no switch, menu, delete, download or report-app grants.
   keeps full contrast.
 - With no initiatives yet, one line says to install the bab-tasks plugin, with the
   `/plugin install bab-tasks@<marketplace>` command.
-- A line counts the initiatives that left the page: parked, silent, or done over 14 days ago.
+- A line counts the initiatives that left the page: parked, silent, done upkeep, or done over
+  14 days ago.
 - Recurring upkeep, a slim section under the board: rows that need a look (not green, overdue,
   silent or asking something), one line each: health dot, name, one label (Needs you when it
   asks something, else the health label), the reason (cut short, full text in its tooltip;
