@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.4](https://github.com/enhesa/big-agentic-brain/compare/v2.48.3...v2.48.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** count only new tokens as agent effort ([#246](https://github.com/enhesa/big-agentic-brain/issues/246)) ([fd8f6b5](https://github.com/enhesa/big-agentic-brain/commit/fd8f6b5c53f3c5ba1b3c8e1b227ea1dbdd3fe1a7))
+
 ## [2.48.3](https://github.com/enhesa/big-agentic-brain/compare/v2.48.2...v2.48.3) (2026-11-30)
 
 
