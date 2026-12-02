@@ -471,7 +471,7 @@ export default async function UsagePage({
             testId="tile-tokens-saved"
             title={
               "Measured, not estimated. For each reuse: the tokens spent to find the answer before the memory was saved, minus the tokens from the search that surfaced it to the helpful reaction, never below 0, added up. " +
-              "Tokens are the billable ones: fresh input, cache writes and output, subagents included. Cache reads are left out. " +
+              "Tokens are the ones new to the conversation: output, plus the fresh input and cache writes that made it longer, subagents included. Cache reads are left out. Older plugin versions counted every cache write, so their numbers can be too high. " +
               excludedText +
               " Details in docs/savings.md."
             }

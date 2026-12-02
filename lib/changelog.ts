@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-02",
+    title: "Agent effort counts new work only",
+    changes: [
+      "Agent effort to find no longer counts earlier conversation the cache stored again. The memory page explains the number.",
+    ],
+  },
+  {
     date: "2026-11-30",
     title: "A comparison you can read at a glance",
     changes: [

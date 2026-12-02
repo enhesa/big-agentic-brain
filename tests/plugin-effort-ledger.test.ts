@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import {
+  LOOPS_MAX,
+  MAIN_LOOP,
   REUSE_CAP_MS,
   SEGMENT_CAP_MS,
   SURFACED_MAX,
@@ -17,6 +19,7 @@ import {
   isReuseReaction,
   markSurfaced,
   newLedger,
+  newTokens,
   position,
   reuseSince,
   segment,
@@ -36,6 +39,79 @@ describe("effort ledger", () => {
     expect(billableTokens(usage(100, 50, 20, 999_999))).toBe(170);
     expect(billableTokens(null)).toBe(0);
     expect(billableTokens({ input_tokens: Number.NaN, output_tokens: -5 })).toBe(0);
+  });
+
+  it("counts only the output of the first request it sees in a loop: a resumed conversation is not new", () => {
+    // A resumed session with a cold cache writes its whole earlier conversation to the cache again.
+    const resumed = newLedger();
+    expect(newTokens(resumed, usage(3, 500, 180_000, 0))).toBe(500);
+    // The same on a provider without a cache: the whole conversation is fresh input.
+    const uncached = newLedger();
+    expect(newTokens(uncached, usage(180_000, 500))).toBe(500);
+    expect(newTokens(newLedger(), null)).toBe(0);
+  });
+
+  it("counts input up to the growth of the loop's context, so a context cached again is not counted again", () => {
+    const l = newLedger();
+    expect(newTokens(l, usage(2, 400, 1_000, 99_000))).toBe(400);
+    // A warm cache: what was written is what is new.
+    expect(newTokens(l, usage(2, 300, 2_500, 100_002))).toBe(300 + 2_502);
+    // The cache went cold: all 104,002 tokens are written again, but only 1,498 of them are new.
+    expect(newTokens(l, usage(2, 200, 104_000, 0))).toBe(200 + 1_498);
+    // A new segment is not a new context: the next cold write after a save counts its growth only.
+    cut(l, 0);
+    expect(newTokens(l, usage(2, 100, 104_500, 0))).toBe(100 + 500);
+  });
+
+  it("starts over from a prompt that shrank, counting no input for it", () => {
+    const l = newLedger();
+    newTokens(l, usage(2, 10, 0, 200_000));
+    // A compaction: the summary and the kept messages are written to the cache, none of it new.
+    expect(newTokens(l, usage(2, 100, 30_000, 20_000))).toBe(100);
+    expect(newTokens(l, usage(2, 50, 4_000, 50_002))).toBe(50 + 4_002);
+  });
+
+  it("does not let a request answered in several passes hide the growth that follows", () => {
+    const l = newLedger();
+    newTokens(l, usage(0, 10, 0, 200_000));
+    // Two passes report the cached context twice; the context grew by what was written only.
+    expect(newTokens(l, usage(4, 900, 2_696, 400_000))).toBe(900 + 2_700);
+    expect(newTokens(l, usage(2, 800, 5_000, 202_700))).toBe(800 + 5_002);
+  });
+
+  it("measures each loop against its own requests", () => {
+    const l = newLedger();
+    newTokens(l, usage(2, 10, 0, 150_000));
+    // A subagent's first request sets its own starting point; the main loop's is untouched.
+    expect(newTokens(l, usage(2, 60, 9_000, 0), "agent-1")).toBe(60);
+    expect(newTokens(l, usage(2, 40, 1_500, 9_002), "agent-1")).toBe(40 + 1_502);
+    // A cold write on the main loop is measured against the main loop's 150,002, not the subagent's 10,504.
+    expect(newTokens(l, usage(2, 30, 150_700, 0), MAIN_LOOP)).toBe(30 + 700);
+    expect(l.context.get(MAIN_LOOP)).toBe(150_702);
+    expect(l.context.get("agent-1")).toBe(10_504);
+  });
+
+  it("counts the growth of the prompt where nothing is cached, and reads odd numbers as zero", () => {
+    const l = newLedger();
+    expect(newTokens(l, usage(40_000, 100))).toBe(100);
+    expect(newTokens(l, usage(41_200, 300))).toBe(300 + 1_200);
+    expect(newTokens(l, usage(41_900, 50))).toBe(50 + 700);
+    // Not a number, or below zero: read as 0, and the starting point stays where it was.
+    expect(newTokens(l, { input_tokens: Number.NaN, output_tokens: -5, cache_creation_input_tokens: -1 })).toBe(0);
+    expect(l.context.get(MAIN_LOOP)).toBe(41_900);
+  });
+
+  it("leaves the context alone for a response with no prompt, and remembers a bounded number of loops", () => {
+    const l = newLedger();
+    newTokens(l, usage(2, 10, 0, 50_000));
+    expect(newTokens(l, { output_tokens: 70 })).toBe(70);
+    expect(newTokens(l, usage(2, 20, 300, 50_002))).toBe(20 + 302);
+    for (let i = 0; i < LOOPS_MAX + 5; i++) newTokens(l, usage(2, 1, 100, 0), `agent-${i}`);
+    expect(l.context.size).toBe(LOOPS_MAX);
+    // The loop not used longest went first: the main loop, then the oldest subagents.
+    expect(l.context.has(MAIN_LOOP)).toBe(false);
+    expect(l.context.has("agent-0")).toBe(false);
+    expect(l.context.has(`agent-${LOOPS_MAX + 4}`)).toBe(true);
   });
 
   it("sums the turn durations, not the idle time between turns", () => {
@@ -231,5 +307,11 @@ describe("cost follow-up", () => {
     // Every next() in the measuring hook gets the event itself, never a copy with extra arguments.
     expect(hook.match(/next\(([^)]*)\)/g)?.every((c) => c === "next(e)")).toBe(true);
     expect(src).not.toMatch(/withCost/);
+  });
+
+  it("the step hook counts each request against its own loop", () => {
+    const src = readFileSync("plugins/claude-code/hooks/register.tsx", "utf8");
+    const hook = src.slice(src.indexOf("on('turn.step'"), src.indexOf("on('turn.complete'"));
+    expect(hook).toContain("newTokens(ledger, response.usage, e.agentId ?? MAIN_LOOP)");
   });
 });

@@ -915,6 +915,15 @@
   overflow-wrap: anywhere;
 }
 
+/* One plain line under a fact whose number needs a word of explanation. It takes the full width. */
+.factHint {
+  display: block;
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--steel);
+}
+
 .link {
   color: var(--teal-ink);
   font-weight: 600;

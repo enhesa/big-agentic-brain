@@ -9,7 +9,7 @@ import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 export interface EffortCost {
   /** Active agent time: the sum of turn durations, in milliseconds. */
   activeMs: number;
-  /** Billable tokens: fresh input, cache writes and output (no cache reads). */
+  /** Tokens new to the conversation: output, plus the fresh input and cache writes that made it longer (docs/savings.md). */
   tokens: number;
   /** Session cost in USD over the same span, when the client reports one. */
   usd: number | null;

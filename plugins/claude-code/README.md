@@ -40,7 +40,7 @@ The panel (a mod, `hooks/register.tsx`) polls the inbox with `bab_inbox` every 1
 
 The mod measures agent effort for the "Agent time saved" and "Tokens saved" tiles on `/usage` (`hooks/effort-ledger.ts`, defined in `docs/savings.md`, "Measured savings"). It keeps numbers only, never prompt text.
 
-- `turn.start`, `turn.step` and `turn.complete` add up active time (the main loop's turn durations) and billable tokens (fresh input, cache writes and output, subagents included).
+- `turn.start`, `turn.step` and `turn.complete` add up active time (the main loop's turn durations) and the tokens new to the conversation (output, plus the fresh input and cache writes that made it longer, subagents included). A conversation the cache stores again, after a pause, a resume or a compaction, is not counted again.
 - `bab_search` results mark which memories surfaced, from when the search started (the house rules digest does not count). BAB's per-prompt notice does too, if the host passes it to `prompt.submit`.
 - A `bab_learn` has a discovery cost: the effort since the session start, the last save or the last helpful reaction, capped at 4 hours of active time.
 - A `helpful` or `kudos` `bab_react` has a reuse cost: the effort since that memory first surfaced in the session. With no surfacing, or over 4 hours, it sends none.
