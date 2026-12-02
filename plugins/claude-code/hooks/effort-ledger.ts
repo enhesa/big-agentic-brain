@@ -2,8 +2,9 @@
 // Pure helpers: no imports, so tests load this file on its own. Only numbers are kept, never prompt text.
 //
 // Active time is the sum of the main loop's turn durations, never idle wall time between turns.
-// Tokens are billable tokens (fresh input + cache writes + output, no cache reads) of every model
-// request in the session, subagents' included, counted when each request answers.
+// Tokens are those of every model request in the session, subagents' included, counted when each
+// request answers: its output, plus the fresh input and cache writes that are new to its loop
+// (newTokens). A context written to the cache again is not counted again, and cache reads never are.
 
 /** A discovery segment counts at most this much active time: the most recent turns, back to this cap. */
 export const SEGMENT_CAP_MS = 4 * 3_600_000
@@ -14,6 +15,10 @@ export const TOKENS_MAX = 50_000_000
 export const USD_MAX = 1_000
 /** At most this many surfaced memory ids are remembered per session; the oldest go first. */
 export const SURFACED_MAX = 500
+/** At most this many loops' context sizes are remembered per session; the one not used longest goes first. */
+export const LOOPS_MAX = 200
+/** The key of the main loop in `Ledger.context`; a subagent's loop is keyed by its id. */
+export const MAIN_LOOP = ''
 
 export type UsageCounts = {
   input_tokens?: number
@@ -24,10 +29,47 @@ export type UsageCounts = {
 
 const n = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0)
 
-/** Billable tokens of one response: fresh input, cache writes and output. Cache reads are left out. */
+/**
+ * Billable tokens of one response: fresh input, cache writes and output. Cache reads are left out.
+ * Used only where a turn reports one summed usage and no step of it was seen (completeTurn).
+ */
 export function billableTokens(u: UsageCounts | null | undefined): number {
   if (!u) return 0
   return n(u.input_tokens) + n(u.cache_creation_input_tokens) + n(u.output_tokens)
+}
+
+/**
+ * The tokens of one response that count as effort: its output, plus the part of its fresh input
+ * and cache writes that is new to its loop. A loop's context is written to the cache again after
+ * a pause, a resume or a compaction; those writes are billed, but the agent read nothing new.
+ *
+ * So the input counts only up to the growth of the loop's prompt since its previous request. The
+ * first request the ledger sees in a loop counts its output only: its prompt is the starting
+ * point, and after a resume or a reload it holds the whole earlier conversation. A prompt that
+ * shrank (a compaction) counts no input and is the new starting point.
+ *
+ * Where it is off, it is low: a first request answered in several passes sets a starting point
+ * that is too high, so the next request counts no input. One case is high: a switch to a model
+ * that counts more tokens for the same text counts that difference once.
+ */
+export function newTokens(l: Ledger, u: UsageCounts | null | undefined, loop: string = MAIN_LOOP): number {
+  if (!u) return 0
+  const out = n(u.output_tokens)
+  const written = n(u.input_tokens) + n(u.cache_creation_input_tokens)
+  const prompt = written + n(u.cache_read_input_tokens)
+  // A response with no prompt (a made-up one that states only output) says nothing about the context.
+  if (prompt === 0) return out
+  const before = l.context.get(loop)
+  // A request answered in several passes reports its cache reads once per pass, so its prompt
+  // looks larger than the context is: the context cannot grow by more than was written.
+  const context = before === undefined ? prompt : Math.min(prompt, before + written)
+  l.context.delete(loop)
+  if (l.context.size >= LOOPS_MAX) {
+    const oldest = l.context.keys().next().value
+    if (oldest !== undefined) l.context.delete(oldest)
+  }
+  l.context.set(loop, context)
+  return out + (before === undefined ? 0 : Math.max(0, context - before))
 }
 
 /** A point on the session's running totals. */
@@ -54,10 +96,26 @@ export type Ledger = {
   surfaced: Map<string, Position>
   /** Counts the cuts, so an undo applies only when no later cut happened. */
   cuts: number
+  /**
+   * Loop (MAIN_LOOP or a subagent's id) to the size of the prompt its last request carried. Kept
+   * across cuts: a save starts a new segment, not a new context.
+   */
+  context: Map<string, number>
 }
 
 export function newLedger(usd: number | null = null): Ledger {
-  return { pieces: [], open: null, loose: 0, closedMs: 0, closedTokens: 0, boundaryUsd: usd, stepped: new Set(), surfaced: new Map(), cuts: 0 }
+  return {
+    pieces: [],
+    open: null,
+    loose: 0,
+    closedMs: 0,
+    closedTokens: 0,
+    boundaryUsd: usd,
+    stepped: new Set(),
+    surfaced: new Map(),
+    cuts: 0,
+    context: new Map(),
+  }
 }
 
 /** A main-loop turn began. A turn already open (a missed end) is closed at this moment. */
@@ -67,7 +125,7 @@ export function startTurn(l: Ledger, turnId: string, now: number): void {
   l.loose = 0
 }
 
-/** Billable tokens of a request: into the open turn, else held for the next piece. */
+/** The counted tokens of a request (newTokens): into the open turn, else held for the next piece. */
 export function addTokens(l: Ledger, tokens: number, turnId?: string): void {
   const t = n(tokens)
   if (turnId) l.stepped.add(turnId)
@@ -77,7 +135,9 @@ export function addTokens(l: Ledger, tokens: number, turnId?: string): void {
 }
 
 /**
- * A turn ended. For any loop: its usage counts only if no step of it was counted already.
+ * A turn ended. For any loop: its usage counts only if no step of it was counted already. That
+ * usage is summed over the turn's requests, so the growth of the context cannot be read from it:
+ * it counts as billable tokens, cache writes in full.
  * For the main loop it also closes the turn; its active time is the reported duration when there
  * is one, else the clock.
  */

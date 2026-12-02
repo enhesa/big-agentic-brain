@@ -34,6 +34,16 @@ import Markdown from "@/app/components/Markdown";
 import { formatDate, DATE_TIME } from "@/lib/branding";
 import { trustHistory, trustOf, type TrustEvent } from "@/lib/trust";
 
+/**
+ * Under "Agent effort to find". It has to hold for every stored number: the number is the work
+ * of one segment (since the session started, or the last save or helpful reaction, capped at
+ * 4 hours of active time), not the size of the conversation, and older
+ * plugin versions counted an earlier conversation again when the model's cache was written again
+ * (docs/savings.md "Measured savings").
+ */
+const EFFORT_HINT =
+  "Active time and tokens of the work that led to this save, 4 hours at most. Older plugin versions also counted earlier conversation again, so an old number can be too high.";
+
 /** One history line's verb: what happened, said plainly. */
 const HISTORY_VERB: Record<TrustEvent["kind"], string> = {
   confirm: "Confirmed",
@@ -173,6 +183,8 @@ export default async function LearningDetailPage({
   // Measured by the plugin when it was saved (lib/effort-cost.ts); numbers only, for /usage.
   const found = discoveryCostOf(learning.id);
   if (found) facts.push(["Agent effort to find", `${found.activeMs < 60_000 ? "under 1" : Math.round(found.activeMs / 60_000)} min, ${found.tokens.toLocaleString("en-GB")} tokens`]);
+  // A line under a fact whose number is easy to misread.
+  const hints: Record<string, string> = { "Agent effort to find": EFFORT_HINT };
 
   return (
     <Shell>
@@ -257,6 +269,7 @@ export default async function LearningDetailPage({
             <li key={k} className={styles.fact}>
               <span className={styles.factK}>{k}</span>
               <span className={styles.factV}>{v}</span>
+              {hints[k] ? <span className={styles.factHint}>{hints[k]}</span> : null}
             </li>
           ))}
           {learning.source === "confluence" ? (

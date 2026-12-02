@@ -261,8 +261,12 @@ describe("the memory page", () => {
     const a = create({ authorId: "ada.m@example.com", title: "Gradle cache key", body: "hash the lock file, not the build file" });
     const b = create({ authorId: "ada.m@example.com", title: "Garden hose length", body: "thirty metres reaches the back fence" });
     recordDiscoveryCost(a.id, { activeMs: 25 * 60_000, tokens: 123_456, usd: null });
-    expect(await render(a.id)).toMatch(/Agent effort to find<\/span><span[^>]*>25 min, 123,456 tokens/);
+    const html = await render(a.id);
+    expect(html).toMatch(/Agent effort to find<\/span><span[^>]*>25 min, 123,456 tokens/);
+    // The hint is its own line under the number: it says what was counted, and that an old number can be high.
+    expect(html).toMatch(/123,456 tokens<\/span><span[^>]*>Active time and tokens of the work that led to this save, [^<]*an old number can be too high\.<\/span><\/li>/);
     expect(await render(b.id)).not.toContain("Agent effort to find");
+    expect(await render(b.id)).not.toContain("Active time and tokens of the work");
   });
 });
 

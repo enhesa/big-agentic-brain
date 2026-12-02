@@ -7,7 +7,6 @@ import { stuckKey } from './stuck-nudge'
 import {
   addTokens,
   babToolOf,
-  billableTokens,
   completeTurn,
   costArg,
   costFollowUp,
@@ -15,8 +14,10 @@ import {
   idsFromNotice,
   idsFromSearchResult,
   isReuseReaction,
+  MAIN_LOOP,
   markSurfaced,
   newLedger,
+  newTokens,
   position,
   reuseSince,
   segment,
@@ -1000,7 +1001,9 @@ export const register: Register = (on, options) => {
   on('turn.step', async function* ($, e, next) {
     const response = yield* next(e)
     try {
-      addTokens(ledger, billableTokens(response.usage), e.turnId)
+      // Per loop: a subagent's context is its own, so its growth is measured against its own requests.
+    // The host's own forks (compaction, memory) carry an id too, so they do not move the main loop's.
+      addTokens(ledger, newTokens(ledger, response.usage, e.agentId ?? MAIN_LOOP), e.turnId)
     } catch {
       // Measuring is best effort.
     }
