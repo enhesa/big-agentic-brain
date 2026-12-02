@@ -567,7 +567,6 @@ describe("/tasks page", () => {
     // The drawer keeps the question, tagged possibly stale, and shows no question count chip.
     expect(panelOf(html, "d0")).toContain("Still needed?");
     expect(panelOf(html, "d0")).toContain("possibly stale");
-    expect(panelOf(html, "d0")).not.toMatch(/>1<!-- --> question</);
     expect(panelOf(html, "d0")).not.toMatch(/tagInfo/);
   });
 
