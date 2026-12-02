@@ -523,20 +523,26 @@ describe("/tasks page", () => {
     expect(html).not.toContain("backfill</");
   });
 
-  it("keeps done, parked and silent initiatives off the page and says how many", async () => {
+  it("shows a done initiative in Finished, keeps parked, silent and long-done ones off the page and says how many", async () => {
     const cc = await import("../lib/tasks");
     const a = agent(ALICE);
     cc.ccPublish(a, ALICE, { v: 1, id: "old", title: "Old silent one" }, "mcp", NOW - 15 * DAY);
-    cc.ccPublish(a, ALICE, { v: 1, id: "fin", title: "Finished one", state: "done" }, "mcp");
+    cc.ccPublish(a, ALICE, { v: 1, id: "oldfin", title: "Long done one", state: "done" }, "mcp", NOW - 15 * DAY);
+    cc.ccPublish(a, ALICE, { v: 1, id: "fin", title: "Finished one", state: "done", tasks: [{ id: "a", text: "A", status: "pending" }], questions: [{ id: "q", text: "Go?" }] }, "mcp");
     cc.ccPublish(a, ALICE, { v: 1, id: "park", title: "Parked one", state: "parked" }, "mcp");
     cc.ccPublish(a, ALICE, { v: 1, id: "live", title: "Live one" }, "mcp");
     asViewer(ALICE, "Alice A");
     const html = await render();
     expect(html).toContain("Live one");
     expect(html).not.toContain("Old silent one");
-    expect(html).not.toContain("Finished one");
+    expect(html).not.toContain("Long done one");
     expect(html).not.toContain("Parked one");
-    expect(html).toContain("3 done, parked or silent initiatives are off this page. They stay in your log.");
+    // Marked done wins over an open task and an open question: the card sits in Finished.
+    const col = (s: string) => html.slice(html.indexOf(`data-column="${s}"`), html.indexOf("</section>", html.indexOf(`data-column="${s}"`)));
+    expect(col("finished")).toContain('data-initiative="fin"');
+    expect(col("finished")).toContain('data-count="1"');
+    expect(col("needs_you")).toContain('data-empty=""');
+    expect(html).toContain("3 initiatives are off this page: parked, silent, or done over 14 days ago. They stay in your log.");
   });
 
   it("has no log download and no report apps, even when report apps are set up", async () => {
