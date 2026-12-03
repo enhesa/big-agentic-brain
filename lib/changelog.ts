@@ -19,11 +19,17 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-03",
+    title: "Finished shows what you marked done",
+    changes: [
+      "BAB Tasks: an initiative marked done now shows under Finished for 14 days. Before, it left the board.",
+    ],
+  },
+  {
     date: "2026-12-02",
     title: "Agent effort counts new work only",
     changes: [
       "Agent effort to find no longer counts earlier conversation the cache stored again. The memory page explains the number.",
-      "BAB Tasks: an initiative marked done now shows under Finished for 14 days. Before, it left the board.",
     ],
   },
   {
