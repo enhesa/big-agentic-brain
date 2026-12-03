@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.6](https://github.com/enhesa/big-agentic-brain/compare/v2.48.5...v2.48.6) (2026-12-03)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** date the Finished column changelog entry on its release day ([#250](https://github.com/enhesa/big-agentic-brain/issues/250)) ([86720c4](https://github.com/enhesa/big-agentic-brain/commit/86720c45bed64784846a5b1520ce5fe070dc6a15))
+
 ## [2.48.5](https://github.com/enhesa/big-agentic-brain/compare/v2.48.4...v2.48.5) (2026-12-03)
 
 
