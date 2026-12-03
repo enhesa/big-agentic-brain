@@ -369,9 +369,10 @@ build is deleted after the same 30 days.
 
 The old opt-in switch is two columns on `users`, kept and no longer read.
 
-Retention, one rule each: the page shows active initiatives that are not silent; done, parked and
-silent ones stay in `list` and in the log. Any other record goes 30 days after its last
-write. A parked or paused one goes after 180 days: it was set aside on purpose, but a backfill also
+Retention, one rule each: the page shows active initiatives that are not silent, and a done
+project for 14 days after its last write (in the Finished column). Parked, silent, long-done and
+done recurring ones are off the page and stay in `list` and in the log. Any other record goes
+30 days after its last write. A parked or paused one goes after 180 days: it was set aside on purpose, but a backfill also
 creates parked records nobody chose, so it is not kept forever. Each `list` item carries
 `expiresInDays`, the whole days left before the sweep deletes it. The log
 is kept `BAB_TASKS_LOG_DAYS` days (default 400). Cleared questions stay 7 days. Writes
@@ -390,8 +391,9 @@ Claude and the drawer: no switch, menu, delete, download or report-app grants.
   Idle, Finished, each headed by its name and count (no separate heading). Empty columns stay. Each
   column scrolls on its own; under 900 px the board has two columns, and on phones the columns stack
   (no inner scroll). Finished shows its 3 newest cards, then "+N more" folds the rest.
-- The status is derived on the server (`ccStatusOf`): Needs you (an open question), Finished
-  (state done, or every task done), Active (a publish under 2 hours ago), else Idle. Paused and
+- The status is derived on the server (`ccStatusOf`): state done is Finished, whatever its tasks
+  and questions say, and its leftover questions ask nothing. Otherwise Needs you (an open
+  question), Finished (every task done), Active (a publish under 2 hours ago), else Idle. Paused and
   parked cards are Idle. Inside a column cards sort urgent, high, none, low, paused, then most
   recently updated. The status is part of the poll stamp, so a card that passes the 2 hour line
   moves on its own.
@@ -413,7 +415,8 @@ Claude and the drawer: no switch, menu, delete, download or report-app grants.
   keeps full contrast.
 - With no initiatives yet, one line says to install the bab-tasks plugin, with the
   `/plugin install bab-tasks@<marketplace>` command.
-- A line counts the done, parked and silent initiatives that left the page.
+- A line counts the initiatives that left the page: parked, silent, done upkeep, or done over
+  14 days ago.
 - Recurring upkeep, a slim section under the board: rows that need a look (not green, overdue,
   silent or asking something), one line each: health dot, name, one label (Needs you when it
   asks something, else the health label), the reason (cut short, full text in its tooltip;

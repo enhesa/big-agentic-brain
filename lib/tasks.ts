@@ -601,9 +601,15 @@ function deleteEverything(owner: string): { records: number; entries: number } {
 // Retention: one rule each for the live view and the log.
 // ---------------------------------------------------------------------------
 
-/** On the page: active and not silent. Done, parked and silent ones stay in list and in the log. */
+/**
+ * On the page: active and not silent, plus a done project for CC_SILENT_MS after its last write
+ * (it fills the Finished column). Parked, silent, long-done and done recurring ones stay in list
+ * and in the log.
+ */
 export function onPage(r: CcRecord, now: number): boolean {
-  return r.state === "active" && (r.priority === "paused" || now - ms(r.updatedAt) < CC_SILENT_MS);
+  const recent = now - ms(r.updatedAt) < CC_SILENT_MS;
+  if (r.state === "done") return r.kind !== "recurring" && recent;
+  return r.state === "active" && (r.priority === "paused" || recent);
 }
 
 /** How long the retention sweep keeps `r` after its last write: longer for parked and paused records. */
@@ -996,12 +1002,14 @@ export const CC_STATUSES = ["needs_you", "active", "idle", "finished"] as const;
 export type CcStatus = (typeof CC_STATUSES)[number];
 
 /**
- * The one status badge a card shows. An open question wins, then finished (state done or every
- * task done), then active (a publish under CC_ACTIVE_MS ago), else idle. Paused and parked are idle.
+ * The one status badge a card shows. State done is finished, whatever its tasks and questions
+ * say. Otherwise an open question wins, then finished (every task done), then active (a publish
+ * under CC_ACTIVE_MS ago), else idle. Paused and parked are idle.
  */
 export function ccStatusOf(r: CcRecord, f: Pick<CcFlags, "openQuestions">, now: number): CcStatus {
+  if (r.state === "done") return "finished";
   if (f.openQuestions > 0) return "needs_you";
-  if (r.state === "done" || (r.tasks.length > 0 && r.tasks.every((t) => t.status === "done"))) return "finished";
+  if (r.tasks.length > 0 && r.tasks.every((t) => t.status === "done")) return "finished";
   if (r.state === "parked" || r.priority === "paused") return "idle";
   return now - ms(r.updatedAt) < CC_ACTIVE_MS ? "active" : "idle";
 }
@@ -2018,9 +2026,9 @@ export interface CcExportGrant {
 }
 
 export interface CcView {
-  /** On the page, active initiatives that are not silent, in page order: needs you, active, idle, finished, then priority, then newest. */
+  /** On the page (see onPage), in page order: needs you, active, idle, finished, then priority, then newest. */
   records: (CcRecord & CcFlags & { status: CcStatus; questionViews: CcQuestionView[]; log: CcLogEntry[] })[];
-  /** Done, parked and silent initiatives: off the page, still in the log. */
+  /** Parked, silent and long-done initiatives: off the page, still in the log. */
   offPage: number;
   needsYou: { initiative: CcRecord; question: CcQuestionView }[];
   dataHealth: CcDataHealth;
@@ -2058,7 +2066,8 @@ export function ccView(ownerId: string, now: number = Date.now()): CcView {
     .sort((a, b) => rank(a) - rank(b));
   const statusOf = new Map(records.map((r) => [r.id, r.status]));
   const needsYou = records
-    .filter((r) => r.priority !== "paused")
+    // A done initiative asks nothing: its leftover questions show as stale in its drawer only.
+    .filter((r) => r.priority !== "paused" && r.state !== "done")
     .flatMap((r) => r.questionViews.filter((q) => !q.clearedAt).map((question) => ({ initiative: r as CcRecord, question })))
     .sort((a, b) => a.question.askedAt.localeCompare(b.question.askedAt));
   const lastPush = all.reduce<string | null>((m, r) => (m === null || r.updatedAt > m ? r.updatedAt : m), null);

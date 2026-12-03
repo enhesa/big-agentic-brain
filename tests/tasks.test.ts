@@ -720,14 +720,19 @@ describe("derived flags and the live view", () => {
     expect(v.dataHealth).toEqual({ staleQuestions: 0, silentInitiatives: 0, recurringWithoutHealth: 0, overdueRecurring: 0 });
   });
 
-  it("the page drops done, parked and silent ones; list keeps them; the store deletes active and done ones 30 days after the last write", () => {
+  it("the page keeps a done one as finished for 14 days and drops parked and silent ones; list keeps them; the store deletes active and done ones 30 days after the last write", () => {
     publish({ worked: "work on it" });
     publish({ id: "old-done", state: "done", questions: [] });
     publish({ id: "parked-one", state: "parked", questions: [] });
     let v = cc.ccView(OWNER);
-    expect(v.records.map((r) => r.id)).toEqual(["billing-export"]);
-    expect(v.offPage).toBe(2);
+    expect(v.records.map((r) => [r.id, r.status])).toEqual([
+      ["billing-export", "needs_you"],
+      ["old-done", "finished"],
+    ]);
+    expect(v.offPage).toBe(1);
     expect(v.records[0].log.map((e) => e.kind)).toContain("worked");
+    vi.setSystemTime(NOW + 14 * DAY - 1000);
+    expect(cc.ccView(OWNER).records.map((r) => r.id)).toEqual(["billing-export", "old-done"]);
     vi.setSystemTime(NOW + 15 * DAY);
     v = cc.ccView(OWNER);
     expect(v.records).toEqual([]);
@@ -739,6 +744,16 @@ describe("derived flags and the live view", () => {
     // The parked one stays longer (CC_SET_ASIDE_KEEP_MS).
     expect((run({ action: "list" }).initiatives as { id: string }[]).map((i) => i.id)).toEqual(["parked-one"]);
     expect(cc.ccLogOf(OWNER).some((e) => e.text === "work on it")).toBe(true);
+  });
+
+  it("a done initiative is finished whatever its tasks and questions say and asks nothing; a done recurring one stays off the page", () => {
+    // The default record has a task in progress and an open question.
+    publish({ id: "closed", state: "done" });
+    publish({ id: "nightly", kind: "recurring", cadence: "daily", state: "done", tasks: [], questions: [] });
+    const v = cc.ccView(OWNER);
+    expect(v.records.map((r) => [r.id, r.status, r.progress])).toEqual([["closed", "finished", 100]]);
+    expect(v.needsYou).toEqual([]);
+    expect(v.offPage).toBe(1);
   });
 
   it("a stored row with malformed JSON does not stop the retention sweep", async () => {
@@ -758,8 +773,8 @@ describe("derived flags and the live view", () => {
     publish({ id: "done-one", state: "done", questions: [] });
     const v = cc.ccView(OWNER);
     expect(v.dataHealth.recurringWithoutHealth).toBe(1);
-    // Projects first (by status, then priority), then recurring upkeep.
-    expect(v.records.map((r) => r.id)).toEqual(["urgent-one", "low-one", "upkeep"]);
+    // Projects first (by status, then priority; the done one is finished, so last), then recurring upkeep.
+    expect(v.records.map((r) => r.id)).toEqual(["urgent-one", "low-one", "done-one", "upkeep"]);
     expect(cc.ccGet(OWNER, "done-one").progress).toBe(100);
   });
 

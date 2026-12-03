@@ -105,7 +105,7 @@ function Board({ view }: { view: CcView }) {
         {projects.length === 0 ? <Empty /> : <Columns records={projects} />}
         {view.offPage ? (
           <p className={styles.offPage}>
-            {view.offPage} done, parked or silent {view.offPage === 1 ? "initiative is" : "initiatives are"} off this page. They stay in your log.
+            {view.offPage} {view.offPage === 1 ? "initiative is" : "initiatives are"} off this page: parked, silent, done upkeep, or done over 14 days ago. They stay in your log.
           </p>
         ) : null}
       </section>
@@ -257,7 +257,7 @@ const STATUS_HINT: Record<Rec["status"], string> = {
   needs_you: "An open question waits for you",
   active: "Published in the last 2 hours",
   idle: "No publish for 2 hours or more",
-  finished: "Done, or every task is done",
+  finished: "Marked done in the last 14 days, or every task is done",
 };
 
 function StatusBadge({ status, paused }: { status: Rec["status"]; paused: boolean }) {
@@ -490,7 +490,8 @@ function Detail({ r }: { r: Rec }) {
           <Deadline r={r} />
           {r.silent ? <span className={`${styles.tag} ${styles.tagWarn}`}>silent: no push for 14+ days</span> : null}
           {r.twoWriters ? <span className={`${styles.tag} ${styles.tagWarn}`}>two sessions this hour</span> : null}
-          {r.openQuestions ? (
+          {/* A done card asks nothing: its leftover questions show below, each tagged possibly stale. */}
+          {r.openQuestions && r.state !== "done" ? (
             <span className={`${styles.tag} ${styles.tagInfo}`}>
               {r.openQuestions} {r.openQuestions === 1 ? "question" : "questions"}
             </span>
