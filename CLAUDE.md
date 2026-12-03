@@ -30,7 +30,7 @@ This repository is public. Code, tests, fixtures, docs, comments, the changelog,
 
 ## Every change
 
-- Add a line to `lib/changelog.ts`: dated today, plain words, 20 words or fewer. `tests/changelog.test.ts` enforces it.
+- Add a line to `lib/changelog.ts`: dated today, plain words, 20 words or fewer. `tests/changelog.test.ts` enforces it. If the PR merges on a later day, move the line to an entry dated the merge day first: a release dated after the newest entry turns `main` red.
 - Commit with Conventional Commits; release-please owns versions and `CHANGELOG.md`. Never edit either by hand.
 - Update the docs in the same PR as every change: README.md, the in-app /docs page (app/docs/), docs/*.md and both skill texts. Docs are part of the change, never a follow-up.
 - Add tests with the change. Iterate on single files (`pnpm vitest run tests/x.test.ts`); run `pnpm check` before the pull request.
