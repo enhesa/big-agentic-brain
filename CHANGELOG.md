@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.5](https://github.com/enhesa/big-agentic-brain/compare/v2.48.4...v2.48.5) (2026-12-03)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** show done initiatives in the Finished column ([#248](https://github.com/enhesa/big-agentic-brain/issues/248)) ([cdd4cd2](https://github.com/enhesa/big-agentic-brain/commit/cdd4cd213f6961c4e2f4bfa88b31da69c746a28e))
+
 ## [2.48.4](https://github.com/enhesa/big-agentic-brain/compare/v2.48.3...v2.48.4) (2026-12-02)
 
 
