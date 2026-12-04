@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Finished shows what you marked done",
     changes: [
       "BAB Tasks: an initiative marked done now shows under Finished for 14 days. Before, it left the board.",
+      "Dependency updates: Vitest 5.1.2 and newer type packages for Node and React.",
     ],
   },
   {
