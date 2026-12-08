@@ -67,6 +67,14 @@ describe("redact: personal data", () => {
     expect(redact("call +1-202-555-0143")).toBe("call [redacted phone]");
   });
 
+  it("never matches a phone number across a line break", () => {
+    const list = "see 0031 or 0027.\n\n3. 0042 covers it";
+    expect(redact(list)).toBe(list);
+    expect(containsSensitive(list)).toBe(false);
+    expect(redact("call 0470 12 34 56\n8. next item")).toBe("call [redacted phone]\n8. next item");
+    expect(redact("call 0470 12\n34 56")).toBe("call 0470 12\n34 56");
+  });
+
   it("masks Luhn-valid card numbers only", () => {
     const visa = j("4111 ", "1111 ", "1111 ", "1111");
     const visaBad = visa.slice(0, -1) + "2"; // last digit changed: fails Luhn
