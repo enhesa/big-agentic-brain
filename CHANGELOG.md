@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.7](https://github.com/enhesa/big-agentic-brain/compare/v2.48.6...v2.48.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* phone masking never spans a line break ([#255](https://github.com/enhesa/big-agentic-brain/issues/255)) ([c7fe70f](https://github.com/enhesa/big-agentic-brain/commit/c7fe70fd18a12776694224c56d6884ed001c01e5))
+
 ## [2.48.6](https://github.com/enhesa/big-agentic-brain/compare/v2.48.5...v2.48.6) (2026-12-03)
 
 
