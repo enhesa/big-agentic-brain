@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-08",
+    title: "Numbered lists keep their numbers",
+    changes: [
+      "Phone masking no longer joins numbers across lines, so numbered lists citing short ids stay intact.",
+    ],
+  },
+  {
     date: "2026-12-07",
     title: "Routine updates",
     changes: [

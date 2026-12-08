@@ -164,8 +164,12 @@ function redactEmails(text: string): string {
   );
 }
 
-/** Candidate runs of digits with phone-style separators; validated in code, not regex. */
-const PHONE_CANDIDATE_RE = /(?<![\w.\-/])(?:\+|00)?\(?\d[\d\s().\/-]{7,20}\d(?![\w.\-/])/g;
+/**
+ * Candidate runs of digits with phone-style separators; validated in code, not regex. A phone
+ * number sits on one line: separators never include a line break, so ids in a numbered list
+ * ("0027.\n\n3. 0042") are not joined into one long number.
+ */
+const PHONE_CANDIDATE_RE = /(?<![\w.\-/])(?:\+|00)?\(?\d(?:(?![\r\n])[\d\s().\/-]){7,20}\d(?![\w.\-/])/g;
 const ISO_DATE_LIKE_RE = /^\d{4}[-./]\d{1,2}[-./]\d{1,2}$/;
 const PLAIN_NUMBER_RE = /^\d+$/;
 
