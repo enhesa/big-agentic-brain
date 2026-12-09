@@ -23,6 +23,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "More room for BAB Tasks calls",
     changes: [
       "BAB Tasks allows 300 calls a minute and 100 at once per person. Before: 60 and 20.",
+      "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",
+      "When the inbox panel cannot open, a message now says why.",
     ],
   },
   {

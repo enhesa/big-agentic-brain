@@ -140,7 +140,8 @@ seconds (one session per computer asks BAB; the others reuse its answer). It cou
 thread BAB has, a page at a time, up to 100. With unread messages, a teal pill above the prompt
 shows who wrote ("Jane and 2 others"), the subject and the count (with a plus when BAB has more
 than it counted); with only a reminder due, it names the reminder. **Open** (or `/bab`) opens the
-panel, **✕** hides the pill until something new arrives, and `/bab-check` checks at once.
+panel, **✕** hides the pill until something new arrives, and `/bab-check` checks at once. If the
+panel cannot open, a toast and `/bab` say why.
 
 A toast with the sender and subject, and NEW on the pill, announce only mail newer than the
 newest message this computer has already announced. Mail you were already told about is not
@@ -163,9 +164,11 @@ The header is one line, "2 new · 1 due today" or "✓ All caught up · 1 due to
 was last checked only if BAB is unreachable or the answer is over 2 minutes old. An open panel
 refreshes itself when the inbox changes. Older threads fold under a quiet "Older".
 
-Under the open conversation, **Open chat** starts a fresh Claude session on the thread and
-**⧉ Copy prompt** copies a take-up prompt for any Claude chat (where the app cannot copy for you,
-the prompt shows under the thread to copy by hand). Answering is your agent's job, so the panel
+Under the open conversation, **↳ Take up here** puts a take-up prompt in this session's message
+box, after anything you have typed. Nothing is sent: press Enter when you are ready. Where the box
+takes no text (a dialog is open), it copies the prompt instead. **Open chat** starts a fresh Claude
+session on the thread and **⧉ Copy prompt** copies the prompt for any Claude chat (where the app
+cannot copy for you, the prompt shows under the thread to copy by hand). Answering is your agent's job, so the panel
 has no reply box. Your reminders due today or overdue sit at the top, one line each with the date
 on the right (a timed reminder is due from its time) and **✓ Done** and **Snooze a week**; later ones fold into one "N later" line. Click a
 reminder to read it in full (its whole title, its text and the key it is about) under the row; click
