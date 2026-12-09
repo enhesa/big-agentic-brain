@@ -665,11 +665,20 @@ describe("identity and opt-in", () => {
     expect(cc.ccView(OWNER).records.map((r) => r.id)).toEqual(["billing-export"]);
   });
 
-  it("rate limits at 20 at once and answers 429 with the wait", () => {
-    for (let i = 0; i < 20; i++) run({ action: "list" });
+  it("rate limits at the burst and answers 429 with the limits, refilling at the per-minute pace", async () => {
+    const rate = await import("../lib/rate-limit");
+    // Pinned on purpose: a change to these numbers must also change docs/tasks.md and the changelog.
+    expect([rate.CC_RATE_LIMIT_PER_MINUTE, rate.CC_RATE_LIMIT_BURST]).toEqual([300, 100]);
+    let now = 1_000_000;
+    rate._setClockForTests(() => now);
+    for (let i = 0; i < rate.CC_RATE_LIMIT_BURST; i++) run({ action: "list" });
     const r = refusal(() => run({ action: "list" }));
     expect(r.status).toBe(429);
-    expect(r.message).toMatch(/at most 60 a minute, 20 at once/);
+    expect(r.message).toMatch(/at most 300 a minute, 100 at once/);
+    // One call comes back every 60 / 300 seconds (200 ms).
+    now += 250;
+    run({ action: "list" });
+    expect(refusal(() => run({ action: "list" })).status).toBe(429);
   });
 
   it("runs prepare only after every gate passes", async () => {

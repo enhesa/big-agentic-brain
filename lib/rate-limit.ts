@@ -159,10 +159,13 @@ export function checkKvRateLimit(actorId: string): boolean {
   return true;
 }
 
-/** BAB Tasks calls a person may make a minute on average (lib/tasks.ts), on top of the general limit. */
-export const CC_RATE_LIMIT_PER_MINUTE = 60;
-/** BAB Tasks calls a person may make at once before the per-minute pace applies. */
-export const CC_RATE_LIMIT_BURST = 20;
+/**
+ * BAB Tasks calls a person may make a minute on average (lib/tasks.ts), on top of the general limit (was 60).
+ * One budget for all of a person's sessions and scripts, so it has to fit many sessions publishing every turn.
+ */
+export const CC_RATE_LIMIT_PER_MINUTE = 300;
+/** BAB Tasks calls a person may make at once before the per-minute pace applies (was 20). */
+export const CC_RATE_LIMIT_BURST = 100;
 const ccBuckets = new Map<string, TokenBucket>();
 
 /** The same token bucket as the key-value store's, in a map of its own, so one store cannot spend the other's budget. */

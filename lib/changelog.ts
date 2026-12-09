@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-09",
+    title: "More room for BAB Tasks calls",
+    changes: [
+      "BAB Tasks allows 300 calls a minute and 100 at once per person. Before: 60 and 20.",
+    ],
+  },
+  {
     date: "2026-12-08",
     title: "Numbered lists keep their numbers",
     changes: [

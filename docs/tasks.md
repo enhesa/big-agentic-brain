@@ -111,7 +111,8 @@ In short:
   stored or shown. Links people can open go in `links`. Older records may still hold one; the
   page never renders it.
 - Cleared questions are kept 7 days, at most 20 per initiative.
-- 60 calls a minute and 20 at once per person, on top of the general limit.
+- 300 calls a minute and 100 at once per person, on top of the general limit. All of a person's
+  sessions and scripts share this budget.
 
 ## Patch
 
