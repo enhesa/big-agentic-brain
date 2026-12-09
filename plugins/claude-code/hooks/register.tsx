@@ -4,7 +4,7 @@ import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 import { PAUSED_TEXT, SLASH_WARNING, backoffMs, hasTrailingSlash, isAutoAllowed, looksLikeRefusal } from './poll-backoff'
 import { groupLabel, groupOthers } from './thread-label'
 import { stuckKey } from './stuck-nudge'
-import { clean, fillArgs, TAKE_UP_TOAST, takeUpPrompt, THREAD_ID_RE } from './take-up'
+import { clean, fillArgs, openFailureText, TAKE_UP_TOAST, takeUpPrompt, THREAD_ID_RE } from './take-up'
 import {
   addTokens,
   babToolOf,
@@ -937,7 +937,8 @@ function paneRows(threads: number, reminders: number): number {
   return Math.min(30, Math.max(10, want))
 }
 
-async function showPane($: EngineInterface): Promise<void> {
+/** Opens the panel. Returns why it did not open, also shown as a toast and logged, or null when it did. */
+async function showPane($: EngineInterface): Promise<string | null> {
   void loadReminders($)
   // A panel that was closed starts clean: the conversation it held is old by now. One behind another pane is not closed.
   if (!(await paneState($)).isOpen) {
@@ -951,8 +952,18 @@ async function showPane($: EngineInterface): Promise<void> {
   // Before the first load the list is not known: ask for room for a handful of threads.
   const threads = (await read($, threadsAtom))?.length ?? 5
   const reminders = (await read($, remindersAtom)).length
-  await $.ui.open({ id: PANE, title: 'BAB Inbox', focus: true, closeOnEscape: true, rows: paneRows(threads, reminders) })
+  let failure: string | null
+  try {
+    failure = openFailureText(await $.ui.open({ id: PANE, title: 'BAB Inbox', focus: true, closeOnEscape: true, rows: paneRows(threads, reminders) }))
+  } catch (err) {
+    failure = openFailureText(err)
+  }
+  if (failure) {
+    $.ui.toast(failure, { timeoutMs: 10000 })
+    $.ui.log(failure)
+  }
   void loadThreads($)
+  return failure
 }
 
 export const register: Register = (on, options) => {
@@ -1122,8 +1133,8 @@ export const register: Register = (on, options) => {
   })
 
   on('command.run', { command: 'bab' }, async $ => {
-    await showPane($)
-    return { text: 'BAB Inbox opened.' }
+    const failure = await showPane($)
+    return { text: failure ?? 'BAB Inbox opened.' }
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
