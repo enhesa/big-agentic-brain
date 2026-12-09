@@ -4,7 +4,7 @@ import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 import { PAUSED_TEXT, SLASH_WARNING, backoffMs, hasTrailingSlash, isAutoAllowed, looksLikeRefusal } from './poll-backoff'
 import { groupLabel, groupOthers } from './thread-label'
 import { stuckKey } from './stuck-nudge'
-import { clean, takeUpPrompt, THREAD_ID_RE } from './take-up'
+import { clean, fillArgs, TAKE_UP_TOAST, takeUpPrompt, THREAD_ID_RE } from './take-up'
 import {
   addTokens,
   babToolOf,
@@ -115,6 +115,24 @@ async function copyPrompt($: EngineInterface, id: string, surface?: RenderSurfac
     $.ui.toast('Prompt copied: paste it into any Claude chat')
   } else {
     await update($, copyTextAtom, () => ({ id, text }) satisfies CopyPrompt)
+  }
+}
+
+/**
+ * Puts the take-up prompt in this session's message box, after any draft, for the person to send.
+ * Nothing is sent for them. Where the box takes no fill (a dialog is up, or there is no box), it
+ * falls back to copying the prompt. The panel stays open: the person may still be reading.
+ */
+async function takeUp($: EngineInterface, id: string, surface?: RenderSurface): Promise<void> {
+  const prompt = takeUpPrompt(id)
+  if (!prompt) return
+  const { text } = await $.prompt.read()
+  const filled = await $.prompt.fill(fillArgs(text, prompt)).catch(() => null)
+  if (filled?.isFilled) {
+    await update($, copyTextAtom, () => null)
+    $.ui.toast(TAKE_UP_TOAST)
+  } else {
+    await copyPrompt($, id, surface)
   }
 }
 
@@ -1283,6 +1301,12 @@ export const register: Register = (on, options) => {
               ) : null}
               <Box flexDirection="column" marginTop={1}>
                 <Box flexDirection="row" flexWrap="wrap" alignItems="center" columnGap={3}>
+                  <Button
+                    key={`take-${t.id}`}
+                    label="↳ Take up here"
+                    plain
+                    onPress={press => void takeUp($, t.id, press?.surface)}
+                  />
                   {handoffUrl(t.id) ? (
                     <Link key={`new-${t.id}`} href={handoffUrl(t.id)!}>
                       <Text bold color={TEAL}>↗ Open chat</Text>
