@@ -4,7 +4,7 @@ import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 import { PAUSED_TEXT, SLASH_WARNING, backoffMs, hasTrailingSlash, isAutoAllowed, looksLikeRefusal } from './poll-backoff'
 import { groupLabel, groupOthers } from './thread-label'
 import { stuckKey } from './stuck-nudge'
-import { MAIL_NOTICE_KEY, MAIL_NOTICE_TITLE, newMailText } from './notice'
+import { MAIL_NOTICE_KEY, MAIL_NOTICE_TITLE, newMailText, notificationsOn } from './notice'
 import { clean, openFailureText, TAKE_UP_TOAST, takeUpPrompt, takeUpWith, THREAD_ID_RE } from './take-up'
 import {
   addTokens,
@@ -94,6 +94,8 @@ const STUCK_NUDGE =
   'If BAB has nothing and your fix works, post it with bab_learn.'
 /** Distinct errors already nudged about in this session (module state: a reload starts over, which is fine). */
 const nudgedErrors = new Set<string>()
+/** The `desktop_notifications` setting, read at register: a change reloads the module, which reads it again. */
+let isNotifyOn = false
 // Reminders change rarely and every read is a row in BAB's audit log: read them this often, and when the person acts.
 const REMINDERS_MS = 300_000
 // The pill and the panel read every unread thread BAB has, a page at a time, up to a cap.
@@ -739,8 +741,8 @@ async function apply($: EngineInterface, snap: Snapshot | null, at: number): Pro
   if (isNew) {
     const text = newMailText(snap.from, snap.subject)
     $.ui.toast(`✉ ${text}`, { timeoutMs: 6000 })
-    // Also a desktop notification, which reaches the person outside this session and outside the app.
-    void $.ui.notify(text, { title: MAIL_NOTICE_TITLE, key: MAIL_NOTICE_KEY }).catch(() => {})
+    // A desktop notification too, which reaches the person outside this session and the app. Opt-in.
+    if (isNotifyOn) void $.ui.notify(text, { title: MAIL_NOTICE_TITLE, key: MAIL_NOTICE_KEY }).catch(() => {})
   }
   const plus = next.isPartial ? '+' : ''
   const parts = [next.unread > 0 ? `✉ ${next.unread}${plus}` : '', next.due > 0 ? `⏰ ${next.due}` : ''].filter(Boolean)
@@ -969,6 +971,7 @@ async function showPane($: EngineInterface): Promise<string | null> {
 }
 
 export const register: Register = (on, options) => {
+  isNotifyOn = notificationsOn(options?.desktop_notifications)
   // A failed command is the moment an agent is stuck. The MCP instructions and the skill already
   // say "search BAB before you debug", and happy-path evals
   // showed a Sonnet agent still fixes from the code alone. So the reminder rides the

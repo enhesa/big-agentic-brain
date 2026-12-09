@@ -143,11 +143,16 @@ than it counted); with only a reminder due, it names the reminder. **Open** (or 
 panel, **✕** hides the pill until something new arrives, and `/bab-check` checks at once. If the
 panel cannot open, a toast and `/bab` say why.
 
-A toast and a desktop notification with the sender and subject, and NEW on the pill, announce only mail newer than the
+A toast with the sender and subject, and NEW on the pill, announce only mail newer than the
 newest message this computer has already announced. Mail you were already told about is not
 announced again, in any session; the first run on a computer only takes note of what is waiting,
 and your own replies are not news. In a group thread the toast names who wrote last. Reminders are read every 5 minutes, and when you open the
 panel, press ↻, or mark one done or snoozed.
+
+The same new mail can also show a desktop notification, which you see outside the session and
+the app. It is off by default. Turn it on with the plugin's **Desktop notifications** setting
+(`desktop_notifications`, `off` or `on`) in `/plugin configure`, or ask Claude to turn it on for
+you. It applies from the next session.
 
 The panel is a list of rows, unread first: a teal dot on unread rows, the name (each colleague
 has their own colour; a group thread is named "Bob, Carol +1"), the subject and the time. Unread rows also show the start of the last

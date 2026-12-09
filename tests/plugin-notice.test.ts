@@ -1,5 +1,24 @@
 import { describe, it, expect } from "vitest";
-import { MAIL_NOTICE_KEY, MAIL_NOTICE_TITLE, newMailText } from "../plugins/claude-code/hooks/notice";
+import { readFileSync } from "node:fs";
+import { MAIL_NOTICE_KEY, MAIL_NOTICE_TITLE, newMailText, notificationsOn } from "../plugins/claude-code/hooks/notice";
+
+describe("desktop notification setting", () => {
+  it("is off unless the person turned it on", () => {
+    expect(notificationsOn(undefined)).toBe(false);
+    expect(notificationsOn("")).toBe(false);
+    expect(notificationsOn("off")).toBe(false);
+    expect(notificationsOn("yes")).toBe(false);
+    expect(notificationsOn("on")).toBe(true);
+  });
+
+  it("is declared in the manifest as off or on, off by default", () => {
+    const manifest = JSON.parse(readFileSync("plugins/claude-code/.claude-plugin/plugin.json", "utf8"));
+    const field = manifest.userConfig.desktop_notifications;
+    expect(field.type).toBe("string");
+    expect(field.options).toEqual(["off", "on"]);
+    expect(field.default).toBe("off");
+  });
+});
 
 describe("new mail notice", () => {
   it("names the sender and the subject", () => {

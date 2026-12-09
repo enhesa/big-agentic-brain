@@ -13,3 +13,11 @@ export function newMailText(from: readonly string[], subject: string | null | un
   const about = clean(subject, 200)
   return about ? `${who}: ${about}` : `${who} wrote you on BAB`
 }
+
+/**
+ * Whether the person turned desktop notifications on (the `desktop_notifications` setting).
+ * Off unless it reads exactly "on": a notification outside the app is opt-in.
+ */
+export function notificationsOn(value: unknown): boolean {
+  return value === 'on'
+}

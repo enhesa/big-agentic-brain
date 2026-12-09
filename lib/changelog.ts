@@ -25,7 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "BAB Tasks allows 300 calls a minute and 100 at once per person. Before: 60 and 20.",
       "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",
       "When the inbox panel cannot open, a message now says why.",
-      "New BAB mail also shows a desktop notification, so you see it outside the session.",
+      "New BAB mail can also show a desktop notification. It is off until you or Claude turn it on.",
     ],
   },
   {
