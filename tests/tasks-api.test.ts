@@ -427,7 +427,8 @@ describe("bab_tasks", () => {
     expect(anon.status).toBe(403);
     expect(anon.message).toMatch(/needs an identity BAB remembers/);
     // Rate before the args: once the burst is spent, bad JSON text gets 429.
-    for (let i = 0; i < 20; i++) await mcp({ action: "list" });
+    const { CC_RATE_LIMIT_BURST } = await import("../lib/rate-limit");
+    for (let i = 0; i < CC_RATE_LIMIT_BURST; i++) await mcp({ action: "list" });
     expect((await refuse(mcpActor, badText)).status).toBe(429);
   });
 
