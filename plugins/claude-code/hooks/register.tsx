@@ -4,7 +4,7 @@ import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 import { PAUSED_TEXT, SLASH_WARNING, backoffMs, hasTrailingSlash, isAutoAllowed, looksLikeRefusal } from './poll-backoff'
 import { groupLabel, groupOthers } from './thread-label'
 import { stuckKey } from './stuck-nudge'
-import { clean, fillArgs, openFailureText, TAKE_UP_TOAST, takeUpPrompt, THREAD_ID_RE } from './take-up'
+import { clean, openFailureText, TAKE_UP_TOAST, takeUpPrompt, takeUpWith, THREAD_ID_RE } from './take-up'
 import {
   addTokens,
   babToolOf,
@@ -124,16 +124,15 @@ async function copyPrompt($: EngineInterface, id: string, surface?: RenderSurfac
  * falls back to copying the prompt. The panel stays open: the person may still be reading.
  */
 async function takeUp($: EngineInterface, id: string, surface?: RenderSurface): Promise<void> {
-  const prompt = takeUpPrompt(id)
-  if (!prompt) return
-  const { text } = await $.prompt.read()
-  const filled = await $.prompt.fill(fillArgs(text, prompt)).catch(() => null)
-  if (filled?.isFilled) {
-    await update($, copyTextAtom, () => null)
-    $.ui.toast(TAKE_UP_TOAST)
-  } else {
-    await copyPrompt($, id, surface)
-  }
+  await takeUpWith(id, {
+    read: () => $.prompt.read(),
+    fill: args => $.prompt.fill(args),
+    copy: () => copyPrompt($, id, surface),
+    done: async () => {
+      await update($, copyTextAtom, () => null)
+      $.ui.toast(TAKE_UP_TOAST)
+    },
+  })
 }
 
 // An envelope on BAB's teal disc; drawn as an image on the desktop, absent on the terminal.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TAKE_UP_TOAST, THREAD_ID_RE, fillArgs, openFailureText, takeUpPrompt } from "../plugins/claude-code/hooks/take-up";
+import { TAKE_UP_TOAST, fillArgs, openFailureText, takeUpPrompt, takeUpWith, type TakeUpDeps } from "../plugins/claude-code/hooks/take-up";
 
 describe("take-up prompt", () => {
   it("names the thread and keeps the fixed wording", () => {
@@ -13,19 +13,23 @@ describe("take-up prompt", () => {
     expect(takeUpPrompt("x")).toBeNull();
     expect(takeUpPrompt("a b c d e f")).toBeNull();
     expect(takeUpPrompt('abc"; rm')).toBeNull();
-    expect(THREAD_ID_RE.test("abc123")).toBe(true);
   });
 });
 
 describe("filling the message box", () => {
-  it("replaces an empty draft", () => {
-    expect(fillArgs("", "P")).toEqual({ text: "P", mode: "replace" });
-    expect(fillArgs("  \n", "P")).toEqual({ text: "P", mode: "replace" });
+  it("never replaces: a box read as empty may still hold text", () => {
+    expect(fillArgs("", "P")).toEqual({ text: "P", mode: "append" });
+    expect(fillArgs("  \n", "P")).toEqual({ text: "P", mode: "append" });
   });
 
   it("appends after a draft", () => {
-    expect(fillArgs("see PR", "P")).toEqual({ text: "\nP", mode: "append" });
-    expect(fillArgs("see PR\n", "P")).toEqual({ text: "P", mode: "append" });
+    expect(fillArgs("see PR", "Q")).toEqual({ text: "\nQ", mode: "append" });
+    expect(fillArgs("see PR\n", "Q")).toEqual({ text: "Q", mode: "append" });
+  });
+
+  it("does not add the prompt twice", () => {
+    expect(fillArgs("P", "P")).toBeNull();
+    expect(fillArgs("see PR\nP", "P")).toBeNull();
   });
 
   it("tells the person nothing was sent", () => {
@@ -54,5 +58,73 @@ describe("why the panel did not open", () => {
     const text = openFailureText({ isPlaced: false, reason: "x".repeat(500) }) ?? "";
     expect(text.length).toBeLessThanOrEqual(160);
     expect(text.endsWith("…")).toBe(true);
+  });
+});
+
+describe("taking up a thread", () => {
+  const ID = "abc123";
+  const PROMPT = takeUpPrompt(ID)!;
+  function deps(over: Partial<TakeUpDeps> = {}) {
+    const calls: string[] = [];
+    const filledWith: unknown[] = [];
+    const d: TakeUpDeps = {
+      read: async () => ({ text: "" }),
+      fill: async args => {
+        filledWith.push(args);
+        return { isFilled: true };
+      },
+      copy: async () => {
+        calls.push("copy");
+      },
+      done: async () => {
+        calls.push("done");
+      },
+      ...over,
+    };
+    return { d, calls, filledWith };
+  }
+
+  it("fills the box and says so", async () => {
+    const { d, calls, filledWith } = deps();
+    expect(await takeUpWith(ID, d)).toBe("filled");
+    expect(filledWith).toEqual([{ text: PROMPT, mode: "append" }]);
+    expect(calls).toEqual(["done"]);
+  });
+
+  it("falls back to copy when the box refuses", async () => {
+    const { d, calls } = deps({ fill: async () => ({ isFilled: false }) });
+    expect(await takeUpWith(ID, d)).toBe("copied");
+    expect(calls).toEqual(["copy"]);
+  });
+
+  it("falls back to copy when fill or read rejects", async () => {
+    const a = deps({
+      fill: async () => {
+        throw new Error("x");
+      },
+    });
+    expect(await takeUpWith(ID, a.d)).toBe("copied");
+    expect(a.calls).toEqual(["copy"]);
+    const b = deps({
+      read: async () => {
+        throw new Error("x");
+      },
+    });
+    expect(await takeUpWith(ID, b.d)).toBe("copied");
+    expect(b.calls).toEqual(["copy"]);
+  });
+
+  it("does not fill again when the prompt is already there", async () => {
+    const { d, calls, filledWith } = deps({ read: async () => ({ text: `note\n${PROMPT}` }) });
+    expect(await takeUpWith(ID, d)).toBe("filled");
+    expect(filledWith).toEqual([]);
+    expect(calls).toEqual(["done"]);
+  });
+
+  it("does nothing for a bad id", async () => {
+    const { d, calls, filledWith } = deps();
+    expect(await takeUpWith("x", d)).toBe("refused");
+    expect(filledWith).toEqual([]);
+    expect(calls).toEqual([]);
   });
 });

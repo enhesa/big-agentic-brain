@@ -21,14 +21,49 @@ export function takeUpPrompt(id: string): string | null {
   )
 }
 
-/** How the prompt goes into the message box: it replaces an empty draft, and goes on a new line after one. */
-export function fillArgs(draft: string, prompt: string): { text: string; mode: 'replace' | 'append' } {
-  if (!draft.trim()) return { text: prompt, mode: 'replace' }
-  return { text: draft.endsWith('\n') ? prompt : `\n${prompt}`, mode: 'append' }
+/**
+ * How the prompt goes into the message box, or null when the draft already holds it (a second
+ * press, or Enter landing on the button again). Always appends: a box read as empty may still
+ * hold text (no box mounted yet, or a hook refused the read), and appending to an empty box is
+ * the same as replacing it. The prompt goes on a new line after a draft.
+ */
+export function fillArgs(draft: string, prompt: string): { text: string; mode: 'append' } | null {
+  if (draft.includes(prompt)) return null
+  return { text: !draft.trim() || draft.endsWith('\n') ? prompt : `\n${prompt}`, mode: 'append' }
 }
 
 /** Nothing is sent for the person: the toast says the prompt waits for them. */
 export const TAKE_UP_TOAST = 'Take-up prompt is in your message box. Press Enter to send.'
+
+/** What takeUpWith needs from the engine, so the branches can be tested with stubs. */
+export type TakeUpDeps = {
+  read: () => Promise<{ text: string }>
+  fill: (args: { text: string; mode: 'append' }) => Promise<{ isFilled: boolean }>
+  /** The copy path, used whenever the box takes no text. */
+  copy: () => Promise<void>
+  /** Called once the prompt is in the box: clear any copy text and tell the person. */
+  done: () => Promise<void>
+}
+
+/**
+ * Puts the take-up prompt in the message box, after any draft, never sending it. Falls back to
+ * copy when the box refuses, or when reading or filling it fails, so a press never does nothing.
+ */
+export async function takeUpWith(id: string, deps: TakeUpDeps): Promise<'filled' | 'copied' | 'refused'> {
+  const prompt = takeUpPrompt(id)
+  if (!prompt) return 'refused'
+  try {
+    const args = fillArgs((await deps.read()).text, prompt)
+    if (args === null || (await deps.fill(args)).isFilled) {
+      await deps.done()
+      return 'filled'
+    }
+  } catch {
+    // Fall through to copy.
+  }
+  await deps.copy()
+  return 'copied'
+}
 
 const OPEN_FAILED = 'BAB Inbox did not open: '
 const FAILURE_MAX = 160
