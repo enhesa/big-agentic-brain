@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.48.8](https://github.com/enhesa/big-agentic-brain/compare/v2.48.7...v2.48.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** raise the BAB Tasks rate limit to 300 a minute, 100 at once ([#257](https://github.com/enhesa/big-agentic-brain/issues/257)) ([e56e919](https://github.com/enhesa/big-agentic-brain/commit/e56e91959c092cd7bd4249281981dfe0e77685f2))
+
 ## [2.48.7](https://github.com/enhesa/big-agentic-brain/compare/v2.48.6...v2.48.7) (2026-12-08)
 
 
