@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",
       "When the inbox panel cannot open, a message now says why.",
       "New BAB mail can also show a desktop notification. It is off until you or Claude turn it on.",
+      "The README picture of the inbox panel shows the new Take up here button.",
     ],
   },
   {
