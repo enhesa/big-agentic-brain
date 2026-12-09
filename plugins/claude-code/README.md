@@ -143,7 +143,7 @@ than it counted); with only a reminder due, it names the reminder. **Open** (or 
 panel, **✕** hides the pill until something new arrives, and `/bab-check` checks at once. If the
 panel cannot open, a toast and `/bab` say why.
 
-A toast with the sender and subject, and NEW on the pill, announce only mail newer than the
+A toast and a desktop notification with the sender and subject, and NEW on the pill, announce only mail newer than the
 newest message this computer has already announced. Mail you were already told about is not
 announced again, in any session; the first run on a computer only takes note of what is waiting,
 and your own replies are not news. In a group thread the toast names who wrote last. Reminders are read every 5 minutes, and when you open the

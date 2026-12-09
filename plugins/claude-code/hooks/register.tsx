@@ -4,6 +4,7 @@ import type { EngineInterface, Register, RenderSurface } from 'claude-code'
 import { PAUSED_TEXT, SLASH_WARNING, backoffMs, hasTrailingSlash, isAutoAllowed, looksLikeRefusal } from './poll-backoff'
 import { groupLabel, groupOthers } from './thread-label'
 import { stuckKey } from './stuck-nudge'
+import { MAIL_NOTICE_KEY, MAIL_NOTICE_TITLE, newMailText } from './notice'
 import { clean, openFailureText, TAKE_UP_TOAST, takeUpPrompt, takeUpWith, THREAD_ID_RE } from './take-up'
 import {
   addTokens,
@@ -736,8 +737,10 @@ async function apply($: EngineInterface, snap: Snapshot | null, at: number): Pro
   const reminders = snap.reminders
   if (reminders) await update($, remindersAtom, () => reminders)
   if (isNew) {
-    const who = snap.from[0] ?? 'A colleague'
-    $.ui.toast(snap.subject ? `✉ ${who}: ${snap.subject}` : `✉ ${who} wrote you on BAB`, { timeoutMs: 6000 })
+    const text = newMailText(snap.from, snap.subject)
+    $.ui.toast(`✉ ${text}`, { timeoutMs: 6000 })
+    // Also a desktop notification, which reaches the person outside this session and outside the app.
+    void $.ui.notify(text, { title: MAIL_NOTICE_TITLE, key: MAIL_NOTICE_KEY }).catch(() => {})
   }
   const plus = next.isPartial ? '+' : ''
   const parts = [next.unread > 0 ? `✉ ${next.unread}${plus}` : '', next.due > 0 ? `⏰ ${next.due}` : ''].filter(Boolean)
