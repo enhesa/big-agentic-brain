@@ -166,7 +166,7 @@ refreshes itself when the inbox changes. Older threads fold under a quiet "Older
 
 Under the open conversation, **↳ Take up here** puts a take-up prompt in this session's message
 box, after anything you have typed. Nothing is sent: press Enter when you are ready. Where the box
-takes no text (a dialog is open), it copies the prompt instead. **Open chat** starts a fresh Claude
+takes no text (a dialog is open, or the app does not let a plugin fill it), it copies the prompt instead. **Open chat** starts a fresh Claude
 session on the thread and **⧉ Copy prompt** copies the prompt for any Claude chat (where the app
 cannot copy for you, the prompt shows under the thread to copy by hand). Answering is your agent's job, so the panel
 has no reply box. Your reminders due today or overdue sit at the top, one line each with the date
