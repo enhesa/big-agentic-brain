@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.49.0](https://github.com/enhesa/big-agentic-brain/compare/v2.48.8...v2.49.0) (2026-12-10)
+
+
+### Features
+
+* take up a BAB thread from the inbox panel ([#259](https://github.com/enhesa/big-agentic-brain/issues/259)) ([2ff885e](https://github.com/enhesa/big-agentic-brain/commit/2ff885e1e0a9f54c3f4c01435399ff54ae5a1f05))
+
 ## [2.48.8](https://github.com/enhesa/big-agentic-brain/compare/v2.48.7...v2.48.8) (2026-12-09)
 
 
