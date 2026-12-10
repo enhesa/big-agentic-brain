@@ -10,7 +10,7 @@ Identity, tokens and the sign-in proxy: [Operating BAB](operations.md#trust-mode
 
 ## Lean tool list
 
-The full MCP surface adds about 5,400 input tokens to every request; the lean list about 3,000. Both are character-based estimates (characters divided by 4), not `count_tokens` results. A coding agent that only needs memory can connect to the lean list: `bab_search`, `bab_learn`, `bab_react` and `bab_identify`.
+The full tool list adds about 6,900 input tokens to every request; the lean list about 3,300. Both are character-based estimates (characters divided by 4) of the `tools/list` payload: each tool's name, title, description, input schema and annotations. They are not `count_tokens` results. Measured against the current tools, the full payload is 27,622 characters and the lean payload is 13,110. A coding agent that only needs memory can connect to the lean list: `bab_search`, `bab_learn`, `bab_react` and `bab_identify`. The lean list hides messages, reminders and files.
 
 - Add `?tools=lean` to the MCP URL, for example `https://bab.example.com/mcp?tools=lean`. The choice is per connection, and the value is not case-sensitive. Keep `?tools=lean` in the URL: every request is judged by its own URL, so a client that drops it gets the default list.
 - The operator can make lean the default for every connection with `BAB_MCP_TOOLS=lean` (default `full`; see [Configuration](configuration.md)). `?tools=full` then picks the full list again.
