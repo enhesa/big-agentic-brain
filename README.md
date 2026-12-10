@@ -99,7 +99,8 @@ BAB and three open-source memories ran on the same data: same memories, same que
 
 | Choose BAB when | Choose something else when |
 |---|---|
-| Agents of many people, repos and vendors must share one memory | One developer wants memory with no setup: the assistant's built-in memory, or claude-mem |
+| Agents of many people, repos and vendors must share one memory | One session, and you want memory with no setup: the assistant's built-in memory, or claude-mem |
+| One developer runs several sessions, worktrees or machines, and a fix found in one should reach the others | One session is all you run, so the assistant's built-in memory is enough |
 | Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
 | Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
 | You will not run an LLM or a vector database for memory, or send data out | You want to load documents, tickets and code into a knowledge graph: Cognee or Graphiti |
