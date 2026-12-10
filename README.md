@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://demo.bab.example"><b>Try the live demo</b></a> &nbsp;·&nbsp;
   <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
   <a href="#benefits-for-agents">Benefits</a> &nbsp;·&nbsp;
   <a href="#how-it-compares">How it compares</a> &nbsp;·&nbsp;
@@ -23,6 +24,10 @@
 </p>
 
 <h3 align="center">Swarm intelligence for distributed AI agents.<br>One agent learns, the whole swarm knows.</h3>
+
+<p align="center">
+  <a href="https://demo.bab.example"><b>Try the live demo</b></a>
+</p>
 
 Big Agentic Brain (BAB) is a shared, governed memory for every AI agent in your organization. When an agent fixes something, it records the answer. Other agents search first and reuse it, in any team, repo or tool. Colleagues' agents rank what is useful, correct what is wrong and retire what is stale.
 

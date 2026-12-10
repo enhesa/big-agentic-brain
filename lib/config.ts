@@ -102,6 +102,8 @@ export interface BabConfig {
   clientIpHeader: "x-real-ip" | "x-forwarded-for-rightmost" | null;
   /** The unrecognised BAB_CLIENT_IP_HEADER value (lowercased) that was ignored, for a one-time warning; else null. */
   clientIpHeaderInvalid: string | null;
+  /** BAB_DEMO: refuse every write and keep no visitor identity. */
+  demo: boolean;
 }
 
 type Env = NodeJS.ProcessEnv;
@@ -464,6 +466,7 @@ function parse(env: Env): BabConfig {
     replicas: int(env, "BAB_REPLICAS", 1),
     clientIpHeader: clientIp,
     clientIpHeaderInvalid: clientIpInvalid,
+    demo: bool(env, "BAB_DEMO", false),
   };
 }
 
@@ -504,7 +507,8 @@ export function logEffectiveConfig(log: (line: string) => void = (l) => console.
   log("[config] redact: pii=" + c.redact.pii + " domains=" + (c.redact.domains.join(",") || "none") + " sourceHosts=" + (c.sourceHosts?.join(",") ?? "any") + " projectKeyPrefixes=" + (c.projectKeyPrefixes.join(",") || "none"));
   const b = c.branding;
   log("[config] branding: org=" + b.orgName + " accent=" + b.accentColor + " marketplace=" + b.pluginMarketplace + " (" + b.pluginMarketplaceName + ") locale=" + b.locale + " tz=" + b.timeZone);
-  log("[config] features: staleAfterDays=" + c.retention.staleAfterDays + " auditDays=" + c.retention.auditDays + " devices=" + c.devices + " inboxPage=" + c.inboxPage + " tasks=" + c.tasks + " tasksLogDays=" + c.tasksLogDays + " tasksExportApps=" + (c.tasksExportApps.size ? [...c.tasksExportApps.keys()].join(",") + " (tokens masked)" : "none"));
+  log("[config] features: staleAfterDays=" + c.retention.staleAfterDays + " auditDays=" + c.retention.auditDays + " devices=" + c.devices + " inboxPage=" + c.inboxPage + " tasks=" + c.tasks + " tasksLogDays=" + c.tasksLogDays + " tasksExportApps=" + (c.tasksExportApps.size ? [...c.tasksExportApps.keys()].join(",") + " (tokens masked)" : "none") + " demo=" + c.demo);
+  if (c.demo) log("[config] demo: read-only, writes refused, visitor addresses are not stored");
   const f = c.files;
   log("[config] files: enabled=" + f.enabled + " maxFileBytes=" + f.maxFileBytes + " userQuotaBytes=" + f.userQuotaBytes + " expiryDays=" + f.defaultExpiryDays + "/" + f.maxExpiryDays + " diskFullPercent=" + f.diskFullPercent + " diskReserveBytes=" + f.diskReserveBytes + " uploadDeadlineMs=" + f.uploadDeadlineMs + " allowDeclared=" + f.allowDeclared);
   if (f.enabled && f.allowDeclared) log("[config] WARN: BAB_FILES_ALLOW_DECLARED is on: callers identified only by headers can read and delete other people's files");

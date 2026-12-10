@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { requireActorForApi, deviceState, connectionState, type SessionUser } from "@/lib/session";
 import { auditRequest } from "@/lib/request-audit";
 import { LEAN_TOOL_NAMES, mcpInstructions, findTool, toolsFor, type McpToolset } from "@/lib/mcp";
+import { DEMO_WRITE_MESSAGE, demoMode } from "@/lib/demo";
 import { config } from "@/lib/config";
 import { publicOrigin } from "@/lib/origin";
 import { clientIp, clientIpVerified } from "@/lib/client-ip";
@@ -238,15 +239,21 @@ export async function POST(req: Request): Promise<Response> {
       // A notification per JSON-RPC: no response body, only an ack.
       return new Response(null, { status: 202 });
 
-    case "tools/list":
+    case "tools/list": {
+      const tools = demoMode() ? toolsFor("full").filter((t) => t.name === "bab_search") : toolsFor(toolset);
       return rpcResult(id, {
-        tools: toolsFor(toolset).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })),
+        tools: tools.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })),
       });
+    }
 
     case "tools/call": {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
       const toolName = typeof params.name === "string" ? params.name : "";
       const args = (params.arguments ?? {}) as Record<string, unknown>;
+
+      if (demoMode() && toolName !== "bab_search") {
+        return rpcResult(id, { content: [{ type: "text", text: DEMO_WRITE_MESSAGE }], isError: true });
+      }
 
       // The one tool a caller BAB does not know can call. It also works for a caller that is
       // known, to say who they are instead (the honour system).

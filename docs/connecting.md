@@ -17,3 +17,7 @@ The full MCP surface adds about 5,400 input tokens to every request; the lean li
 - A lean session that calls a hidden tool (inbox, send, remind, feedback, people, files, kv, BAB Tasks, link session) gets an error with the full URL, `/mcp?tools=full`.
 - `bab_identify` is in the lean list, so a caller BAB does not know can still identify.
 - Any other `tools` value is refused.
+
+## Read-only demo
+
+With `BAB_DEMO=1` the endpoint offers `bab_search` only, even if the URL says `?tools=full`. Every other tool, including `bab_identify`, is refused with a message that the instance is a read-only demo. The caller is not stored.

@@ -3,6 +3,7 @@ import { getDb } from "./db";
 import { audit } from "./audit";
 import { redact } from "./redact";
 import { scheduleMaintenance } from "./maintenance";
+import { config } from "./config";
 import { clientIp } from "./client-ip";
 import type { AuditVia } from "./types";
 import type { SessionUser } from "./session";
@@ -37,8 +38,8 @@ export async function auditRequest(input: AuditRequestInput): Promise<number | n
   scheduleMaintenance();
   try {
     const h = await headers();
-    // The same definition of "the caller's address" the rate limits and the device list use (lib/client-ip.ts).
-    const ip = clientIp(h);
+    // A demo stores no visitor address. The rate limiter still counts the call in memory.
+    const ip = config().demo ? null : clientIp(h);
 
     const actor = input.actor
       ? { id: input.actor.id, name: input.actor.name, email: input.actor.email }
@@ -89,7 +90,8 @@ export function recordSearchOutcome(
     // own line), and only then tidy the spaces and cut it.
     // The query text is kept only when nothing or only weak matches were found: that is all /usage
     // reads, and it keeps ordinary queries (which may name a client or a colleague) out of the audit log.
-    const raw = results === 0 || weak === 1 ? (outcome.query ?? "") : "";
+    // A demo keeps result counts and drops the text: a missed search would otherwise store what a visitor typed.
+    const raw = config().demo ? "" : results === 0 || weak === 1 ? (outcome.query ?? "") : "";
     const q =
       raw.trim() && raw.length <= SEARCH_QUERY_RAW_MAX ? redact(raw).replace(/\s+/g, " ").trim().slice(0, SEARCH_QUERY_MAX).trim() : "";
     const sets = ["'$.results', ?"];

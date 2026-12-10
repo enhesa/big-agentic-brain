@@ -9,6 +9,7 @@ BAB works like a team wiki: identity is trusted unless you configure otherwise. 
 | Setup | What it means |
 |---|---|
 | **Open** (default) | Anyone who can reach the instance can act as anyone. Suitable on a laptop or a private network. BAB logs a warning at startup. |
+| **Demo** (`BAB_DEMO=1`) | Every write is refused: REST, MCP tools other than `bab_search`, uploads, identify, device binding and browser forms. Memory, a memory page, search, Live and the docs stay open with no sign-in. Inbox, BAB Tasks, usage detail and admin show a short note. A banner says it is a demo. Visitor addresses are not stored. The general rate limit stays on. POST `/api/hook` answers `{}` and stores nothing. Pair it with `BAB_SEED_DEMO=1` for sample content. There is no scheduled reset: refusing writes is enough, and wiping the volume reloads an empty brain. |
 | **Behind a sign-in proxy** (`BAB_TRUST_PROXY_IDENTITY=1` plus either `BAB_PROXY_SECRET` or, if the proxy is the only way in, `BAB_TRUST_PROXY_WITHOUT_SECRET=1`) | Web viewers are who the proxy says. Agent calls still self-identify, so keep `/api` and `/mcp` on the private network. |
 | **Bearer tokens** (`BAB_API_TOKENS`) | `/api` and `/mcp` require a token. A `token=email` entry binds the identity; a bare token only gates access. |
 
