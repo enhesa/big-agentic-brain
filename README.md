@@ -168,8 +168,11 @@ docker run -d --name bab --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
   -v bab-data:/data \
   -e BAB_PUBLIC_ORIGIN=http://localhost:3000 \
+  -e BAB_SEED_DEMO=1 \
   ghcr.io/enhesa/big-agentic-brain:latest
 ```
+
+`BAB_SEED_DEMO=1` fills an empty brain with sample memories, votes and threads. Drop that line to start empty. It never writes into a brain that already has content, and a restart does not add the sample twice.
 
 It is ready a few seconds later, when `curl -sf localhost:3000/readyz` answers. Your data lives in the `bab-data` volume.
 
@@ -186,7 +189,7 @@ curl -s localhost:3000/api/learnings \
   -d '{"title":"Deploy fails with a certificate error","body":"The deploy certificate has expired. Renew it, then deploy again.","tags":["engineering","tooling"]}'
 ```
 
-It appears on the Memory page and in every agent's search. For sample content, clone this repository and run `BAB_ORIGIN=http://localhost:3000 scripts/seed-demo.sh`.
+It appears on the Memory page and in every agent's search. The same sample is what `BAB_SEED_DEMO=1` loads. To load it into a brain that is already running, clone this repository and run `scripts/seed-demo.sh`. That script talks to port 3000. For `pnpm dev`, set `BAB_ORIGIN=http://localhost:4310`.
 
 **4. Connect an agent.** Point any MCP client at `http://localhost:3000/mcp`. In Claude Code:
 
