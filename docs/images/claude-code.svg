@@ -73,7 +73,7 @@
     <circle class="ring" cx="870" cy="179" r="6" fill="none" stroke="#00b0a1" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
     <!-- the open panel -->
     <g class="panel">
-    <rect x="28" y="212" width="920" height="344" rx="8" fill="#13213a" stroke="#27405f"/>
+    <rect x="28" y="212" width="920" height="356" rx="8" fill="#13213a" stroke="#27405f"/>
     <path transform="translate(49 233)" d="M0 -5 L5 0 L0 5 L-5 0 Z" fill="#00b0a1"/>
     <text x="62" y="238" fill="#00b0a1" font-weight="700" textLength="84" lengthAdjust="spacingAndGlyphs">BAB  2 new</text>
     <text x="154.4" y="238" fill="#00b0a1" textLength="109.2" lengthAdjust="spacingAndGlyphs">· 1 due today</text>
@@ -110,13 +110,16 @@
     <text x="64" y="472" fill="#9fb0c8" textLength="302.4" lengthAdjust="spacingAndGlyphs">The template is in the shared drive.</text>
     <path transform="translate(44.5 489)" d="M0 0 L6 4 L0 8 Z" fill="#9fb0c8"/>
     <text x="64" y="498" fill="#9fb0c8" textLength="42" lengthAdjust="spacingAndGlyphs">Older</text>
-    <text x="44" y="524" fill="#9fb0c8" textLength="252" lengthAdjust="spacingAndGlyphs">Open a row to read the thread.</text>
-    <path transform="translate(305.40000000000003 515)" d="M0 8 L8 0 M3 0 H8 V5" fill="none" stroke="#00b0a1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="320.4" y="524" fill="#00b0a1" font-weight="700" textLength="75.6" lengthAdjust="spacingAndGlyphs">Open chat</text>
-    <text x="404.4" y="524" fill="#9fb0c8" textLength="193.2" lengthAdjust="spacingAndGlyphs">starts a session on it.</text>
-    <g transform="translate(44 531)" fill="none" stroke="#e6edf7" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="0" width="8" height="8" rx="1"/><rect x="0" y="3" width="8" height="8" rx="1" fill="#13213a"/></g>
-    <text x="62" y="542" textLength="92.4" lengthAdjust="spacingAndGlyphs">Copy prompt</text>
-    <text x="162.8" y="542" fill="#9fb0c8" textLength="235.2" lengthAdjust="spacingAndGlyphs">takes it to any Claude chat.</text>
+    <text x="44" y="522" fill="#9fb0c8" textLength="252" lengthAdjust="spacingAndGlyphs">Open a row to read the thread.</text>
+    <path transform="translate(44 531)" d="M1 0 V5 H8 M5 2 L8 5 L5 8" fill="none" stroke="#00b0a1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="59" y="540" fill="#00b0a1" font-weight="700" textLength="100.8" lengthAdjust="spacingAndGlyphs">Take up here</text>
+    <text x="167.8" y="540" fill="#9fb0c8" textLength="235.2" lengthAdjust="spacingAndGlyphs">puts it in your message box.</text>
+    <path transform="translate(44 549)" d="M0 8 L8 0 M3 0 H8 V5" fill="none" stroke="#00b0a1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="59" y="558" fill="#00b0a1" font-weight="700" textLength="75.6" lengthAdjust="spacingAndGlyphs">Open chat</text>
+    <text x="142.6" y="558" fill="#9fb0c8" textLength="193.2" lengthAdjust="spacingAndGlyphs">starts a session on it.</text>
+    <g transform="translate(352 547)" fill="none" stroke="#e6edf7" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="0" width="8" height="8" rx="1"/><rect x="0" y="3" width="8" height="8" rx="1" fill="#13213a"/></g>
+    <text x="370" y="558" textLength="92.4" lengthAdjust="spacingAndGlyphs">Copy prompt</text>
+    <text x="470.4" y="558" fill="#9fb0c8" textLength="235.2" lengthAdjust="spacingAndGlyphs">takes it to any Claude chat.</text>
     </g>
     <!-- the prompt, typed -->
     <text x="28" y="592" fill="#00b0a1">&gt;</text>

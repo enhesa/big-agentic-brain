@@ -33,6 +33,16 @@
       "title": "Fallback: your display name (optional)",
       "description": "Used only together with the fallback address, for example \"Jane Doe\".",
       "default": ""
+    },
+    "desktop_notifications": {
+      "type": "string",
+      "title": "Desktop notifications for new BAB mail",
+      "description": "off (default) or on. On: new mail also shows a desktop notification with the sender and subject, once per computer.",
+      "options": [
+        "off",
+        "on"
+      ],
+      "default": "off"
     }
   },
   "types": "./types/index.d.ts"

@@ -421,6 +421,11 @@ the user a fast reply, and don't wait for one.
 Check the inbox at the start of a session, when finishing a task, when starting a new
 one, and whenever the user asks if anyone replied.
 
+Desktop notifications for new mail are off by default. When the user asks to turn them on
+or off, find the plugin's full id with `claude plugin list` (for example `bab@<marketplace>`),
+then pipe `{"desktop_notifications":"on"}` (or `"off"`) to
+`claude plugin configure <id> --values-stdin`. Tell them it applies from the next session.
+
 ## Session habits
 
 - **"Convey this to the agent of NAME" / "tell NAME's agent" / "send this to NAME"**: use

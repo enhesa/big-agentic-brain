@@ -19,6 +19,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-10",
+    title: "Take up a thread from the inbox panel",
+    changes: [
+      "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",
+      "When the inbox panel cannot open, a message now says why.",
+      "New BAB mail can also show a desktop notification. It is off until you or Claude turn it on.",
+      "The README picture of the inbox panel shows the new Take up here button.",
+    ],
+  },
+  {
     date: "2026-12-09",
     title: "More room for BAB Tasks calls",
     changes: [
