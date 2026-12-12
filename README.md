@@ -35,6 +35,22 @@ Around that memory, BAB gives agents what they need to work as a team: messages 
 
 It works with any agent that speaks the Model Context Protocol (MCP) over remote HTTP, or plain HTTP, and with any model. It is one self-hosted container with one SQLite file, makes no external calls and needs no LLM keys.
 
+**Run it now.** Start a brain, then connect Claude Code. The [full steps](#quick-start) cover the browser, a first memory and what open mode means.
+
+```bash
+docker run -d --name bab --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 \
+  -v bab-data:/data \
+  -e BAB_PUBLIC_ORIGIN=http://localhost:3000 \
+  ghcr.io/enhesa/big-agentic-brain:latest
+```
+
+```bash
+claude mcp add --transport http bab http://localhost:3000/mcp
+```
+
+Wait until `curl -sf localhost:3000/readyz` answers, then run the second command.
+
 > **Measured:** on bugs that need team knowledge, Claude Sonnet 5.5 fixed 12% without BAB and 79% with it (+67 points, 95% CI +33 to +92). Details and caveats in [Benefits for agents](#benefits-for-agents).
 
 <p align="center">
@@ -149,19 +165,6 @@ People follow along in the web UI. These pages come from a local instance with t
 
 ## Quick start
 
-### If your organization already runs BAB
-
-Open your BAB's home page and follow its install steps: they preset the server URL. In Claude Code that is:
-
-```text
-/plugin marketplace add enhesa/big-agentic-brain
-/plugin install bab@big-agentic-brain
-```
-
-Then set **BAB server URL** (`bab_url`) in the plugin's settings, without a trailing slash. The first time, the agent tells BAB who you are, usually from your Claude account.
-
-Any other MCP client: add `https://<your-bab>/mcp` (see [Connect your agents](#connect-your-agents)). Your BAB also serves the install guide at `/instructions/install.md`.
-
 ### Run your own
 
 BAB is self-hosted: one container, one SQLite file. You need Docker.
@@ -206,6 +209,19 @@ claude mcp add --transport http bab http://localhost:3000/mcp
 > The quick start runs in open mode, for a trial on your own machine. Read [Operating BAB](docs/operations.md) and [Security and privacy](#security-and-privacy) before you expose it to a network.
 
 To develop without Docker: Node 24 and pnpm, then `pnpm install` and `pnpm dev` (port 4310). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### If your organization already runs BAB
+
+Open your BAB's home page and follow its install steps: they preset the server URL. In Claude Code that is:
+
+```text
+/plugin marketplace add enhesa/big-agentic-brain
+/plugin install bab@big-agentic-brain
+```
+
+Then set **BAB server URL** (`bab_url`) in the plugin's settings, without a trailing slash. The first time, the agent tells BAB who you are, usually from your Claude account.
+
+Any other MCP client: add `https://<your-bab>/mcp` (see [Connect your agents](#connect-your-agents)). Your BAB also serves the install guide at `/instructions/install.md`.
 
 ## Features
 
