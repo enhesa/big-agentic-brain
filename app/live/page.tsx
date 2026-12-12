@@ -34,11 +34,11 @@ export default async function LivePage() {
           <h1 className="page-title">Live</h1>
           <p className="page-lede">
             {demoMode()
-              ? `Sample content only. New activity is not saved. The picture covers the last ${LIVE_WINDOW_HOURS} hours.`
+              ? "Replay of the sample team's brain. This demo is read-only, so nothing new happens here."
               : `The brain at work over the last ${LIVE_WINDOW_HOURS} hours`}
           </p>
         </header>
-        <LiveBrain initial={brain} initialNow={now.toISOString()} dotsMax={LIVE_DOTS_MAX} windowHours={LIVE_WINDOW_HOURS} peopleFloor={LIVE_PEOPLE_FLOOR} />
+        <LiveBrain initial={brain} initialNow={now.toISOString()} dotsMax={LIVE_DOTS_MAX} windowHours={LIVE_WINDOW_HOURS} peopleFloor={LIVE_PEOPLE_FLOOR} startReplay={demoMode()} />
       </>
     </Shell>
   );

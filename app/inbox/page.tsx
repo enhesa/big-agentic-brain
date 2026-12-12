@@ -17,7 +17,7 @@ import { participantsOf, unreadCountFor } from "@/lib/messages";
 import { deliveryFor, groupOutgoingStatus, outgoingStatus } from "@/lib/delivery";
 import { getUser } from "@/lib/users";
 import { earlierThreads, inboxEnabled, inboxSummary, threadForParticipant, type InboxListItem } from "@/lib/inbox-page";
-import DemoPrivate from "@/app/components/DemoPrivate";
+import DemoExamples from "@/app/components/DemoExamples";
 import { demoMode } from "@/lib/demo";
 import AutoOpenApp from "./AutoOpenApp";
 import InboxLive from "./InboxLive";
@@ -67,7 +67,7 @@ export default async function InboxPage({
   }
 
   const { thread: threadParam, open, claim } = await searchParams;
-  if (!viewer) return demoMode() ? <DemoPrivate title="Inbox" titleClassName={styles.h1} /> : <SignedOut claim={claim} />;
+  if (!viewer) return demoMode() ? <DemoExamples title="Inbox" kind="inbox" titleClassName={styles.h1} /> : <SignedOut claim={claim} />;
 
   const selectedId = Array.isArray(threadParam) ? threadParam[0] : threadParam;
   const summary = inboxSummary(viewer.ownerId);

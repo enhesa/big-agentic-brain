@@ -1408,3 +1408,39 @@
     color: HighlightText;
   }
 }
+
+/* One "Filters" button over the less used filters, and the tag chips folded the same way. */
+.moreFilters,
+.tagDetails {
+  margin-top: 10px;
+}
+.filtersSummary {
+  display: inline-block;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border: 1px solid var(--line, #d9d9d9);
+  border-radius: 999px;
+  list-style: none;
+}
+.filtersSummary::-webkit-details-marker {
+  display: none;
+}
+
+/* The demo's suggested searches. */
+.suggestions {
+  margin: 10px 0 0;
+  font-size: 0.9rem;
+  color: var(--steel);
+}
+.suggestion {
+  text-decoration: underline;
+}
+
+/* Trust in plain words, under each row. */
+.trustLine {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--steel);
+}
