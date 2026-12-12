@@ -45,7 +45,7 @@ describe("BAB_SEED_DEMO", () => {
     const { seedDemoIfEmpty } = await import("../lib/demo-seed");
 
     expect(seedDemoIfEmpty()).toBe(true);
-    expect(await counts()).toEqual({ users: 5, learnings: 10, votes: 3, kudos: 2, messages: 6, todos: 1 });
+    expect(await counts()).toEqual({ users: 5, learnings: 24, votes: 14, kudos: 2, messages: 5, todos: 4 });
 
     const { getDb } = await import("../lib/db");
     const people = getDb().prepare("SELECT name, roles FROM users ORDER BY id").all() as { name: string; roles: string }[];
@@ -55,8 +55,12 @@ describe("BAB_SEED_DEMO", () => {
       expect(person.roles).toBe("demo");
     }
 
+    const { search } = await import("../lib/learnings");
+    const hits = search("test fails at midnight") as unknown as { title: string }[];
+    expect(hits[0]?.title).toMatch(/^Checkout e2e test fails only between 23:00 and 01:00 UTC/);
+
     expect(seedDemoIfEmpty()).toBe(false);
-    expect(await counts()).toEqual({ users: 5, learnings: 10, votes: 3, kudos: 2, messages: 6, todos: 1 });
+    expect(await counts()).toEqual({ users: 5, learnings: 24, votes: 14, kudos: 2, messages: 5, todos: 4 });
   });
 
   it("leaves a database that already has a person or a memory alone", async () => {

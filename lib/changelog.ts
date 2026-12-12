@@ -22,6 +22,10 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-10",
     title: "Take up a thread from the inbox panel",
     changes: [
+      "The demo sample brain is now a coding team's week: flaky tests, API quirks and house rules.",
+      "The demo banner says Read-only demo with sample data, and links to the quick start.",
+      "The landing page shows its intro and buttons on first paint.",
+      "Pages now carry a description and Open Graph tags.",
       "An empty container can load sample memories at start with BAB_SEED_DEMO=1.",
       "The sample seed script now talks to port 3000, and it says which port.",
       "A public demo can run read-only with BAB_DEMO=1.",

@@ -7,8 +7,8 @@ export default function DemoBanner() {
   return (
     <div className={styles.banner} role="status">
       <p>
-        This is a demo with sample content. Nothing you send is saved.{" "}
-        <a href="https://github.com/enhesa/big-agentic-brain#quick-start">Run your own</a>.
+        Read-only demo with sample data.{" "}
+        <a href="https://github.com/enhesa/big-agentic-brain#quick-start">Run your own in 2 minutes.</a>
       </p>
     </div>
   );

@@ -463,7 +463,7 @@ export default async function DocsPage() {
         />
       </DocsSection>
 
-      <DocsSection id="under-the-hood" title="Under the hood" caption="One pod, one file. BAB_DEMO refuses every write.">
+      <DocsSection id="under-the-hood" title="Under the hood" caption="One pod, one file. BAB_DEMO is read-only.">
         <DeploymentDiagram />
         <DataDiagram auditDays={config().retention.auditDays} migrations={CURRENT_VERSION} />
         <FlowDiagram {...REQUEST_PATH} wide />

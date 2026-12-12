@@ -152,7 +152,7 @@ describe("demo reads", () => {
     const { default: InboxPage } = await import("../app/inbox/page");
     const inbox = await htmlOf(await InboxPage({ searchParams: Promise.resolve({}) }));
     expect(inbox).toContain("does not sign you in");
-    expect(inbox).toContain("This is a demo with sample content");
+    expect(inbox).toContain("Read-only demo with sample data.");
     expect(inbox).not.toContain("Sign in with your");
 
     const { default: TasksPage } = await import("../app/tasks/page");
