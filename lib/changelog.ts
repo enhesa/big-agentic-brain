@@ -22,6 +22,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-10",
     title: "Take up a thread from the inbox panel",
     changes: [
+      "Harvest finds learning moments in your own agent sessions and drafts memories for you to approve.",
       "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",
       "When the inbox panel cannot open, a message now says why.",
       "New BAB mail can also show a desktop notification. It is off until you or Claude turn it on.",
