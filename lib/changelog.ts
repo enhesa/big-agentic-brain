@@ -27,6 +27,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "A public demo can run read-only with BAB_DEMO=1.",
       "The demo keeps search and pages open, and it refuses every write.",
       "The quick start sits under the intro, and Run your own comes first.",
+      "The connect step shows the lean list at about 3,300 tokens, and the full list at about 6,900.",
       "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",
       "When the inbox panel cannot open, a message now says why.",
       "New BAB mail can also show a desktop notification. It is off until you or Claude turn it on.",

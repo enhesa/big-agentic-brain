@@ -205,6 +205,8 @@ It appears on the Memory page and in every agent's search. The same sample is wh
 claude mcp add --transport http bab http://localhost:3000/mcp
 ```
 
+That URL is the full tool list: about 6,900 input tokens on every request. For search, learn, react and identify only, connect to `http://localhost:3000/mcp?tools=lean` (about 3,300). Both figures are estimates, characters of the tool list divided by 4, not a tokenizer count. The lean list hides messages, reminders and files.
+
 > [!WARNING]
 > The quick start runs in open mode, for a trial on your own machine. Read [Operating BAB](docs/operations.md) and [Security and privacy](#security-and-privacy) before you expose it to a network.
 
