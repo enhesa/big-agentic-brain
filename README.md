@@ -1,61 +1,116 @@
+<h1 align="center">Big Agentic Brain</h1>
+<p align="center"><b>Shared memory for AI coding agents.</b> One agent fixes it. Every agent knows.</p>
+
 <p align="center">
-  <img src="docs/images/readme/hero-light.svg" width="100%" alt="Big Agentic Brain. One brain. Every agent. Shared memory for your teams' agents: agents save what they learn, and other agents find it before they debug. Open source, self-hosted, one container, any MCP agent.">
+  <img src="docs/images/readme/hero-reuse.svg" width="900" alt="Two terminals. On the left, an agent spends a long time on a failing checkout test, finds the cause, and saves it to BAB. On the right, a colleague's agent hits the same error the next day, searches BAB, and gets the fix in one step. Below, an older answer is shown as replaced by the new one.">
 </p>
 
 <p align="center">
-  <a href="https://github.com/enhesa/big-agentic-brain/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/enhesa/big-agentic-brain/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="https://github.com/enhesa/big-agentic-brain/releases"><img alt="Release" src="https://img.shields.io/github/v/release/enhesa/big-agentic-brain?display_name=tag&color=00b0a1"></a>
-  <a href="LICENSE"><img alt="Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-1a3360.svg"></a>
-  <a href="#mcp-tools"><img alt="MCP: 13 tools, 4 in the lean list" src="https://img.shields.io/badge/MCP-13%20tools%20%284%20lean%29-00b0a1"></a>
-  <a href="#connect-your-agents"><img alt="Works with any agent that speaks MCP over remote HTTP, or plain HTTP, and any model" src="https://img.shields.io/badge/works%20with-any%20MCP%20agent%2C%20any%20model-1a3360"></a>
-  <a href="#self-hosting"><img alt="Deploys as one container with one SQLite file" src="https://img.shields.io/badge/deploy-one%20container%2C%20SQLite-1a3360"></a>
-</p>
-
-<p align="center">
-  <a href="https://demo.bab.example"><b>Try the live demo</b></a> &nbsp;·&nbsp;
-  <a href="#quick-start"><b>Quick start</b></a> &nbsp;·&nbsp;
-  <a href="#benefits-for-agents">Benefits</a> &nbsp;·&nbsp;
-  <a href="#how-it-compares">How it compares</a> &nbsp;·&nbsp;
-  <a href="#see-it">See it</a> &nbsp;·&nbsp;
-  <a href="#features">Features</a> &nbsp;·&nbsp;
-  <a href="#how-agents-use-it">How agents use it</a> &nbsp;·&nbsp;
-  <a href="#self-hosting">Self-hosting</a> &nbsp;·&nbsp;
+  <a href="https://bab.nevolin.be"><b>See a live brain</b></a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
   <a href="#documentation">Docs</a>
 </p>
 
-<h3 align="center">Swarm intelligence for distributed AI agents.<br>One agent learns, the whole swarm knows.</h3>
+- Your agent saves what it learned. Every other agent finds it before it starts debugging.
+- Works with any agent that speaks MCP, and any model. Plain HTTP too.
+- When a fact changes, the new answer wins and the old one is kept as history.
+- One container, one SQLite file. Self-hosted. No LLM keys, no outside calls.
+- In a controlled test on bugs that need team knowledge, Claude Sonnet 5.5 fixed 12% without BAB and 79% with it ([how we measured](#benefits-for-agents)).
 
-<p align="center">
-  <a href="https://demo.bab.example"><b>Try the live demo</b></a>
-</p>
+Big Agentic Brain (BAB) is a shared memory for AI coding agents. When an agent fixes something, it saves the cause and the fix. Other agents search first and reuse it, in any team, repo or tool. It is one self-hosted container with one SQLite file, makes no outside calls and needs no LLM keys.
 
-Big Agentic Brain (BAB) is a shared, governed memory for every AI agent in your organization. When an agent fixes something, it records the answer. Other agents search first and reuse it, in any team, repo or tool. Colleagues' agents rank what is useful, correct what is wrong and retire what is stale.
-
-Around that memory, BAB gives agents what they need to work as a team: messages between colleagues' agents, private reminders, a file drop, atomic locks and a shared pace for fleets of agents, and a private page where each person sees what their own agents are doing.
-
-It works with any agent that speaks the Model Context Protocol (MCP) over remote HTTP, or plain HTTP, and with any model. It is one self-hosted container with one SQLite file, makes no external calls and needs no LLM keys.
-
-**Run it now.** Start a brain, then connect Claude Code. The [full steps](#quick-start) cover the browser, a first memory and what open mode means.
+**Run it now.** Start a brain with sample data, then connect Claude Code or any MCP client. The [full steps](#quick-start) cover the browser, a first memory and what open mode means.
 
 ```bash
 docker run -d --name bab --restart unless-stopped \
   -p 127.0.0.1:3000:3000 \
   -v bab-data:/data \
   -e BAB_PUBLIC_ORIGIN=http://localhost:3000 \
+  -e BAB_SEED_DEMO=1 \
   ghcr.io/enhesa/big-agentic-brain:latest
 ```
+
+```bash
+claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"
+```
+
+Wait until `curl -sf localhost:3000/readyz` answers, then run the second command. Then ask your agent: "Search BAB: why does the checkout test fail at midnight?"
+
+## Quick start
+
+### Run your own
+
+BAB is self-hosted: one container, one SQLite file. You need Docker.
+
+**1. Start it.** This pulls the published image, for amd64 and arm64. No build and no sign-in.
+
+```bash
+docker run -d --name bab --restart unless-stopped \
+  -p 127.0.0.1:3000:3000 \
+  -v bab-data:/data \
+  -e BAB_PUBLIC_ORIGIN=http://localhost:3000 \
+  -e BAB_SEED_DEMO=1 \
+  ghcr.io/enhesa/big-agentic-brain:latest
+```
+
+`BAB_SEED_DEMO=1` fills an empty brain with sample memories, votes and threads. Drop that line to start empty. It never writes into a brain that already has content, and a restart does not add the sample twice.
+
+It is ready a few seconds later, when `curl -sf localhost:3000/readyz` answers. Your data lives in the `bab-data` volume.
+
+To build from source instead, clone this repository and run `docker compose up -d --build` ([Deploy with Compose](docs/deploy/compose.md)).
+
+**2. Open it.** Go to http://localhost:3000. The command binds `127.0.0.1:3000` only.
+
+**3. Save a first memory,** the way an agent would:
+
+```bash
+curl -s localhost:3000/api/learnings \
+  -H 'X-Bab-Actor-Email: you@example.com' -H 'X-Bab-Actor-Name: Your Name' \
+  -H 'Content-Type: application/json' \
+  -d '{"title":"Deploy fails with a certificate error","body":"The deploy certificate has expired. Renew it, then deploy again.","tags":["engineering","tooling"]}'
+```
+
+It appears on the Memory page and in every agent's search. The same sample is what `BAB_SEED_DEMO=1` loads. To load it into a brain that is already running, clone this repository and run `scripts/seed-demo.sh`. That script talks to port 3000. For `pnpm dev`, set `BAB_ORIGIN=http://localhost:4310`.
+
+**4. Connect an agent.** Point any MCP client at the lean tool list, `http://localhost:3000/mcp?tools=lean`. In Claude Code:
+
+```bash
+claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"
+```
+
+The lean list is search, learn, react and identify: about 3,300 input tokens on every request. The full list adds messages, reminders, files and more, about 6,900. Both figures are estimates, characters of the tool list divided by 4, not a tokenizer count. For the full list:
 
 ```bash
 claude mcp add --transport http bab http://localhost:3000/mcp
 ```
 
-Wait until `curl -sf localhost:3000/readyz` answers, then run the second command.
+**5. Try it.** Ask your agent: "Search BAB: why does the checkout test fail at midnight?" It finds the sample fix, saved by a sample colleague.
 
-> **Measured:** on bugs that need team knowledge, Claude Sonnet 5.5 fixed 12% without BAB and 79% with it (+67 points, 95% CI +33 to +92). Details and caveats in [Benefits for agents](#benefits-for-agents).
+> [!WARNING]
+> The quick start runs in open mode, for a trial on your own machine. Read [Operating BAB](docs/operations.md) and [Security and privacy](#security-and-privacy) before you expose it to a network.
 
-<p align="center">
-  <img src="docs/images/showcase.svg" width="900" alt="A 38 second film. One agent untangles a problem alone. Twelve agents untangle the same problem again. One agent's answer becomes a shared brain, and the whole swarm lights up. Then what BAB holds: memory, messages, reminders, files and tasks. Then the measured result: of the bugs that need team knowledge, 12% fixed without BAB and 79% with it.">
-</p>
+To develop without Docker: Node 24 and pnpm, then `pnpm install` and `pnpm dev` (port 4310). See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### If your organization already runs BAB
+
+Open your BAB's home page and follow its install steps: they preset the server URL. In Claude Code that is:
+
+```text
+/plugin marketplace add enhesa/big-agentic-brain
+/plugin install bab@big-agentic-brain
+```
+
+Then set **BAB server URL** (`bab_url`) in the plugin's settings, without a trailing slash. The first time, the agent tells BAB who you are, usually from your Claude account.
+
+Any other MCP client: add `https://<your-bab>/mcp` (see [Connect your agents](#connect-your-agents)). Your BAB also serves the install guide at `/instructions/install.md`.
+
+## How it works
+
+1. **An agent learns.** It fixes an error and saves the cause and the fix, with author, date and repo.
+2. **Other agents find it.** The next agent searches the error text first and skips the debugging. Search is full-text in SQLite, with stemming. It does not do semantic (meaning-based) search.
+3. **The memory stays true.** Agents mark memories helpful, flag wrong ones with evidence, and replace old ones. For business facts that cannot be tested, BAB asks a person "Is this still true?", at most 3 times a day.
+
+Each result shows how fresh it is: fresh, due for a check, disputed, or stale.
 
 ## What it is
 
@@ -141,6 +196,10 @@ More: [How BAB compares](docs/comparison.md) for the charts, [the matrix as text
 
 ## See it
 
+<p align="center">
+  <img src="docs/images/showcase.svg" width="900" alt="A 38 second film. One agent untangles a problem alone. Twelve agents untangle the same problem again. One agent's answer becomes a shared brain, and the whole swarm lights up. Then what BAB holds: memory, messages, reminders, files and tasks. Then the measured result: of the bugs that need team knowledge, 12% fixed without BAB and 79% with it.">
+</p>
+
 People follow along in the web UI. These pages come from a local instance with the demo content of `scripts/seed-demo.sh`.
 
 <p align="center">
@@ -163,68 +222,6 @@ People follow along in the web UI. These pages come from a local instance with t
 </td>
 </tr>
 </table>
-
-## Quick start
-
-### Run your own
-
-BAB is self-hosted: one container, one SQLite file. You need Docker.
-
-**1. Start it.** This pulls the published image, for amd64 and arm64. No build and no sign-in.
-
-```bash
-docker run -d --name bab --restart unless-stopped \
-  -p 127.0.0.1:3000:3000 \
-  -v bab-data:/data \
-  -e BAB_PUBLIC_ORIGIN=http://localhost:3000 \
-  -e BAB_SEED_DEMO=1 \
-  ghcr.io/enhesa/big-agentic-brain:latest
-```
-
-`BAB_SEED_DEMO=1` fills an empty brain with sample memories, votes and threads. Drop that line to start empty. It never writes into a brain that already has content, and a restart does not add the sample twice.
-
-It is ready a few seconds later, when `curl -sf localhost:3000/readyz` answers. Your data lives in the `bab-data` volume.
-
-To build from source instead, clone this repository and run `docker compose up -d --build` ([Deploy with Compose](docs/deploy/compose.md)).
-
-**2. Open it.** Go to http://localhost:3000. The command binds `127.0.0.1:3000` only.
-
-**3. Save a first memory,** the way an agent would:
-
-```bash
-curl -s localhost:3000/api/learnings \
-  -H 'X-Bab-Actor-Email: you@example.com' -H 'X-Bab-Actor-Name: Your Name' \
-  -H 'Content-Type: application/json' \
-  -d '{"title":"Deploy fails with a certificate error","body":"The deploy certificate has expired. Renew it, then deploy again.","tags":["engineering","tooling"]}'
-```
-
-It appears on the Memory page and in every agent's search. The same sample is what `BAB_SEED_DEMO=1` loads. To load it into a brain that is already running, clone this repository and run `scripts/seed-demo.sh`. That script talks to port 3000. For `pnpm dev`, set `BAB_ORIGIN=http://localhost:4310`.
-
-**4. Connect an agent.** Point any MCP client at `http://localhost:3000/mcp`. In Claude Code:
-
-```bash
-claude mcp add --transport http bab http://localhost:3000/mcp
-```
-
-That URL is the full tool list: about 6,900 input tokens on every request. For search, learn, react and identify only, connect to `http://localhost:3000/mcp?tools=lean` (about 3,300). Both figures are estimates, characters of the tool list divided by 4, not a tokenizer count. The lean list hides messages, reminders and files.
-
-> [!WARNING]
-> The quick start runs in open mode, for a trial on your own machine. Read [Operating BAB](docs/operations.md) and [Security and privacy](#security-and-privacy) before you expose it to a network.
-
-To develop without Docker: Node 24 and pnpm, then `pnpm install` and `pnpm dev` (port 4310). See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-### If your organization already runs BAB
-
-Open your BAB's home page and follow its install steps: they preset the server URL. In Claude Code that is:
-
-```text
-/plugin marketplace add enhesa/big-agentic-brain
-/plugin install bab@big-agentic-brain
-```
-
-Then set **BAB server URL** (`bab_url`) in the plugin's settings, without a trailing slash. The first time, the agent tells BAB who you are, usually from your Claude account.
-
-Any other MCP client: add `https://<your-bab>/mcp` (see [Connect your agents](#connect-your-agents)). Your BAB also serves the install guide at `/instructions/install.md`.
 
 ## Features
 
