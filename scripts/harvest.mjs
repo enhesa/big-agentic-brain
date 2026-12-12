@@ -4,7 +4,11 @@
 //
 //   node scripts/harvest.mjs scan [--days 14] [--dir <projects dir>] [--out harvest-drafts.json]
 //   node scripts/harvest.mjs review [--draft harvest-drafts.json] [--out harvest-review.md]
-//   node scripts/harvest.mjs export [--draft harvest-drafts.json] [--existing memories.json]
+//   node scripts/harvest.mjs export [--draft harvest-drafts.json] [--existing memories.json] [--bab-url <url>]
+//   node scripts/harvest.mjs prompt [--draft harvest-drafts.json] [--instructions harvest.md] [--out harvest-prompt.md]
+//   node scripts/harvest.mjs apply --answers answers.json [--draft harvest-drafts.json]
+//
+// --adapter claude-code (default) or codex. Cursor is not read yet: its local transcript format is not stable or documented.
 //
 // scan reads Claude Code transcripts (~/.claude/projects/**/*.jsonl) through an adapter. Other agents
 // (Codex, Cursor) plug in as more adapters with the same shape: { name, sessions(dir, since) }.
@@ -95,6 +99,140 @@ export function parseClaudeSession(raw, file = "") {
 }
 export const ADAPTERS = { "claude-code": claudeCode };
 
+// ---- Codex adapter -------------------------------------------------------------------------
+/** Codex CLI: rollout JSONL files under ~/.codex/sessions/YYYY/MM/DD. */
+export const codex = {
+  name: "codex",
+  defaultDir: () => path.join(homedir(), ".codex", "sessions"),
+  sessions(dir, sinceMs = 0) {
+    return walk(dir).filter((f) => f.mtime >= sinceMs).map((f) => parseCodexSession(readFileSync(f.p, "utf8"), f.p));
+  },
+};
+function codexCommand(args) {
+  const c = Array.isArray(args?.command) ? args.command : args?.cmd ?? args?.command;
+  if (Array.isArray(c)) {
+    // ["bash", "-lc", "pnpm test"] is the command "pnpm test".
+    if (c.length === 3 && /(?:^|\/)(?:ba|z)?sh$/.test(c[0]) && /^-l?c$/.test(c[1])) return String(c[2]);
+    return c.join(" ");
+  }
+  return String(c ?? "");
+}
+function codexResult(output) {
+  let text = typeof output === "string" ? output : JSON.stringify(output ?? "");
+  let code = null;
+  try {
+    const o = JSON.parse(text);
+    if (o && typeof o === "object") {
+      code = o.metadata?.exit_code ?? o.exit_code ?? null;
+      text = String(o.output ?? text);
+    }
+  } catch {
+    const m = /(?:Exit code|Process exited with code):?\s*(-?\d+)/i.exec(text);
+    if (m) code = Number(m[1]);
+  }
+  return { text, failed: code !== null && code !== 0 };
+}
+export function parseCodexSession(raw, file = "") {
+  const steps = [];
+  const pending = new Map();
+  const meta = { repo: null, branch: null, date: null, id: file };
+  for (const line of raw.split("\n")) {
+    if (!line.trim()) continue;
+    let ev;
+    try { ev = JSON.parse(line); } catch { continue; }
+    if (ev.type === "session_meta" || ev.type === "meta") {
+      const p = ev.payload ?? ev;
+      if (p.id) meta.id = p.id;
+      if (p.cwd) meta.repo = path.basename(p.cwd);
+      if (p.git?.branch) meta.branch = p.git.branch;
+      if (p.timestamp) meta.date = String(p.timestamp).slice(0, 10);
+      continue;
+    }
+    if (!meta.date && ev.timestamp) meta.date = String(ev.timestamp).slice(0, 10);
+    const item = ev.type === "response_item" ? ev.payload : ev;
+    if (!item || typeof item !== "object") continue;
+    if (item.type === "function_call" || item.type === "local_shell_call") {
+      let args = item.arguments ?? item.action;
+      if (typeof args === "string") { try { args = JSON.parse(args); } catch { args = { command: args }; } }
+      pending.set(item.call_id ?? item.id, codexCommand(args));
+    } else if (item.type === "function_call_output" && pending.has(item.call_id)) {
+      const r = codexResult(item.output);
+      steps.push({ kind: "command", command: pending.get(item.call_id), output: r.text, failed: r.failed });
+    } else if (item.type === "message" && item.role === "user") {
+      const t = (Array.isArray(item.content) ? item.content : []).map((c) => c?.text ?? "").join("\n");
+      // Codex puts its own context blocks in user messages; they are not the person speaking.
+      if (t.trim() && !/^\s*<(?:environment_context|user_instructions)>/.test(t)) steps.push({ kind: "user", text: t });
+    }
+  }
+  return { meta, steps };
+}
+ADAPTERS.codex = codex;
+
+// ---- the person's own agent drafts ---------------------------------------------------------
+/**
+ * The drafting prompt for the person's own agent: the served instructions, then each draft's
+ * masked evidence. The agent answers with a JSON list; apply merges it. Rules-only drafts need none
+ * of this. If that agent uses a remote model, the evidence goes to that model: ask first.
+ */
+export function draftPrompt(drafts, instructions) {
+  return [instructions.trim(), "", "## Drafts", ""]
+    .concat(drafts.map((d) => "### " + d.id + " (" + d.rule + ")\n\n" + d.body + "\n"))
+    .join("\n");
+}
+const FIELD_MAX = { title: 160, cause: 600, fix: 600 };
+export function applyAnswers(drafts, answers) {
+  const byId = new Map((Array.isArray(answers) ? answers : []).map((a) => [String(a?.id), a]));
+  return drafts.map((d) => {
+    const a = byId.get(d.id);
+    if (!a) return d;
+    const clip = (v, n) => mask(String(v ?? "").replace(/\s+/g, " ").trim()).slice(0, n);
+    const title = clip(a.title, FIELD_MAX.title) || d.title;
+    const cause = clip(a.cause, FIELD_MAX.cause);
+    const fix = clip(a.fix, FIELD_MAX.fix);
+    const tags = Array.isArray(a.tags) ? a.tags.map((t) => clip(t, 40).toLowerCase()).filter(Boolean).slice(0, 8) : d.tags;
+    const appliesTo = Array.isArray(a.appliesTo) ? a.appliesTo.map((t) => clip(t, 40).toLowerCase()).filter(Boolean).slice(0, 6) : d.appliesTo;
+    return { ...d, title, body: [cause && "Cause: " + cause, fix && "Fix: " + fix].filter(Boolean).join("\n") || d.body, tags: [...new Set(["harvest", ...tags])], ...(appliesTo ? { appliesTo } : {}), drafted: "agent" };
+  });
+}
+
+// ---- dedup through bab_search, after approval only ----------------------------------------
+const words = (s) => new Set(norm(s).split(" ").filter((w) => w.length > 2));
+export function similarity(a, b) {
+  const x = words(a), y = words(b);
+  if (x.size === 0 || y.size === 0) return 0;
+  let both = 0;
+  for (const w of x) if (y.has(w)) both++;
+  return both / (x.size + y.size - both);
+}
+/**
+ * Marks approved drafts that the brain already holds. search(title) returns the brain's top
+ * results ({ id, title }). Only approved drafts are searched, so no unapproved draft text ever
+ * reaches the server.
+ */
+export async function dedupApproved(drafts, search, threshold = 0.6) {
+  const out = [];
+  for (const d of drafts) {
+    if (d.approved !== true) { out.push(d); continue; }
+    const hits = await search(d.title);
+    const match = (hits ?? []).find((h) => similarity(h.title, d.title) >= threshold);
+    out.push(match ? { ...d, duplicateOf: match.id } : d);
+  }
+  return out;
+}
+/** bab_search over HTTP: the brain's REST search. A token, if any, comes from BAB_TOKEN. */
+export function restSearch(babUrl, env = process.env) {
+  const base = String(babUrl).replace(/\/+$/, "");
+  if (!/^https:\/\/|^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(base.replace(/(\/\/[^/]+).*/, "$1"))) throw new Error("--bab-url must be https, or http on localhost");
+  return async (q) => {
+    const res = await fetch(base + "/api/learnings?limit=3&q=" + encodeURIComponent(q), {
+      headers: env.BAB_TOKEN ? { authorization: "Bearer " + env.BAB_TOKEN } : {},
+    });
+    if (!res.ok) throw new Error("search failed: HTTP " + res.status);
+    const body = await res.json();
+    return (body.results ?? []).map((r) => ({ id: r.id, title: r.title }));
+  };
+}
+
 // ---- rules ---------------------------------------------------------------------------------
 const TEST_RE = /\b(?:test|vitest|jest|pytest|mocha|go test|cargo test|rspec|phpunit)\b/;
 export function fingerprint(output) {
@@ -179,18 +317,18 @@ export function exportApproved(drafts, existing = []) {
   const known = new Set(existing.map((e) => norm(e.title)));
   const out = [];
   for (const d of drafts) {
-    if (d.approved !== true || known.has(norm(d.title))) continue;
+    if (d.approved !== true || d.duplicateOf || known.has(norm(d.title))) continue;
     known.add(norm(d.title));
-    out.push({ title: d.title, body: d.body + "\nSource: session " + d.source.session + (d.source.repo ? ", repo " + d.source.repo : "") + (d.source.branch ? ", branch " + d.source.branch : "") + (d.source.date ? ", " + d.source.date : ""), tags: d.tags });
+    out.push({ title: d.title, body: d.body + "\nSource: session " + d.source.session + (d.source.repo ? ", repo " + d.source.repo : "") + (d.source.branch ? ", branch " + d.source.branch : "") + (d.source.date ? ", " + d.source.date : ""), tags: d.tags, ...(d.appliesTo ? { appliesTo: d.appliesTo } : {}) });
   }
   return out;
 }
 
 function arg(argv, name, dflt) { const i = argv.indexOf(name); return i >= 0 ? argv[i + 1] : dflt; }
-export function main(argv) {
+export async function main(argv) {
   const cmd = argv[0];
   if (cmd === "scan") {
-    const r = scan({ dir: arg(argv, "--dir"), days: Number(arg(argv, "--days", 14)) });
+    const r = scan({ dir: arg(argv, "--dir"), days: Number(arg(argv, "--days", 14)), adapter: arg(argv, "--adapter", "claude-code") });
     const out = arg(argv, "--out", "harvest-drafts.json");
     writeFileSync(out, JSON.stringify(r.drafts, null, 2));
     console.log("sessions scanned: " + r.sessions + ", learning moments found: " + r.drafts.length + ", drafts in " + out);
@@ -200,13 +338,29 @@ export function main(argv) {
     writeFileSync(out, reviewMarkdown(drafts));
     console.log("review list in " + out);
   } else if (cmd === "export") {
-    const drafts = JSON.parse(readFileSync(arg(argv, "--draft", "harvest-drafts.json"), "utf8"));
+    let drafts = JSON.parse(readFileSync(arg(argv, "--draft", "harvest-drafts.json"), "utf8"));
     const ex = arg(argv, "--existing");
+    const url = arg(argv, "--bab-url");
+    if (url) drafts = await dedupApproved(drafts, restSearch(url));
+    const skipped = drafts.filter((d) => d.duplicateOf).length;
+    if (skipped) console.error(skipped + " approved draft(s) already in the brain, left out");
     console.log(JSON.stringify(exportApproved(drafts, ex ? JSON.parse(readFileSync(ex, "utf8")) : []), null, 2));
+  } else if (cmd === "prompt") {
+    const drafts = JSON.parse(readFileSync(arg(argv, "--draft", "harvest-drafts.json"), "utf8"));
+    const ins = arg(argv, "--instructions");
+    const out = arg(argv, "--out", "harvest-prompt.md");
+    writeFileSync(out, draftPrompt(drafts, ins ? readFileSync(ins, "utf8") : "Fetch <bab>/instructions/harvest.md and follow it."));
+    console.log("prompt for your own agent in " + out + ". If that agent uses a remote model, the masked evidence goes to it.");
+  } else if (cmd === "apply") {
+    const file = arg(argv, "--draft", "harvest-drafts.json");
+    const drafts = JSON.parse(readFileSync(file, "utf8"));
+    const answers = JSON.parse(readFileSync(arg(argv, "--answers", "harvest-answers.json"), "utf8"));
+    writeFileSync(file, JSON.stringify(applyAnswers(drafts, answers), null, 2));
+    console.log("drafts updated in " + file + "; review them before you approve");
   } else {
     console.log("usage: node scripts/harvest.mjs scan|review|export (see the top of this file)");
     return 1;
   }
   return 0;
 }
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) process.exitCode = main(process.argv.slice(2));
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) main(process.argv.slice(2)).then((c) => { process.exitCode = c; });
