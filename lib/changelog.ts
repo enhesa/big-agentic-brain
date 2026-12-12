@@ -22,6 +22,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     date: "2026-12-10",
     title: "Take up a thread from the inbox panel",
     changes: [
+      "An empty container can load sample memories at start with BAB_SEED_DEMO=1.",
+      "The sample seed script now talks to port 3000, and it says which port.",
       "A public demo can run read-only with BAB_DEMO=1.",
       "The demo keeps search and pages open, and it refuses every write.",
       "In the inbox panel, Take up here puts a thread's prompt in your message box, ready to send.",

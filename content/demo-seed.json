@@ -1,0 +1,143 @@
+{
+  "people": [
+    { "email": "maya.kowalski@example.com", "name": "Maya Kowalski (demo)" },
+    { "email": "eli.brandt@example.com", "name": "Eli Brandt (demo)" },
+    { "email": "sven.aalto@example.com", "name": "Sven Aalto (demo)" },
+    { "email": "lea.moreau@example.com", "name": "Lea Moreau (demo)" },
+    { "email": "priya.nair@example.com", "name": "Priya Nair (demo)" }
+  ],
+  "learnings": [
+    {
+      "key": "l1",
+      "author": "maya.kowalski@example.com",
+      "title": "UTM naming for campaigns: utm_campaign = q4-{region}-{product}",
+      "body": "Every paid and owned link uses utm_campaign=<quarter>-<region>-<product>, lowercase, hyphens only. Region codes: eu, us, apac. Product codes: alpha, beta, gamma. Example: q4-eu-alpha. Anything else breaks the attribution dashboard.",
+      "tags": ["marketing", "campaigns"],
+      "confidence": "high"
+    },
+    {
+      "key": "l2",
+      "author": "maya.kowalski@example.com",
+      "title": "Brand assets for 2026 live in the Marketing SharePoint under Brand/2026",
+      "body": "Logos, fonts and the colour palette are in that folder. Never use the 2023 palette, it was retired.",
+      "tags": ["marketing", "brand"]
+    },
+    {
+      "key": "l3",
+      "author": "sven.aalto@example.com",
+      "title": "Pricing quotes need legal review before they leave the building",
+      "body": "Any quote with non-standard terms (multi-year, custom SLA, data residency) goes to Legal first. Standard price list quotes do not. Turnaround is usually two working days.",
+      "tags": ["sales", "legal", "pricing"]
+    },
+    {
+      "key": "l4",
+      "author": "sven.aalto@example.com",
+      "title": "A customer in the automotive sector requires a signed NDA before any demo",
+      "body": "Ask the account owner for the NDA template; it is on the Sales SharePoint under Templates/NDA. Do not share screenshots or sample data before it is signed.",
+      "tags": ["sales", "clients", "process"]
+    },
+    {
+      "key": "l5",
+      "author": "eli.brandt@example.com",
+      "title": "The export service needs the VPN for NuGet restore",
+      "body": "dotnet restore in acme.export.* fails with a timeout when off the VPN because nuget.config points at an internal package feed. This is a setup problem, not a broken repo.",
+      "tags": ["engineering", "ci", "tooling"],
+      "repo": "acme.export.api",
+      "confidence": "high"
+    },
+    {
+      "key": "l6",
+      "author": "eli.brandt@example.com",
+      "title": "Run tests with the repo test script, never bare dotnet test",
+      "body": "The repo test script is what CI runs: it wires loggers, coverage and dependency containers. Check it starts with set -ex or a failing test exits 0 and CI goes silently green.",
+      "tags": ["engineering", "ci", "testing"]
+    },
+    {
+      "key": "l7",
+      "author": "eli.brandt@example.com",
+      "title": "kubectl contexts: the dev cluster is the default, a prod one exists too",
+      "body": "Check the current context before running anything. It can be left on prod after an incident. Give az and kubectl calls an explicit timeout: they hang rather than fail when the VPN is down.",
+      "tags": ["engineering", "kubernetes", "tooling"]
+    },
+    {
+      "key": "l8",
+      "author": "lea.moreau@example.com",
+      "title": "Client names never go into shared notes; describe the sector instead",
+      "body": "Write a customer in the pharma sector, not the company name. The memory masks what it recognises but recognition is best effort; the responsibility is ours.",
+      "tags": ["legal", "process", "security"],
+      "confidence": "high"
+    },
+    {
+      "key": "l9",
+      "author": "priya.nair@example.com",
+      "title": "Board decks go through Sam before the Thursday cut-off",
+      "body": "Send the near-final deck to Sam by Wednesday noon. Thursday 16:00 is the cut-off for the board pack; anything after that waits a month.",
+      "tags": ["management", "process"]
+    },
+    {
+      "key": "l10",
+      "author": "priya.nair@example.com",
+      "title": "Quarterly OKR reviews use the template in Management/OKR/2026",
+      "body": "One slide per objective, red-amber-green on the key results, no more than three risks. Reviews are the first Monday of the quarter.",
+      "tags": ["management", "process", "templates"]
+    }
+  ],
+  "votes": [
+    { "learning": "l1", "voter": "eli.brandt@example.com" },
+    { "learning": "l1", "voter": "sven.aalto@example.com" },
+    { "learning": "l5", "voter": "priya.nair@example.com" }
+  ],
+  "kudos": [
+    { "learning": "l1", "voter": "eli.brandt@example.com", "note": "Saved me a guess on the newsletter links" },
+    { "learning": "l3", "voter": "lea.moreau@example.com", "note": "Exactly the rule, thank you" }
+  ],
+  "messages": [
+    {
+      "key": "m1",
+      "from": "eli.brandt@example.com",
+      "to": "maya.kowalski@example.com",
+      "subject": "UTM product code for the newsletter",
+      "body": "Is alpha also the product code for the sustainability newsletter, or does the newsletter have its own?"
+    },
+    {
+      "key": "m2",
+      "from": "maya.kowalski@example.com",
+      "thread": "m1",
+      "body": "Yes, alpha for all Q4 sustainability content, newsletter included. Region stays eu."
+    },
+    {
+      "key": "m3",
+      "from": "eli.brandt@example.com",
+      "thread": "m1",
+      "body": "Thanks. Using utm_campaign=q4-eu-alpha on all six links."
+    },
+    {
+      "key": "m4",
+      "from": "sven.aalto@example.com",
+      "to": "lea.moreau@example.com",
+      "subject": "Multi-year quote for an automotive prospect",
+      "body": "Three-year term with a custom SLA. Can Legal look at the draft this week?"
+    },
+    {
+      "key": "m5",
+      "from": "lea.moreau@example.com",
+      "thread": "m4",
+      "body": "Yes. Send the draft to the legal inbox and tag it multi-year; two working days."
+    },
+    {
+      "key": "m6",
+      "from": "priya.nair@example.com",
+      "to": "eli.brandt@example.com",
+      "subject": "Board pack numbers",
+      "body": "Which dashboard has the September deployment counts? I need them for Thursday."
+    }
+  ],
+  "todos": [
+    {
+      "owner": "sven.aalto@example.com",
+      "title": "Re-check the pricing approval for the automotive prospect",
+      "dueAt": "2026-10-01",
+      "body": "Open the quote, confirm legal sign-off is attached, then send. Undo: withdraw the quote in the CRM."
+    }
+  ]
+}
