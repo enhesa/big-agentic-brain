@@ -59,6 +59,22 @@ describe("BAB_SEED_DEMO", () => {
     const hits = search("test fails at midnight") as unknown as { title: string }[];
     expect(hits[0]?.title).toMatch(/^Checkout e2e test fails only between 23:00 and 01:00 UTC/);
 
+    // The whole memory life shows: fresh, due, disputed, stale, superseded, pinned and confirmed.
+    const { freshnessFor } = await import("../lib/freshness");
+    const rows = getDb().prepare("SELECT id, title, status, pinned, created_at FROM learnings").all() as { id: string; title: string; status: string; pinned: number; created_at: string }[];
+    const byTitle = (start: string) => rows.find((r) => r.title.startsWith(start))!;
+    const states = freshnessFor(rows.map((r) => r.id));
+    expect(states.get(byTitle("Checkout e2e test fails").id)?.freshness).toBe("fresh");
+    expect(states.get(byTitle("Flaky: inventory.spec").id)?.freshness).toBe("disputed");
+    expect(states.get(byTitle("Old note: use the v1 tax").id)?.freshness).toBe("stale");
+    expect(states.get(byTitle("We chose idempotency keys").id)?.freshness).toBe("due");
+    const node24 = byTitle("CI runs on Node 24");
+    expect(getDb().prepare("SELECT supersedes_id FROM learnings WHERE id = ?").get(node24.id)).toEqual({ supersedes_id: byTitle("CI runs on Node 20").id });
+    expect(rows.filter((r) => r.pinned === 1)).toHaveLength(3);
+    expect(byTitle("Old note: use the v1 tax").created_at < byTitle("Checkout e2e test fails").created_at).toBe(true);
+    const confirms = getDb().prepare("SELECT COUNT(*) AS n FROM votes WHERE learning_id = ? AND kind = 'confirm'").get(byTitle("Checkout e2e test fails").id) as { n: number };
+    expect(confirms.n).toBe(3);
+
     expect(seedDemoIfEmpty()).toBe(false);
     expect(await counts()).toEqual({ users: 5, learnings: 24, votes: 14, kudos: 2, messages: 5, todos: 4 });
   });

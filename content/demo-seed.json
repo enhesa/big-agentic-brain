@@ -33,7 +33,29 @@
         "dates"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 12,
+      "appliesTo": [
+        "node",
+        "typescript"
+      ],
+      "confirmations": [
+        {
+          "by": "priya.nair@example.com",
+          "note": "Same fix worked on the cart e2e.",
+          "daysAgo": 2
+        },
+        {
+          "by": "jonas.berg@example.com",
+          "note": "Confirmed on my machine at 23:30 UTC.",
+          "daysAgo": 5
+        },
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Checked in CI with TEST_NOW.",
+          "daysAgo": 8
+        }
+      ]
     },
     {
       "key": "l2",
@@ -45,7 +67,18 @@
         "api-quirk"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 20,
+      "appliesTo": [
+        "node"
+      ],
+      "confirmations": [
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Still true on the new sandbox.",
+          "daysAgo": 3
+        }
+      ]
     },
     {
       "key": "l3",
@@ -58,7 +91,11 @@
         "retries"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 9,
+      "appliesTo": [
+        "node"
+      ]
     },
     {
       "key": "l4",
@@ -70,7 +107,11 @@
         "node"
       ],
       "repo": "acme/checkout",
-      "confidence": "low"
+      "confidence": "low",
+      "daysAgo": 160,
+      "appliesTo": [
+        "node"
+      ]
     },
     {
       "key": "l5",
@@ -82,7 +123,19 @@
         "node"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 6,
+      "appliesTo": [
+        "node"
+      ],
+      "supersedes": "l4",
+      "confirmations": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "CI log shows Node 24.",
+          "daysAgo": 1
+        }
+      ]
     },
     {
       "key": "l6",
@@ -94,7 +147,10 @@
         "house-rule"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 45,
+      "pinned": true
     },
     {
       "key": "l7",
@@ -106,7 +162,16 @@
         "database"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "standard",
+      "daysAgo": 60,
+      "confirmations": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "Still how deploys work.",
+          "daysAgo": 14
+        }
+      ]
     },
     {
       "key": "l8",
@@ -118,7 +183,9 @@
         "house-rule"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "standard",
+      "daysAgo": 70
     },
     {
       "key": "l9",
@@ -130,7 +197,10 @@
         "decision"
       ],
       "repo": "acme/checkout",
-      "confidence": "medium"
+      "confidence": "medium",
+      "kind": "decision",
+      "daysAgo": 200,
+      "checkBy": "person"
     },
     {
       "key": "l10",
@@ -142,7 +212,15 @@
         "money"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 4,
+      "confirmations": [
+        {
+          "by": "priya.nair@example.com",
+          "note": "Rounding test passes with this.",
+          "daysAgo": 2
+        }
+      ]
     },
     {
       "key": "l11",
@@ -154,7 +232,15 @@
         "flaky"
       ],
       "repo": "acme/checkout",
-      "confidence": "medium"
+      "confidence": "medium",
+      "daysAgo": 18,
+      "flags": [
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Saw it fail once more on CI today, after the per-test users change.",
+          "daysAgo": 2
+        }
+      ]
     },
     {
       "key": "l12",
@@ -166,7 +252,12 @@
         "build"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 15,
+      "appliesTo": [
+        "docker",
+        "macos"
+      ]
     },
     {
       "key": "l13",
@@ -178,7 +269,23 @@
         "webhooks"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 30,
+      "appliesTo": [
+        "node"
+      ],
+      "confirmations": [
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Saw it again behind the new proxy.",
+          "daysAgo": 6
+        },
+        {
+          "by": "jonas.berg@example.com",
+          "note": "Raw body fixed it.",
+          "daysAgo": 10
+        }
+      ]
     },
     {
       "key": "l14",
@@ -190,7 +297,8 @@
         "api-quirk"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 3
     },
     {
       "key": "l15",
@@ -202,7 +310,9 @@
         "staging"
       ],
       "repo": "acme/checkout",
-      "confidence": "medium"
+      "confidence": "medium",
+      "daysAgo": 110,
+      "checkBy": "person"
     },
     {
       "key": "l16",
@@ -214,7 +324,15 @@
         "api"
       ],
       "repo": "acme/checkout",
-      "confidence": "low"
+      "confidence": "low",
+      "daysAgo": 230,
+      "flags": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "The v1 tax endpoint returned 410 Gone in staging.",
+          "daysAgo": 40
+        }
+      ]
     },
     {
       "key": "l17",
@@ -226,7 +344,9 @@
         "house-rule"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 25
     },
     {
       "key": "l18",
@@ -238,7 +358,10 @@
         "dates"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 11,
+      "pinned": true
     },
     {
       "key": "l19",
@@ -250,7 +373,10 @@
         "house-rule"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "standard",
+      "daysAgo": 90,
+      "pinned": true
     },
     {
       "key": "l20",
@@ -262,7 +388,8 @@
         "search"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 8
     },
     {
       "key": "l21",
@@ -273,7 +400,12 @@
         "dev-setup"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 2,
+      "appliesTo": [
+        "macos",
+        "linux"
+      ]
     },
     {
       "key": "l22",
@@ -285,7 +417,19 @@
         "errors"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "daysAgo": 16,
+      "appliesTo": [
+        "node",
+        "aws"
+      ],
+      "confirmations": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "Raised the timeout, no more ECONNRESET.",
+          "daysAgo": 4
+        }
+      ]
     },
     {
       "key": "l23",
@@ -298,7 +442,9 @@
         "decision"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "decision",
+      "daysAgo": 40
     },
     {
       "key": "l24",
@@ -310,7 +456,9 @@
         "house-rule"
       ],
       "repo": "acme/checkout",
-      "confidence": "high"
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 33
     }
   ],
   "votes": [

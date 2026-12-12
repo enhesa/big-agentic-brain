@@ -6,11 +6,11 @@
 import content from "../content/demo-seed.json";
 import { config } from "./config";
 import { getDb } from "./db";
-import { create as createLearning, giveKudos, vote } from "./learnings";
+import { confirm, create as createLearning, flag, giveKudos, vote } from "./learnings";
 import { send } from "./messages";
 import { create as createTodo } from "./todos";
 import { renameUser, upsertUser } from "./users";
-import type { LearningConfidence } from "./types";
+import type { LearningConfidence, LearningKind } from "./types";
 
 interface DemoPerson {
   email: string;
@@ -25,6 +25,21 @@ interface DemoLearning {
   tags: string[];
   repo?: string;
   confidence?: LearningConfidence;
+  /** learning (default), practice, standard or decision. */
+  kind?: LearningKind;
+  appliesTo?: string[];
+  /** Made this many days before the seed runs, so fresh, due and stale stay true on any day. */
+  daysAgo?: number;
+  /** The key of an earlier memory this one replaces. */
+  supersedes?: string;
+  /** Open flags: someone said it may be wrong. Older than 14 days reads as stale. */
+  flags?: { by: string; note: string; daysAgo?: number }[];
+  /** A house rule, pinned by the maintainer. Only a practice or a standard. */
+  pinned?: boolean;
+  /** Colleagues who checked it, and when. */
+  confirmations?: { by: string; note: string; daysAgo?: number }[];
+  /** "person": a person checks it on a window. Default: the kind's own. */
+  checkBy?: "agent" | "person";
 }
 
 interface DemoMessage {
@@ -89,11 +104,17 @@ export function writeDemoContent(): void {
         tags: learning.tags,
         repo: learning.repo ?? null,
         confidence: learning.confidence,
+        kind: learning.kind,
+        appliesTo: learning.appliesTo,
+        checkBy: learning.checkBy,
+        supersedesId: learning.supersedes ? learningIds.get(learning.supersedes) : undefined,
+        confirmNotDuplicate: true,
       },
       "ui",
     );
     learningIds.set(learning.key, row.id);
   }
+  writeDemoHistory(learningIds);
 
   for (const item of DEMO_CONTENT.votes) {
     const id = learningIds.get(item.learning);
@@ -127,6 +148,41 @@ export function writeDemoContent(): void {
   for (const todo of DEMO_CONTENT.todos) {
     personByEmail(todo.owner);
     createTodo({ ownerId: todo.owner, title: todo.title, body: todo.body, dueAt: todo.dueAt }, "ui");
+  }
+}
+
+/** SQLite datetime, the given number of days before now. */
+function daysAgo(days: number | undefined): string {
+  return new Date(Date.now() - (days ?? 0) * 86_400_000).toISOString().slice(0, 19).replace("T", " ");
+}
+
+/**
+ * Dates, confirmations, flags and pins of the sample, set after the rows exist. The dates are
+ * relative to the seed run, so a fresh memory stays fresh and a stale one stays stale.
+ */
+function writeDemoHistory(learningIds: Map<string, string>): void {
+  const db = getDb();
+  const maintainer = DEMO_CONTENT.people.find((p) => p.email.startsWith("lea."))?.email ?? DEMO_CONTENT.people[0].email;
+  for (const learning of DEMO_CONTENT.learnings) {
+    const id = learningIds.get(learning.key)!;
+    const made = daysAgo(learning.daysAgo);
+    db.prepare("UPDATE learnings SET created_at = ?, updated_at = ?, checked_at = ? WHERE id = ?").run(made, made, made, id);
+    for (const c of learning.confirmations ?? []) {
+      personByEmail(c.by);
+      confirm(id, c.by, c.note, "ui");
+      db.prepare("UPDATE votes SET created_at = ? WHERE learning_id = ? AND voter_id = ? AND kind = 'confirm'").run(daysAgo(c.daysAgo), id, c.by);
+    }
+    for (const f of learning.flags ?? []) {
+      personByEmail(f.by);
+      flag(id, f.by, "ui", f.note);
+      db.prepare("UPDATE votes SET created_at = ? WHERE learning_id = ? AND voter_id = ? AND kind = 'flag'").run(daysAgo(f.daysAgo), id, f.by);
+    }
+    if (learning.pinned) {
+      db.prepare("UPDATE learnings SET pinned = 1, pinned_by = ?, pinned_at = ? WHERE id = ?").run(maintainer, made, id);
+    }
+    // The last check is the newest confirmation, or the day it was made.
+    const last = (learning.confirmations ?? []).map((c) => daysAgo(c.daysAgo)).sort().at(-1);
+    db.prepare("UPDATE learnings SET checked_at = ? WHERE id = ?").run(last && last > made ? last : made, id);
   }
 }
 
