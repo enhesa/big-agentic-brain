@@ -158,4 +158,32 @@ describe("read-only demo keeps what it stores small and public pages on the samp
     upsertUser({ id: "avery.quinn@example.com", email: "avery.quinn@example.com", name: "Avery Quinn", roles: [] }, "ui");
     expect(() => assertDemoHoldsOnlySample()).toThrow(/1 person who is not part of the sample/);
   });
+
+  it("keeps a bounded part of a request path that carries caller text", async () => {
+    const { auditRequest } = await import("../lib/request-audit");
+    const { getDb } = await import("../lib/db");
+    await auditRequest({ actor: null, method: "GET", path: "/api/learnings/" + "z".repeat(15000), via: "mcp" });
+    const row = getDb().prepare("SELECT LENGTH(path) AS p, LENGTH(entity_id) AS e FROM audit_log").get();
+    expect(row).toEqual({ p: 200, e: 200 });
+  });
+
+  it("stops at startup on a database with another person, and starts on an empty one", async () => {
+    const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+    // The hook also registers shutdown handlers: not on the test process.
+    const once = vi.spyOn(process, "once").mockImplementation(() => process);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      const { registerNode } = await import("../instrumentation-node");
+      await registerNode();
+      expect(exit).not.toHaveBeenCalled();
+      const { upsertUser } = await import("../lib/users");
+      upsertUser({ id: "avery.quinn@example.com", email: "avery.quinn@example.com", name: "Avery Quinn", roles: [] }, "ui");
+      await registerNode();
+      expect(exit).toHaveBeenCalledWith(1);
+      expect(String(error.mock.calls.at(-1)?.[0])).toMatch(/not part of the sample/);
+    } finally {
+      for (const spy of [exit, once, error, log]) spy.mockRestore();
+    }
+  });
 });

@@ -27,6 +27,9 @@ export interface AuditRequestInput {
 
 const ANONYMOUS_ACTOR = { id: "anonymous", name: null, email: null };
 
+/** The most characters of a request path an audit row keeps. Real paths are far shorter. */
+const AUDIT_PATH_MAX = 200;
+
 /**
  * Writes one audit_log row per data page render / server action / API call, and returns its id
  * (null when nothing was written: a coalesced poll, or a logging failure).
@@ -60,7 +63,9 @@ export async function auditRequest(input: AuditRequestInput): Promise<number | n
     // details.source tells header callers from device callers, for the P1.4 admin page.
     const merged = { ...(input.actor?.source ? { source: input.actor.source } : {}), ...(input.coalesce && input.actor ? { coalesce: 1 } : {}), ...input.details };
     const details = Object.keys(merged).length > 0 ? merged : undefined;
-    return audit(db, actor, input.method, "request", input.path, input.via, { ip, path: input.path, details });
+    // A path can carry text the caller chose (an id that matches nothing), so the row keeps a bounded part of it.
+    const path = input.path.slice(0, AUDIT_PATH_MAX);
+    return audit(db, actor, input.method, "request", path, input.via, { ip, path, details });
   } catch (err) {
     console.error("auditRequest failed", err);
     return null;
