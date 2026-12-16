@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.50.0](https://github.com/enhesa/big-agentic-brain/compare/v2.49.0...v2.50.0) (2026-12-16)
+
+
+### Features
+
+* **SOFTARCH-71:** Harvest drafts memories from past agent sessions ([#267](https://github.com/enhesa/big-agentic-brain/issues/267)) ([f9f0c94](https://github.com/enhesa/big-agentic-brain/commit/f9f0c94194aaff4a3466200f9d3e8d449b296ccf))
+* **SOFTARCH-71:** read-only demo with a sample brain ([#266](https://github.com/enhesa/big-agentic-brain/issues/266)) ([a4208b5](https://github.com/enhesa/big-agentic-brain/commit/a4208b51c59298cd0bd338e6a0bfe632fb7e4992))
+
 ## [2.49.0](https://github.com/enhesa/big-agentic-brain/compare/v2.48.8...v2.49.0) (2026-12-10)
 
 
