@@ -69,6 +69,26 @@ describe("gate", () => {
     expect(gate(req("/api/learnings"))?.status).toBe(401);
   });
 
+  it("token mode asks no token on the browser paths the proxy also matches", async () => {
+    const { gate } = await load({ BAB_API_TOKENS: "secret-one" });
+    for (const p of ["/memory", "/memory/abc", "/me/devices", "/notify/identity", "/feedback", "/admin", "/admin/links"]) {
+      expect(gate(req(p)), p).toBeNull();
+    }
+    for (const p of ["/memory/abc/react", "/me/devices/claim", "/notify/identity/claim", "/feedback/submit", "/admin/links/link"]) {
+      expect(gate(req(p, { method: "POST" })), p).toBeNull();
+    }
+    // A path that only starts like /api or /mcp is a page, and the agent paths keep the check.
+    expect(gate(req("/apix"))).toBeNull();
+    expect(gate(req("/api/learnings"))?.status).toBe(401);
+    expect(gate(req("/mcp", { method: "POST" }))?.status).toBe(401);
+  });
+
+  it("a demo with tokens set still refuses a browser write, and serves the page", async () => {
+    const { gate } = await load({ BAB_API_TOKENS: "secret-one", BAB_DEMO: "1" });
+    expect(gate(req("/memory/abc/react", { method: "POST" }))?.status).toBe(403);
+    expect(gate(req("/memory/abc"))).toBeNull();
+  });
+
   it("oversize content-length 413", async () => {
     const { gate } = await load({ BAB_API_TOKENS: "", BAB_MAX_BODY_BYTES: "100" });
     const res = gate(req("/api/learnings", { method: "POST", headers: { "content-length": "101" } }));

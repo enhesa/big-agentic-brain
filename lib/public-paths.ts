@@ -2,8 +2,8 @@
  * Paths reachable without an API token even when BAB_API_TOKENS is set: liveness probes, the
  * agent API's own index and the static documents an agent needs before it has a token. A fixed
  * list on purpose: configuration cannot widen it. A sign-in proxy has its own public-path list,
- * which is separate. The gate only runs for /api and /mcp, so entries outside those two never
- * reach it; they are listed for documentation.
+ * which is separate. The gate asks for a token only on /api and /mcp, so entries outside those
+ * two are never checked; they are listed for documentation.
  */
 export const PUBLIC_PATHS = [
   "/healthz",

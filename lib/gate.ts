@@ -75,6 +75,11 @@ function json(status: number, error: string): Response {
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+/** /api and /mcp: the paths an agent calls, and the only ones the token check covers. */
+function isAgentPath(pathname: string): boolean {
+  return pathname === "/api" || pathname.startsWith("/api/") || pathname === "/mcp" || pathname.startsWith("/mcp/");
+}
+
 /**
  * BAB_DEMO refuses every write except the MCP route, which keeps bab_search and
  * refuses the rest itself. POST /api/hook still answers 200 {} so a hook cannot
@@ -93,7 +98,9 @@ function demoWriteRefusal(pathname: string, method: string): Response | null {
  * The request gate for /api/* and /mcp (proxy.ts calls it): null lets the request through, a
  * Response ends it. Enforces the body-size cap from Content-Length, then, when any API token is
  * configured, a valid `Authorization: Bearer` on every path that is not public. With no tokens
- * configured nothing is required (open mode).
+ * configured nothing is required (open mode). The proxy also sends the browser write prefixes
+ * here (/me, /memory, /notify, /feedback, /admin): they get the size cap and the demo refusal,
+ * never the token check.
  */
 export function gate(req: Request): Response | null {
   const c = config();
@@ -112,6 +119,9 @@ export function gate(req: Request): Response | null {
 
   const demoRefusal = demoWriteRefusal(pathname, req.method);
   if (demoRefusal) return demoRefusal;
+
+  // Browser pages reach the gate only for the demo refusal above: a browser carries no API token.
+  if (!isAgentPath(pathname)) return null;
 
   const gated = tokenModeOn();
   if (!gated) return null;
