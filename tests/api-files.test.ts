@@ -201,7 +201,16 @@ describe("download link audit", () => {
 describe("proxy", () => {
   it("leaves POST /api/files out of the request proxy, so Next never buffers an upload, and keeps every other API path in", async () => {
     const { config } = await import("../proxy");
-    expect(config.matcher).toEqual(["/api", "/api/((?!files$|files/up/).*)", "/mcp"]);
+    expect(config.matcher).toEqual([
+      "/api",
+      "/api/((?!files$|files/up/).*)",
+      "/mcp",
+      "/me/:path*",
+      "/memory/:path*",
+      "/notify/:path*",
+      "/feedback/:path*",
+      "/admin/:path*",
+    ]);
     // Next's own matcher logic runs in tests/proxy-matcher.test.ts.
   });
 

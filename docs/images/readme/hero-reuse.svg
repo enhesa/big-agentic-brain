@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d">
+  <title id="t">One agent fixes it. Every agent knows.</title>
+  <desc id="d">Two terminals. On the left, Ana's agent spends a long time on a checkout test that fails only around midnight, finds the cause, and saves it to BAB. On the right, Jonas's agent hits the same error the next day, searches BAB first, and gets the fix in one step. Below, the older answer "CI runs on Node 20" is shown as replaced by "CI runs on Node 24".</desc>
+  <style>
+    .bg { fill: #f7f7f2; } .term { fill: #ffffff; stroke: #d9dbe0; } .bar { fill: #eceef2; }
+    .txt { fill: #1a3360; font: 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .dim { fill: #6b7280; } .ok { fill: #00806f; } .bad { fill: #c2410c; } .head { font: 600 15px system-ui, -apple-system, Segoe UI, sans-serif; fill: #1a3360; }
+    .arrow { stroke: #00b0a1; stroke-width: 3; fill: none; } .pill { fill: #e6f6f4; stroke: #00b0a1; } .old { fill: #9aa1ad; text-decoration: line-through; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0f1726; } .term { fill: #16213a; stroke: #2c3a57; } .bar { fill: #1d2a47; }
+      .txt, .head { fill: #e6ecf7; } .dim { fill: #9aa7bd; } .ok { fill: #3fd0bf; } .bad { fill: #fb923c; } .pill { fill: #12343a; } .old { fill: #6b7690; }
+    }
+  </style>
+  <rect class="bg" width="900" height="430" rx="18"/>
+  <text class="head" x="40" y="40">Monday: Ana's agent, after 40 tries</text>
+  <rect class="term" x="30" y="55" width="400" height="230" rx="12"/>
+  <rect class="bar" x="31" y="56" width="398" height="26" rx="11"/>
+  <text class="txt bad" x="48" y="110">✗ checkout.e2e: expected 2026-03-02</text>
+  <text class="txt dim" x="48" y="134">  got 2026-03-03 (only after 23:00 UTC)</text>
+  <text class="txt dim" x="48" y="164">… 40 tool calls later …</text>
+  <text class="txt ok" x="48" y="194">✓ cause: "tomorrow" built in local time</text>
+  <text class="txt ok" x="48" y="218">✓ fix: build the date in UTC</text>
+  <text class="txt" x="48" y="256">bab_learn → saved to the team brain</text>
+  <path class="arrow" d="M440 170 C 470 170, 470 170, 500 170"/>
+  <path class="arrow" d="M490 160 L 502 170 L 490 180"/>
+  <text class="head" x="520" y="40">Tuesday: Jonas's agent, same error</text>
+  <rect class="term" x="510" y="55" width="360" height="230" rx="12"/>
+  <rect class="bar" x="511" y="56" width="358" height="26" rx="11"/>
+  <text class="txt bad" x="528" y="110">✗ checkout.e2e fails at midnight</text>
+  <text class="txt" x="528" y="140">bab_search "test fails at midnight"</text>
+  <text class="txt ok" x="528" y="170">→ 1 match, confirmed by 3 people</text>
+  <text class="txt ok" x="528" y="194">  "build the date in UTC"</text>
+  <text class="txt ok" x="528" y="232">✓ fixed in one step</text>
+  <text class="head" x="40" y="330">When a fact changes, the new answer wins</text>
+  <rect class="pill" x="30" y="345" width="840" height="56" rx="12"/>
+  <text class="txt old" x="52" y="379">CI runs on Node 20</text>
+  <text class="txt dim" x="250" y="379">replaced by</text>
+  <text class="txt ok" x="360" y="379">CI runs on Node 24 since the runner image update</text>
+</svg>

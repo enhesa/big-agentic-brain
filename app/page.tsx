@@ -7,6 +7,7 @@ import Film from "./components/landing/Film";
 import GetStarted from "./components/landing/GetStarted";
 import Faq from "./components/landing/Faq";
 import Footer from "./components/shell/Footer";
+import DemoBanner from "./components/shell/DemoBanner";
 
 /**
  * The landing page is the demo, so nobody has to record one. It is laid out like a short film,
@@ -24,6 +25,7 @@ import Footer from "./components/shell/Footer";
 export default function Home() {
   return (
     <div className={styles.page}>
+      <DemoBanner />
       <TopBar orgName={branding().orgName} />
       <main>
         <Hero />

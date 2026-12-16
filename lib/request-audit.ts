@@ -3,6 +3,7 @@ import { getDb } from "./db";
 import { audit } from "./audit";
 import { redact } from "./redact";
 import { scheduleMaintenance } from "./maintenance";
+import { config } from "./config";
 import { clientIp } from "./client-ip";
 import type { AuditVia } from "./types";
 import type { SessionUser } from "./session";
@@ -26,6 +27,9 @@ export interface AuditRequestInput {
 
 const ANONYMOUS_ACTOR = { id: "anonymous", name: null, email: null };
 
+/** The most characters of a request path an audit row keeps. Real paths are far shorter. */
+const AUDIT_PATH_MAX = 200;
+
 /**
  * Writes one audit_log row per data page render / server action / API call, and returns its id
  * (null when nothing was written: a coalesced poll, or a logging failure).
@@ -35,10 +39,12 @@ export async function auditRequest(input: AuditRequestInput): Promise<number | n
   // Page views trigger the hourly sweeps and the daily backup copy too, not only agent
   // traffic, so a day with no agent calls still gets them (review, 2026-09-25).
   scheduleMaintenance();
+  // A demo page view is anonymous and has no rate limit, so it writes no row: a crawler must not grow the log.
+  if (config().demo && input.via === "ui") return null;
   try {
     const h = await headers();
-    // The same definition of "the caller's address" the rate limits and the device list use (lib/client-ip.ts).
-    const ip = clientIp(h);
+    // A demo stores no visitor address. The rate limiter still counts the call in memory.
+    const ip = config().demo ? null : clientIp(h);
 
     const actor = input.actor
       ? { id: input.actor.id, name: input.actor.name, email: input.actor.email }
@@ -57,7 +63,9 @@ export async function auditRequest(input: AuditRequestInput): Promise<number | n
     // details.source tells header callers from device callers, for the P1.4 admin page.
     const merged = { ...(input.actor?.source ? { source: input.actor.source } : {}), ...(input.coalesce && input.actor ? { coalesce: 1 } : {}), ...input.details };
     const details = Object.keys(merged).length > 0 ? merged : undefined;
-    return audit(db, actor, input.method, "request", input.path, input.via, { ip, path: input.path, details });
+    // A path can carry text the caller chose (an id that matches nothing), so the row keeps a bounded part of it.
+    const path = input.path.slice(0, AUDIT_PATH_MAX);
+    return audit(db, actor, input.method, "request", path, input.via, { ip, path, details });
   } catch (err) {
     console.error("auditRequest failed", err);
     return null;
@@ -89,7 +97,8 @@ export function recordSearchOutcome(
     // own line), and only then tidy the spaces and cut it.
     // The query text is kept only when nothing or only weak matches were found: that is all /usage
     // reads, and it keeps ordinary queries (which may name a client or a colleague) out of the audit log.
-    const raw = results === 0 || weak === 1 ? (outcome.query ?? "") : "";
+    // A demo keeps result counts and drops the text: a missed search would otherwise store what a visitor typed.
+    const raw = config().demo ? "" : results === 0 || weak === 1 ? (outcome.query ?? "") : "";
     const q =
       raw.trim() && raw.length <= SEARCH_QUERY_RAW_MAX ? redact(raw).replace(/\s+/g, " ").trim().slice(0, SEARCH_QUERY_MAX).trim() : "";
     const sets = ["'$.results', ?"];

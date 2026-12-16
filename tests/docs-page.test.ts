@@ -147,7 +147,7 @@ describe("/docs", () => {
     expect(html).toContain("Four skills");
     expect(html).toContain("Three hooks");
     expect(html).toContain("Thirteen tools");
-    expect(html).toContain("four with ?tools=lean");
+    expect(html).toContain("6,900 tokens, lean 3,300");
     expect(html).not.toMatch(/listen\.mjs|hook\.mjs|guard\.mjs/);
     // The old install, with its curl hooks and permission rules, is not what the card draws any more.
     expect(html).not.toMatch(/Two curl hooks|Two permission rules/);

@@ -12,6 +12,8 @@ import { formatRelativeTime } from "@/lib/relative-time";
 import UnlinkButton from "./UnlinkButton";
 import RevokeDeviceButton from "./RevokeDeviceButton";
 import LinkForm from "./LinkForm";
+import DemoPrivate from "@/app/components/DemoPrivate";
+import { demoMode } from "@/lib/demo";
 import styles from "@/app/me/devices/devices.module.css";
 
 /**
@@ -34,6 +36,7 @@ const REFUSAL_REASONS: Record<string, string> = {
 export default async function AdminLinksPage() {
   const viewer = await getViewer();
   await auditRequest({ actor: viewer?.actor ?? null, method: "GET", path: "/admin/links", via: "ui" });
+  if (demoMode()) return <DemoPrivate title="Browser links" titleClassName={styles.h1} />;
   if (!viewer || !isMaintainer(viewer.ownerId)) notFound();
 
   const links = listLinks();

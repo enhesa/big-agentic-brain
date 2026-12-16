@@ -3,6 +3,8 @@ import Shell from "@/app/components/shell/Shell";
 import { getViewer } from "@/lib/notify-auth";
 import { getSessionUser, pendingProxyLinkUser } from "@/lib/session";
 import LinkBrowserNotice from "@/app/components/LinkBrowserNotice";
+import DemoPrivate from "@/app/components/DemoPrivate";
+import { demoMode } from "@/lib/demo";
 import { auditRequest } from "@/lib/request-audit";
 import { FEEDBACK_AREAS, FEEDBACK_KINDS, isUuid } from "@/lib/feedback";
 import styles from "../feedback.module.css";
@@ -23,6 +25,8 @@ const ERROR_MESSAGES: Record<string, string> = {
  * attaches the viewer). A viewer BAB cannot identify is told to link their browser first.
  */
 export default async function NewFeedbackPage({ searchParams }: { searchParams: Promise<{ error?: string; duplicate?: string; claim?: string | string[] }> }) {
+  // A demo refuses the post, so it shows the note instead of a form that can only fail.
+  if (demoMode()) return <DemoPrivate title="Post feedback" />;
   const params = await searchParams;
   const message = Object.hasOwn(ERROR_MESSAGES, params.error ?? "") ? ERROR_MESSAGES[params.error as string] : null;
   const duplicate = isUuid(params.duplicate) ? params.duplicate : null;

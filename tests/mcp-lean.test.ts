@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -135,6 +136,24 @@ describe("tool description size", () => {
     expect(byName("bab_search").description.length).toBeLessThanOrEqual(1400);
     expect(size(TOOLS)).toBeLessThanOrEqual(CEILING_FULL);
     expect(size(toolsFor("lean"))).toBeLessThanOrEqual(CEILING_LEAN);
+    // The published estimates are characters/4 of the tools/list payload the route actually sends,
+    // rounded to the nearest hundred. Title and annotations are included; the ceiling above is not.
+    const wire = (list: typeof TOOLS) =>
+      JSON.stringify({ tools: list.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })) });
+    const about = (chars: number) => Math.round(Math.round(chars / 4) / 100) * 100;
+    const fullAbout = about(wire(TOOLS).length).toLocaleString("en-US");
+    const leanAbout = about(wire(toolsFor("lean")).length).toLocaleString("en-US");
+    expect(fullAbout).toBe("6,900");
+    expect(leanAbout).toBe("3,300");
+    expect(wire(TOOLS).length).toBe(27622);
+    expect(wire(toolsFor("lean")).length).toBe(13110);
+    for (const file of ["README.md", "docs/connecting.md", "app/docs/page.tsx"]) {
+      const text = readFileSync(file, "utf8");
+      expect(text, file).toContain(fullAbout);
+      expect(text, file).toContain(leanAbout);
+    }
+    expect(readFileSync("docs/connecting.md", "utf8")).toContain("27,622");
+    expect(readFileSync("docs/connecting.md", "utf8")).toContain("13,110");
     expect(mcpInstructions(ORIGIN, "lean").length).toBeLessThan(mcpInstructions(ORIGIN).length);
   });
 });

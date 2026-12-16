@@ -99,6 +99,8 @@ export interface LiveBrainProps {
   windowHours: number;
   /** The count of people is never shown under this (lib/live-brain.ts LIVE_PEOPLE_FLOOR). */
   peopleFloor: number;
+  /** Open on the Replay (the read-only demo, where nothing new happens). */
+  startReplay?: boolean;
 }
 
 /**
@@ -112,7 +114,7 @@ export interface LiveBrainProps {
  * never fewer than the floor. The snapshot does not say who did a beat, so each mark goes to a
  * seat drawn by lot from the beat's id (lib/live-picture.ts).
  */
-export default function LiveBrain({ initial, initialNow, dotsMax, windowHours, peopleFloor }: LiveBrainProps) {
+export default function LiveBrain({ initial, initialNow, dotsMax, windowHours, peopleFloor, startReplay = false }: LiveBrainProps) {
   const [brain, setBrain] = useState(initial);
   const [now, setNow] = useState(() => Date.parse(initialNow));
   const [playing, setPlaying] = useState<Playing[]>([]);
@@ -120,7 +122,7 @@ export default function LiveBrain({ initial, initialNow, dotsMax, windowHours, p
   const lastId = useRef(initial.beats.reduce((m, b) => Math.max(m, b.id), 0));
   const nextKey = useRef(1);
   /** The Replay button swaps the picture for the whole history, drawn as a brain that grows. */
-  const [replaying, setReplaying] = useState(false);
+  const [replaying, setReplaying] = useState(startReplay);
   const replayButton = useRef<HTMLButtonElement>(null);
   const wasReplaying = useRef(false);
   // The replay took the keyboard focus when it opened. Closing it hands the focus back.

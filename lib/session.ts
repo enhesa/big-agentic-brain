@@ -1,7 +1,8 @@
 import { headers } from "next/headers";
 import { config } from "./config";
 import { currentUser, type ProxyUser } from "./user";
-import { getUser, upsertUser } from "./users";
+import { DEMO_READER_EMAIL, demoMode } from "./demo";
+import { getUser, renameUser, upsertUser } from "./users";
 import { checkRateLimit, checkAnonNewIdentity, RATE_LIMIT_PER_MINUTE } from "./rate-limit";
 import { clientIp, clientIpVerified } from "./client-ip";
 import { isTokenBoundEmail, tokenBoundMessage, tokenIdentityFor } from "./gate";
@@ -287,7 +288,32 @@ function warnBoundEmailClaimed(): void {
   console.warn("bab: a request claimed an address that is bound to an API token without presenting that token; treated as no identity");
 }
 
+const DEMO_READER_NAME = "Demo reader (demo)";
+
+/** One fixed reader for demo API calls. Headers, devices and tokens are ignored, so a visitor is not stored. */
+function demoReader(): SessionUser {
+  const existing = getUser(DEMO_READER_EMAIL);
+  if (!existing) {
+    // The derived name is stored first; the demo suffix is a deliberate rename, once.
+    upsertUser({ id: DEMO_READER_EMAIL, email: DEMO_READER_EMAIL, name: "Demo Reader", roles: ["demo"] }, "ui");
+    renameUser(DEMO_READER_EMAIL, DEMO_READER_NAME, "ui");
+  } else if (existing.name !== DEMO_READER_NAME || existing.roles !== "demo") {
+    if (existing.name !== DEMO_READER_NAME) renameUser(DEMO_READER_EMAIL, DEMO_READER_NAME, "ui");
+    upsertUser({ id: DEMO_READER_EMAIL, email: DEMO_READER_EMAIL, name: DEMO_READER_NAME, roles: ["demo"] }, "ui");
+  }
+  return {
+    id: DEMO_READER_EMAIL,
+    email: DEMO_READER_EMAIL,
+    name: DEMO_READER_NAME,
+    roles: ["demo"],
+    source: "declared",
+  };
+}
+
 async function resolveIdentity(mode: AgentMode): Promise<{ user: SessionUser | null }> {
+  // A demo never takes a visitor's identity. Web pages stay anonymous. API reads share one demo reader.
+  if (demoMode()) return { user: mode === "off" ? null : demoReader() };
+
   // On /api and /mcp a bearer configured as token=email IS that person, so it wins over everything
   // below, trusted proxy headers included, whoever they name. Web pages (mode "off") carry no token
   // (fromToken returns null there) and keep the proxy first.

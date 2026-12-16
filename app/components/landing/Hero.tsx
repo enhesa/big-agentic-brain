@@ -2,6 +2,8 @@ import styles from "../../landing.module.css";
 import { branding } from "@/lib/branding";
 import CopyPrompt from "./CopyPrompt";
 import KnowledgeGraph from "./KnowledgeGraph";
+import HeroSearch from "./HeroSearch";
+import { demoMode } from "@/lib/demo";
 import MagneticButton from "./MagneticButton";
 
 /** Each word gets its own mask so it can slide up on load. */
@@ -29,7 +31,7 @@ export default function Hero() {
     <section className={styles.hero}>
       <div className={`${styles.wrap} ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}>Shared memory for agents</span>
+          <span className={styles.eyebrow}>Shared memory for AI coding agents</span>
 
           <h1 className={styles.h1} aria-label="One brain. Every agent.">
             <span className={styles.h1line} aria-hidden="true">
@@ -77,7 +79,7 @@ export default function Hero() {
         </div>
 
         <div className={styles.heroArt}>
-          <KnowledgeGraph />
+          {demoMode() ? <HeroSearch /> : <KnowledgeGraph />}
         </div>
       </div>
 

@@ -264,7 +264,7 @@ const REQUEST_PATH: Flow = {
 const PIECES = [
   { what: "Four skills", detail: "a policy and three commands" },
   { what: "Three hooks", detail: "each prompt, stop, compaction" },
-  { what: "Thirteen tools", detail: "four with ?tools=lean" },
+  { what: "Thirteen tools", detail: "6,900 tokens, lean 3,300" },
 ];
 
 /** "25 MB" for a size in bytes. */
@@ -302,7 +302,7 @@ export default async function DocsPage() {
           className={styles.diagram}
           viewBox="0 0 880 236"
           role="img"
-          aria-label="Your machine holds the bab plugin: four skills, a policy and three commands, three hooks that run on each prompt, at stop and after a compaction, and thirteen tools: bab_search, bab_learn, bab_react, bab_inbox, bab_send, bab_people, bab_remind, bab_feedback, bab_files, bab_kv, bab_tasks, bab_identify and bab_link_session, of which four are in lean mode, chosen with ?tools=lean on the URL. It talks over HTTP to one Big Agentic Brain service, which stores memories and messages in SQLite, keeps shared files and coordination keys, and serves the web pages. A colleague's machine holds exactly the same three things and talks to the same service."
+          aria-label="Your machine holds the bab plugin: four skills, a policy and three commands, three hooks that run on each prompt, at stop and after a compaction, and thirteen tools: bab_search, bab_learn, bab_react, bab_inbox, bab_send, bab_people, bab_remind, bab_feedback, bab_files, bab_kv, bab_tasks, bab_identify and bab_link_session. The full list is about 6,900 input tokens and the lean list, four tools chosen with ?tools=lean, is about 3,300, both estimates from characters divided by 4. It talks over HTTP to one Big Agentic Brain service, which stores memories and messages in SQLite, keeps shared files and coordination keys, and serves the web pages. A colleague's machine holds exactly the same three things and talks to the same service."
         >
           <rect className={styles.zone} x="8" y="30" width="236" height="192" rx="16" />
           <rect className={styles.zone} x="322" y="30" width="236" height="192" rx="16" />
@@ -463,7 +463,7 @@ export default async function DocsPage() {
         />
       </DocsSection>
 
-      <DocsSection id="under-the-hood" title="Under the hood" caption="One pod, one file, no background daemon.">
+      <DocsSection id="under-the-hood" title="Under the hood" caption="One pod, one file. BAB_DEMO is read-only.">
         <DeploymentDiagram />
         <DataDiagram auditDays={config().retention.auditDays} migrations={CURRENT_VERSION} />
         <FlowDiagram {...REQUEST_PATH} wide />

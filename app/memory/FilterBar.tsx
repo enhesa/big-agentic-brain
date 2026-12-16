@@ -81,6 +81,46 @@ export default function FilterBar({ values, fields }: FilterBarProps) {
     return next;
   }
 
+  // Project stays in view; the other filters fold under one "Filters" button, open when one is set.
+  // It opens by itself, and only the person folds it: setting a filter back to its default must not close the panel in use.
+  const anySet = fields.some((f) => f.name !== "project" && draft[f.name] !== firstValue(f));
+  const [moreOpen, setMoreOpen] = useState(anySet);
+  useEffect(() => {
+    if (anySet) setMoreOpen(true);
+  }, [anySet]);
+  const renderField = (f: FilterField) => (
+          <div key={f.name} className={styles.filterField}>
+            <label htmlFor={f.id} className={styles.filterLabel}>
+              {f.label}
+            </label>
+            <select
+              id={f.id}
+              name={f.name}
+              value={draft[f.name]}
+              onChange={(e) => controller.changed(update(f.name, e.target.value))}
+              className={styles.select}
+              title={f.description}
+              aria-description={f.description}
+            >
+              {f.options.map((o) =>
+                "group" in o ? (
+                  <optgroup key={o.group} label={o.group}>
+                    {o.options.map((g) => (
+                      <option key={g.value} value={g.value}>
+                        {g.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ),
+              )}
+            </select>
+          </div>
+  );
+
   return (
     <form
       className={styles.filters}
@@ -116,40 +156,11 @@ export default function FilterBar({ values, fields }: FilterBarProps) {
       {values.tag ? <input type="hidden" name="tag" value={values.tag} /> : null}
       {values.repo ? <input type="hidden" name="repo" value={values.repo} /> : null}
 
-      <div className={styles.filterBar}>
-        {fields.map((f) => (
-          <div key={f.name} className={styles.filterField}>
-            <label htmlFor={f.id} className={styles.filterLabel}>
-              {f.label}
-            </label>
-            <select
-              id={f.id}
-              name={f.name}
-              value={draft[f.name]}
-              onChange={(e) => controller.changed(update(f.name, e.target.value))}
-              className={styles.select}
-              title={f.description}
-              aria-description={f.description}
-            >
-              {f.options.map((o) =>
-                "group" in o ? (
-                  <optgroup key={o.group} label={o.group}>
-                    {o.options.map((g) => (
-                      <option key={g.value} value={g.value}>
-                        {g.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ),
-              )}
-            </select>
-          </div>
-        ))}
-      </div>
+      <div className={styles.filterBar}>{fields.filter((f) => f.name === "project").map(renderField)}</div>
+      <details className={styles.moreFilters} open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
+        <summary className={styles.filtersSummary}>Filters</summary>
+        <div className={styles.filterBar}>{fields.filter((f) => f.name !== "project").map(renderField)}</div>
+      </details>
 
       {/* For Enter without JavaScript. Hidden from the eye, not from keyboards or screen readers. */}
       <button type="submit" className={styles.srOnly}>
@@ -157,4 +168,11 @@ export default function FilterBar({ values, fields }: FilterBarProps) {
       </button>
     </form>
   );
+}
+
+/** The default (first) option of a select. */
+function firstValue(f: FilterField): string {
+  const o = f.options[0];
+  if (!o) return "";
+  return "group" in o ? (o.options[0]?.value ?? "") : o.value;
 }

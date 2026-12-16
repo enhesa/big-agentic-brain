@@ -48,6 +48,9 @@ export async function registerNode(): Promise<void> {
     logEffectiveConfig();
     const { logStartupSummary } = await import("./lib/db");
     logStartupSummary();
+    const { seedDemoIfEmpty, assertDemoHoldsOnlySample } = await import("./lib/demo-seed");
+    seedDemoIfEmpty();
+    assertDemoHoldsOnlySample();
   } catch (err) {
     // A bad configuration must stop the process, not serve 500s.
     console.error(err);

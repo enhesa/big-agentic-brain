@@ -7,6 +7,8 @@ import { formatRelativeTime } from "@/lib/relative-time";
 import { ccView, type CcView } from "@/lib/tasks";
 import { branding } from "@/lib/branding";
 import { ApiError } from "@/lib/errors";
+import DemoExamples from "@/app/components/DemoExamples";
+import { demoMode } from "@/lib/demo";
 import TasksPoll from "./TasksPoll";
 import CardDrawer from "./CardDrawer";
 import styles from "./tasks.module.css";
@@ -41,6 +43,7 @@ export default async function TasksPage() {
     );
   }
   if (!viewer) {
+    if (demoMode()) return <DemoExamples title="BAB Tasks" kind="tasks" titleClassName={styles.h1} />;
     return (
       <Shell>
         <Notice>Sign in to BAB in your browser to see your BAB Tasks. It is private to you.</Notice>

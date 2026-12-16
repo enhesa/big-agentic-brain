@@ -19,6 +19,27 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-16",
+    title: "A read-only demo with a sample brain",
+    changes: [
+      "A public demo can run read-only with BAB_DEMO=1.",
+      "The demo keeps search and pages open, and it refuses every write.",
+      "A demo starts only on an empty database or one that holds the sample.",
+      "An empty container can load sample memories at start with BAB_SEED_DEMO=1.",
+      "The demo sample brain is now a coding team's week: flaky tests, API quirks and house rules.",
+      "The demo sample brain shows dates, checks, flags, pinned house rules and a replaced fact.",
+      "In the demo, Inbox and Tasks show labelled examples, Live opens on the replay, and the landing page searches live.",
+      "The demo banner links to the quick start, and the landing intro shows on first paint.",
+      "The sample seed script now talks to port 3000, and it says which port.",
+      "The Memory page folds most filters under one Filters button and says trust in plain words.",
+      "Pages now carry a description and Open Graph tags.",
+      "The README opens with what BAB is, one picture, and the quick start, with the lean tool list first.",
+      "The quick start sits under the intro, and Run your own comes first.",
+      "The connect step shows the lean list at about 3,300 tokens, and the full list at about 6,900.",
+      "The comparison names one developer with several parallel sessions.",
+    ],
+  },
+  {
     date: "2026-12-15",
     title: "Routine updates",
     changes: [
