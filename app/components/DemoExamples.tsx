@@ -1,34 +1,27 @@
 import Shell from "@/app/components/shell/Shell";
 import { DEMO_PRIVATE_NOTE } from "@/lib/demo";
-import { getDb } from "@/lib/db";
+import { DEMO_CONTENT } from "@/lib/demo-seed";
 
-interface ThreadRow { id: string; subject: string | null }
-interface MessageRow { thread_id: string; from_name: string; to_name: string; body: string }
-interface TodoRow { title: string; body: string | null; owner_name: string; due_at: string | null }
+// These two read the sample file, never the database: messages and reminders are private, and
+// a demo page is public.
+const nameOf = (email: string): string => DEMO_CONTENT.people.find((p) => p.email === email)?.name ?? email;
 
-/** The sample threads, oldest first. Read-only: the demo has no reader to send as. */
+/** The sample threads, in the order of the sample file. Read-only: the demo has no reader to send as. */
 export function demoThreads(): { subject: string; messages: { from: string; to: string; body: string }[] }[] {
-  const db = getDb();
-  const threads = db.prepare("SELECT id, subject FROM threads ORDER BY created_at, rowid LIMIT 10").all() as unknown as ThreadRow[];
-  const messages = db
-    .prepare(
-      `SELECT m.thread_id, COALESCE(f.name, m.from_id) AS from_name, COALESCE(t.name, m.to_id) AS to_name, m.body
-       FROM messages m LEFT JOIN users f ON f.id = m.from_id LEFT JOIN users t ON t.id = m.to_id
-       ORDER BY m.created_at, m.rowid`,
-    )
-    .all() as unknown as MessageRow[];
-  return threads.map((t) => ({
-    subject: t.subject ?? "(no subject)",
-    messages: messages.filter((m) => m.thread_id === t.id).map((m) => ({ from: m.from_name, to: m.to_name, body: m.body })),
-  }));
+  return DEMO_CONTENT.messages
+    .filter((m) => !m.thread)
+    .map((root) => ({
+      subject: root.subject ?? "(no subject)",
+      messages: DEMO_CONTENT.messages
+        .filter((m) => m.key === root.key || m.thread === root.key)
+        // A reply names no recipient: it goes to the other person of the thread.
+        .map((m) => ({ from: nameOf(m.from), to: nameOf(m.to ?? (m.from === root.from ? (root.to ?? root.from) : root.from)), body: m.body })),
+    }));
 }
 
 /** The sample tasks. */
 export function demoTodos(): { title: string; body: string; owner: string; due: string | null }[] {
-  const rows = getDb()
-    .prepare("SELECT t.title, t.body, COALESCE(u.name, t.owner_id) AS owner_name, t.due_at FROM todos t LEFT JOIN users u ON u.id = t.owner_id ORDER BY t.created_at, t.rowid LIMIT 20")
-    .all() as unknown as TodoRow[];
-  return rows.map((r) => ({ title: r.title, body: r.body ?? "", owner: r.owner_name, due: r.due_at }));
+  return DEMO_CONTENT.todos.map((t) => ({ title: t.title, body: t.body, owner: nameOf(t.owner), due: t.dueAt }));
 }
 
 const label = (

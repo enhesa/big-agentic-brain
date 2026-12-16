@@ -82,12 +82,16 @@ const RATE_LIMIT_ERROR_CODE = -32029;
 
 /** The audit `path` for a request: distinguishes tools/call by which tool, same as each app/api/**\/route.ts uses its own literal path. */
 function auditPath(method: string | undefined, params: unknown): string {
+  // Only names BAB knows are stored: the caller chooses this text, and an anonymous one may call.
   if (method === "tools/call") {
     const name = (params as { name?: unknown } | null)?.name;
-    return `/mcp#tools/call:${typeof name === "string" && name ? name : "unknown"}`;
+    return `/mcp#tools/call:${typeof name === "string" && findTool(name) ? name : "unknown"}`;
   }
-  return `/mcp#${method ?? "unknown"}`;
+  return `/mcp#${typeof method === "string" && AUDIT_METHOD.test(method) ? method : "unknown"}`;
 }
+
+/** A JSON-RPC method name as MCP writes them (tools/list, notifications/initialized), at most 64 characters. */
+const AUDIT_METHOD = /^[A-Za-z_/]{1,64}$/;
 
 /**
  * A bab_learn call carries which device or connection made it (`cx`), so /admin/usage can count

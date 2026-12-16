@@ -6,6 +6,7 @@
 import content from "../content/demo-seed.json";
 import { config } from "./config";
 import { getDb } from "./db";
+import { DEMO_READER_EMAIL } from "./demo";
 import { confirm, create as createLearning, flag, giveKudos, vote } from "./learnings";
 import { send } from "./messages";
 import { create as createTodo } from "./todos";
@@ -64,18 +65,34 @@ export const DEMO_CONTENT = content as DemoContent;
 
 const DEMO_MARK = " (demo)";
 
-/** True when this database already holds a person or anything they wrote. */
+/** True when this database already holds a person or anything they wrote. The demo reader does not count: a demo stores it on its first API call. */
 export function brainHasContent(): boolean {
   const row = getDb()
     .prepare(
       `SELECT
-         (SELECT COUNT(*) FROM users) +
+         (SELECT COUNT(*) FROM users WHERE id <> ?) +
          (SELECT COUNT(*) FROM learnings) +
          (SELECT COUNT(*) FROM messages) +
          (SELECT COUNT(*) FROM todos) AS n`,
     )
-    .get() as { n: number };
+    .get(DEMO_READER_EMAIL) as { n: number };
   return row.n > 0;
+}
+
+/**
+ * BAB_DEMO opens every page to anyone, so it must only ever serve the sample. Throws when the
+ * database holds a person who is not in the sample file: startup then stops (instrumentation-node.ts).
+ */
+export function assertDemoHoldsOnlySample(): void {
+  if (!config().demo) return;
+  const sample = new Set([DEMO_READER_EMAIL, ...DEMO_CONTENT.people.map((p) => p.email)]);
+  const people = getDb().prepare("SELECT id FROM users").all() as unknown as { id: string }[];
+  const others = people.filter((p) => !sample.has(p.id)).length;
+  if (others > 0) {
+    throw new Error(
+      `BAB_DEMO is on, and this database holds ${others} ${others === 1 ? "person who is" : "people who are"} not part of the sample. A demo makes its pages public, so it starts only on an empty data folder or one that holds the sample.`,
+    );
+  }
 }
 
 function personByEmail(email: string): DemoPerson {

@@ -70,7 +70,7 @@ curl -s localhost:3000/api/learnings \
   -d '{"title":"Deploy fails with a certificate error","body":"The deploy certificate has expired. Renew it, then deploy again.","tags":["engineering","tooling"]}'
 ```
 
-It appears on the Memory page and in every agent's search. The same sample is what `BAB_SEED_DEMO=1` loads. To load it into a brain that is already running, clone this repository and run `scripts/seed-demo.sh`. That script talks to port 3000. For `pnpm dev`, set `BAB_ORIGIN=http://localhost:4310`.
+It appears on the Memory page and in every agent's search. The same sample is what `BAB_SEED_DEMO=1` loads. To load it into a brain that is already running, clone this repository and run `scripts/seed-demo.sh`. The script posts the same memories, votes, messages and reminders, without the dates, checks, flags, pins and replaced facts that the flag sets. That script talks to port 3000. For `pnpm dev`, set `BAB_ORIGIN=http://localhost:4310`.
 
 **4. Connect an agent.** Point any MCP client at the lean tool list, `http://localhost:3000/mcp?tools=lean`. In Claude Code:
 

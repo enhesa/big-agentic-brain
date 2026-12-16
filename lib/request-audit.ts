@@ -36,6 +36,8 @@ export async function auditRequest(input: AuditRequestInput): Promise<number | n
   // Page views trigger the hourly sweeps and the daily backup copy too, not only agent
   // traffic, so a day with no agent calls still gets them (review, 2026-09-25).
   scheduleMaintenance();
+  // A demo page view is anonymous and has no rate limit, so it writes no row: a crawler must not grow the log.
+  if (config().demo && input.via === "ui") return null;
   try {
     const h = await headers();
     // A demo stores no visitor address. The rate limiter still counts the call in memory.

@@ -24,6 +24,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "A public demo can run read-only with BAB_DEMO=1.",
       "The demo keeps search and pages open, and it refuses every write.",
+      "A demo starts only on an empty database or one that holds the sample.",
       "An empty container can load sample memories at start with BAB_SEED_DEMO=1.",
       "The demo sample brain is now a coding team's week: flaky tests, API quirks and house rules.",
       "The demo sample brain shows dates, checks, flags, pinned house rules and a replaced fact.",
