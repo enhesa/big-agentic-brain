@@ -20,8 +20,9 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-16",
-    title: "A read-only demo with a sample brain",
+    title: "Harvest, and a read-only demo with a sample brain",
     changes: [
+      "Harvest drafts memories from your own Claude Code or Codex sessions, lets your agent word them, and skips known ones.",
       "A public demo can run read-only with BAB_DEMO=1.",
       "The demo keeps search and pages open, and it refuses every write.",
       "A demo starts only on an empty database or one that holds the sample.",

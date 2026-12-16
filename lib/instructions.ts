@@ -14,6 +14,7 @@ const rawSkill = readFileSync(path.join(contentDir, "skill.md"), "utf8");
 const rawTasks = readFileSync(path.join(contentDir, "tasks.md"), "utf8");
 const rawTasksAudit = readFileSync(path.join(contentDir, "tasks-audit.md"), "utf8");
 const rawBoard = readFileSync(path.join(contentDir, "board.md"), "utf8");
+const rawHarvest = readFileSync(path.join(contentDir, "harvest.md"), "utf8");
 
 const PLACEHOLDER_RE =
   /\{\{(ORIGIN|ORG_NAME|IDENTITY_HINT|IDENTITY_DOMAIN|MARKETPLACE|MARKETPLACE_NAME|ALLOWED_SENDERS|PLIST_ID|PLATFORM_LABELS|TEAM_TAGS|FILES_LIMITS)\}\}|<origin>|__BAB_ORIGIN__/g;
@@ -96,4 +97,9 @@ export function getTasksAuditInstructions(origin: string): string {
  */
 export function getBoardInstructions(origin: string): string {
   return renderInstructionText(rawBoard, origin);
+}
+
+/** The drafting prompt for Harvest (scripts/harvest.mjs prompt): the person's own agent follows it. */
+export function getHarvestInstructions(origin: string): string {
+  return renderInstructionText(rawHarvest, origin);
 }

@@ -12,6 +12,7 @@ export async function GET(req: NextRequest) {
 - [skill.md](${origin}/instructions/skill.md) — the Claude Code skill file this installs
 - [version](${origin}/instructions/version) — current content-addressed version, JSON
 - [board.md](${origin}/instructions/board.md): optional skill for agents on a message board, queue or tracker: search before you claim, record what you learned
+- [harvest.md](${origin}/instructions/harvest.md): the prompt your own agent follows to draft memories from your past sessions (scripts/harvest.mjs)
 
 To install, paste this into Claude Code:
 
