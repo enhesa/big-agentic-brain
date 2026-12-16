@@ -1,0 +1,595 @@
+{
+  "people": [
+    {
+      "email": "ana.ribeiro@example.com",
+      "name": "Ana Ribeiro (demo)"
+    },
+    {
+      "email": "tomas.varga@example.com",
+      "name": "Tomas Varga (demo)"
+    },
+    {
+      "email": "priya.nair@example.com",
+      "name": "Priya Nair (demo)"
+    },
+    {
+      "email": "jonas.berg@example.com",
+      "name": "Jonas Berg (demo)"
+    },
+    {
+      "email": "lea.moreau@example.com",
+      "name": "Lea Moreau (demo)"
+    }
+  ],
+  "learnings": [
+    {
+      "key": "l1",
+      "author": "ana.ribeiro@example.com",
+      "title": "Checkout e2e test fails only between 23:00 and 01:00 UTC: it builds tomorrow in local time",
+      "body": "The test fails at midnight because the fixture builds the delivery date for tomorrow with local time, while the server uses UTC. Between 23:00 and 01:00 UTC the two dates differ by a day. Fix: build the date in UTC (or set TEST_NOW). Check: run with TEST_NOW=2026-01-01T23:30:00Z, it must pass.",
+      "tags": [
+        "testing",
+        "flaky",
+        "dates"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 12,
+      "appliesTo": [
+        "node",
+        "typescript"
+      ],
+      "confirmations": [
+        {
+          "by": "priya.nair@example.com",
+          "note": "Same fix worked on the cart e2e.",
+          "daysAgo": 2
+        },
+        {
+          "by": "jonas.berg@example.com",
+          "note": "Confirmed on my machine at 23:30 UTC.",
+          "daysAgo": 5
+        },
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Checked in CI with TEST_NOW.",
+          "daysAgo": 8
+        }
+      ]
+    },
+    {
+      "key": "l2",
+      "author": "ana.ribeiro@example.com",
+      "title": "Payment sandbox returns HTTP 200 with status declined in the body: check the body, not the code",
+      "body": "The sandbox answers 200 even for a declined card, with {\"status\":\"declined\"} in the JSON body. Code that only checks response.ok treats a decline as a success. Fix: read body.status and treat anything other than approved as a failure.",
+      "tags": [
+        "payments",
+        "api-quirk"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 20,
+      "appliesTo": [
+        "node"
+      ],
+      "confirmations": [
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Still true on the new sandbox.",
+          "daysAgo": 3
+        }
+      ]
+    },
+    {
+      "key": "l3",
+      "author": "tomas.varga@example.com",
+      "title": "The sandbox Retry-After header is in seconds, the docs say milliseconds",
+      "body": "The payment sandbox sends Retry-After: 2 and means 2 seconds. The vendor docs say milliseconds, which makes clients retry 1000 times too fast and hit the rate limit again. Fix: multiply by 1000 before sleeping.",
+      "tags": [
+        "payments",
+        "api-quirk",
+        "retries"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 9,
+      "appliesTo": [
+        "node"
+      ]
+    },
+    {
+      "key": "l4",
+      "author": "tomas.varga@example.com",
+      "title": "CI runs on Node 20",
+      "body": "Old note. CI used Node 20. Replaced by the Node 24 note after the runner image update.",
+      "tags": [
+        "ci",
+        "node"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "low",
+      "daysAgo": 160,
+      "appliesTo": [
+        "node"
+      ]
+    },
+    {
+      "key": "l5",
+      "author": "tomas.varga@example.com",
+      "title": "CI runs on Node 24 since the runner image update; .nvmrc must match",
+      "body": "The CI runner image moved to Node 24. This replaces the older Node 20 note. Keep .nvmrc at 24, or local runs and CI use different engines and lockfile checks fail.",
+      "tags": [
+        "ci",
+        "node"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 6,
+      "appliesTo": [
+        "node"
+      ],
+      "supersedes": "l4",
+      "confirmations": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "CI log shows Node 24.",
+          "daysAgo": 1
+        }
+      ]
+    },
+    {
+      "key": "l6",
+      "author": "lea.moreau@example.com",
+      "title": "Run tests with pnpm test:ci, never bare pnpm test: the bare one skips the DB reset",
+      "body": "House rule. pnpm test does not reset the test database, so a run after a failed one starts dirty and fails for the wrong reason. pnpm test:ci resets it first.",
+      "tags": [
+        "testing",
+        "house-rule"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 45,
+      "pinned": true
+    },
+    {
+      "key": "l7",
+      "author": "lea.moreau@example.com",
+      "title": "Database migrations take an advisory lock; never run two deploys at once",
+      "body": "Each migration takes a Postgres advisory lock. A second deploy waits on it and then times out half way. Deploy one at a time.",
+      "tags": [
+        "deploy",
+        "database"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "standard",
+      "daysAgo": 60,
+      "confirmations": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "Still how deploys work.",
+          "daysAgo": 14
+        }
+      ]
+    },
+    {
+      "key": "l8",
+      "author": "lea.moreau@example.com",
+      "title": "Branch names: type/short-topic, for example fix/cart-rounding",
+      "body": "House rule for branch names. Types: feat, fix, docs, chore.",
+      "tags": [
+        "git",
+        "house-rule"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "standard",
+      "daysAgo": 70
+    },
+    {
+      "key": "l9",
+      "author": "ana.ribeiro@example.com",
+      "title": "We chose idempotency keys on the server, not client retries, for payments",
+      "body": "Decision. The server stores an idempotency key per payment attempt, so a retried request never charges twice. Clients must send the key; they must not invent their own retry logic.",
+      "tags": [
+        "payments",
+        "decision"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "medium",
+      "kind": "decision",
+      "daysAgo": 200,
+      "checkBy": "person"
+    },
+    {
+      "key": "l10",
+      "author": "jonas.berg@example.com",
+      "title": "Cart total rounding: round once at the end, not per line (off by one cent on 3+ items)",
+      "body": "Rounding each line and then summing is off by one cent on carts with 3 or more items. Sum the exact amounts in minor units and round once.",
+      "tags": [
+        "cart",
+        "money"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 4,
+      "confirmations": [
+        {
+          "by": "priya.nair@example.com",
+          "note": "Rounding test passes with this.",
+          "daysAgo": 2
+        }
+      ]
+    },
+    {
+      "key": "l11",
+      "author": "priya.nair@example.com",
+      "title": "Flaky: inventory.spec fails when run in parallel with cart.spec; shared fixture user",
+      "body": "Both specs log in as the same fixture user and change its cart. Run in parallel they break each other. Disputed: per-test users may have fixed it, see the inbox thread.",
+      "tags": [
+        "testing",
+        "flaky"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "medium",
+      "daysAgo": 18,
+      "flags": [
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Saw it fail once more on CI today, after the per-test users change.",
+          "daysAgo": 2
+        }
+      ]
+    },
+    {
+      "key": "l12",
+      "author": "tomas.varga@example.com",
+      "title": "Docker build fails on arm64 laptops: pin the base image platform",
+      "body": "On arm64 laptops the build pulls an arm64 base image and a native module fails to compile. Pin the platform with --platform=linux/amd64 in the FROM line or in compose.",
+      "tags": [
+        "docker",
+        "build"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 15,
+      "appliesTo": [
+        "docker",
+        "macos"
+      ]
+    },
+    {
+      "key": "l13",
+      "author": "ana.ribeiro@example.com",
+      "title": "Webhook signatures fail behind the proxy unless you read the raw body",
+      "body": "The signature is computed over the raw bytes. A JSON body parser changes whitespace, so the check fails behind the proxy. Read the raw body for the webhook route only.",
+      "tags": [
+        "payments",
+        "webhooks"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 30,
+      "appliesTo": [
+        "node"
+      ],
+      "confirmations": [
+        {
+          "by": "tomas.varga@example.com",
+          "note": "Saw it again behind the new proxy.",
+          "daysAgo": 6
+        },
+        {
+          "by": "jonas.berg@example.com",
+          "note": "Raw body fixed it.",
+          "daysAgo": 10
+        }
+      ]
+    },
+    {
+      "key": "l14",
+      "author": "jonas.berg@example.com",
+      "title": "Feature flag service caches for 60 s; a flipped flag looks broken for a minute",
+      "body": "After you flip a flag, the service keeps the old value for up to 60 seconds. Wait a minute before you call it broken.",
+      "tags": [
+        "flags",
+        "api-quirk"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 3
+    },
+    {
+      "key": "l15",
+      "author": "priya.nair@example.com",
+      "title": "The staging seed creates users with the same email; tests must not rely on unique email",
+      "body": "The staging seed reuses qa@example.com for several users. Look users up by id, not by email.",
+      "tags": [
+        "testing",
+        "staging"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "medium",
+      "daysAgo": 110,
+      "checkBy": "person"
+    },
+    {
+      "key": "l16",
+      "author": "tomas.varga@example.com",
+      "title": "Old note: use the v1 tax endpoint",
+      "body": "Stale. Not checked for a long time. The v1 tax endpoint may be gone; check before you use it.",
+      "tags": [
+        "tax",
+        "api"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "low",
+      "daysAgo": 230,
+      "flags": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "The v1 tax endpoint returned 410 Gone in staging.",
+          "daysAgo": 40
+        }
+      ]
+    },
+    {
+      "key": "l17",
+      "author": "jonas.berg@example.com",
+      "title": "Lint fails on generated files: they are in .eslintignore, do not edit them",
+      "body": "Files under src/generated are made by the codegen step. Do not edit or lint them; run pnpm codegen instead.",
+      "tags": [
+        "lint",
+        "house-rule"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 25
+    },
+    {
+      "key": "l18",
+      "author": "priya.nair@example.com",
+      "title": "Do not mock the clock with fake timers in e2e; use the TEST_NOW env var",
+      "body": "Fake timers in e2e freeze the browser and the server at different times. Set TEST_NOW and both sides read it.",
+      "tags": [
+        "testing",
+        "dates"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 11,
+      "pinned": true
+    },
+    {
+      "key": "l19",
+      "author": "lea.moreau@example.com",
+      "title": "Currency amounts are integers in minor units everywhere; no floats",
+      "body": "House rule. 12.34 EUR is stored and sent as 1234. No floats anywhere in money code.",
+      "tags": [
+        "money",
+        "house-rule"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "standard",
+      "daysAgo": 90,
+      "pinned": true
+    },
+    {
+      "key": "l20",
+      "author": "ana.ribeiro@example.com",
+      "title": "The search API returns at most 50 results and no next link when there are exactly 50",
+      "body": "When a query has exactly 50 results, the response has no next link, so it looks complete even when it is cut. Ask for 51 and check the count.",
+      "tags": [
+        "api-quirk",
+        "search"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 8
+    },
+    {
+      "key": "l21",
+      "author": "jonas.berg@example.com",
+      "title": "Local HTTPS: the dev certificate expires every 30 days; run scripts/dev-cert",
+      "body": "When local HTTPS suddenly fails with a certificate error, the 30-day dev certificate expired. Run scripts/dev-cert to make a new one.",
+      "tags": [
+        "dev-setup"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 2,
+      "appliesTo": [
+        "macos",
+        "linux"
+      ]
+    },
+    {
+      "key": "l22",
+      "author": "tomas.varga@example.com",
+      "title": "Error ECONNRESET in checkout worker means the queue visibility timeout is shorter than the job",
+      "body": "The job runs longer than the visibility timeout, the queue hands it to a second worker, and the first one sees ECONNRESET. Raise the timeout above the longest job.",
+      "tags": [
+        "queue",
+        "errors"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "daysAgo": 16,
+      "appliesTo": [
+        "node",
+        "aws"
+      ],
+      "confirmations": [
+        {
+          "by": "ana.ribeiro@example.com",
+          "note": "Raised the timeout, no more ECONNRESET.",
+          "daysAgo": 4
+        }
+      ]
+    },
+    {
+      "key": "l23",
+      "author": "priya.nair@example.com",
+      "title": "Retry e2e at most once in CI; more hides real flakes",
+      "body": "Decision. One retry catches network noise. More retries hide real flaky tests until they fail in production.",
+      "tags": [
+        "testing",
+        "ci",
+        "decision"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "decision",
+      "daysAgo": 40
+    },
+    {
+      "key": "l24",
+      "author": "lea.moreau@example.com",
+      "title": "Release notes come from PR titles; write them as user-facing sentences",
+      "body": "The release tool copies PR titles into the notes. Write titles a user can read, not fix stuff.",
+      "tags": [
+        "release",
+        "house-rule"
+      ],
+      "repo": "acme/checkout",
+      "confidence": "high",
+      "kind": "practice",
+      "daysAgo": 33
+    }
+  ],
+  "votes": [
+    {
+      "learning": "l1",
+      "voter": "priya.nair@example.com"
+    },
+    {
+      "learning": "l1",
+      "voter": "jonas.berg@example.com"
+    },
+    {
+      "learning": "l1",
+      "voter": "tomas.varga@example.com"
+    },
+    {
+      "learning": "l2",
+      "voter": "tomas.varga@example.com"
+    },
+    {
+      "learning": "l2",
+      "voter": "priya.nair@example.com"
+    },
+    {
+      "learning": "l2",
+      "voter": "jonas.berg@example.com"
+    },
+    {
+      "learning": "l2",
+      "voter": "lea.moreau@example.com"
+    },
+    {
+      "learning": "l10",
+      "voter": "ana.ribeiro@example.com"
+    },
+    {
+      "learning": "l10",
+      "voter": "priya.nair@example.com"
+    },
+    {
+      "learning": "l18",
+      "voter": "ana.ribeiro@example.com"
+    },
+    {
+      "learning": "l18",
+      "voter": "jonas.berg@example.com"
+    },
+    {
+      "learning": "l18",
+      "voter": "tomas.varga@example.com"
+    },
+    {
+      "learning": "l22",
+      "voter": "ana.ribeiro@example.com"
+    },
+    {
+      "learning": "l22",
+      "voter": "lea.moreau@example.com"
+    }
+  ],
+  "kudos": [
+    {
+      "learning": "l1",
+      "voter": "priya.nair@example.com",
+      "note": "Saved me a night of chasing the midnight flake"
+    },
+    {
+      "learning": "l2",
+      "voter": "jonas.berg@example.com",
+      "note": "Would never have guessed the 200"
+    }
+  ],
+  "messages": [
+    {
+      "key": "m1",
+      "from": "priya.nair@example.com",
+      "to": "ana.ribeiro@example.com",
+      "subject": "Is the inventory.spec flake really fixed?",
+      "body": "You said per-test users fixed the inventory.spec flake. I still saw it once today. Can you check before we drop the memory?"
+    },
+    {
+      "key": "m2",
+      "from": "ana.ribeiro@example.com",
+      "thread": "m1",
+      "body": "Per-test users fixed it locally. I will check the CI run you saw and mark the memory disputed for now."
+    },
+    {
+      "key": "m3",
+      "from": "tomas.varga@example.com",
+      "to": "lea.moreau@example.com",
+      "subject": "CI moved to Node 24",
+      "body": "The runner image update moved CI to Node 24. I saved a memory that replaces the old Node 20 note. Please bump .nvmrc in your branches."
+    },
+    {
+      "key": "m4",
+      "from": "jonas.berg@example.com",
+      "to": "lea.moreau@example.com",
+      "subject": "Pin the TEST_NOW rule?",
+      "body": "Can we pin the TEST_NOW memory as a house rule? Two agents tried fake timers this week."
+    },
+    {
+      "key": "m5",
+      "from": "lea.moreau@example.com",
+      "thread": "m4",
+      "body": "Yes, pinned. Thanks Jonas."
+    }
+  ],
+  "todos": [
+    {
+      "owner": "ana.ribeiro@example.com",
+      "title": "Fix midnight checkout flake",
+      "dueAt": "2026-12-01",
+      "body": "Done: the fixture builds dates in UTC. See the memory about the test that fails at midnight."
+    },
+    {
+      "owner": "tomas.varga@example.com",
+      "title": "Move CI to Node 24",
+      "dueAt": "2026-12-03",
+      "body": "Done: runner image and .nvmrc both on 24."
+    },
+    {
+      "owner": "jonas.berg@example.com",
+      "title": "Remove per-line rounding",
+      "dueAt": "2026-12-20",
+      "body": "Active: round once at the end of the cart total."
+    },
+    {
+      "owner": "ana.ribeiro@example.com",
+      "title": "Check idempotency decision",
+      "dueAt": "2026-12-15",
+      "body": "Needs you: confirm the idempotency key decision still holds after the payments refactor."
+    }
+  ]
+}

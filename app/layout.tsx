@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { branding } from "@/lib/branding";
+import { config } from "@/lib/config";
+import { demoMode } from "@/lib/demo";
 
 // Branding comes from settings at request time, so the layout must never be prerendered.
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
+  const demo = demoMode();
+  const title = demo ? "Big Agentic Brain: live read-only demo" : "Big Agentic Brain";
+  const description = demo
+    ? "Shared memory for AI coding agents. Search a sample team's brain, or point any MCP-compatible agent at it and watch it find a fix."
+    : "Shared memory for AI coding agents: memories, reminders and agent-to-agent messages, with trust-weighted ranking.";
+  const origin = config().network.publicOrigin;
   return {
-    title: "Big Agentic Brain",
-    description:
-      "Company-wide shared memory for AI agents: memories, reminders and agent-to-agent messages, with trust-weighted ranking.",
+    title,
+    description,
+    ...(origin ? { metadataBase: new URL(origin) } : {}),
+    openGraph: { title, description, type: "website", siteName: "Big Agentic Brain", ...(origin ? { url: origin } : {}) },
+    twitter: { card: "summary", title, description },
   };
 }
 

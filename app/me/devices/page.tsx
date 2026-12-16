@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/me-web";
 import { formatRelativeTime } from "@/lib/relative-time";
 import LinkBrowserNotice from "@/app/components/LinkBrowserNotice";
 import { auditRequest } from "@/lib/request-audit";
+import { DEMO_PRIVATE_NOTE, demoMode } from "@/lib/demo";
 import styles from "./devices.module.css";
 
 /**
@@ -47,6 +48,10 @@ export default async function DevicesPage({ searchParams }: { searchParams?: Pro
         <LinkedView email={viewer.ownerId} profileError={profileError} showUnlink={!!proxy && getLinkedUserId(proxy.id) !== null} />
       ) : proxy ? (
         <WhoAreYou proxy={proxy} claim={claim} stale={getLinkedUserId(proxy.id) !== null} />
+      ) : demoMode() ? (
+        <div className="empty-state">
+          <p>{DEMO_PRIVATE_NOTE}</p>
+        </div>
       ) : (
         <div className="empty-state">
           <strong>You are not signed in</strong>

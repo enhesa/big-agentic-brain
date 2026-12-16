@@ -60,4 +60,11 @@ describe("/memory filter bar", () => {
     expect(html).toMatch(/<input type="hidden" name="tag" value="dev"/);
     expect(html).toMatch(/<input type="hidden" name="repo" value="bab"/);
   });
+
+  it("folds the other filters under Filters, open only when one of them is set", async () => {
+    const details = (html: string) => html.match(/<details[^>]*>/)?.[0] ?? "";
+    expect(details(await renderList({}))).not.toMatch(/\sopen/);
+    expect(details(await renderList({ project: "acme" }))).not.toMatch(/\sopen/);
+    expect(details(await renderList({ status: "archived" }))).toMatch(/\sopen/);
+  });
 });

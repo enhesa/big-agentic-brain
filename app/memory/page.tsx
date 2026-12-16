@@ -11,6 +11,10 @@ import { standingText } from "@/lib/standing";
 import type { LearningKind, LearningStatus } from "@/lib/types";
 import { liveNumbers, topTags, topProjects, allAuthors, generalProjectCount } from "@/lib/stats";
 import { formatAge, formatExpiry } from "@/lib/relative-time";
+import { freshnessFor } from "@/lib/freshness";
+import { getDb } from "@/lib/db";
+import { demoMode } from "@/lib/demo";
+import { parseDbTime } from "@/lib/dates";
 import FilterBar from "./FilterBar";
 import type { FilterField } from "./FilterBar";
 import { memoryHref } from "./memory-url";
@@ -302,6 +306,10 @@ export default async function BoardPage({
     },
   ];
 
+  const fresh = freshnessFor(results.map((l) => l.id));
+  const replaces = replacingIds(results.map((l) => l.id));
+  const suggestions = demoMode() && !q ? DEMO_SUGGESTED_SEARCHES : [];
+
   return (
     <Shell>
       <div className={styles.header}>
@@ -317,7 +325,23 @@ export default async function BoardPage({
 
       <FilterBar values={{ q, tag, repo, project, author, status, kind, applies, sort }} fields={filterFields} />
 
+      {suggestions.length > 0 ? (
+        <p className={styles.suggestions}>
+          Try:{" "}
+          {suggestions.map((s, n) => (
+            <span key={s}>
+              {n > 0 ? " · " : null}
+              <Link href={href({ q: s })} className={styles.suggestion}>
+                {s}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
+
       {tags.length > 0 ? (
+        <details className={styles.tagDetails} open={!!tag}>
+        <summary className={styles.filtersSummary}>Tags</summary>
         <div className={styles.chips} aria-label="Filter by tag">
           <Link href={href({ tag: "" })} className={`${styles.chip} ${!tag ? styles.chipOn : ""}`}>
             All
@@ -330,6 +354,7 @@ export default async function BoardPage({
             </Link>
           ))}
         </div>
+        </details>
       ) : null}
 
       <p className={styles.resultsCount} role="status" aria-live="polite" aria-atomic="true">
@@ -372,6 +397,7 @@ export default async function BoardPage({
       ) : (
         <ol className={styles.list}>
           {results.map((l, i) => {
+            const trust = trustLine(confirmCount(l.id), fresh.get(l.id), replaces.has(l.id));
             const state = l.status === "archived" ? "archived" : expiryState(l);
             const tagList: string[] = JSON.parse(l.tags || "[]");
             const votes = voteCounts(l.id);
@@ -428,6 +454,7 @@ export default async function BoardPage({
                         ))}
                       </span>
                     </div>
+                    <p className={styles.trustLine}>{trust}</p>
                   </div>
                   <div className={styles.signals} aria-label="Signals">
                     {votes.helpful > 0 ? (
@@ -491,3 +518,39 @@ export default async function BoardPage({
 }
 
 export const dynamic = "force-dynamic";
+
+/** The three searches the demo suggests on an empty search box. */
+export const DEMO_SUGGESTED_SEARCHES = ["test fails at midnight", "200 but declined", "which node version does CI use"];
+
+function confirmCount(id: string): number {
+  return voteCounts(id).confirm;
+}
+
+/** Ids among these that replace an older memory. */
+function replacingIds(ids: string[]): Set<string> {
+  if (ids.length === 0) return new Set();
+  const rows = getDb()
+    .prepare("SELECT id FROM learnings WHERE supersedes_id IS NOT NULL AND id IN (" + ids.map(() => "?").join(",") + ")")
+    .all(...ids) as { id: string }[];
+  return new Set(rows.map((r) => r.id));
+}
+
+/** Trust in plain words: "Confirmed by 3 people. Checked 2 days ago. Replaces an older answer." */
+export function trustLine(
+  confirms: number,
+  f: { freshness: string; checkedAt: string } | undefined,
+  replaces: boolean,
+  now: number = Date.now(),
+): string {
+  const parts: string[] = [];
+  parts.push(confirms > 0 ? "Confirmed by " + confirms + " " + (confirms === 1 ? "person" : "people") + "." : "Not confirmed by anyone yet.");
+  if (f) {
+    const days = Math.max(0, Math.floor((now - parseDbTime(f.checkedAt).getTime()) / 86_400_000));
+    parts.push("Checked " + formatAge(days) + ".");
+    if (f.freshness === "disputed") parts.push("Someone says it may be wrong.");
+    if (f.freshness === "stale") parts.push("Disputed for a long time: may be out of date.");
+    if (f.freshness === "due") parts.push("Due for a check.");
+  }
+  if (replaces) parts.push("Replaces an older answer.");
+  return parts.join(" ");
+}

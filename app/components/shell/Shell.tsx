@@ -1,6 +1,7 @@
 import styles from "./Shell.module.css";
 import TopNav from "./TopNav";
 import Footer from "./Footer";
+import DemoBanner from "./DemoBanner";
 import { branding } from "@/lib/branding";
 
 /**
@@ -18,6 +19,7 @@ import { branding } from "@/lib/branding";
 export default function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className={styles.frame}>
+      <DemoBanner />
       <TopNav orgName={branding().orgName} />
       <main className={styles.content}>
         <div className="container">{children}</div>

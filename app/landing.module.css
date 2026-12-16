@@ -268,8 +268,6 @@
   font-size: clamp(1.02rem, 2vw, 1.2rem);
   line-height: 1.6;
   color: var(--steel);
-  opacity: 0;
-  animation: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s forwards;
 }
 
 @keyframes fadeUp {
@@ -289,8 +287,6 @@
   align-items: center;
   gap: 6px 20px;
   margin-top: 26px;
-  opacity: 0;
-  animation: fadeUp 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.72s forwards;
 }
 
 /* The two install commands, on the first screen: one sheet, one command per row. */
@@ -1630,4 +1626,56 @@
   .faqList {
     columns: 1;
   }
+}
+
+/* The demo's live mini search, in place of the graph. */
+.heroSearch {
+  width: 100%;
+  max-width: 520px;
+  padding: 20px;
+  border: 1px solid var(--line, #e2e2e2);
+  border-radius: 16px;
+  background: var(--paper, #fff);
+}
+.heroSearchLabel {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--steel);
+  margin-bottom: 8px;
+}
+.heroSearchInput {
+  width: 100%;
+  font: inherit;
+  padding: 10px 14px;
+  border: 1px solid var(--line, #d9d9d9);
+  border-radius: 999px;
+}
+.heroSearchList {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.heroSearchHit {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft, #eef7f5);
+}
+.heroSearchTitle {
+  font-weight: 600;
+  color: inherit;
+}
+.heroSearchBody {
+  margin: 6px 0;
+  font-size: 0.9rem;
+  color: var(--steel);
+}
+.heroSearchMeta,
+.heroSearchHint {
+  font-size: 0.8rem;
+  color: var(--steel);
 }

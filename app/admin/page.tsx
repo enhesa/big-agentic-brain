@@ -6,6 +6,8 @@ import { auditRequest } from "@/lib/request-audit";
 import { isMaintainer } from "@/lib/feedback";
 import { filesAdminSummary } from "@/lib/files";
 import { config } from "@/lib/config";
+import DemoPrivate from "@/app/components/DemoPrivate";
+import { demoMode } from "@/lib/demo";
 import styles from "@/app/me/devices/devices.module.css";
 
 /** A size in MB, or in GB from 1024 MB up, so a data volume does not read as a six-digit number. */
@@ -18,6 +20,7 @@ function mb(bytes: number): string {
 export default async function AdminIndexPage() {
   const viewer = await getViewer();
   await auditRequest({ actor: viewer?.actor ?? null, method: "GET", path: "/admin", via: "ui" });
+  if (demoMode()) return <DemoPrivate title="Admin" titleClassName={styles.h1} />;
   if (!viewer || !isMaintainer(viewer.ownerId)) notFound();
   const files = filesAdminSummary();
   const f = config().files;

@@ -2,6 +2,7 @@ import { headers } from "next/headers";
 import { requireActorForApi, deviceState, connectionState, type SessionUser } from "@/lib/session";
 import { auditRequest } from "@/lib/request-audit";
 import { LEAN_TOOL_NAMES, mcpInstructions, findTool, toolsFor, type McpToolset } from "@/lib/mcp";
+import { DEMO_WRITE_MESSAGE, demoMode } from "@/lib/demo";
 import { config } from "@/lib/config";
 import { publicOrigin } from "@/lib/origin";
 import { clientIp, clientIpVerified } from "@/lib/client-ip";
@@ -81,12 +82,16 @@ const RATE_LIMIT_ERROR_CODE = -32029;
 
 /** The audit `path` for a request: distinguishes tools/call by which tool, same as each app/api/**\/route.ts uses its own literal path. */
 function auditPath(method: string | undefined, params: unknown): string {
+  // Only names BAB knows are stored: the caller chooses this text, and an anonymous one may call.
   if (method === "tools/call") {
     const name = (params as { name?: unknown } | null)?.name;
-    return `/mcp#tools/call:${typeof name === "string" && name ? name : "unknown"}`;
+    return `/mcp#tools/call:${typeof name === "string" && findTool(name) ? name : "unknown"}`;
   }
-  return `/mcp#${method ?? "unknown"}`;
+  return `/mcp#${typeof method === "string" && AUDIT_METHOD.test(method) ? method : "unknown"}`;
 }
+
+/** A JSON-RPC method name as MCP writes them (tools/list, notifications/initialized), at most 64 characters. */
+const AUDIT_METHOD = /^[A-Za-z_/]{1,64}$/;
 
 /**
  * A bab_learn call carries which device or connection made it (`cx`), so /admin/usage can count
@@ -238,15 +243,21 @@ export async function POST(req: Request): Promise<Response> {
       // A notification per JSON-RPC: no response body, only an ack.
       return new Response(null, { status: 202 });
 
-    case "tools/list":
+    case "tools/list": {
+      const tools = demoMode() ? toolsFor("full").filter((t) => t.name === "bab_search") : toolsFor(toolset);
       return rpcResult(id, {
-        tools: toolsFor(toolset).map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })),
+        tools: tools.map(({ name, title, description, inputSchema, annotations }) => ({ name, title, description, inputSchema, annotations })),
       });
+    }
 
     case "tools/call": {
       const params = (body.params ?? {}) as { name?: unknown; arguments?: unknown };
       const toolName = typeof params.name === "string" ? params.name : "";
       const args = (params.arguments ?? {}) as Record<string, unknown>;
+
+      if (demoMode() && toolName !== "bab_search") {
+        return rpcResult(id, { content: [{ type: "text", text: DEMO_WRITE_MESSAGE }], isError: true });
+      }
 
       // The one tool a caller BAB does not know can call. It also works for a caller that is
       // known, to say who they are instead (the honour system).

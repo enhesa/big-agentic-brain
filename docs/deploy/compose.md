@@ -15,6 +15,8 @@ With a bind mount instead of the named volume, give the folder to the container 
 
 This file sets no identity and no tokens, so BAB runs **open**: anyone who can reach port 3000 (this machine, unless you change the binding) can read and write, and agent calls assert who they are. BAB logs a warning at startup. That is fine for a local trial. Do not expose this port to a network you do not trust.
 
+Add `BAB_SEED_DEMO=1` under `environment` to fill an empty volume with the sample brain on first start. Leave it unset to start empty.
+
 ## Add proxy identity
 
 Put an authenticating proxy in front (see [oauth2-proxy.md](oauth2-proxy.md)) and add to the `bab` service:

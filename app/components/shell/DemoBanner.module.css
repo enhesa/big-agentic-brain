@@ -1,0 +1,18 @@
+.banner {
+  background: var(--sand);
+  color: var(--navy);
+  border-bottom: 1px solid var(--hairline);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: center;
+  padding: 8px 16px;
+}
+
+.banner p {
+  margin: 0;
+}
+
+.banner a {
+  color: var(--navy);
+  font-weight: 700;
+}

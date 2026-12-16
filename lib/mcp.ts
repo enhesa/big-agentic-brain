@@ -111,6 +111,7 @@ import { branding } from "./branding";
 import { CC_ACTIONS, CC_CONTENT_RULE, runTasksMcp } from "./tasks";
 import { teamTags } from "./teams";
 import { config, sourceLinkText } from "./config";
+import { demoMode } from "./demo";
 import { ValidationError, NotFoundError, ConflictError } from "./errors";
 import { derivedNameFromEmail } from "./identity";
 import type { LearningConfidence } from "./types";
@@ -147,7 +148,16 @@ const feedbackUrl = (ctx: ToolContext | undefined, id: string): string => `${ori
  * checks 2000 for any origin), the most important rules come first, and detail lives in the
  * served skill (<origin>/instructions/skill.md, pointed to in the last line).
  */
+function demoInstructions(origin: string): string {
+  return [
+    "This BAB is a read-only demo with sample content. bab_search is the only tool. Every write is refused, including bab_learn, bab_react, bab_identify and bab_send.",
+    "Nothing about the caller is stored. Do not try to identify.",
+    `Run your own brain to save a memory. More: ${origin}/instructions/skill.md`,
+  ].join(" ");
+}
+
 export function mcpInstructions(origin: string, toolset: McpToolset = "full"): string {
+  if (demoMode()) return demoInstructions(origin);
   if (toolset === "lean") return leanInstructions(origin);
   return [
     // The tool names that used to sit in this first line (bab_learn, bab_remind, bab_send) each

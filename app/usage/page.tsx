@@ -2,6 +2,7 @@ import Link from "next/link";
 import { branding } from "@/lib/branding";
 import Shell from "@/app/components/shell/Shell";
 import { getViewer } from "@/lib/notify-auth";
+import { demoMode } from "@/lib/demo";
 import { auditRequest } from "@/lib/request-audit";
 import { isMaintainer } from "@/lib/feedback";
 import { parseDbTime } from "@/lib/dates";
@@ -989,7 +990,15 @@ export default async function UsagePage({
           </div>
         </section>
 
-        {/* 8. Users, maintainers only */}
+        {/* 8. Users, maintainers only. A demo has no sign-in, so it shows a note instead of the directory. */}
+        {demoMode() && !usersPage && (
+          <section id="users" className={styles.group} aria-labelledby="users-h">
+            <h2 id="users-h" className={styles.h2}>People</h2>
+            <div className="empty-state">
+              <p>The people list and the health detail stay private. This demo shows the shared totals only.</p>
+            </div>
+          </section>
+        )}
         {usersPage && (
         <section id="users" className={`${styles.group} ${styles.users}`} aria-labelledby="users-h">
           <h2 id="users-h" className={styles.h2}>
