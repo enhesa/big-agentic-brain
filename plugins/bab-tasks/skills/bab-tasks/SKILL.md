@@ -142,7 +142,7 @@ their transcripts. The sync only creates initiatives that are not on the page ye
 one you published. It includes only sessions with a plan (at most 20, the person can change any
 `include`), shows each session as of its last turn, and has to run once per machine.
 
-The command, from a checkout of the BAB repository: `node <repo>/scripts/cc-backfill.mjs sync --out sync.json`, then `node <repo>/scripts/cc-backfill.mjs upload --draft sync.json --url "<link>"` after review (details in docs/bab-tasks.md).
+The command, from a checkout of the BAB repository: `node <repo>/scripts/cc-backfill.mjs sync --out sync.json`, then `node <repo>/scripts/cc-backfill.mjs upload --draft sync.json --url "<link>"` after review (details in docs/tasks.md).
 
 ## Keeping it true
 

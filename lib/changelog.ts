@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    title: "A wrong file name in the BAB Tasks skill",
+    changes: [
+      "The BAB Tasks skill now names the right docs page for syncing old sessions.",
+    ],
+  },
+  {
     date: "2026-12-16",
     title: "Harvest, and a read-only demo with a sample brain",
     changes: [
