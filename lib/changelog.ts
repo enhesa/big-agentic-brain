@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-18",
+    title: "Status codes are no longer masked as a phone number",
+    changes: [
+      "Numbers separated by slashes, such as 502/503/504, are no longer masked as a phone number.",
+    ],
+  },
+  {
     date: "2026-12-17",
     title: "A wrong file name in the BAB Tasks skill",
     changes: [
