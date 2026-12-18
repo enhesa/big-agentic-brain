@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.50.1](https://github.com/enhesa/big-agentic-brain/compare/v2.50.0...v2.50.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* slash-separated status codes are not masked as a phone ([#273](https://github.com/enhesa/big-agentic-brain/issues/273)) ([a12e13b](https://github.com/enhesa/big-agentic-brain/commit/a12e13beb62835f08a26e5546ccc16ea42cbe7fb))
+
 ## [2.50.0](https://github.com/enhesa/big-agentic-brain/compare/v2.49.0...v2.50.0) (2026-12-16)
 
 
