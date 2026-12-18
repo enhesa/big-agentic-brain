@@ -75,6 +75,14 @@ describe("redact: personal data", () => {
     expect(redact("call 0470 12\n34 56")).toBe("call 0470 12\n34 56");
   });
 
+  it("keeps a slash-separated list of short numbers, such as HTTP status codes", () => {
+    const codes = "only 0/502/503/504, 4 tries";
+    expect(redact(codes)).toBe(codes);
+    expect(containsSensitive(codes)).toBe(false);
+    expect(redact("got 200/404/500/503 back")).toBe("got 200/404/500/503 back");
+    expect(redact("call 0470/12.34.56 today")).toBe("call [redacted phone] today");
+  });
+
   it("masks Luhn-valid card numbers only", () => {
     const visa = j("4111 ", "1111 ", "1111 ", "1111");
     const visaBad = visa.slice(0, -1) + "2"; // last digit changed: fails Luhn

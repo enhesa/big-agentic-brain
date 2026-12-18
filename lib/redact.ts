@@ -176,6 +176,9 @@ const PLAIN_NUMBER_RE = /^\d+$/;
 function looksLikePhone(candidate: string): boolean {
   const trimmed = candidate.trim();
   if (ISO_DATE_LIKE_RE.test(trimmed)) return false;
+  // A phone number has at most one slash ("0470/12.34.56"); two or more make a list,
+  // such as HTTP status codes ("0/502/503/504").
+  if ((trimmed.match(/\//g) ?? []).length > 1) return false;
   const digits = trimmed.replace(/\D/g, "");
   if (digits.length < 9 || digits.length > 15) return false;
   // A bare run of digits with no separators is an id, an amount or a timestamp
