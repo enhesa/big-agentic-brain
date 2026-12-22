@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-22",
+    title: "Routine updates",
+    changes: [
+      "Dependency updates: Next.js 16.5.3, TypeScript 7.1.2, newer React types, and a newer release step in the build.",
+    ],
+  },
+  {
     date: "2026-12-18",
     title: "Status codes are no longer masked as a phone number",
     changes: [
