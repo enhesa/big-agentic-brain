@@ -22,7 +22,7 @@ workflows:
         - 'docker/login-action@v4.8.0'
         - 'docker/setup-buildx-action@v4.4.1'
         - 'docker/setup-qemu-action@v4.4.0'
-        - 'googleapis/release-please-action@v5.0.2'
+        - 'googleapis/release-please-action@v5.0.3'
     '.github/workflows/verify-lockfile.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -61,9 +61,9 @@ dependencies:
         commit: 'sha1-99012661954931238ded8c8b007157a8430204e1'
         owner_id: 5429470
         repo_id: 288487894
-    'googleapis/release-please-action@v5.0.2':
-        ref: 'v5.0.2'
-        commit: 'sha1-668c1de704f17c706ec89857d41bc761a4835d9a'
+    'googleapis/release-please-action@v5.0.3':
+        ref: 'v5.0.3'
+        commit: 'sha1-551209b7dd10cb61b2fbcdce28aa097d1e689759'
         owner_id: 16785467
         repo_id: 262236530
     'pnpm/action-setup@v6.1.1':
