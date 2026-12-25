@@ -5,6 +5,7 @@ import { flaggedStandardsWaitingIds, INACTIVITY_CLOCK_START, LEARNING_KINDS, sta
 import { serveStats, type ServeStats } from "./checks";
 import { generalProjectCount, topProjects } from "./stats";
 import { teamTags } from "./teams";
+import { startsWithToolTag } from "./prompt-text";
 import type { StandingLevel } from "./standing";
 
 /**
@@ -44,7 +45,7 @@ export const SEARCH_RESULTS_SINCE = "2026-10-27";
  */
 export const SEARCH_WEAK_SINCE = "2026-11-27";
 /** How many queries with no good match (nothing, or only weak matches) the maintainer list shows. */
-export const ZERO_QUERIES_SHOWN = 10;
+export const ZERO_QUERIES_SHOWN = 8;
 /** A memory younger than this has not had a fair chance to be used yet. */
 export const UNUSED_MIN_AGE_DAYS = 14;
 /**
@@ -67,6 +68,8 @@ export const STANDING_SAMPLE_MAX = 5000;
 export const GROWTH_WEEKS_MAX = 156;
 /** Model names beyond this many fold into "other". */
 export const MODELS_SHOWN = 6;
+/** Projects on the Top projects card. */
+export const PROJECTS_SHOWN = 10;
 
 const LEARN_PATH = "/mcp#tools/call:bab_learn";
 /** A search is a bab_search call or a GET on the REST search (the documented curl fallback). */
@@ -289,11 +292,13 @@ export interface SearchOutcomes {
   /** Of those, the ones with no good match: nothing found, or only weak matches. */
   noGood: number;
   /**
-   * The most repeated queries that found nothing or only weak matches (lowercased, redacted when
-   * stored), most recent first on a tie, at most ZERO_QUERIES_SHOWN. `kind` is what the latest
-   * search with that query got. Maintainers only: the page never shows these to anyone else.
+   * The queries most people searched for that found nothing or only weak matches (lowercased,
+   * redacted when stored): by people, then by times, then the latest first, at most
+   * ZERO_QUERIES_SHOWN. People come first because one agent on a schedule can ask the same thing
+   * hundreds of times. `kind` is what the latest search with that query got. Text a tool put in
+   * front of a prompt is left out. Maintainers only: the page never shows these to anyone else.
    */
-  noGoodQueries: Array<{ query: string; n: number; last: string; kind: NoGoodKind }>;
+  noGoodQueries: Array<{ query: string; n: number; people: number; last: string; kind: NoGoodKind }>;
 }
 
 /** What a search with no good match got: no result at all, or only weak ones. */
@@ -760,8 +765,27 @@ export interface SearchPart {
   weak: number;
   noGood: number;
   weakFirst: string | null;
-  /** Queries that found nothing or only weak matches: lowercased query to how often, when last and what it got then. */
-  noGoodQueries: Map<string, { n: number; last: string; kind: NoGoodKind }>;
+  /** Queries that found nothing or only weak matches: lowercased query to how often, by whom, when last and what it got then. */
+  noGoodQueries: Map<string, NoGoodQuery>;
+}
+
+interface NoGoodQuery {
+  n: number;
+  people: Set<string>;
+  last: string;
+  kind: NoGoodKind;
+}
+
+/** Adds what `more` says about the same query to `to`. */
+function addNoGood(to: Map<string, NoGoodQuery>, query: string, more: NoGoodQuery): void {
+  const a = to.get(query);
+  if (!a) {
+    to.set(query, { ...more, people: new Set(more.people) });
+    return;
+  }
+  a.n += more.n;
+  for (const p of more.people) a.people.add(p);
+  if (more.last >= a.last) Object.assign(a, { last: more.last, kind: more.kind });
 }
 
 /** Three queries on idx_audit_path_at for `from` to `to`, never before SEARCH_RESULTS_SINCE. */
@@ -789,15 +813,22 @@ export function searchPart(from: string, to: string): SearchPart {
   };
   // With one MAX() in the select, SQLite takes the bare `weak` column from the row with the latest
   // time: the kind a query got the last time it was searched.
-  const noGoodQueries = db
+  const rows = db
     .prepare(
-      `SELECT lower(json_extract(details, '$.q')) AS query, COUNT(*) AS n, MAX(at) AS last,
+      `SELECT lower(json_extract(details, '$.q')) AS query, actor_id AS actor, COUNT(*) AS n, MAX(at) AS last,
               COALESCE(json_extract(details, '$.weak'), 0) AS weak
        FROM audit_log WHERE ${where} AND (json_extract(details, '$.results') = 0 OR json_extract(details, '$.weak') = 1)
          AND json_extract(details, '$.q') != ''
-       GROUP BY query`,
+       GROUP BY query, actor`,
     )
-    .all(...args) as Array<{ query: string; n: number; last: string; weak: number }>;
+    .all(...args) as Array<{ query: string; actor: string; n: number; last: string; weak: number }>;
+  const noGoodQueries: SearchPart["noGoodQueries"] = new Map();
+  for (const r of rows) {
+    const query = String(r.query);
+    if (startsWithToolTag(query)) continue;
+    const people = new Set(r.actor === "anonymous" || r.actor === "system" ? [] : [r.actor]);
+    addNoGood(noGoodQueries, query, { n: num(r.n), people, last: r.last, kind: num(r.weak) === 1 ? "weak" : "nothing" });
+  }
   return {
     recorded: num(share.recorded),
     zero: num(share.zero),
@@ -806,15 +837,13 @@ export function searchPart(from: string, to: string): SearchPart {
     weak: num(weakShare.weak),
     noGood: num(weakShare.noGood),
     weakFirst: weakShare.first,
-    noGoodQueries: new Map(
-      noGoodQueries.map((q) => [String(q.query), { n: num(q.n), last: q.last, kind: num(q.weak) === 1 ? ("weak" as const) : ("nothing" as const) }]),
-    ),
+    noGoodQueries,
   };
 }
 
 /** The search outcomes from the parts of adjacent ranges. */
 export function searchOutcomesFromParts(parts: SearchPart[]): SearchOutcomes {
-  const queries = new Map<string, { n: number; last: string; kind: NoGoodKind }>();
+  const queries = new Map<string, NoGoodQuery>();
   let recorded = 0;
   let zero = 0;
   let weakRecorded = 0;
@@ -830,15 +859,12 @@ export function searchOutcomesFromParts(parts: SearchPart[]): SearchOutcomes {
     noGood += p.noGood;
     if (p.first && (first === null || p.first < first)) first = p.first;
     if (p.weakFirst && (weakFirst === null || p.weakFirst < weakFirst)) weakFirst = p.weakFirst;
-    for (const [q, c] of p.noGoodQueries) {
-      const a = queries.get(q);
-      queries.set(q, a ? { n: a.n + c.n, ...(a.last > c.last ? { last: a.last, kind: a.kind } : { last: c.last, kind: c.kind }) } : { ...c });
-    }
+    for (const [q, c] of p.noGoodQueries) addNoGood(queries, q, c);
   }
   const noGoodQueries = [...queries.entries()]
-    .sort(([qa, a], [qb, b]) => b.n - a.n || (a.last < b.last ? 1 : a.last > b.last ? -1 : qa < qb ? -1 : qa > qb ? 1 : 0))
+    .sort(([qa, a], [qb, b]) => b.people.size - a.people.size || b.n - a.n || (a.last < b.last ? 1 : a.last > b.last ? -1 : qa < qb ? -1 : qa > qb ? 1 : 0))
     .slice(0, ZERO_QUERIES_SHOWN)
-    .map(([query, c]) => ({ query, n: c.n, last: c.last, kind: c.kind }));
+    .map(([query, c]) => ({ query, n: c.n, people: c.people.size, last: c.last, kind: c.kind }));
   return {
     since: first ? first.slice(0, 10) : null,
     recorded,
@@ -874,6 +900,8 @@ export interface MeasuredSavings {
   /** Summed over measured reuses: discovery minus reuse, each floored at 0. */
   savedMs: number;
   savedTokens: number;
+  /** The same two sums per week (its Monday), by the day of the reuse; a week without one is not here. */
+  perWeek: Record<string, { ms: number; tokens: number }>;
 }
 
 /** One helpful or kudos reaction with the measured costs on both sides, null where none was measured. */
@@ -899,7 +927,7 @@ export function measuredSavingsFrom(rows: ReuseRow[], since: string): MeasuredSa
     const key = `${r.learningId} ${r.voterId.toLowerCase()}`;
     pairs.set(key, [...(pairs.get(key) ?? []), r]);
   }
-  const out: MeasuredSavings = { since, reuses: pairs.size, measured: 0, noDiscovery: 0, noReuse: 0, savedMs: 0, savedTokens: 0 };
+  const out: MeasuredSavings = { since, reuses: pairs.size, measured: 0, noDiscovery: 0, noReuse: 0, savedMs: 0, savedTokens: 0, perWeek: {} };
   for (const group of pairs.values()) {
     const first = group[0];
     if (first.discoveryMs === null || first.discoveryTokens === null) {
@@ -913,9 +941,14 @@ export function measuredSavingsFrom(rows: ReuseRow[], since: string): MeasuredSa
       out.noReuse++;
       continue;
     }
+    const ms = Math.max(0, first.discoveryMs - (reuse.reuseMs ?? 0));
+    const tokens = Math.max(0, first.discoveryTokens - (reuse.reuseTokens ?? 0));
     out.measured++;
-    out.savedMs += Math.max(0, first.discoveryMs - (reuse.reuseMs ?? 0));
-    out.savedTokens += Math.max(0, first.discoveryTokens - (reuse.reuseTokens ?? 0));
+    out.savedMs += ms;
+    out.savedTokens += tokens;
+    const week = (out.perWeek[weekStart(parseDbTime(reuse.at))] ??= { ms: 0, tokens: 0 });
+    week.ms += ms;
+    week.tokens += tokens;
   }
   return out;
 }
@@ -1270,10 +1303,11 @@ export interface AuditPart {
 }
 
 /**
- * The shape of AuditPart. Raise it whenever a part gains or changes a field (2: weak searches), so a
- * kept closed week of the old shape is read again instead of counting the new field as zero.
+ * The shape of AuditPart. Raise it whenever a part gains or changes a field (2: weak searches,
+ * 3: who searched), so a kept closed week of the old shape is read again instead of counting the
+ * new field as zero.
  */
-export const AUDIT_PART_VERSION = 2;
+export const AUDIT_PART_VERSION = 3;
 
 export function auditPart(from: string, to: string): AuditPart {
   return {
@@ -1321,7 +1355,7 @@ function reportFromParts(now: Date, weeks: string[], parts: AuditPart[], helpful
     savedNoLongerLive: Math.max(0, totals.saves - savedStillLive),
     contents: contents(),
     topHelpful: topHelpfulFromParts([helpfulBefore, ...parts.map((p) => p.helpful)]),
-    topProjects: topProjects(5),
+    topProjects: topProjects(PROJECTS_SHOWN),
     generalCount: generalProjectCount(),
     models: modelsUsed(),
     upkeep: upkeep(now),

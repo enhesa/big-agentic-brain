@@ -10,6 +10,15 @@ export function isBackgroundNotice(prompt: string): boolean {
   return /^\s*(?:<task-notification\b|\[SYSTEM NOTIFICATION\b)/.test(prompt);
 }
 
+/**
+ * True for a text that starts with a tag only a tool writes, one with attributes
+ * (`<view-context id="7"> {"mode": ...`). For a prompt kept on one line, where ownWords finds no
+ * first line to take off.
+ */
+export function startsWithToolTag(text: string): boolean {
+  return /^\s*<[a-z][a-z-]*\s[^<>]*=[^<>]*>/.test(text);
+}
+
 /** The most lines taken off the front, and the longest one that counts as a tool's line. */
 const WRAPPERS_MAX = 4;
 const WRAPPER_LINE_MAX = 600;

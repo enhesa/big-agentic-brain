@@ -1,29 +1,40 @@
+import type { CSSProperties, ReactNode } from "react";
 import styles from "./usage.module.css";
 
 /**
- * Inline-SVG charts for /usage. Server components: no dependencies, no client JS. Every chart has
- * an aria-label, and every mark a <title> so hovering shows the exact numbers. Colours come from
- * the page's CSS custom properties (usage.module.css), which map onto the app tokens in
- * app/globals.css.
+ * The charts of /usage, in HTML and CSS. Server components: no dependencies, no client JS. A chart is
+ * one picture with an aria-label; the exact numbers stand in the box that shows on hover and in the
+ * Numbers table under it. Words are page text, so they keep their size at every width (a scaled
+ * SVG shrank them on a phone). Colours are the --u-* tokens of usage.module.css.
  *
- * Palette, checked with the dataviz skill's validate_palette.js on white:
- * - three series (saves, searches, reactions): teal #00b0a1, steel #3f5175, coral #ff4423. Adjacent
- *   CVD dE 18.8, normal-vision dE 27.5. Teal is under 3:1 on white and steel reads as gray, so every
- *   chart also has a legend, hover titles and a numbers table or value labels.
- * - standing (ordinal weak, fair, strong): #5cc2b8, #00b0a1, #00665d. Monotone, light end 2.13:1.
+ * Colour says what a thing is, never how it ranks: teal, steel and violet for series, coral only
+ * for something bad, muted for what is neither. The three series were checked with the dataviz
+ * skill's validate_palette.js on white: every pair is at least 12.6 apart for a colour-blind reader
+ * and 18.3 for everyone else, and each is 3 to 1 on a sheet. Steel reads as gray, so every chart also
+ * has a legend.
  */
 
-/** A "nice" axis maximum (1, 2, 5 x 10^n) at or above the largest value. */
-export function niceMax(value: number): number {
-  if (!Number.isFinite(value) || value <= 0) return 1;
-  const pow = 10 ** Math.floor(Math.log10(value));
-  for (const step of [1, 2, 5, 10]) if (step * pow >= value) return step * pow;
-  return 10 * pow;
-}
+/** The most steps on an axis. */
+const TICKS_MAX = 5;
 
-/** Whole-number ticks: 0, the middle when it is whole, and the top. */
-function ticks(max: number): number[] {
-  return max % 2 === 0 ? [0, max / 2, max] : [0, max];
+/**
+ * Round marks from 0 to at least the largest value, in 2 to 5 equal whole steps of 1, 2, 2.5 or 5 x
+ * 10^n: the lowest top that fits, so the marks fill the plot, and then the fewest steps.
+ */
+export function axisTicks(largest: number): number[] {
+  if (!Number.isFinite(largest) || largest <= 1) return [0, 1];
+  const pow = 10 ** Math.floor(Math.log10(largest));
+  let best = { step: 0, count: 0 };
+  for (const base of [pow / 10, pow]) {
+    for (const m of [1, 2, 2.5, 5]) {
+      const step = m * base;
+      const count = Math.max(2, Math.ceil(largest / step));
+      if (!Number.isInteger(step) || count > TICKS_MAX) continue;
+      const lower = step * count - best.step * best.count;
+      if (best.count === 0 || lower < 0 || (lower === 0 && count < best.count)) best = { step, count };
+    }
+  }
+  return Array.from({ length: best.count + 1 }, (_, i) => i * best.step);
 }
 
 const fmt = new Intl.NumberFormat("en-GB");
@@ -31,174 +42,289 @@ export function formatCount(n: number): string {
   return fmt.format(n);
 }
 
-/** A bar with a 4px rounded data end and a square base on `base`. */
-function columnPath(x: number, y: number, w: number, base: number): string {
-  const h = base - y;
-  if (h <= 0 || w <= 0) return "";
-  const r = Math.min(4, w / 2, h);
-  return `M${x},${base}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${base}Z`;
+/** A share of the plot's height. A value above 0 is never less than 2 pixels, so it can be seen. */
+function tall(value: number, top: number): CSSProperties {
+  return { height: value > 0 ? `max(2px, ${round((value / top) * 100)}%)` : 0 };
 }
 
-/* ------------------------------------------------------------------ sparkline */
-
-/** A small trend for a stat tile: area wash, 2px line, a ringed dot on the current week. Needs 2+ points. */
-export function Sparkline({ values, label }: { values: number[]; label: string }) {
-  if (values.length < 2) return null;
-  const w = 120;
-  const h = 36;
-  const max = Math.max(1, ...values);
-  const step = w / (values.length - 1);
-  const pts = values.map((v, i) => [i * step, h - 3 - (v / max) * (h - 8)] as const);
-  const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
-  const [lx, ly] = pts[pts.length - 1];
-  return (
-    <svg viewBox={`-4 -4 ${w + 8} ${h + 8}`} className={styles.spark} role="img" aria-label={label}>
-      <title>{label}</title>
-      <polygon points={`0,${h} ${line} ${w},${h}`} className={styles.sparkArea} />
-      <polyline points={line} className={styles.sparkLine} />
-      <circle cx={lx} cy={ly} r={4} className={styles.sparkDot} />
-    </svg>
-  );
+function round(n: number): number {
+  return Math.round(n * 100) / 100;
 }
 
-/* ----------------------------------------------------------------- area line */
-
-export interface LinePoint {
-  label: string;
-  value: number;
-  title: string;
-}
-
-const AW = 560;
-const AH = 220;
-const AP = { top: 22, right: 18, bottom: 28, left: 40 };
-
-/** One series over time: a 2px line over a light wash, the latest value labelled at its end. */
-export function AreaLine({ data, label }: { data: LinePoint[]; label: string }) {
-  const max = niceMax(Math.max(0, ...data.map((d) => d.value)));
-  const plotW = AW - AP.left - AP.right;
-  const plotH = AH - AP.top - AP.bottom;
-  const n = data.length;
-  const x = (i: number) => AP.left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW);
-  const y = (v: number) => AP.top + plotH - (v / max) * plotH;
-  const base = AP.top + plotH;
-  const line = data.map((d, i) => `${x(i).toFixed(1)},${y(d.value).toFixed(1)}`).join(" ");
-  // At most about six x labels, always the last one.
-  const every = Math.max(1, Math.ceil(n / 6));
-  const labelled = new Set(data.map((_, i) => i).filter((i) => (n - 1 - i) % every === 0));
-  const last = data[n - 1];
-  const slot = n === 1 ? plotW : plotW / (n - 1);
-  return (
-    <svg viewBox={`0 0 ${AW} ${AH}`} className={styles.chart} role="img" aria-label={label}>
-      <title>{label}</title>
-      {ticks(max).map((t) => (
-        <g key={t}>
-          <line x1={AP.left} x2={AW - AP.right} y1={y(t)} y2={y(t)} className={t === 0 ? styles.axis : styles.gridline} />
-          <text x={AP.left - 8} y={y(t) + 4} textAnchor="end" className={styles.tick}>
-            {formatCount(t)}
-          </text>
-        </g>
-      ))}
-      {n > 1 && <polygon points={`${x(0)},${base} ${line} ${x(n - 1)},${base}`} className={styles.area} />}
-      {n > 1 && <polyline points={line} className={styles.line} />}
-      {data.map((d, i) => (
-        <g key={`${d.label}-${i}`} className={styles.hover}>
-          <title>{d.title}</title>
-          <rect
-            x={Math.max(AP.left, x(i) - slot / 2)}
-            y={AP.top}
-            width={Math.min(slot, AW - AP.right - Math.max(AP.left, x(i) - slot / 2))}
-            height={plotH}
-            className={styles.hit}
-          />
-          <line x1={x(i)} x2={x(i)} y1={AP.top} y2={base} className={styles.crosshair} />
-          <circle cx={x(i)} cy={y(d.value)} r={4} className={i === n - 1 ? styles.endDot : styles.hoverDot} />
-        </g>
-      ))}
-      <text x={x(n - 1)} y={y(last.value) - 12} textAnchor={n === 1 ? "middle" : "end"} className={styles.value}>
-        {formatCount(last.value)}
-      </text>
-      {data.map((d, i) =>
-        labelled.has(i) ? (
-          <text key={`x-${i}`} x={x(i)} y={AH - 8} textAnchor={i === n - 1 && n > 1 ? "end" : "middle"} className={styles.tick}>
-            {d.label}
-          </text>
-        ) : null,
-      )}
-    </svg>
-  );
-}
-
-/* --------------------------------------------------------------- grouped bars */
+/* ------------------------------------------------------- the frame of a chart */
 
 export interface Series {
   name: string;
-  /** usage.module.css class that fills the bars. */
+  /** usage.module.css class with the series colour as its background. */
   className: string;
 }
 
-export interface GroupDatum {
+/** What the box on a week says: its name, then one line per number. */
+export interface Tip {
+  title: string;
+  lines: Array<{ name: string; value: string; className?: string }>;
+}
+
+export interface Datum {
+  /** The label under the axis, such as "6 Oct". */
   label: string;
   values: number[];
+  tip: Tip;
+}
+
+/** The names of two or more series. One series needs none: the card's title names it. */
+export function Legend({ series }: { series: Series[] }) {
+  return (
+    <ul className={styles.legend} aria-label="Legend">
+      {series.map((s) => (
+        <li key={s.name}>
+          <i className={`${styles.swatch} ${s.className}`} /> {s.name}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Axis, grid, one slot per week with its box, and the weeks' names. `marks` draws what stands in a slot. */
+function Plot({
+  data,
+  ticks,
+  label,
+  testId,
+  behind,
+  marks,
+}: {
+  data: Datum[];
+  ticks: number[];
+  label: string;
+  testId: string;
+  /** Drawn once behind the slots, over the whole plot. */
+  behind?: ReactNode;
+  marks: (d: Datum, i: number) => ReactNode;
+}) {
+  const n = data.length;
+  const top = ticks[ticks.length - 1];
+  // At most eight names, counted back from the newest. On a phone every other one goes.
+  const every = Math.ceil(n / 8);
+  return (
+    <div className={`${styles.chart} ${n > 26 ? styles.dense : ""}`} role="img" aria-label={label} data-testid={testId}>
+      <div className={styles.yAxis}>
+        {[...ticks].reverse().map((t) => (
+          <span key={t}>{formatCount(t)}</span>
+        ))}
+      </div>
+      <div className={styles.plot}>
+        {ticks.map((t) => (
+          <i key={t} className={t === 0 ? styles.base : styles.gridline} style={{ bottom: `${round((t / top) * 100)}%` }} />
+        ))}
+        {behind}
+        <div className={styles.slots}>
+          {data.map((d, i) => {
+            const back = n - 1 - i;
+            const isNamed = back % every === 0;
+            return (
+              <div key={`${d.label}-${i}`} className={styles.slot}>
+                {marks(d, i)}
+                {isNamed && (
+                  <span className={`${styles.xLabel} ${n > 5 && (back / every) % 2 === 1 ? styles.xLabelAlt : ""} ${i === n - 1 && n > 13 ? styles.xLabelEnd : ""}`}>
+                    {d.label}
+                  </span>
+                )}
+                {/* The box opens toward the middle, beside the week it is about. */}
+                <span className={`${styles.tip} ${i < n / 2 ? styles.tipRight : styles.tipLeft}`}>
+                  <b>{d.tip.title}</b>
+                  {d.tip.lines.map((l) => (
+                    <span key={l.name} className={styles.tipLine}>
+                      {l.className && <i className={`${styles.swatch} ${l.className}`} />}
+                      <span>{l.name}</span>
+                      <strong>{l.value}</strong>
+                    </span>
+                  ))}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The numbers of a chart as a table, newest week first. */
+export function NumbersTable({ label, head, rows, testId }: { label: string; head: string[]; rows: Array<Array<string>>; testId?: string }) {
+  return (
+    <details className={styles.numbers}>
+      <summary>Numbers</summary>
+      <div className={`${styles.tableWrap} ${styles.numbersWrap}`} tabIndex={0} role="region" aria-label={label}>
+        <table className={styles.table} data-testid={testId}>
+          <thead>
+            <tr>
+              {head.map((h, i) => (
+                <th key={h} className={i > 0 ? styles.num : undefined}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {[...rows].reverse().map((cells, r) => (
+              <tr key={`${cells[0]}-${r}`}>
+                {cells.map((c, i) => (
+                  <td key={head[i]} className={i > 0 ? styles.num : undefined}>
+                    {c}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
+/* ------------------------------------------------------------- charts per week */
+
+/** One series over time: a line over a light wash, with a dot on the newest week. */
+export function AreaLine({ data, label, testId }: { data: Datum[]; label: string; testId: string }) {
+  const n = data.length;
+  const ticks = axisTicks(Math.max(0, ...data.map((d) => d.values[0])));
+  const top = ticks[ticks.length - 1];
+  const x = (i: number) => round(((i + 0.5) / n) * 100);
+  const line = data.map((d, i) => `${x(i)},${round(100 - (d.values[0] / top) * 100)}`).join(" ");
+  return (
+    <Plot
+      data={data}
+      ticks={ticks}
+      label={label}
+      testId={testId}
+      behind={
+        // Stretched to the plot; the stroke keeps its width (usage.module.css).
+        <svg className={styles.lineArt} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points={`${x(0)},100 ${line} ${x(n - 1)},100`} className={styles.area} />
+          <polyline points={line} className={styles.line} />
+        </svg>
+      }
+      marks={(d, i) => <i className={`${styles.dot} ${i === n - 1 ? styles.dotEnd : ""}`} style={{ bottom: `${round((d.values[0] / top) * 100)}%` }} />}
+    />
+  );
+}
+
+/** Two or more series side by side per week, on one shared count axis. */
+export function GroupedColumns({ data, series, label, testId }: { data: Datum[]; series: Series[]; label: string; testId: string }) {
+  const ticks = axisTicks(Math.max(0, ...data.flatMap((d) => d.values)));
+  const top = ticks[ticks.length - 1];
+  return (
+    <Plot
+      data={data}
+      ticks={ticks}
+      label={label}
+      testId={testId}
+      marks={(d) => (
+        <span className={styles.columns}>
+          {d.values.map((v, j) => (
+            <i key={series[j].name} className={`${styles.column} ${series[j].className}`} style={tall(v, top)} />
+          ))}
+        </span>
+      )}
+    />
+  );
+}
+
+/** Parts of one total per week, one on the other: the first series stands on the axis. The newest week shows its total. */
+export function StackedColumns({ data, series, label, testId }: { data: Datum[]; series: Series[]; label: string; testId: string }) {
+  const total = (d: Datum) => d.values.reduce((a, b) => a + b, 0);
+  const ticks = axisTicks(Math.max(0, ...data.map(total)));
+  const top = ticks[ticks.length - 1];
+  return (
+    <Plot
+      data={data}
+      ticks={ticks}
+      label={label}
+      testId={testId}
+      marks={(d, i) => (
+        <span className={styles.columns}>
+          <span className={styles.pile} style={tall(total(d), top)}>
+            {i === data.length - 1 && total(d) > 0 && <span className={styles.cap}>{formatCount(total(d))}</span>}
+            {d.values.map((v, j) => (v > 0 ? <i key={series[j].name} className={series[j].className} style={{ flexGrow: v }} /> : null))}
+          </span>
+        </span>
+      )}
+    />
+  );
+}
+
+/* ------------------------------------------------------ small trends, no axis */
+
+/** A running total as a small line for a tile, as wide as the tile. Needs 2+ points. */
+export function SparkLine({ values, label }: { values: number[]; label: string }) {
+  if (values.length < 2) return null;
+  const top = Math.max(1, ...values);
+  const y = (v: number) => round(100 - (v / top) * 100);
+  const line = values.map((v, i) => `${round((i / (values.length - 1)) * 100)},${y(v)}`).join(" ");
+  return (
+    <div className={styles.spark} role="img" aria-label={label} title={label}>
+      <svg className={styles.lineArt} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points={`0,100 ${line} 100,100`} className={styles.area} />
+        <polyline points={line} className={styles.line} />
+      </svg>
+      <i className={`${styles.dot} ${styles.dotEnd} ${styles.sparkEnd}`} style={{ bottom: `${100 - y(values[values.length - 1])}%` }} />
+    </div>
+  );
+}
+
+export interface SparkWeek {
+  /** null: nothing was measured that week, which is not the same as 0. */
+  value: number | null;
   title: string;
 }
 
-const GW = 560;
-const GH = 230;
-const GP = { top: 16, right: 10, bottom: 28, left: 40 };
-
-/** Two or more series side by side per week, on one shared count axis. */
-export function GroupedBars({ data, series, label }: { data: GroupDatum[]; series: Series[]; label: string }) {
-  const max = niceMax(Math.max(0, ...data.flatMap((d) => d.values)));
-  const plotW = GW - GP.left - GP.right;
-  const plotH = GH - GP.top - GP.bottom;
-  const base = GP.top + plotH;
-  const slot = plotW / Math.max(1, data.length);
-  // Narrow slots (a year of weeks) lose the 2px gap and the 3px minimum, so a group still fits its slot.
-  const gap = slot < 20 ? 0.5 : 2;
-  const bw = Math.max(1, Math.min(18, (slot * 0.8 - gap * (series.length - 1)) / series.length));
-  const groupW = bw * series.length + gap * (series.length - 1);
-  const y = (v: number) => GP.top + plotH - (v / max) * plotH;
-  // With more than 13 weeks only about 8 week labels are drawn, counted back from the newest.
-  const every = data.length > 13 ? Math.ceil(data.length / 8) : 1;
+/** One small column per week, the newest one darker: for a number that is not a running total. Needs 2+ weeks. */
+export function SparkColumns({ weeks, label, className, className2 }: { weeks: SparkWeek[]; label: string; className?: string; className2?: string }) {
+  if (weeks.length < 2) return null;
+  const top = Math.max(1e-9, ...weeks.map((w) => w.value ?? 0));
+  const fill = className ?? styles.bg1;
   return (
-    <svg viewBox={`0 0 ${GW} ${GH}`} className={styles.chart} role="img" aria-label={label}>
-      <title>{label}</title>
-      {ticks(max).map((t) => (
-        <g key={t}>
-          <line x1={GP.left} x2={GW - GP.right} y1={y(t)} y2={y(t)} className={t === 0 ? styles.axis : styles.gridline} />
-          <text x={GP.left - 8} y={y(t) + 4} textAnchor="end" className={styles.tick}>
-            {formatCount(t)}
-          </text>
-        </g>
+    <div className={`${styles.spark} ${styles.sparkColumns} ${weeks.length > 26 ? styles.dense : ""}`} role="img" aria-label={label}>
+      {weeks.map((w, i) => (
+        <span key={i} title={w.title}>
+          <i className={i === weeks.length - 1 ? (className2 ?? fill) : fill} style={tall(w.value ?? 0, top)} />
+        </span>
       ))}
-      {data.map((d, i) => {
-        const x0 = GP.left + slot * i + (slot - groupW) / 2;
-        return (
-          <g key={`${d.label}-${i}`} className={styles.hover}>
-            <title>{d.title}</title>
-            <rect x={GP.left + slot * i} y={GP.top} width={slot} height={plotH} className={styles.hit} />
-            {d.values.map((v, j) => {
-              // A non-zero count always shows at least 2px.
-              const top = v > 0 ? Math.min(y(v), base - 2) : base;
-              const p = columnPath(x0 + j * (bw + gap), top, bw, base);
-              return p ? <path key={j} d={p} className={series[j].className} /> : null;
-            })}
-            {(data.length - 1 - i) % every === 0 && (
-              <text
-                x={GP.left + slot * (i + 0.5)}
-                y={GH - 8}
-                textAnchor="middle"
-                // On a phone every other drawn week label goes, counted from the newest, so they never touch.
-                className={data.length > 5 && ((data.length - 1 - i) / every) % 2 === 1 ? `${styles.tick} ${styles.tickAlt}` : styles.tick}
-              >
-                {d.label}
-              </text>
-            )}
-          </g>
-        );
-      })}
-    </svg>
+    </div>
+  );
+}
+
+export interface TrendCell {
+  key: string;
+  label: string;
+  /** One count per week, oldest first. */
+  values: number[];
+  /** What the cell counts, for its hover. */
+  title: string;
+  /** usage.module.css class with the colour of the columns. */
+  className: string;
+}
+
+/**
+ * Several counts side by side, each with its total and small columns per week on its own scale: how
+ * many of this per week, not a comparison between cells.
+ */
+export function TrendCells({ cells, weeks, label }: { cells: TrendCell[]; weeks: string[]; label: string }) {
+  return (
+    <ul className={styles.cells} data-cells={cells.length} aria-label={label}>
+      {cells.map((c) => (
+        <li key={c.key} className={styles.cell} title={c.title}>
+          <span className={styles.cellLabel}>{c.label}</span>
+          <strong className={styles.cellValue}>{formatCount(c.values.reduce((s, v) => s + v, 0))}</strong>
+          <SparkColumns
+            className={c.className}
+            label={`${c.label} per week: ${c.values.join(", ")}`}
+            weeks={c.values.map((v, i) => ({ value: v, title: `${weeks[i] ?? ""}: ${formatCount(v)}` }))}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -206,95 +332,37 @@ export function GroupedBars({ data, series, label }: { data: GroupDatum[]; serie
 
 export interface BarRow {
   key: string;
-  label: React.ReactNode;
+  label: ReactNode;
   n: number;
   title: string;
   muted?: boolean;
 }
 
-/** Ranked horizontal bars: label, a bar scaled to the largest value, the value at its tip. */
-export function HBars({ rows, label }: { rows: BarRow[]; label: string }) {
-  const max = Math.max(1, ...rows.map((r) => r.n));
+/** A bar as long as its share of the largest value, with the value at its tip. */
+export function Bar({ n, max, muted }: { n: number; max: number; muted?: boolean }) {
   return (
-    <ul className={styles.hbars} aria-label={label}>
-      {rows.map((r) => {
-        const pct = r.n === 0 ? 0 : Math.max(1.5, (r.n / max) * 100);
-        return (
-          <li key={r.key} className={styles.hbar} title={r.title}>
-            <span className={styles.hbarLabel}>{r.label}</span>
-            <svg className={styles.hbarTrack} aria-hidden="true">
-              {pct > 0 && (
-                <>
-                  <rect x="0" y="0" width={`${pct}%`} height="100%" rx="4" className={r.muted ? styles.fillMuted : styles.fill1} />
-                  <rect x="0" y="0" width={`${Math.min(pct, 2)}%`} height="100%" className={r.muted ? styles.fillMuted : styles.fill1} />
-                </>
-              )}
-            </svg>
-            <span className={styles.hbarValue}>{formatCount(r.n)}</span>
-          </li>
-        );
-      })}
-    </ul>
+    <span className={styles.barTrack}>
+      {n > 0 && <i className={`${styles.bar} ${muted ? styles.bgMuted : styles.bg1}`} style={{ "--share": (n / max).toFixed(4) } as CSSProperties} />}
+      <span className={styles.barValue}>{formatCount(n)}</span>
+    </span>
   );
 }
 
-/* ------------------------------------------------------------- small bars per row */
-
-export interface MiniBarRow {
-  key: string;
-  label: string;
-  /** One count per week, oldest first. */
-  values: number[];
-  /** What the row counts, for the row's tooltip. */
-  title: string;
-  /** usage.module.css class that fills the bars. */
-  className: string;
-}
-
-const MW = 112;
-/** A year of weeks gets a wider track (see .cleanDense) so the bars stay about 3px wide. */
-const MW_DENSE = 200;
-const MH = 26;
-/** More weeks than this draw the dense track. */
-const MINI_DENSE_WEEKS = 16;
-
-/**
- * Several small weekly bar charts, one per row, each on its own scale (a row is "how many per week
- * of this", not a comparison between rows): label, one bar per week, the total at the end. A non-zero week
- * always shows at least 2px; every bar has a <title> with its week and count.
- */
-export function MiniBars({ rows, weeks, label }: { rows: MiniBarRow[]; weeks: string[]; label: string }) {
-  const n = Math.max(1, weeks.length);
-  const dense = n > MINI_DENSE_WEEKS;
-  const w = dense ? MW_DENSE : MW;
-  const gap = dense ? 1 : 3;
-  const bw = (w - gap * (n - 1)) / n;
+/** Ranked horizontal bars. `columns` puts a long list in two columns on a wide screen, read downwards. */
+export function HBars({ rows, label, columns = 1 }: { rows: BarRow[]; label: string; columns?: 1 | 2 }) {
+  const max = Math.max(1, ...rows.map((r) => r.n));
   return (
-    <ul className={`${styles.clean} ${dense ? styles.cleanDense : ""}`} aria-label={label}>
-      {rows.map((r) => {
-        const max = Math.max(1, ...r.values);
-        const total = r.values.reduce((s, v) => s + v, 0);
-        return (
-          <li key={r.key} className={styles.cleanRow} title={r.title}>
-            <span className={styles.cleanLabel}>{r.label}</span>
-            <svg viewBox={`0 0 ${w} ${MH}`} preserveAspectRatio={dense ? "none" : undefined} className={styles.cleanTrack} role="img" aria-label={`${r.label} per week: ${r.values.join(", ")}`}>
-              <line x1="0" x2={w} y1={MH - 0.5} y2={MH - 0.5} className={styles.axis} />
-              {r.values.map((v, i) => {
-                const h = v > 0 ? Math.max(2, (v / max) * (MH - 4)) : 0;
-                const p = columnPath(i * (bw + gap), MH - 1 - h, bw, MH - 1);
-                return (
-                  <g key={weeks[i] ?? i} className={styles.hover}>
-                    <title>{`${weeks[i] ?? ""}: ${formatCount(v)}`}</title>
-                    <rect x={i * (bw + gap) - gap / 2} y="0" width={bw + gap} height={MH} className={styles.hit} />
-                    {p && <path d={p} className={r.className} />}
-                  </g>
-                );
-              })}
-            </svg>
-            <span className={styles.cleanValue}>{formatCount(total)}</span>
-          </li>
-        );
-      })}
+    <ul
+      className={`${styles.hbars} ${columns === 2 ? styles.hbars2 : ""}`}
+      style={columns === 2 ? ({ "--rows": Math.ceil(rows.length / 2) } as CSSProperties) : undefined}
+      aria-label={label}
+    >
+      {rows.map((r) => (
+        <li key={r.key} className={styles.hbar} title={r.title}>
+          <span className={styles.hbarLabel}>{r.label}</span>
+          <Bar n={r.n} max={max} muted={r.muted} />
+        </li>
+      ))}
     </ul>
   );
 }
@@ -306,43 +374,26 @@ export interface Segment {
   name: string;
   n: number;
   className: string;
-  swatchClassName: string;
 }
 
-/** Part-to-whole in one bar, with a 2px surface gap between segments and a legend with counts. */
+/** Part-to-whole in one bar, with a 2px gap between the parts and a legend with counts. */
 export function StackedBar({ segments, label }: { segments: Segment[]; label: string }) {
   const total = segments.reduce((s, x) => s + x.n, 0);
-  const pct = (n: number) => (total === 0 ? 0 : (n / total) * 100);
-  let at = 0;
-  const parts = segments.map((s) => {
-    const start = at;
-    at += pct(s.n);
-    return { ...s, start, width: pct(s.n) };
-  });
+  const share = (n: number) => (total === 0 ? 0 : Math.round((n / total) * 100));
   return (
     <div className={styles.stack}>
-      <svg className={styles.stackBar} role="img" aria-label={label}>
-        <title>{label}</title>
-        {parts.map((p) =>
-          p.width > 0 ? (
-            <rect key={p.key} x={`${p.start}%`} y="0" width={`${p.width}%`} height="100%" className={p.className}>
-              <title>{`${p.name}: ${formatCount(p.n)} (${Math.round(p.width)}%)`}</title>
-            </rect>
-          ) : null,
+      <div className={styles.stackBar} role="img" aria-label={label}>
+        {segments.map((s) =>
+          s.n > 0 ? <i key={s.key} className={s.className} style={{ flexGrow: s.n }} title={`${s.name}: ${formatCount(s.n)} (${share(s.n)}%)`} /> : null,
         )}
-        {parts.slice(1).map((p) =>
-          p.width > 0 && p.start > 0 ? (
-            <rect key={`gap-${p.key}`} x={`${p.start}%`} y="0" width="2" height="100%" transform="translate(-1 0)" className={styles.gap} />
-          ) : null,
-        )}
-      </svg>
+      </div>
       <ul className={styles.legend}>
-        {parts.map((p) => (
-          <li key={p.key} title={`${p.name}: ${formatCount(p.n)} of ${formatCount(total)}`}>
-            <span className={`${styles.swatch} ${p.swatchClassName}`} />
-            <span>{p.name}</span>
-            <strong className={styles.legendValue}>{formatCount(p.n)}</strong>
-            <span className={styles.legendPct}>{Math.round(p.width)}%</span>
+        {segments.map((s) => (
+          <li key={s.key} title={`${s.name}: ${formatCount(s.n)} of ${formatCount(total)}`}>
+            <i className={`${styles.swatch} ${s.className}`} />
+            <span>{s.name}</span>
+            <strong className={styles.legendValue}>{formatCount(s.n)}</strong>
+            <span className={styles.legendPct}>{share(s.n)}%</span>
           </li>
         ))}
       </ul>
