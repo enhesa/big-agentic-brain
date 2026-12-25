@@ -7,7 +7,7 @@ only shows it. The log is the person's own record of effort per initiative: what
 with the server's time, which the person can export.
 
 The page has a Tasks item in the navbar, after Reminders, and no footer entry. The
-bab-tasks skill also gives the person the link.
+bab-tasks skill also gives the person the link to the card it works on, `/tasks?card=<id>`.
 
 ## Audit skill
 
@@ -406,21 +406,24 @@ with the person, the initiative id and the result, never the text.
 
 `app/tasks/page.tsx` renders for the signed-in viewer only, at the app's standard content
 width like every other page. The header is one quiet line: title, the last push, and the
-data-health chips only when one is not 0 (amber or red). The page has no controls but Open in
-Claude and the drawer: no switch, menu, delete, download or report-app grants.
+data-health chips only when one is not 0 (amber or red). The page has no controls but the
+drawer: no switch, menu, delete, download or report-app grants.
 
 - There is no separate questions section. An open question sits on its own card or upkeep row.
 - Initiatives: a kanban board of four light columns by status, left to right Needs you, Active,
   Idle, Finished, each headed by its name and count (no separate heading). Empty columns stay. Each
   column scrolls on its own; under 900 px the board has two columns, and on phones the columns stack
   (no inner scroll). Finished shows its 3 newest cards, then "+N more" folds the rest.
+- Needs you shows what is asked now. A card whose open questions were all asked over 3 days ago is
+  folded below, under "+N asked over 3 days ago" (`askedLongAgo`). The column's count still has it.
+  An urgent or high priority card is never folded, and nothing is when every card would be.
 - The status is derived on the server (`ccStatusOf`): state done is Finished, whatever its tasks
   and questions say, and its leftover questions ask nothing. Otherwise Needs you (an open
   question), Finished (every task done), Active (a publish under 2 hours ago), else Idle. Paused and
   parked cards are Idle. Inside a column cards sort urgent, high, none, low, paused, then most
-  recently updated. The status is part of the poll stamp, so a card that passes the 2 hour line
-  moves on its own.
-- A card face is the title (2 lines at most, a button), a small progress ring (percent inside)
+  recently updated. The status and the fold are part of the poll stamp, so a card that passes the
+  2 hour or the 3 day line moves on its own.
+- A card face is the title (2 lines at most, a link to the card), a small progress ring (percent inside)
   and one line: the main task on Active and Idle cards (in progress, else the next pending), none
   on Finished. An overdue deadline adds one small red dot with a tooltip. No chips, ages or lists.
 - The board has no actions. People only look; agents do the work, and the person answers a
@@ -432,12 +435,18 @@ Claude and the drawer: no switch, menu, delete, download or report-app grants.
   status, state, priority, key and deadline tags (near and overdue in words, days counted on UTC
   dates), the ring with done/total, every open question, the open tasks with their status icon
   and the done ones folded under "N done", links as pills with their host, the Log, and when it was updated and who pushed last. Esc,
-  the close button or a click outside closes it, and focus returns to the card. Clicks on links,
-  buttons and forms on a card do not open it. The open card is client state, so a poll refresh
-  keeps the drawer open with fresh content. The drawer needs JavaScript; without it the cards still show. Paused and silent cards have grey chrome; their text
-  keeps full contrast.
-- With no initiatives yet, one line says to install the bab-tasks plugin, with the
-  `/plugin install bab-tasks@<marketplace>` command.
+  the close button, Back or a click outside closes it, and focus returns to the card. Clicks on other
+  links, buttons and forms on a card do not open it. Paused and silent cards have grey chrome; their
+  text keeps full contrast.
+- The open card is in the address, `/tasks?card=<id>`, so a card has a link to share between one's
+  own devices or to open in a new tab. The page holds the details of that card only. A click shows
+  the drawer with the title at once and refreshes the page, which brings the details; a poll refresh
+  keeps the drawer open with fresh content. The link also opens a card that is off the page (parked,
+  silent, long done). A removed card, or an id that never was one, says "This card is gone". The
+  drawer needs JavaScript; without it the cards still show.
+- With no initiatives yet, one line says to install the tasks plugin, with the
+  `/plugin install bab-tasks@<marketplace>` command. `BAB_TASKS_PLUGIN_NAME` and
+  `BAB_PLUGIN_MARKETPLACE_NAME` set the two names, for a marketplace that lists it under another one.
 - A line counts the initiatives that left the page: parked, silent, done upkeep, or done over
   14 days ago.
 - Recurring upkeep, a slim section under the board: rows that need a look (not green, overdue,

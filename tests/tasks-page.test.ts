@@ -50,10 +50,11 @@ function asViewer(email: string, name: string) {
   current = { "x-auth-request-user": `proxy-${email}`, "x-auth-request-email": email, "x-auth-request-preferred-username": name };
 }
 
-async function render(): Promise<string> {
+/** The page as HTML; with `card`, the page with that card open (/tasks?card=<id>). */
+async function render(card?: string): Promise<string> {
   const { renderToReadableStream } = await import("react-dom/server.edge");
   const { default: Page } = await import("../app/tasks/page");
-  const element = await Page();
+  const element = await Page({ searchParams: Promise.resolve(card === undefined ? {} : { card }) });
   // React separates text parts with empty comments; drop them so a test can match a sentence.
   return (await new Response(await renderToReadableStream(element as never)).text()).replaceAll("<!-- -->", "");
 }
@@ -64,11 +65,11 @@ function cardOf(html: string, id: string): string {
   return html.slice(html.lastIndexOf("<article", at), html.indexOf("</article>", at));
 }
 
-/** The drawer panel of one initiative, as HTML (every panel is in the page, hidden unless open). */
-function panelOf(html: string, id: string): string {
+/** The drawer panel of one initiative, as HTML: a page holds the details of the open card only. */
+async function panelOf(id: string): Promise<string> {
+  const html = await render(id);
   const at = html.indexOf(`data-detail="${id}"`);
-  const next = html.indexOf("data-detail=", at + 1);
-  return html.slice(html.lastIndexOf("<div", at), next > 0 ? next : html.indexOf("</dialog>", at));
+  return html.slice(html.lastIndexOf("<div", at), html.indexOf("</dialog>", at));
 }
 
 const agent = (email: string) => ({ id: email, email, name: "Agent", roles: [], source: "device" as const, deviceId: "d1" });
@@ -124,7 +125,7 @@ describe("/tasks page", () => {
   it("shows the on-state: no separate needs-you section, the question on its card, percent and links", async () => {
     await seedAlice();
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).not.toContain('id="cc-needs"');
     expect(html).not.toMatch(/<h2[^>]*>Needs you</);
     expect(html.indexOf("Which months?")).toBeGreaterThan(html.indexOf('data-initiative="billing-export"'));
@@ -139,7 +140,7 @@ describe("/tasks page", () => {
   it("renders agent text as text, never HTML", async () => {
     await seedAlice();
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt; Which months?");
     expect(html).not.toContain("<b>export</b>");
@@ -149,18 +150,48 @@ describe("/tasks page", () => {
     await seedAlice();
     asViewer(ALICE, "Alice A");
     vi.setSystemTime(NOW + 3 * DAY + 60_000);
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).toContain("possibly stale");
     expect(html).toContain("asked 3 days ago");
   });
 
-  it("never shows another person's records", async () => {
+  it("never shows another person's records, not by a link to a card either", async () => {
     await seedAlice();
     asViewer(BOB, "Bob B");
-    const html = await render();
-    expect(html).not.toContain("Which months?");
-    expect(html).not.toContain("Billing");
-    expect(html).toContain("No initiatives yet");
+    for (const html of [await render(), await render("billing-export")]) {
+      expect(html).not.toContain("Which months?");
+      expect(html).not.toContain("Billing");
+      expect(html).toContain("No initiatives yet");
+    }
+    expect(await panelOf("billing-export")).toContain("This card is gone");
+  });
+
+  it("holds the details of the open card only, and links each card to its own address", async () => {
+    await seedAlice();
+    const cc = await import("../lib/tasks");
+    cc.ccPublish(agent(ALICE), ALICE, { v: 1, id: "other", title: "Other", questions: [{ id: "q", text: "Which region?" }] }, "mcp");
+    asViewer(ALICE, "Alice A");
+    const board = await render();
+    expect(board).not.toContain("data-detail=");
+    for (const gone of ["Which months?", "Which region?", "git.example.com"]) expect(board).not.toContain(gone);
+    expect(board).toMatch(/<a href="\/tasks\?card=billing-export"[^>]*data-open-card="billing-export"/);
+    const open = await render("other");
+    expect(open.match(/data-detail="/g)).toHaveLength(1);
+    expect(open).toContain("Which region?");
+    expect(open).not.toContain("Which months?");
+  });
+
+  it("opens a card that is off the page from its link, and shows an unknown id as text only", async () => {
+    const cc = await import("../lib/tasks");
+    cc.ccPublish(agent(ALICE), ALICE, { v: 1, id: "park", title: "Parked one", state: "parked", tasks: [{ id: "a", text: "Later", status: "pending" }] }, "mcp");
+    asViewer(ALICE, "Alice A");
+    const html = await render("park");
+    expect(html).not.toContain('data-initiative="park"');
+    expect(html).toContain("Later");
+    expect(html).toContain(">parked<");
+    const unknown = await render('"><b>x</b>');
+    expect(unknown).toContain("This card is gone");
+    expect(unknown).not.toContain("<b>x</b>");
   });
 
   it("says so when switched off on the server", async () => {
@@ -183,15 +214,16 @@ describe("/tasks page", () => {
     const paused = html.slice(html.lastIndexOf("<article", at("p-paused")), html.indexOf("</article>", at("p-paused")));
     expect(paused).toMatch(/class="[^"]*greyed/);
     expect(paused).toContain("paused");
-    expect(html).not.toContain("Ask p-paused");
-    expect(html).toContain("urgent");
-    expect(html).toContain("high priority");
+    expect(await panelOf("p-paused")).not.toContain("Ask p-paused");
+    expect(await panelOf("p-urgent")).toContain(">urgent<");
+    expect(await panelOf("p-high")).toContain("high priority");
   });
 
   it("shows progress as a ring with percent and done/total, the main task, and the subtasks with status labels", async () => {
     await seedAlice();
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
+    const panel = await panelOf("billing-export");
     expect(html).toMatch(/<text[^>]*>50%<\/text>/);
     expect(html).toMatch(/ringCount[^"]*"[^>]*>1\/2</);
     expect(html).toMatch(/role="progressbar"[^>]*aria-valuenow="50"[^>]*aria-valuetext="50%, 1 of 2 tasks done"/);
@@ -200,26 +232,26 @@ describe("/tasks page", () => {
     const card = cardOf(html, "billing-export");
     expect(card.slice(card.indexOf("</h4>"))).toMatch(/^<\/h4><span class="[^"]*srOnly[^"]*">Needs you<\/span><\/div><div[^>]*cardSide[^>]*><div[^>]*ring[^>]*><svg[^>]*role="progressbar"/);
     expect(card).not.toContain("ringCount");
-    expect(panelOf(html, "billing-export")).toMatch(/ringCount[^"]*"[^>]*>1\/2</);
+    expect(panel).toMatch(/ringCount[^"]*"[^>]*>1\/2</);
     // A Needs you card shows no question and no task; both are in the drawer.
     expect(card).not.toContain("&lt;script&gt;");
     expect(card).not.toContain("<p");
     expect(card).not.toContain("Build");
     expect(card).not.toContain("Design");
     // Open tasks first; the done ones fold under "N done".
-    expect(panelOf(html, "billing-export")).toMatch(/aria-label="Open tasks"><li[^>]*>.*?In progress: <\/span><span>Build</);
-    expect(panelOf(html, "billing-export")).toMatch(/<details[^>]*data-done-tasks="1"><summary[^>]*>1 done<\/summary><ul[^>]*aria-label="Done tasks"><li[^>]*>.*?Done: <\/span><span>Design</);
+    expect(panel).toMatch(/aria-label="Open tasks"><li[^>]*>.*?In progress: <\/span><span>Build</);
+    expect(panel).toMatch(/<details[^>]*data-done-tasks="1"><summary[^>]*>1 done<\/summary><ul[^>]*aria-label="Done tasks"><li[^>]*>.*?Done: <\/span><span>Design</);
     expect(html).not.toMatch(/<(svg|circle|text)[^>]*style=/);
   });
 
   it("shows a compact card face and puts the rest in its drawer panel", async () => {
     await seedAlice({ key: "KEY-1", deadline: "2026-03-20", worked: "Wrote the parser" });
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     const card = cardOf(html, "billing-export");
-    const panel = panelOf(html, "billing-export");
-    // The card: title (a button that opens the drawer) and ring, no question text and no action.
-    expect(card).toMatch(/<button type="button"[^>]*data-open-card="billing-export"[^>]*>Billing &lt;b&gt;export&lt;\/b&gt;<\/button>/);
+    const panel = await panelOf("billing-export");
+    // The card: title (a link that opens the drawer) and ring, no question text and no action.
+    expect(card).toMatch(/<a href="\/tasks\?card=billing-export"[^>]*data-open-card="billing-export"[^>]*>Billing &lt;b&gt;export&lt;\/b&gt;<\/a>/);
     expect(card).toContain("50%");
     expect(card).not.toContain("Open in Claude");
     expect(card).not.toContain("<details");
@@ -230,9 +262,9 @@ describe("/tasks page", () => {
       expect(card).not.toContain(gone);
       expect(panel).toContain(gone);
     }
-    // The drawer: one dialog; each panel is labelled by its title and hidden until a card opens it.
+    // The drawer: one dialog, labelled by the title of the open card.
     expect(html.match(/<dialog/g)).toHaveLength(1);
-    expect(panel).toMatch(/^<div[^>]*hidden/);
+    expect(html).toMatch(/<dialog[^>]*aria-labelledby="cc-d-billing-export"/);
     expect(panel).toContain('id="cc-d-billing-export"');
     expect(panel).toContain('data-badge="needs_you"');
     expect(panel).toContain("last pushed by laptop-1 / s-1");
@@ -250,12 +282,12 @@ describe("/tasks page", () => {
     asViewer(ALICE, "Alice A");
     const html = await render();
     expect(cardOf(html, "near")).not.toContain("due in 3 days");
-    expect(panelOf(html, "near")).toContain("due in 3 days");
+    expect(await panelOf("near")).toContain("due in 3 days");
     expect(cardOf(html, "far")).not.toContain("2026-06-30");
-    expect(panelOf(html, "far")).toContain("due 2026-06-30");
+    expect(await panelOf("far")).toContain("due 2026-06-30");
     for (const id of ["near", "far"]) expect(cardOf(html, id)).not.toContain("data-overdue");
     expect(cardOf(html, "late")).toMatch(/role="img" aria-label="Overdue by 2 days" title="Overdue by 2 days \(2026-02-28\)" data-overdue=""/);
-    expect(panelOf(html, "late")).toContain("overdue by 2 days");
+    expect(await panelOf("late")).toContain("overdue by 2 days");
   });
 
   it("shows an upkeep row with a question as one needs-you line; the question opens in the drawer", async () => {
@@ -268,19 +300,19 @@ describe("/tasks page", () => {
     const row = html.slice(html.lastIndexOf("<li", start), html.indexOf("</li>", start));
     expect(row).toMatch(/class="[^"]*upAsk/);
     expect(row).toContain('data-card="backup"');
-    expect(row).toMatch(/<button type="button"[^>]*data-open-card="backup"[^>]*>Backup check<\/button>/);
+    expect(row).toMatch(/<a href="\/tasks\?card=backup"[^>]*data-open-card="backup"[^>]*>Backup check<\/a>/);
     // One label: Needs you replaces the health label; no cadence or other tags on the row.
     expect(row).toContain('data-badge="needs_you"');
     expect(row).not.toContain("No health yet");
     expect(row).not.toContain("daily");
     expect(row).not.toContain("Open in Claude");
     for (const gone of ["Rotate", "data-question", "asked ", "Now", "<form"]) expect(row).not.toContain(gone);
-    const panel = panelOf(html, "backup");
+    const panel = await panelOf("backup");
     expect(panel).toContain("Rotate &lt;b&gt;keys&lt;/b&gt;?");
     expect(panel).toContain("Options: Now");
     expect(panel).toContain("No health yet");
     expect(panel).toContain("daily");
-    expect(html).not.toContain("<b>keys</b>");
+    expect(panel).not.toContain("<b>keys</b>");
   });
 
   it("keeps every question, oldest first, with its age, stale tag and options in the drawer only", async () => {
@@ -300,7 +332,7 @@ describe("/tasks page", () => {
     const card = cardOf(html, "many");
     for (const gone of ["First ask", "Second ask", "+2", "asked 4 days ago", "possibly stale", ">Yes<"]) expect(card).not.toContain(gone);
     expect(card).toContain('data-status="needs_you"');
-    const panel = panelOf(html, "many");
+    const panel = await panelOf("many");
     for (const shown of ["asked 4 days ago", "possibly stale", "Options: Yes · No"]) expect(panel).toContain(shown);
     expect(panel).not.toContain(">Yes<");
     expect(panel.indexOf("First ask")).toBeLessThan(panel.indexOf("Second ask"));
@@ -319,7 +351,7 @@ describe("/tasks page", () => {
     const card = cardOf(html, "big");
     expect(card).toMatch(/Now: <\/span><span[^>]*>Task 3</);
     for (const t of ["Task 0", "Task 4", "Task 8"]) expect(card).not.toContain(`${t}<`);
-    const panel = panelOf(html, "big");
+    const panel = await panelOf("big");
     for (let i = 0; i < 9; i++) expect(panel).toContain(`Task ${i}<`);
     expect(panel).toContain("Done: </span><span>Task 0<");
     expect(panel).toContain("In progress: </span><span>Task 3<");
@@ -347,7 +379,7 @@ describe("/tasks page", () => {
     expect(badge(html, "rest")).toBe("idle");
     expect(cardOf(html, "rest")).toMatch(/class="[^"]*greyed/);
     expect(cardOf(html, "rest")).not.toContain("tagPaused");
-    expect(panelOf(html, "rest")).toMatch(/badgePaused[^"]*">.*paused/);
+    expect(await panelOf("rest")).toMatch(/badgePaused[^"]*">.*paused/);
     // Sort: needs you, active, idle, finished.
     const at = (id: string) => html.indexOf(`data-initiative="${id}"`);
     expect([at("ask"), at("live"), at("rest"), at("fin")].every((v, i, all) => v > 0 && (i === 0 || v > all[i - 1]))).toBe(true);
@@ -371,7 +403,7 @@ describe("/tasks page", () => {
   it("shows each link's host next to its label, with the full URL as the tooltip", async () => {
     await seedAlice();
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).toMatch(/title="https:\/\/git\.example\.com\/acme\/x\/pull\/1"[^>]*>.*?<span class="[^"]*linkHost[^"]*">git\.example\.com<\/span><\/a>/);
   });
 
@@ -408,12 +440,11 @@ describe("/tasks page", () => {
     cc.ccPublish(a, ALICE, { v: 1, id: "far", title: "Far", deadline: "2026-06-30" }, "mcp");
     cc.ccPublish(a, ALICE, { v: 1, id: "today", title: "Today", deadline: "2026-03-02" }, "mcp");
     asViewer(ALICE, "Alice A");
-    const html = await render();
-    expect(html).toContain("due in 3 days");
-    expect(html).toContain("overdue by 2 days");
-    expect(html).toContain("due 2026-06-30");
-    expect(html).toContain("due today");
-    expect(html).toContain("(days counted in UTC)");
+    expect(await panelOf("near")).toContain("due in 3 days");
+    expect(await panelOf("late")).toContain("overdue by 2 days");
+    expect(await panelOf("far")).toContain("due 2026-06-30");
+    expect(await panelOf("today")).toContain("due today");
+    expect(await panelOf("near")).toContain("(days counted in UTC)");
   });
 
   it("counts deadline days on calendar dates in UTC, so the hour never shifts the label", async () => {
@@ -424,15 +455,12 @@ describe("/tasks page", () => {
     asViewer(ALICE, "Alice A");
     // One second before midnight UTC: 2026-03-03 is still tomorrow, 2026-03-01 one day late.
     vi.setSystemTime(Date.parse("2026-03-02T23:59:59Z"));
-    let html = await render();
-    expect(html).toContain("due tomorrow");
-    expect(html).toContain("overdue by 1 day<");
+    expect(await panelOf("tmrw")).toContain("due tomorrow");
+    expect(await panelOf("yday")).toContain("overdue by 1 day<");
     // One second after midnight UTC: the same deadline is today.
     vi.setSystemTime(Date.parse("2026-03-03T00:00:01Z"));
-    html = await render();
-    expect(html).toContain("due today");
-    expect(html).toContain("overdue by 2 days");
-    expect(html).not.toContain("due tomorrow");
+    expect(await panelOf("tmrw")).toContain("due today");
+    expect(await panelOf("yday")).toContain("overdue by 2 days");
   });
 
   it("lists recurring upkeep as rows with a health label, overdue and no-health states", async () => {
@@ -446,7 +474,7 @@ describe("/tasks page", () => {
     expect(html).toContain("Recurring upkeep");
     expect(html).toContain("Needs a look");
     expect(html).toContain("Slow run");
-    expect(html).toContain("overdue");
+    expect(await panelOf("backup")).toContain(">overdue<");
     expect(html).toContain("No health yet");
     expect(html).toContain("checked 3 days ago");
     expect(html).toMatch(/chipBad[^"]*" data-count="1"/);
@@ -498,7 +526,7 @@ describe("/tasks page", () => {
       "mcp",
     );
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).toContain('aria-label="Activity, newest first"');
     expect(html.indexOf("Finished the build")).toBeLessThan(html.indexOf("Wrote the"));
     expect(html).toContain("Wrote the &lt;i&gt;parser&lt;/i&gt;");
@@ -518,7 +546,7 @@ describe("/tasks page", () => {
       NOW,
     );
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).toContain("Old &lt;b&gt;line&lt;/b&gt;");
     expect(html).not.toContain("backfill</");
   });
@@ -565,9 +593,10 @@ describe("/tasks page", () => {
     expect(cardOf(html, "d1")).toMatch(/class="[^"]*greyed/);
     expect(cardOf(html, "d1")).toContain('data-status="finished"');
     // The drawer keeps the question, tagged possibly stale, and shows no question count chip.
-    expect(panelOf(html, "d0")).toContain("Still needed?");
-    expect(panelOf(html, "d0")).toContain("possibly stale");
-    expect(panelOf(html, "d0")).not.toMatch(/tagInfo/);
+    const panel = await panelOf("d0");
+    expect(panel).toContain("Still needed?");
+    expect(panel).toContain("possibly stale");
+    expect(panel).not.toMatch(/tagInfo/);
   });
 
   it("has no log download and no report apps, even when report apps are set up", async () => {
@@ -588,7 +617,7 @@ describe("/tasks page", () => {
     getDb().prepare("UPDATE tasks_initiatives SET record = json_set(record, '$.source.link', ?) WHERE owner_id = ? AND id = ?").run("claude://claude.ai/epitaxy/session_01x", ALICE, "billing-export");
     cc.ccPublish(agent(ALICE), ALICE, { v: 1, id: "backup", title: "Backup check", kind: "recurring", cadence: "daily", questions: [{ id: "u1", text: "Rotate?", options: ["Now"] }] }, "mcp");
     asViewer(ALICE, "Alice A");
-    const html = await render();
+    const html = await render("billing-export");
     expect(html).not.toContain("Open in Claude");
     expect(html).not.toContain("data-open-session");
     expect(html).not.toContain("claude://");
@@ -598,9 +627,9 @@ describe("/tasks page", () => {
     expect(board).not.toContain("<form");
     expect(board).not.toContain("<input");
     expect(board).not.toContain("Dismiss");
-    // Every button opens a card or is the drawer's close; every link is a record link pill.
-    for (const b of board.match(/<button[^>]*>/g) ?? []) expect(b).toMatch(/data-open-card=|aria-label="Close details"/);
-    for (const a of board.match(/<a [^>]*>/g) ?? []) expect(a).toMatch(/linkPill/);
+    // The one button is the drawer's close; every link opens a card or is a record link pill.
+    for (const b of board.match(/<button[^>]*>/g) ?? []) expect(b).toMatch(/aria-label="Close details"/);
+    for (const a of board.match(/<a [^>]*>/g) ?? []) expect(a).toMatch(/data-open-card=|linkPill/);
   });
 
   it("shows the 3 newest Finished cards, then +N more with the rest folded", async () => {
@@ -619,8 +648,40 @@ describe("/tasks page", () => {
     for (const id of ["f1", "f0"]) expect(col.indexOf(`data-initiative="${id}"`)).toBeGreaterThan(more);
     expect(col.indexOf('data-initiative="f4"')).toBeLessThan(col.indexOf('data-initiative="f3"'));
     expect(col).toMatch(/data-more-cards="2"><summary[^>]*>\+2 more<\/summary>/);
-    // Every card, folded or not, has its drawer panel.
-    for (let i = 0; i < 5; i++) expect(html).toContain(`data-detail="f${i}"`);
+  });
+
+  it("folds cards that only ask old questions under what is asked now, unless the card is urgent or nothing else asks", async () => {
+    const cc = await import("../lib/tasks");
+    const ask = (id: string, at: number, extra: Record<string, unknown> = {}, more: object[] = []) => {
+      vi.setSystemTime(at);
+      cc.ccPublish(agent(ALICE), ALICE, { v: 1, id, title: `T ${id}`, questions: [{ id: "q", text: "Go?" }, ...more], ...extra }, "mcp");
+    };
+    ask("old", NOW - 4 * DAY);
+    ask("old-urgent", NOW - 4 * DAY, { priority: "urgent" });
+    ask("old-and-new", NOW - 4 * DAY);
+    const colOf = (html: string) => html.slice(html.indexOf('data-column="needs_you"'), html.indexOf("</section>", html.indexOf('data-column="needs_you"')));
+    asViewer(ALICE, "Alice A");
+    vi.setSystemTime(NOW - 1 * DAY - 60_000);
+    const before = cc.ccView(ALICE).stamp;
+    expect(colOf(await render())).not.toContain("<details");
+    // A card that also asks something new stays in sight.
+    ask("old-and-new", NOW, {}, [{ id: "q2", text: "And now?" }]);
+    ask("new", NOW);
+    let col = colOf(await render());
+    expect(col).toContain('data-count="4"');
+    expect(col).toMatch(/data-more-cards="1"><summary[^>]*>\+1 asked over 3 days ago<\/summary>/);
+    const more = col.indexOf("<details");
+    for (const id of ["old-urgent", "old-and-new", "new"]) expect(col.indexOf(`data-initiative="${id}"`)).toBeLessThan(more);
+    expect(col.indexOf('data-initiative="old"')).toBeGreaterThan(more);
+    // Crossing the 3 day line changes the poll stamp, so an open page refreshes.
+    expect(before).toContain("needs_you");
+    expect(before).not.toContain("needs_you-old");
+    expect(cc.ccView(ALICE).stamp).toContain("needs_you-old");
+    // Only old questions: nothing to put above them, so nothing is folded.
+    for (const id of ["old-urgent", "old-and-new", "new"]) cc.ccRemove(ALICE, { id }, "mcp");
+    col = colOf(await render());
+    expect(col).toContain('data-initiative="old"');
+    expect(col).not.toContain("<details");
   });
 
   it("shows only upkeep that needs a look, then the healthy rows folded under N healthy", async () => {
@@ -714,6 +775,6 @@ it("simplifies an activity line: ticket keys and commit hashes leave the text, t
   const cc = await import("../lib/tasks");
   cc.ccPublish(agent(ALICE), ALICE, { v: 1, id: "billing-export", title: "Billing export", worked: "ABC-12: merged the fix (3f9a1c2e7b)" }, "mcp");
   asViewer(ALICE, "Alice A");
-  const html = await render();
+  const html = await render("billing-export");
   expect(html).toMatch(/title="ABC-12: merged the fix \(3f9a1c2e7b\)"[^>]*><span[^>]*>merged the fix<\/span>/);
 });

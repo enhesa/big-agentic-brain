@@ -77,6 +77,14 @@ describe("learnings.search", () => {
     expect(results[0].snippet).toBeTruthy();
   });
 
+  it("previews the text, not the title again, and never the JSON of the tags or aliases", async () => {
+    await seedUsers();
+    const { create, search } = await import("../lib/learnings");
+    create({ authorId: "author-1", title: "Kiosk drops sessions", body: "Raise the idle limit to an hour.", tags: ["zqtag"], aliases: ["zqalias words"] });
+    for (const q of ["kiosk", "zqtag", "zqalias"]) expect(search(q)[0].snippet, q).toBe("Raise the idle limit to an hour.");
+    expect(search("kiosk idle")[0].snippet).toBe("Raise the <mark>idle</mark> limit to an hour.");
+  });
+
   it("a list row's text ends in an ellipsis when the body was cut, and only then", async () => {
     await seedUsers();
     const { create, search, leadingText } = await import("../lib/learnings");
@@ -530,6 +538,17 @@ describe("learnings.renderSnippetHtml", () => {
     const raw = "before runTest.sh after";
     const html = renderSnippetHtml(raw);
     expect(html).toContain("<mark>runTest.sh</mark>");
+  });
+});
+
+describe("learnings.search snippets of a body with links", () => {
+  it("shows a link's text, not its address, unless the match is in the address", async () => {
+    await seedUsers();
+    const { create, search } = await import("../lib/learnings");
+    create({ authorId: "author-1", title: "Kiosk resets", body: "Read [the guide](https://wiki.example.com/pages/12) and set list[0](x) back." });
+    expect(search("kiosk")[0].snippet).toBe("Read the guide and set list[0](x) back.");
+    expect(search("guide")[0].snippet).toContain("Read the <mark>guide</mark> and");
+    expect(search("wiki")[0].snippet).toContain("[the guide](https://<mark>wiki</mark>.example.com/pages/12)");
   });
 });
 

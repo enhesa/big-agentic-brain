@@ -4,13 +4,13 @@ import { getViewer } from "@/lib/notify-auth";
 import { auditRequest } from "@/lib/request-audit";
 import { config } from "@/lib/config";
 import { formatRelativeTime } from "@/lib/relative-time";
-import { ccView, type CcView } from "@/lib/tasks";
+import { ccCard, ccView, type CcLogEntry, type CcView } from "@/lib/tasks";
 import { branding } from "@/lib/branding";
 import { ApiError } from "@/lib/errors";
 import DemoExamples from "@/app/components/DemoExamples";
 import { demoMode } from "@/lib/demo";
 import TasksPoll from "./TasksPoll";
-import CardDrawer from "./CardDrawer";
+import CardDrawer, { type OpenCard } from "./CardDrawer";
 import styles from "./tasks.module.css";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,7 @@ export const metadata: Metadata = { title: "BAB Tasks", referrer: "same-origin",
 
 type Rec = CcView["records"][number];
 type Task = Rec["tasks"][number];
+type Query = { card?: string | string[] };
 
 const DAY_MS = 86_400_000;
 /** A deadline this many days away or fewer is shown as near. */
@@ -30,8 +31,9 @@ const NEAR_DAYS = 7;
  * only (getViewer), never anyone else's records. Every agent-written string is React text.
  * View only: no switch, settings or forms. Installing the bab-tasks plugin is the opt-in, and
  * deleting, exporting and report-app sharing are bab_tasks actions the person's agent runs.
+ * `?card=<id>` opens one card in the drawer; only that card's details are in the page.
  */
-export default async function TasksPage() {
+export default async function TasksPage({ searchParams }: { searchParams?: Promise<Query> }) {
   const viewer = await getViewer();
   await auditRequest({ actor: viewer?.actor ?? null, method: "GET", path: "/tasks", via: "ui" });
 
@@ -51,9 +53,12 @@ export default async function TasksPage() {
     );
   }
 
+  const asked = (await searchParams)?.card;
   let view: CcView;
+  let open: OpenCard | null = null;
   try {
     view = ccView(viewer.ownerId);
+    if (typeof asked === "string" && asked) open = openCard(viewer.ownerId, asked);
   } catch (err) {
     return (
       <Shell>
@@ -67,9 +72,18 @@ export default async function TasksPage() {
       <TasksPoll stamp={view.stamp} />
       <div className={styles.page}>
         <Board view={view} />
+        {/* One drawer for board cards and upkeep rows: a click on either opens its details. */}
+        <CardDrawer card={open} />
       </div>
     </Shell>
   );
+}
+
+/** What the drawer shows for ?card=. A removed card, or an id that never was one, says so. */
+function openCard(ownerId: string, id: string): OpenCard {
+  const found = ccCard(ownerId, id);
+  if (found) return { id, title: found.card.title, body: <Detail r={found.card} log={found.log} /> };
+  return { id, title: "This card is gone", body: <p className={styles.detailReason}>Your agent removed it, or nothing was published to it for a long time.</p> };
 }
 
 function Notice({ children }: { children: React.ReactNode }) {
@@ -114,30 +128,19 @@ function Board({ view }: { view: CcView }) {
       </section>
 
       {upkeep.length ? <UpkeepSection upkeep={upkeep} /> : null}
-
-      {/* One drawer for board cards and upkeep rows: a click on either opens its details. */}
-      {projects.length || upkeep.length ? (
-        <CardDrawer
-          panels={[...projects, ...upkeep].map((r) => ({
-            id: r.id,
-            title: r.title,
-            body: <Detail r={r} />,
-          }))}
-        />
-      ) : null}
     </>
   );
 }
 
 /**
- * No initiatives: installing the bab-tasks plugin is the opt-in, and the first publish of the
- * person's agent fills the board.
+ * No initiatives: installing the tasks plugin (BAB_TASKS_PLUGIN_NAME) is the opt-in, and the first
+ * publish of the person's agent fills the board.
  */
 function Empty() {
+  const { tasksPluginName, installCommands } = branding();
   return (
     <p className={`${styles.panel} ${styles.empty}`} data-empty="">
-      No initiatives yet. Install the bab-tasks plugin (<code>/plugin install bab-tasks@{branding().marketplaceName}</code>) and your agents fill this page as they
-      work.
+      No initiatives yet. Install the {tasksPluginName} plugin (<code>{installCommands.tasks}</code>) and your agents fill this page as they work.
     </p>
   );
 }
@@ -362,19 +365,31 @@ const COLUMNS: Rec["status"][] = ["needs_you", "active", "idle", "finished"];
 const FINISHED_SHOWN = 3;
 
 /**
+ * What a column shows and what it folds. Finished shows its FINISHED_SHOWN newest cards. Needs you
+ * folds the cards that only ask old questions, unless that is all it has: what is asked now stays
+ * in sight, and nothing is dropped.
+ */
+function split(status: Rec["status"], cards: Rec[]): { shown: Rec[]; rest: Rec[]; label: string } {
+  if (status === "finished") {
+    const newest = [...cards].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    return { shown: newest.slice(0, FINISHED_SHOWN), rest: newest.slice(FINISHED_SHOWN), label: "more" };
+  }
+  const now = status === "needs_you" ? cards.filter((r) => !r.askedLongAgo) : cards;
+  return now.length ? { shown: now, rest: cards.filter((r) => !now.includes(r)), label: "asked over 3 days ago" } : { shown: cards, rest: [], label: "" };
+}
+
+/**
  * The board: one column per status, left to right Needs you, Active, Idle, Finished. Cards keep
- * the page order inside a column (priority, then most recently updated); Finished is newest first
- * and shows FINISHED_SHOWN, the rest folded under "+N more". Empty columns stay, so the board
- * keeps its shape; each column scrolls on its own.
+ * the page order inside a column (priority, then most recently updated); Finished is newest first.
+ * split() folds the rest under "+N ...". Empty columns stay, so the board keeps its shape; each
+ * column scrolls on its own.
  */
 function Columns({ records }: { records: Rec[] }) {
   return (
     <div className={styles.board} data-cc-board="">
       {COLUMNS.map((s) => {
-        let cards = records.filter((r) => r.status === s);
-        if (s === "finished") cards = [...cards].sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
-        const shown = s === "finished" ? cards.slice(0, FINISHED_SHOWN) : cards;
-        const rest = cards.slice(shown.length);
+        const cards = records.filter((r) => r.status === s);
+        const { shown, rest, label } = split(s, cards);
         return (
           <section key={s} className={`${styles.col} ${styles[`badge_${s}`] ?? ""}`} data-column={s} data-empty={cards.length ? undefined : ""} aria-labelledby={`cc-col-${s}`}>
             <h3 id={`cc-col-${s}`} className={styles.colHead} title={STATUS_HINT[s]}>
@@ -392,7 +407,9 @@ function Columns({ records }: { records: Rec[] }) {
                 ))}
                 {rest.length ? (
                   <details className={styles.colMore} data-more-cards={rest.length}>
-                    <summary className={styles.colMoreSummary}>+{rest.length} more</summary>
+                    <summary className={styles.colMoreSummary}>
+                      +{rest.length} {label}
+                    </summary>
                     <div className={styles.colMoreBody}>
                       {rest.map((r) => (
                         <Initiative key={r.id} r={r} />
@@ -411,6 +428,11 @@ function Columns({ records }: { records: Rec[] }) {
   );
 }
 
+/** The address of the page with this card open, to share or to open in a new tab. */
+function cardHref(id: string): string {
+  return `/tasks?card=${encodeURIComponent(id)}`;
+}
+
 function doneCount(r: Rec): number {
   return r.tasks.filter((t) => t.status === "done").length;
 }
@@ -423,7 +445,7 @@ function overdueDays(r: Rec): number {
 }
 
 /**
- * One compact card. The face holds the title (a button that opens the drawer), the progress ring
+ * One compact card. The face holds the title (a link that opens the drawer), the progress ring
  * and one line: the current task on an Active or Idle card; no line on a Needs you or Finished card.
  * The board has no actions: it shows status, and a person answers wherever the work happens. An overdue deadline
  * is a small red dot with a tooltip. Chips, questions, options, ages, tasks, links and the log are
@@ -440,9 +462,9 @@ function Initiative({ r }: { r: Rec }) {
       <div className={styles.cardHead}>
         <div className={styles.cardMain}>
           <h4 id={`cc-i-${r.id}`} className={styles.cardTitle}>
-            <button type="button" className={styles.cardOpen} data-open-card={r.id} aria-haspopup="dialog">
+            <a href={cardHref(r.id)} className={styles.cardOpen} data-open-card={r.id} aria-haspopup="dialog">
               {r.title}
-            </button>
+            </a>
           </h4>
           {r.status === "needs_you" ? (
             <span className={styles.srOnly}>Needs you</span>
@@ -468,10 +490,9 @@ function Initiative({ r }: { r: Rec }) {
  * overdue for upkeep), all open questions with their options as plain text, the open tasks with
  * the done ones folded under "N done", links, the log, and when it was updated and by whom.
  */
-function Detail({ r }: { r: Rec }) {
+function Detail({ r, log }: { r: Rec; log: CcLogEntry[] }) {
   const paused = r.priority === "paused";
   const who = r.source ? [r.source.machine, r.source.session].filter(Boolean).join(" / ") : "";
-  const log = paused ? r.log.filter((e) => e.kind !== "question_asked" && e.kind !== "question_cleared") : r.log;
   const openQs = openQuestionsOf(r);
   const doneTasks = r.tasks.filter((t) => t.status === "done");
   const openTasks = r.tasks.filter((t) => t.status !== "done");
@@ -550,7 +571,6 @@ function Detail({ r }: { r: Rec }) {
         </div>
       ) : null}
 
-      {/* A paused initiative hides its questions, in the log too. */}
       {log.length ? <LogList log={log} /> : null}
 
       <p className={styles.cardFoot}>
@@ -584,7 +604,7 @@ const LOG_TONE: Record<string, string> = {
 const LOG_HIDDEN = new Set(["synced", "health", "state"]);
 
 /** The newest log entries of one initiative, newest first. Every string is React text. */
-function LogList({ log }: { log: Rec["log"] }) {
+function LogList({ log }: { log: CcLogEntry[] }) {
   const shown = log.filter((e) => !LOG_HIDDEN.has(e.kind) && simplifyLog(e.text ?? ""));
   if (!shown.length) return null;
   return (
@@ -678,9 +698,9 @@ function Upkeep({ r }: { r: Rec }) {
       <div className={styles.upMain}>
         <span className={styles.upTitle}>
           {paused ? <PauseIcon /> : null}
-          <button type="button" className={styles.upOpen} data-open-card={r.id} aria-haspopup="dialog">
+          <a href={cardHref(r.id)} className={styles.upOpen} data-open-card={r.id} aria-haspopup="dialog">
             {r.title}
-          </button>
+          </a>
           {needs ? (
             <span className={`${styles.badge} ${styles.badge_needs_you}`} data-badge="needs_you">
               <span className={styles.badgeDot} aria-hidden="true" />

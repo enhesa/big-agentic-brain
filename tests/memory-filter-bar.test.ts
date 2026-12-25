@@ -31,6 +31,13 @@ async function renderList(searchParams: Record<string, string>): Promise<string>
 }
 
 describe("/memory filter bar", () => {
+  it("opens the Filters panel when a filter inside it is set, a tag too, and leaves it closed otherwise", async () => {
+    const panel = (html: string) => html.match(/<details[^>]*>(?=<summary[^>]*>Filters)/)![0];
+    expect(panel(await renderList({}))).not.toContain("open");
+    expect(panel(await renderList({ q: "login", project: "web", sort: "new" }))).not.toContain("open");
+    for (const set of [{ kind: "practice" }, { tag: "engineering" }] as Record<string, string>[]) expect(panel(await renderList(set)), JSON.stringify(set)).toContain("open");
+  });
+
   it("renders with no params: one GET form, every field labelled, no Search or Apply button", async () => {
     const html = await renderList({});
     expect(html).toContain("Memory");
@@ -66,5 +73,21 @@ describe("/memory filter bar", () => {
     expect(details(await renderList({}))).not.toMatch(/\sopen/);
     expect(details(await renderList({ project: "acme" }))).not.toMatch(/\sopen/);
     expect(details(await renderList({ status: "archived" }))).toMatch(/\sopen/);
+  });
+
+  it("keeps the project, the count and the sort in view, and the tags under Filters", async () => {
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "ana@example.com", email: "ana@example.com", name: "Ana", roles: [] });
+    const { create } = await import("../lib/learnings");
+    create({ authorId: "ana@example.com", title: "Kiosk gotcha", body: "Drops sessions.", tags: ["sales"] });
+    const html = await renderList({ sort: "newest" });
+    const panel = html.slice(html.indexOf("<details"), html.indexOf("</details>"));
+    for (const inPanel of ['id="memory-filter-author"', 'id="memory-filter-kind"', 'aria-label="Filter by tag"', "sales"]) expect(panel).toContain(inPanel);
+    for (const inView of ['id="memory-filter-project"', 'id="memory-filter-sort"', "Showing 1-1 of 1 memory"]) {
+      expect(panel).not.toContain(inView);
+      expect(html).toContain(inView);
+    }
+    // A sort hides nothing, so it does not open the panel.
+    expect(html).not.toMatch(/<details[^>]*\sopen/);
   });
 });

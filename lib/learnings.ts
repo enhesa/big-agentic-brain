@@ -863,13 +863,18 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** "[text](https://...)" with no match marker in the address. "list[0](x)" is code, not a link. */
+const LINK_IN_SNIPPET = new RegExp(`!?\\[([^\\]\\n]*)\\]\\((?=[^)\\s]*[:/#])[^)\\s${SNIPPET_MARK_START}${SNIPPET_MARK_END}]*\\)`, "g");
+
 /**
  * Drops the markdown markers a body's snippet would otherwise show as noise: bold and code
- * markers, and heading or quote markers at a line start. A snippet is a fragment, so it
- * cannot be parsed as markdown; link syntax stays as written.
+ * markers, heading or quote markers at a line start, and the address of a link with a text. A
+ * snippet is a fragment, so it cannot be parsed as markdown. An address with a match in it stays:
+ * it holds match markers, and it shows why the memory was found.
  */
 function stripMarkdownMarkers(raw: string): string {
   return raw
+    .replace(LINK_IN_SNIPPET, "$1")
     .replace(/\*\*|`+/g, "")
     .replace(/(^|\n)[ \t]*(?:#{1,6}|>)[ \t]+/g, "$1")
     .replace(/\s*\n\s*/g, " ");
@@ -1227,7 +1232,10 @@ export function search(
     // The order ends on rowid: created_at has one-second steps, so two rows that match equally
     // well and were written in the same second had no defined order, and the order of a result
     // changed with where a second happened to begin. Newest first, like the recency boost.
-    `SELECT learnings.*, snippet(learnings_fts, -1, ?, ?, '…', 24) AS snippet
+    //
+    // The snippet is always of column 1, the body: the title stands above it already, and tags and
+    // aliases are JSON. With no match in the body it is the start of the body.
+    `SELECT learnings.*, snippet(learnings_fts, 1, ?, ?, '…', 24) AS snippet
      FROM learnings_fts
      CROSS JOIN learnings ON learnings.rowid = learnings_fts.rowid
      WHERE ${clauses.join(" AND ")}
@@ -2480,8 +2488,8 @@ export function flag(
     }
 
     // Only flags placed after the latest restore count (by rowid: a flag keeps its rowid when its
-    // owner repeats it, a restore row is inserted fresh). A restore is an answer to the flags
-    // before it, so one more flag must not undo it; the old flags stay on record and in standing.
+    // owner repeats it or opens it again, a restore row is inserted fresh). A restore is an answer to
+    // the flags before it, so one more flag must not undo it; the old flags stay on record and in standing.
     const { n } = db
       .prepare(
         `SELECT COUNT(DISTINCT voter_id) AS n FROM votes

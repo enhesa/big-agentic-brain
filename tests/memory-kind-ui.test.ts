@@ -163,11 +163,23 @@ describe("/memory/[id] source link", () => {
 });
 
 describe("standing in the Memory pages", () => {
-  it("the list shows a standing badge and no longer shows the raw score chip", async () => {
-    await seed();
+  it("a list row has one trust status, with the standing and the checks behind it as hover text", async () => {
+    const { learning, standard } = await seed();
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "bob@example.com", email: "bob@example.com", name: "Bob", roles: [] });
+    const { confirm, flag } = await import("../lib/learnings");
+    const statuses = async () => [...(await renderList({})).matchAll(/<span class="[^"]*trust_(\w+?)(?:_[^"]*)?" title="([^"]*)">([^<]*)</g)].map((m) => [m[1], m[3], m[2]]);
+    const fresh = await statuses();
+    expect(fresh.length).toBeGreaterThan(1);
+    // Nobody reacted yet: that is not a verdict, so the row does not call it weak.
+    for (const row of fresh) expect(row).toEqual(["open", "Not checked yet", "Standing: weak (no reactions yet). Trust: not checked by anyone but its author"]);
+    confirm(standard.id, "bob@example.com", "src/x.ts, 2026-10-01");
+    flag(learning.id, "bob@example.com", "mcp", "Moved to <b>src/y.ts</b>");
+    const after = (await statuses()).map(([tone, text]) => `${tone}: ${text}`);
+    expect(after).toContain("checked: Confirmed by 1");
+    expect(after).toContain("flagged: Flagged");
     const html = await renderList({});
-    expect(html).toMatch(/>Standing: weak<\/span>/);
-    expect(html).toContain('title="Standing: weak (no reactions yet)"');
+    expect(html).toContain("Bob: Moved to &lt;b&gt;src/y.ts&lt;/b&gt;");
     expect(html).not.toContain("Trust-weighted score");
   });
 

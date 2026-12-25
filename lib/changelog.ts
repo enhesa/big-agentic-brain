@@ -24,6 +24,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "BAB Tasks understands more of the words agents use, so far fewer publishes are refused and sent again.",
       "On a full card, BAB Tasks names the finished tasks or old links to drop.",
+      "BAB Tasks opens much faster with many cards: a card's details load when you open it.",
+      "Each BAB Tasks card has its own link, and Back closes an open card.",
+      "Needs you shows what is asked now; cards with only questions over 3 days old fold below.",
       "Linking a session twice no longer shows your agent an error.",
       "Reacting to a memory works with the id field a search result carries.",
       "The Inbox starts with what you have not read, and opens the first thread beside the list.",
@@ -41,6 +44,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The Review page shows why a memory was flagged and what it says, one short list at a time.",
       "Your agent sees the reason with a flagged memory, not only that someone flagged it.",
       "A second flag from the same person, with a new reason, opens again after someone answered the first.",
+      "The Memory page starts with the list: one line of filters, sorting in view, one trust status a row.",
+      "A search result on the Memory page previews the text, not the title again.",
     ],
   },
   {

@@ -351,7 +351,7 @@
   padding-top: 1px;
 }
 
-/* The title is the card's keyboard opener; it looks like plain text. */
+/* The title is the card's keyboard opener, a link to the card; it looks like plain text. */
 .cardOpen {
   all: unset;
   display: -webkit-box;
@@ -1101,7 +1101,7 @@
   margin-top: 5px;
 }
 
-/* Finished: the newest few, then "+N more". */
+/* Finished: the newest few, then "+N more". Needs you: what is asked now, then the old questions. */
 .colMore {
   display: flex;
   flex-direction: column;
@@ -1110,7 +1110,7 @@
 .colMoreSummary {
   list-style: none;
   cursor: pointer;
-  padding: 2px 6px;
+  padding: 8px 6px;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--c-muted);
@@ -1243,6 +1243,12 @@
 .drawerClose:focus-visible {
   outline: 3px solid var(--teal-ink);
   outline-offset: 1px;
+}
+
+/* The title is there at once; the details follow from the server. */
+.drawerWait {
+  margin: 0;
+  color: var(--c-muted);
 }
 
 .detail {
