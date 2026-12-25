@@ -2212,6 +2212,25 @@ it("bab_search refuses a bad kind even when the project would end the search ear
   expect(out.result.content[0].text).toMatch(/kind/);
 });
 
+it("bab_search reads a whole prompt by its own words, and logs those", async () => {
+  const { upsertUser } = await import("../lib/users");
+  upsertUser({ id: "bob.b@example.com", email: "bob.b@example.com", name: "Bob B", roles: [] });
+  const { create } = await import("../lib/learnings");
+  const { getDb } = await import("../lib/db");
+  const l = create({ authorId: "bob.b@example.com", title: "Invoice export drops VAT lines", body: "The region code must be uppercase." });
+  const wrapped = (task: string) => `<page-context page="42">\n{"mode":"edit","tab":"7f3a"}\n</page-context>\n${task}`;
+  const out = await rpc("tools/call", { name: "bab_search", arguments: { query: wrapped("invoice export VAT") } }, ACTOR);
+  expect(JSON.parse(out.result.content[0].text).results.map((r: { id: string }) => r.id)).toEqual([l.id]);
+
+  await rpc("tools/call", { name: "bab_search", arguments: { query: wrapped("quarterly zebra census") } }, ACTOR);
+  const rows = getDb().prepare("SELECT json_extract(details, '$.q') AS q FROM audit_log WHERE json_extract(details, '$.q') IS NOT NULL").all() as { q: string }[];
+  expect(rows.map((r) => r.q)).toEqual(["quarterly zebra census"]);
+
+  // A query that is only a tag is still a query.
+  const tag = await rpc("tools/call", { name: "bab_search", arguments: { query: "<invoice>" } }, ACTOR);
+  expect(JSON.parse(tag.result.content[0].text).results.map((r: { id: string }) => r.id)).toEqual([l.id]);
+});
+
 it("bab_search results carry standing and standingReason", async () => {
   const { upsertUser } = await import("../lib/users");
   upsertUser({ id: "bob.b@example.com", email: "bob.b@example.com", name: "Bob B", roles: [] });

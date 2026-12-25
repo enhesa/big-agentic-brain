@@ -1483,6 +1483,46 @@ describe("prompt auto-retrieval (#28)", () => {
     expect(text).toContain(SEARCH_FIRST_NUDGE);
   });
 
+  it("says nothing on the client's notice that a background command ended", async () => {
+    const m = await seedVat();
+    await linkSession("sess-ret-notice", ME);
+    for (const prompt of [
+      `<task-notification>\n<summary>${TASK}</summary>\n</task-notification>`,
+      `[SYSTEM NOTIFICATION - NOT USER INPUT]\nThis is an automated event, not a message from the user.\n${TASK}`,
+    ]) {
+      const res = await post({ hook_event_name: "UserPromptSubmit", session_id: "sess-ret-notice", prompt });
+      expect(await res.json()).toEqual({});
+    }
+    // The memory was not used up: the next real prompt still names it.
+    const out = await post({ hook_event_name: "UserPromptSubmit", session_id: "sess-ret-notice", prompt: TASK });
+    expect(JSON.stringify(await out.json())).toContain(m.id);
+  });
+
+  it("searches a prompt by its own words, not by the line a tool put in front", async () => {
+    const m = await seedVat();
+    const { create } = await import("../lib/learnings");
+    const wrapper = create({ authorId: ME, title: "The nightly scheduler sent this prompt twice", body: "Restart the scheduler.", confirmNotDuplicate: true });
+    await linkSession("sess-ret-wrapped", ME);
+    const out = await post({
+      hook_event_name: "UserPromptSubmit",
+      session_id: "sess-ret-wrapped",
+      prompt: `[Scheduler: the nightly job sent this prompt, not the user typing here.]\n\n${TASK}`,
+    });
+    const text = JSON.stringify(await out.json());
+    expect(text).toContain(m.id);
+    expect(text).not.toContain(wrapper.id);
+  });
+
+  it("does not take the words of a tool's line for a task", async () => {
+    await linkSession("sess-ret-short", ME);
+    const out = await post({
+      hook_event_name: "UserPromptSubmit",
+      session_id: "sess-ret-short",
+      prompt: "[Board: the agent in another session sent this message, not the user.]\nyes, merge it",
+    });
+    expect(await out.json()).toEqual({});
+  });
+
   it("never names a memory that matches in the body only", async () => {
     const { upsertUser } = await import("../lib/users");
     upsertUser({ id: ME, email: ME, name: "Alice", roles: [] });

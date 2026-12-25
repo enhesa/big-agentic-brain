@@ -29,6 +29,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The Usage page counts the duplicate memories BAB refused; until now it always showed zero.",
       "A memory's standing names every reaction it got, so a rated one no longer says it has none.",
       "Addresses that name nobody, such as git@host, noreply@host and example.com, are no longer masked.",
+      "Memory titles on a prompt fit the task itself, not the line a scheduler or other agent added.",
+      "Your agent no longer gets memory titles each time a background command ends, which saves tokens.",
     ],
   },
   {
