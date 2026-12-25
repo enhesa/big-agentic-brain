@@ -43,6 +43,11 @@ const ROW: LearningRow = {
   dispute_kind: null,
 };
 
+const FLAGS = [
+  { by: "Ben", at: "2026-01-04 08:00:00", note: "The region comes from the account now", evidence: { where: "the release notes" } },
+  { by: "Cid", at: "2026-01-03 08:00:00", note: null },
+];
+
 const HIT = {
   ...ROW,
   ageDays: 0,
@@ -116,6 +121,12 @@ describe("a search result", () => {
       stackHint: "for node",
       model: "model-1",
     });
+  });
+
+  it("gives the reasons of a flagged memory before its text", () => {
+    const out = A.searchResult({ ...HIT, freshnessWarning: "Someone flagged this as wrong.", openFlags: FLAGS });
+    expect(Object.keys(out).slice(0, 5)).toEqual(["id", "title", "freshnessWarning", "openFlags", "body"]);
+    expect(out.openFlags).toEqual([FLAGS[0], { by: "Cid", at: "2026-01-03 08:00:00" }]);
   });
 
   it("reads the labels of a house rule from its row", () => {

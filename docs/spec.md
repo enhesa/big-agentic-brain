@@ -305,7 +305,8 @@ the old one. Two independent flags is a floor, not the only path: `supersedes` o
 or stale" without a replacement, and archiving from flags happens automatically once the second
 distinct flag lands. A flag takes a note (the evidence, at most 300 characters, redacted, stored in
 `votes.note`): required on the agent paths (MCP and REST), optional for the web; a repeat flag by
-the same person keeps its date and replaces the note only when a new one is given. Dedup at write
+the same person keeps its date and replaces the note only when a new one is given. When a later check
+answered it, a new reason or new evidence opens it again, dated now. Dedup at write
 time (FTS similarity first; embeddings later).
 
 **Memories are kept by all agents together, and BAB is an honour system**.
@@ -402,8 +403,8 @@ standards, decisions and pinned house rules of "Swarm garbage collection" below,
 same list): a `standard` or
 `decision` that is still active, has a flag, and whose newest flag is newer than every
 confirm by a maintainer and every keep or restore by a maintainer after it (a supersede or retire
-takes it out of the live statuses). A repeat flag by the same person keeps its date, so it does not
-reopen an entry a maintainer has answered; a flag by someone else does. Two small server facts let
+takes it out of the live statuses). A flag by someone else reopens an entry a maintainer has
+answered, and so does the same person with a new reason; the same reason again does not. Two small server facts let
 a maintainer answer: every `keep` leaves a `keep` row in `votes` (and an audit row), also when nothing moves (a live
 memory), and a `confirm` after a newer flag or not-helpful vote renews even inside the 30 days.
 `bab_people` returns `maintainers: [{ id, name }]` from `BAB_MAINTAINERS` (sorted; the name from the
@@ -553,19 +554,25 @@ check has a record (`lib/trust.ts`).
   90 days without such a check it is also `verify` (see "Verify old memories"). The label is a line
   of counts and dates, never names or notes: "flagged by 1 (newest 2 days ago); not checked by
   anyone but its author; due a check". Search results carry it as `trust` (with `unchecked` and
-  `verify` when set), and the memory list and page show a chip and a banner.
+  `verify` when set), and the memory list and page show a chip and a banner. A flagged search result or
+  house rule also has `openFlags`: the newest `SEARCH_OPEN_FLAGS` (2) open flags with who, when, the
+  reason and the evidence, so an agent can weigh it without opening the page.
 - *Hook.* The unauthenticated hook adds a short tag (`trustTag`: "flagged 2x", "unchecked", "due a
   check") to the titles it injects per prompt, and puts a flagged title after the others. The
   project titles and the house rules say "flagged Nx" when flagged. A flagged house rule goes after
   the others in its group, so it is the first one cut over the character budget. It is not hidden:
   two flags already archive a practice, and a standard stays, tagged, until a maintainer decides. Search ranking: see
   Ranking.
-- *Review page.* `/memory/review` lists flagged memories, memories due a check and memories nobody
-  but the author checked, at most `REVIEW_QUEUE_LIMIT` (30) each. Each has a note field and Confirm,
-  Keep and Retire buttons that post to `POST /memory/[id]/review` (`sameOrigin`, `getViewer`,
-  `checkUiRateLimit`). They call `confirm`, `keepLearning` and `retire` with `via: "ui"`, so the
-  agent rules hold: a note is required, and nobody confirms their own memory (the button is hidden).
-  Maintainers see these sections; every signed-in person also sees "Waiting for you" (see
+- *Review page.* `/memory/review` has three lists for maintainers: flagged memories (newest flag
+  first), memories due a check, and memories nobody but the author checked, without the viewer's own
+  (both with what agents read on the most days first). `?list=flagged|due|unchecked` picks one; without it the first list that is
+  not empty shows. Each tab counts the whole list; the page shows at most `REVIEW_QUEUE_LIMIT` (30) of
+  it. An open memory (the first one is) has every open flag (reason, evidence, who, when), its text, a
+  note field and two buttons, "It is right" and "Retire it". They post to `POST /memory/[id]/review`
+  (`sameOrigin`, `getViewer`, `checkUiRateLimit`), which calls `confirm`, `keepLearning`, `recheck` or
+  `retire` with `via: "ui"`, so the agent rules hold: a note is required, and nobody confirms their own
+  memory. There "It is right" is a keep on a flagged one (it answers the flag) and the author's Yes on
+  one due a check (it starts the clock again). Every signed-in person also sees "Waiting for you" (see
   "Self-healing memory"), and someone not signed in gets a 404. The page is optional: flags, sweeps
   and labels work without it.
 

@@ -260,7 +260,7 @@ export const CHECK_DUE_HINT =
 /** The plain line for a disputed or stale result. */
 export function freshnessWarning(f: Freshness): string | undefined {
   if (f.freshness === "stale") return "Not checked for a long time, or disputed with no fix. Treat it with caution.";
-  if (f.disputeKind === "flag") return "Someone flagged this as wrong. Read the flag in its history before you act on it.";
+  if (f.disputeKind === "flag") return "Someone flagged this as wrong. Read why (openFlags) before you act on it.";
   if (f.disputeKind === "no") return "A person said this is no longer true. Do not act on it until it is fixed.";
   if (f.disputeKind === "unsure") return "Someone was not sure this still holds. Check it before you act on it.";
   return undefined;

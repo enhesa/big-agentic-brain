@@ -12,7 +12,7 @@ import type { Standing, StandingLevel } from "./standing";
 import { isMaintainer, maintainerIdList } from "./feedback";
 import { appliesToFields, appliesToFilterSql, mergeAppliesTo, parseAppliesTo, readAppliesTo, stackRankSql } from "./applies-to";
 import { downvotedLive, verifyDueIds } from "./swarm-gc";
-import { recordTrustEvent, trustFor, type TrustSummary } from "./trust";
+import { openFlagsFor, recordTrustEvent, SEARCH_OPEN_FLAGS, trustFor, type OpenFlag, type TrustSummary } from "./trust";
 import {
   DAILY_FLAG_MAX,
   DAILY_SUPERSEDE_MAX,
@@ -305,6 +305,8 @@ export interface LearningSearchResult extends LearningRow, AgeInfo {
   trust: string;
   /** true when nobody but the author has confirmed, kept or restored it. Absent otherwise. */
   unchecked?: true;
+  /** Why it is flagged: the newest open flags, with who, when, the reason and the evidence. Colleagues' text. Absent when none is open. */
+  openFlags?: OpenFlag[];
   /** Self-healing memory (lib/freshness.ts): fresh, due, disputed or stale. */
   freshness?: Freshness["freshness"];
   /** Who can tell whether it is still true: agent or person. */
@@ -1195,6 +1197,7 @@ export function search(
     const standings = standingsFor(rows, Date.now(), fresh);
     const retires = lastRetiresFor(rows);
     const trust = trustFor(rows);
+    const why = flagReasons(rows, trust);
     return rows.map((r) => ({
       ...r,
       ...ageInfo(r),
@@ -1205,6 +1208,7 @@ export function search(
       ...standingFields(standings.get(r.id)!),
       lastRetire: retires.get(r.id),
       ...trustFields(trust.get(r.id)!),
+      ...why(r.id),
       ...freshnessFields(fresh.get(r.id)),
     }));
   }
@@ -1277,6 +1281,7 @@ export function search(
   const standings = standingsFor(rows, Date.now(), fresh);
   const retires = lastRetiresFor(rows);
   const trust = trustFor(rows);
+  const why = flagReasons(rows, trust);
   // How well each row matched: counted on the returned page only, at most MATCH_TERMS_MAX terms.
   const terms = matchTerms(query);
   const matched = countMatchedTerms(
@@ -1295,6 +1300,7 @@ export function search(
     ...standingFields(standings.get(r.id)!),
     lastRetire: retires.get(r.id),
     ...trustFields(trust.get(r.id)!),
+    ...why(r.id),
     ...freshnessFields(fresh.get(r.id)),
   }));
   // An explicit sort is the caller's order over the whole result: leave it alone.
@@ -1488,6 +1494,12 @@ export function lastRetire(learning: Pick<LearningRow, "id" | "status">): Retire
  */
 function trustFields(t: TrustSummary): { trust: string; unchecked?: true; verify?: true } {
   return { trust: t.label, ...(t.unchecked ? { unchecked: true as const } : {}), ...(t.verify ? { verify: true as const } : {}) };
+}
+
+/** Per flagged memory of a page, its `openFlags` field: what is wrong with it, not only that something is. */
+function flagReasons(rows: Array<Pick<LearningRow, "id" | "status">>, trust: Map<string, TrustSummary>) {
+  const flags = openFlagsFor(rows.filter((r) => r.status !== "deleted" && trust.get(r.id)!.flags > 0).map((r) => r.id));
+  return (id: string): { openFlags?: OpenFlag[] } => (flags.has(id) ? { openFlags: flags.get(id)!.slice(0, SEARCH_OPEN_FLAGS) } : {});
 }
 
 /** The freshness fields of a search hit (lib/freshness.ts). Absent flags keep the answer small. */
@@ -2393,7 +2405,8 @@ export const RESTORE_NOTE_MAX = 300;
  * Flags a learning as wrong or stale. The note is the evidence (what moved, where, when); it
  * lands in votes.note and is shown on the detail page only. Required on the agent paths (via
  * "mcp"), optional for the web. A repeat flag by the
- * same person keeps the original date and replaces the note only when a new one is given.
+ * same person keeps the original date and replaces the note only when a new one is given. When a
+ * check answered the first one, a new reason or new evidence is news: the flag opens again, dated now.
  */
 export function flag(
   learningId: string,
@@ -2423,12 +2436,26 @@ export function flag(
   let autoArchived = false;
   inTransaction(db, () => {
     const before = db
-      .prepare("SELECT note FROM votes WHERE learning_id = ? AND voter_id = ? AND kind = 'flag'")
-      .get(learningId, voterId) as { note: string | null } | undefined;
+      .prepare(
+        `SELECT f.note AS note, f.created_at <= (SELECT MAX(c.created_at) FROM votes c
+             WHERE c.learning_id = f.learning_id AND c.kind IN ('confirm', 'keep', 'restore') AND ${flagAnswerSql("c", "l")}) AS answered
+         FROM votes f JOIN learnings l ON l.id = f.learning_id
+         WHERE f.learning_id = ? AND f.voter_id = ? AND f.kind = 'flag'`,
+      )
+      .get(learningId, voterId) as { note: string | null; answered: number | null } | undefined;
+    const lastEvidence = evidence
+      ? (db
+          .prepare("SELECT evidence FROM trust_events WHERE learning_id = ? AND lower(actor_id) = lower(?) AND kind = 'flag' ORDER BY id DESC LIMIT 1")
+          .get(learningId, voterId) as { evidence: string | null } | undefined)
+      : undefined;
+    const news =
+      (normalizedNote != null && normalizedNote !== before?.note) ||
+      (evidence != null && JSON.stringify(evidence) !== (lastEvidence?.evidence ?? null));
+    const again = before?.answered === 1 && news;
     // Against flag spam: a new flag counts toward DAILY_FLAG_MAX in any 24 hours. A repeat of
     // one's own flag adds a note, not a flag. Checked inside the transaction, so two calls at once
     // cannot both pass.
-    if (!before) {
+    if (!before || again) {
       const { n: today } = db
         .prepare("SELECT COUNT(*) AS n FROM votes WHERE lower(voter_id) = lower(?) AND kind = 'flag' AND created_at > datetime('now', '-1 day')")
         .get(voterId) as { n: number };
@@ -2438,21 +2465,17 @@ export function flag(
         );
       }
     }
-    // created_at is left alone on a repeat: only the note may change, and only when one is given.
+    // created_at is left alone on a repeat, unless it opens an answered flag again: only the note
+    // may change, and only when one is given. The row keeps its rowid either way (see below).
     db.prepare(
       `INSERT INTO votes (learning_id, voter_id, kind, note) VALUES (?, ?, 'flag', ?)
-       ON CONFLICT(learning_id, voter_id, kind) DO UPDATE SET note = COALESCE(excluded.note, votes.note)`,
+       ON CONFLICT(learning_id, voter_id, kind) DO UPDATE SET note = COALESCE(excluded.note, votes.note)
+         ${again ? ", created_at = datetime('now')" : ""}`,
     ).run(learningId, voterId, normalizedNote);
     audit(db, voterId, "flag", "learning", learningId, via);
     // The history keeps every flag and every new note or new evidence on a repeat; a bare repeat,
     // or the same evidence again, adds nothing.
-    const lastEvidence = evidence
-      ? (db
-          .prepare("SELECT evidence FROM trust_events WHERE learning_id = ? AND lower(actor_id) = lower(?) AND kind = 'flag' ORDER BY id DESC LIMIT 1")
-          .get(learningId, voterId) as { evidence: string | null } | undefined)
-      : undefined;
-    const newEvidence = evidence != null && JSON.stringify(evidence) !== (lastEvidence?.evidence ?? null);
-    if (!before || (normalizedNote != null && normalizedNote !== before.note) || newEvidence) {
+    if (!before || news) {
       recordTrustEvent(db, { learningId, actorId: voterId, kind: "flag", authorId: learning.author_id, note: normalizedNote, evidence });
     }
 
@@ -2501,8 +2524,8 @@ export function flag(
  * hears how many are waiting (app/api/hook/route.ts). Waiting means: still live (active),
  * flagged, and the newest flag is newer than any confirm by a maintainer, or keep or
  * restore by a maintainer, after it. A supersede or a retire takes the entry out of the live
- * statuses, which also ends its wait. A repeat flag by the same person keeps its date, so it does
- * not reopen an entry a maintainer has answered; a flag by someone else does. 0 while
+ * statuses, which also ends its wait. A flag by someone else reopens an entry a maintainer has
+ * answered, and so does the same person with a new reason (see flag()). 0 while
  * BAB_MAINTAINERS is unset: nobody could decide.
  *
  * Swarm garbage collection adds the same signal for the memories the sweep never archives (a
@@ -3143,6 +3166,8 @@ export interface HouseRule extends LearningRow {
   standingReason: string;
   /** Distinct people who flagged it (lib/trust.ts); the digest line says so when it is over 0. */
   flags: number;
+  /** Why, as on a search result. */
+  openFlags?: OpenFlag[];
   /** `_general` for a company-wide rule, otherwise the project key it is scoped to. */
   scope: string;
 }
@@ -3172,6 +3197,7 @@ export function houseRulesFor(projectKey: string | null, now: number = Date.now(
     .all(...HOUSE_RULE_KINDS, todayUtc(), ...(projectKey ? [projectKey] : [])) as unknown as LearningRow[];
   const standings = standingsFor(rows, now);
   const trust = trustFor(rows, now);
+  const why = flagReasons(rows, trust);
   const ranked = rows
     .map((r, i) => ({ r, i, s: standings.get(r.id)!, flags: trust.get(r.id)!.flags }))
     .sort((a, b) => Number(a.flags > 0) - Number(b.flags > 0) || STANDING_ORDER[a.s.standing] - STANDING_ORDER[b.s.standing] || a.i - b.i)
@@ -3180,6 +3206,7 @@ export function houseRulesFor(projectKey: string | null, now: number = Date.now(
       standing: s.standing,
       standingReason: s.standingReason,
       flags: trust.get(r.id)!.flags,
+      ...why(r.id),
       scope: r.project ?? GENERAL_PROJECT_KEY,
     }));
   const general = ranked.filter((r) => r.project == null).slice(0, HOUSE_RULES_GENERAL_MAX);

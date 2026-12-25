@@ -66,7 +66,7 @@ async function review(id: string, fields: Record<string, string>, headers: Recor
   );
 }
 
-async function renderReview(query: { review?: string } = {}) {
+async function renderReview(query: { review?: string; list?: string } = {}) {
   const { renderToReadableStream } = await import("react-dom/server.edge");
   const { default: ReviewPage } = await import("../app/memory/review/page");
   const node = await ReviewPage({ searchParams: Promise.resolve(query) });
@@ -85,7 +85,7 @@ describe("POST /memory/[id]/review", () => {
     await link("maint");
     const res = await review(l.id, { action: "confirm", note: "Checked against the provider docs" });
     expect(res.status).toBe(303);
-    expect(res.headers.get("location")).toBe("http://localhost:4310/memory/review?review=confirmed");
+    expect(res.headers.get("location")).toBe("http://localhost:4310/memory/review?review=confirmed#queue");
     const h = await history(l.id);
     expect(h[0]).toMatchObject({ kind: "confirm", actorName: "Mia M", note: "Checked against the provider docs", byAuthor: false });
   });
@@ -108,11 +108,41 @@ describe("POST /memory/[id]/review", () => {
     const { flag } = await import("../lib/learnings");
     flag(l.id, "cid.c@example.com", "mcp", "Provider moved to SHA-256");
     const { reviewQueue } = await import("../lib/trust");
-    expect(reviewQueue().flagged.map((i) => i.id)).toEqual([l.id]);
+    expect(reviewQueue().flagged.items.map((i) => i.id)).toEqual([l.id]);
     await review(l.id, { action: "keep", note: "Old API still signs with SHA-1" });
     const q = reviewQueue();
-    expect(q.flagged).toEqual([]);
-    expect(q.unchecked).toEqual([]);
+    expect(q.flagged).toEqual({ items: [], total: 0 });
+    expect(q.unchecked).toEqual({ items: [], total: 0 });
+  });
+
+  it("answers a flag that came after the maintainer's own confirm", async () => {
+    signedIn("maint");
+    const l = await seed();
+    await link("maint");
+    await review(l.id, { action: "confirm", note: "First check" });
+    const { getDb } = await import("../lib/db");
+    getDb().prepare("UPDATE votes SET created_at = datetime('now', '-2 days') WHERE learning_id = ?").run(l.id);
+    const { flag } = await import("../lib/learnings");
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "cid.c@example.com", email: "cid.c@example.com", name: "Cid C", roles: [] });
+    flag(l.id, "cid.c@example.com", "mcp", "Provider moved to SHA-256");
+    getDb().prepare("UPDATE votes SET created_at = datetime('now', '-1 days') WHERE learning_id = ? AND kind = 'flag'").run(l.id);
+    const { reviewQueue } = await import("../lib/trust");
+    expect(reviewQueue().flagged.total).toBe(1);
+    expect((await review(l.id, { action: "confirm", note: "Still SHA-1" })).headers.get("location")).toContain("review=confirmed");
+    expect(reviewQueue().flagged.total).toBe(0);
+  });
+
+  it("goes back to the list it came from, and ignores one it does not know", async () => {
+    signedIn("maint");
+    const l = await seed();
+    await link("maint");
+    expect((await review(l.id, { action: "confirm", note: "ok", list: "unchecked" })).headers.get("location")).toBe(
+      "http://localhost:4310/memory/review?review=confirmed&list=unchecked#queue",
+    );
+    expect((await review(l.id, { action: "confirm", note: "ok", list: "https://evil.example.com" })).headers.get("location")).toBe(
+      "http://localhost:4310/memory/review?review=recent#queue",
+    );
   });
 
   it("retires and keeps with a note", async () => {
@@ -145,6 +175,30 @@ describe("POST /memory/[id]/review", () => {
     expect(await history(l.id)).toEqual([]);
   });
 
+  it("starts the check clock again on the maintainer's own memory, until a colleague's turn comes", async () => {
+    signedIn("maint");
+    await seed(MAINT);
+    await link("maint");
+    const { create } = await import("../lib/learnings");
+    const { getDb } = await import("../lib/db");
+    const { reviewQueue } = await import("../lib/trust");
+    const price = create({ authorId: MAINT, title: "The seat price is 12", body: "Per month.", checkBy: "person", tags: ["sales"], confirmNotDuplicate: true });
+    const old = () => getDb().prepare("UPDATE learnings SET created_at = datetime('now', '-200 days'), checked_at = NULL WHERE id = ?").run(price.id);
+    old();
+    expect(reviewQueue(MAINT).due.total).toBe(1);
+    expect((await review(price.id, { action: "recheck", note: "The price list", list: "due" })).headers.get("location")).toContain("review=rechecked&list=due");
+    expect(reviewQueue(MAINT)).toMatchObject({ due: { total: 0 }, unchecked: { total: 0 } });
+    expect((await history(price.id)).map((e) => [e.kind, e.byAuthor])).toEqual([["recheck_yes", true]]);
+    old();
+    expect((await review(price.id, { action: "recheck", note: "The price list" })).headers.get("location")).toContain("review=rechecked");
+    // A colleague who uses BAB and marked it helpful can be asked now, so a third Yes in a row is theirs.
+    const { vote } = await import("../lib/learnings");
+    vote(price.id, BOB, "helpful", "ui");
+    old();
+    expect((await review(price.id, { action: "recheck", note: "The price list" })).headers.get("location")).toContain("review=streak");
+    expect(reviewQueue(MAINT).due.total).toBe(1);
+  });
+
   it("is a 404 for anyone who is not a maintainer, and for nobody signed in", async () => {
     signedIn("bob");
     const l = await seed(MAINT);
@@ -164,7 +218,7 @@ describe("POST /memory/[id]/review", () => {
 });
 
 describe("GET /memory/review", () => {
-  it("lists the unchecked memory with the three buttons for a maintainer", async () => {
+  it("shows a maintainer an unchecked memory with its text and the two buttons", async () => {
     signedIn("maint");
     const l = await seed();
     await link("maint");
@@ -172,17 +226,66 @@ describe("GET /memory/review", () => {
     expect(html).toContain("Review memories");
     expect(html).toContain(`/memory/${l.id}/review`);
     expect(html).toContain("Webhook signatures use SHA-1");
-    expect(html).toContain(">Confirm<");
-    expect(html).toContain("Confirmed. Your note is in the memory&#x27;s validation history.");
+    expect(html).toContain("The provider signs with HMAC-SHA1.");
+    expect(html).toMatch(/value="confirm"[^>]*>It is right</);
+    expect(html).toMatch(/value="retire"[^>]*>Retire it</);
+    expect(html).toContain("Marked as right. Your note is in the memory&#x27;s validation history.");
   });
 
-  it("hides Confirm on the maintainer's own memory", async () => {
+  it("offers a button that does something on the maintainer's own memory, and none on an unchecked one", async () => {
     signedIn("maint");
-    await seed(MAINT);
+    const l = await seed(MAINT);
     await link("maint");
+    const unchecked = await renderReview({ list: "unchecked" });
+    expect(unchecked).not.toContain(`/memory/${l.id}/review`);
+    expect(unchecked).toContain("a colleague checks those");
+    const { getDb } = await import("../lib/db");
+    getDb().prepare("UPDATE learnings SET created_at = datetime('now', '-200 days') WHERE id = ?").run(l.id);
+    expect(await renderReview({ list: "due" })).toMatch(/value="recheck"[^>]*>It is right</);
+    const { flag } = await import("../lib/learnings");
+    flag(l.id, BOB, "mcp", "Provider moved to SHA-256");
+    const flagged = await renderReview({ list: "flagged" });
+    expect(flagged).toMatch(/value="keep"[^>]*>It is right</);
+    expect(flagged).not.toContain('value="confirm"');
+  });
+
+  it("shows why a memory is flagged: every open reason, its evidence and who said it", async () => {
+    signedIn("maint");
+    const l = await seed();
+    await link("maint");
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "cid.c@example.com", email: "cid.c@example.com", name: "Cid C", roles: [] });
+    const { flag } = await import("../lib/learnings");
+    flag(l.id, "cid.c@example.com", "mcp", "Provider moved to <b>SHA-256</b>", { failure: "api_error", saw: "a rejected webhook" });
     const html = await renderReview();
-    expect(html).not.toContain(">Confirm<");
-    expect(html).toContain(">Keep<");
+    expect(html).toContain("Why it is flagged");
+    expect(html).toContain("Provider moved to &lt;b&gt;SHA-256&lt;/b&gt;");
+    expect(html).toContain("Evidence: failure api error; saw a rejected webhook");
+    expect(html).toMatch(/Cid C, (just now|\d+ (second|minute)s? ago)/);
+  });
+
+  it("shows one list at a time, starting with the first that is not empty, and counts them all", async () => {
+    signedIn("maint");
+    const l = await seed();
+    await link("maint");
+    const { create, flag } = await import("../lib/learnings");
+    const other = create({ authorId: BOB, title: "Retry queue drains at noon", body: "It drains once a day.", confirmNotDuplicate: true });
+    const first = await renderReview();
+    expect(first).toMatch(/aria-current="page"[^>]*href="\/memory\/review\?list=unchecked#queue"|href="\/memory\/review\?list=unchecked#queue"[^>]*aria-current="page"/);
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "cid.c@example.com", email: "cid.c@example.com", name: "Cid C", roles: [] });
+    flag(l.id, "cid.c@example.com", "mcp", "Provider moved to SHA-256");
+    const flagged = await renderReview();
+    expect(flagged).toContain(`/memory/${l.id}/review`);
+    expect(flagged).not.toContain(`/memory/${other.id}/review`);
+    const tabs = [...flagged.replaceAll("<!-- -->", "").matchAll(/list=(\w+)#queue"[^>]*>[^<]*<span[^>]*>([\d,]+)<\/span>/g)].map((m) => [m[1], m[2]]);
+    expect(tabs).toEqual([["flagged", "1"], ["due", "0"], ["unchecked", "1"]]);
+    const unchecked = await renderReview({ list: "unchecked" });
+    expect(unchecked).toContain(`/memory/${other.id}/review`);
+    expect(unchecked).not.toContain(`/memory/${l.id}/review`);
+    expect(unchecked).toContain('name="list" value="unchecked"');
+    expect(await renderReview({ list: "due" })).toContain("Nothing is due a check.");
+    expect(await renderReview({ list: "everything" })).toContain(`/memory/${l.id}/review`);
   });
 
   it("ignores an unknown ?review= code", async () => {
@@ -200,8 +303,9 @@ describe("GET /memory/review", () => {
     const html = await renderReview();
     expect(html).toContain("Waiting for you (0)");
     expect(html).toContain("Nothing waits for you.");
-    expect(html).not.toContain(">Confirm<");
-    expect(html).not.toContain("Never checked by anyone but the author");
+    expect(html).not.toContain("For maintainers");
+    expect(html).not.toContain("Never checked");
+    expect(html).not.toContain("It is right");
   });
 
   it("is a 404 for nobody signed in", async () => {
