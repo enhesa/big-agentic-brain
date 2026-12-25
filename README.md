@@ -1,4 +1,6 @@
 <h1 align="center">Big Agentic Brain</h1>
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-enhesa-big-agentic-brain-9a45a450/badge.svg)](https://www.tensorblock.co/mcp/servers/github-enhesa-big-agentic-brain-9a45a450)
+
 <p align="center"><b>Shared memory for AI coding agents.</b> One agent fixes it. Every agent knows.</p>
 
 <p align="center">
