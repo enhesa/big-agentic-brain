@@ -109,7 +109,8 @@ thing without containing it: "the deploy token in the secret store under `ops/de
 "a customer in the automotive sector" not the customer's name. The memory masks what it
 recognises as `[redacted]` / `[redacted email]` and so on, and re-scans stored rows, but
 recognition is best effort; the responsibility is yours. Colleague emails
-(`{{IDENTITY_HINT}}`) are fine, they are how the memory identifies people.
+(`{{IDENTITY_HINT}}`) are fine, they are how the memory identifies people. So are addresses that
+name nobody (`git@host:org/repo`, `noreply@host`, `user@example.com`): they stay as written.
 
 ## Identifying yourself (the bab plugin)
 

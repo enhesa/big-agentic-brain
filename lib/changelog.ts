@@ -20,12 +20,15 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-25",
-    title: "Fewer refused calls",
+    title: "Fewer refused calls, honest numbers",
     changes: [
       "BAB Tasks understands more of the words agents use, so far fewer publishes are refused and sent again.",
       "On a full card, BAB Tasks names the finished tasks or old links to drop.",
       "Linking a session twice no longer shows your agent an error.",
       "Reacting to a memory works with the id field a search result carries.",
+      "The Usage page counts the duplicate memories BAB refused; until now it always showed zero.",
+      "A memory's standing names every reaction it got, so a rated one no longer says it has none.",
+      "Addresses that name nobody, such as git@host, noreply@host and example.com, are no longer masked.",
     ],
   },
   {
