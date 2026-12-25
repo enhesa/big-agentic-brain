@@ -12,20 +12,16 @@
   --u-grid: rgba(26, 51, 96, 0.09);
   --u-surface: var(--sheet);
   --u-plane: color-mix(in srgb, var(--sand) 55%, transparent);
-  --u-hover: color-mix(in srgb, var(--sand) 45%, transparent);
+  --u-hover: color-mix(in srgb, var(--sand) 70%, transparent);
   /* Series, in this order (validated, see charts.tsx). The first is the brand teal, a step darker,
-     so a bar or a line is 3.5 to 1 on a sheet. */
+     so a bar or a line is 3.5 to 1 on a sheet. Coral is no series: it marks something bad. */
   --u-s1: #00998c;
   --u-s2: var(--steel);
-  --u-s3: var(--coral);
+  --u-s3: #8b5fc7;
   --u-s1-strong: var(--teal-ink);
+  --u-bad: var(--coral);
   --u-muted-fill: color-mix(in srgb, var(--steel) 65%, var(--sheet));
-  /* Ordinal (standing): weak, fair, strong. */
-  --u-ord1: #2f9f95;
-  --u-ord2: #00897d;
-  --u-ord3: var(--teal-ink);
-  --u-on-fill: #fff;
-  /* Delta text: up, down. Both clear 4.5:1 on a sheet. */
+  /* Words for something that grew. 6.3 to 1 on a sheet. */
   --u-up: var(--teal-ink);
   --u-warn: var(--amber);
   --u-warn-ink: var(--amber-ink);
@@ -46,15 +42,12 @@
   --u-surface: #141b27;
   --u-plane: #1a2231;
   --u-hover: rgba(255, 255, 255, 0.06);
-  --u-s1: #13c2b2;
-  --u-s2: #8d9bb8;
-  --u-s3: #ff6a4d;
+  --u-s1: #17ab9d;
+  --u-s2: #446ac0;
+  --u-s3: #b283e4;
   --u-s1-strong: #2fd6c5;
-  --u-muted-fill: #3a465c;
-  --u-ord1: #0f6d65;
-  --u-ord2: #13a99b;
-  --u-ord3: #5fe0d3;
-  --u-on-fill: #08201d;
+  --u-bad: #ff6a4d;
+  --u-muted-fill: #66738c;
   --u-up: #4fd8c9;
   --u-warn-ink: #ffcf5c;
   --u-warn-wash: rgba(255, 183, 0, 0.12);
@@ -73,7 +66,6 @@
   justify-content: space-between;
   gap: 10px 24px;
 }
-
 
 .h1 {
   font-size: var(--page-title);
@@ -110,102 +102,109 @@
   white-space: nowrap;
 }
 
-/* --------------------------------------------------------------- hero tiles */
+/* --------------------------------------------------------------------- tiles */
 
-.heroes {
+.tileRows {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.tiles {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* Label, number, pace, note and trend: the rows are shared with the tiles beside it. */
+.tile {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  row-gap: 4px;
   min-width: 0;
-  padding: 20px 22px 18px;
+  padding: 18px 20px 20px;
   background: var(--u-surface);
   border: 1px solid var(--u-line);
   border-radius: var(--sheet-radius);
 }
 
-.heroLabel {
+.tileLabel {
   font-family: var(--font-head);
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
+  line-height: 1.3;
   color: var(--u-muted);
 }
 
-.heroRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px 12px;
-}
-
-.heroValue {
+.tileValue {
+  align-self: end;
   font-family: var(--font-head);
   font-weight: 800;
-  font-size: 3.1rem;
-  line-height: 1;
+  font-size: 2.9rem;
+  line-height: 1.05;
   letter-spacing: -0.03em;
   color: var(--u-ink);
 }
 
 /* A value that is a sentence, such as "Measuring since 27 Oct": smaller, and allowed to wrap. */
-.heroValueText {
+.tileValueText {
   font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.25;
-  padding: 6px 0 2px;
+  padding-bottom: 6px;
   letter-spacing: 0;
   color: var(--u-muted);
 }
 
-.spark {
-  width: 112px;
-  height: 38px;
-  flex: 0 0 auto;
-  overflow: visible;
-}
-
-.sparkArea {
-  fill: var(--u-s1);
-  opacity: 0.12;
-}
-
-.sparkLine {
-  fill: none;
-  stroke: var(--u-s1);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.sparkDot {
-  fill: var(--u-s1);
-  stroke: var(--u-surface);
-  stroke-width: 2;
-}
-
-.delta {
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.heroNote {
-  font-size: 0.8rem;
+.pace {
+  font-size: 0.84rem;
   color: var(--u-muted);
 }
 
-.deltaUp {
+.up {
+  font-weight: 700;
   color: var(--u-up);
 }
 
-.deltaFlat {
+.tileNote {
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--u-muted);
-  font-weight: 400;
+}
+
+.tileTrend {
+  align-self: end;
+  padding-top: 10px;
+}
+
+.how summary {
+  width: fit-content;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--u-muted);
+}
+
+.how dl {
+  columns: 2;
+  column-gap: 40px;
+  margin: 14px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.how dl > div {
+  break-inside: avoid;
+  padding-bottom: 14px;
+}
+
+.how dt {
+  font-weight: 700;
+}
+
+.how dd {
+  margin: 2px 0 0;
+  color: var(--u-ink-2);
 }
 
 /* ---------------------------------------------------------------- card grid */
@@ -216,8 +215,9 @@
   gap: 16px;
 }
 
-.s4 {
-  grid-column: span 4;
+/* With the numbers of one chart open, the card beside it keeps its own height. */
+.grid:has(details[open]) {
+  align-items: start;
 }
 
 .s5 {
@@ -236,7 +236,7 @@
   grid-column: span 12;
 }
 
-.column {
+.cardColumn {
   grid-column: span 6;
   display: flex;
   flex-direction: column;
@@ -244,7 +244,7 @@
   min-width: 0;
 }
 
-.column > .card {
+.cardColumn > .card {
   flex: 1 1 auto;
 }
 
@@ -278,6 +278,12 @@
   border-radius: var(--sheet-radius);
 }
 
+/* A link to a card or a section stops below the bar. */
+.card[id],
+.users {
+  scroll-margin-top: 90px;
+}
+
 .cardHead {
   display: flex;
   flex-wrap: wrap;
@@ -301,6 +307,14 @@
   margin: 0;
   font-size: 0.8rem;
   color: var(--u-muted);
+}
+
+.cardSub a,
+.hbarLabel a,
+.heatTeam a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--u-s1) 55%, transparent);
+  text-underline-offset: 3px;
 }
 
 .bigInline {
@@ -330,6 +344,13 @@
   white-space: nowrap;
 }
 
+.explain {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--u-muted);
+}
+
 .empty {
   margin: 0;
   padding: 14px 16px;
@@ -351,6 +372,48 @@
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------- colours */
+
+/* Series 1 to 3, in their fixed order. */
+.bg1 {
+  background: var(--u-s1);
+}
+
+.bg2 {
+  background: var(--u-s2);
+}
+
+.bg3 {
+  background: var(--u-s3);
+}
+
+/* The newest week, or the best of an ordered set. */
+.bg1Strong {
+  background: var(--u-s1-strong);
+}
+
+.bgMuted {
+  background: var(--u-muted-fill);
+}
+
+.bgBad {
+  background: var(--u-bad);
+}
+
+/* Marks are backgrounds: keep them on paper and in a high-contrast theme. */
+.swatch,
+.column,
+.pile > i,
+.dot,
+.bar,
+.topBar,
+.stackBar > i,
+.sparkColumns i,
+.heatCell {
+  print-color-adjust: exact;
+  forced-color-adjust: none;
 }
 
 /* ------------------------------------------------------------------- legend */
@@ -379,30 +442,6 @@
   flex: 0 0 auto;
 }
 
-.sw1 {
-  background: var(--u-s1);
-}
-
-.sw2 {
-  background: var(--u-s2);
-}
-
-.sw3 {
-  background: var(--u-s3);
-}
-
-.swOrd1 {
-  background: var(--u-ord1);
-}
-
-.swOrd2 {
-  background: var(--u-ord2);
-}
-
-.swOrd3 {
-  background: var(--u-ord3);
-}
-
 .legendValue {
   font-weight: 700;
   color: var(--u-ink);
@@ -412,44 +451,130 @@
   color: var(--u-muted);
 }
 
-/* ------------------------------------------------------------------- charts */
+/* ---------------------------------------------------------- a chart per week */
 
+/* The counts, then the plot. Room above for half a count, below for the names of the weeks. */
 .chart {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  flex: 1 1 auto;
+  min-height: 236px;
+  padding: 8px 0 26px;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--u-muted);
 }
 
-.gridline {
-  stroke: var(--u-grid);
-  stroke-width: 1;
+.yAxis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
 }
 
-.axis {
-  stroke: var(--u-line);
-  stroke-width: 1;
+/* No height of its own, so its middle stands on its grid line. */
+.yAxis span {
+  height: 0;
+  line-height: 0;
 }
 
-.tick {
-  font-family: var(--font-body);
-  font-size: 12px;
-  fill: var(--u-muted);
+.plot {
+  position: relative;
 }
 
-.value {
-  font-family: var(--font-head);
+.gridline,
+.base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--u-grid);
+}
+
+.base {
+  background: var(--u-line);
+}
+
+.slots {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.slot:hover {
+  background: var(--u-hover);
+}
+
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  padding: 0 14%;
+}
+
+.column,
+.pile {
+  flex: 1 1 0;
+  max-width: 24px;
+}
+
+.column {
+  border-radius: 4px 4px 0 0;
+}
+
+/* The first series stands on the axis, the last one has the rounded end. */
+.pile {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+
+.pile > i {
+  flex: 1 1 0;
+  min-height: 2px;
+}
+
+.pile > i:last-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.cap {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
   font-weight: 700;
-  font-size: 13px;
-  fill: var(--u-ink);
+  color: var(--u-ink);
 }
 
-.hit {
-  fill: transparent;
+/* More than half a year of weeks: narrow slots, so narrow gaps. */
+.dense .columns {
+  gap: 1px;
+  padding: 0 6%;
 }
 
-.hover:hover .hit {
-  fill: var(--u-hover);
+.dense .column,
+.dense .pile > i:last-child {
+  border-radius: 2px 2px 0 0;
+}
+
+.lineArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 .area {
@@ -463,72 +588,173 @@
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
-.crosshair {
-  stroke: var(--u-ink-2);
-  stroke-width: 1;
+/* 8 pixels and a ring in the colour of the sheet. */
+.dot {
+  position: absolute;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: 0 0 -6px -6px;
+  border: 2px solid var(--u-surface);
+  border-radius: 50%;
+  background: var(--u-s1);
   opacity: 0;
 }
 
-.hover:hover .crosshair {
-  opacity: 0.35;
-}
-
-.hoverDot,
-.endDot {
-  fill: var(--u-s1);
-  stroke: var(--u-surface);
-  stroke-width: 2;
-}
-
-.hoverDot {
-  opacity: 0;
-}
-
-.hover:hover .hoverDot {
+.dotEnd,
+.slot:hover .dot {
   opacity: 1;
 }
 
-.fill1 {
-  fill: var(--u-s1);
+.xLabel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
-.fill2 {
-  fill: var(--u-s2);
+/* The newest of many narrow weeks: its name ends with the plot instead of standing out of it. */
+.xLabelEnd {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 
-.fill3 {
-  fill: var(--u-s3);
+/* The numbers of a week, beside it. */
+.tip {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  display: grid;
+  gap: 3px;
+  min-width: 9.5rem;
+  padding: 9px 12px 10px;
+  background: var(--u-surface);
+  border: 1px solid var(--field-edge);
+  border-radius: 12px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--u-ink-2);
+  visibility: hidden;
+  pointer-events: none;
 }
 
-.fillMuted {
-  fill: var(--u-muted-fill);
+.slot:hover .tip {
+  visibility: visible;
 }
 
-/* A lighter coral, so two coral rows (voted down, flagged) on the Clean-up card stay apart. */
-.fill3Soft {
-  fill: color-mix(in srgb, var(--u-s3) 50%, var(--u-surface));
+.tip b {
+  font-family: var(--font-head);
+  color: var(--u-ink);
 }
 
-.ord1 {
-  fill: var(--u-ord1);
+.tipRight {
+  left: calc(100% + 6px);
 }
 
-.ord2 {
-  fill: var(--u-ord2);
+.tipLeft {
+  right: calc(100% + 6px);
 }
 
-.ord3 {
-  fill: var(--u-ord3);
+.tipLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.gap {
-  fill: var(--u-surface);
+.tipLine strong {
+  margin-left: auto;
+  padding-left: 14px;
+  color: var(--u-ink);
 }
 
-.hover:hover path {
-  opacity: 0.85;
+/* ------------------------------------------------------ small trends, no axis */
+
+.spark {
+  position: relative;
+  height: 40px;
+}
+
+.sparkEnd {
+  left: 100%;
+}
+
+.sparkColumns {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--u-line);
+}
+
+.sparkColumns span {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sparkColumns span:hover {
+  background: var(--u-hover);
+}
+
+.sparkColumns i {
+  flex: 1 1 0;
+  max-width: 20px;
+  border-radius: 2px 2px 0 0;
+}
+
+.sparkColumns.dense {
+  gap: 1px;
+}
+
+.sparkColumns.dense i {
+  border-radius: 1px 1px 0 0;
+}
+
+.cells {
+  display: grid;
+  gap: 22px 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cells[data-cells="4"] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cells[data-cells="6"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cellLabel {
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--u-muted);
+}
+
+.cellValue {
+  margin-top: auto;
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.cell .spark {
+  height: 34px;
+  margin-top: 6px;
 }
 
 /* ---------------------------------------------------------- horizontal bars */
@@ -536,18 +762,27 @@
 .hbars {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Two columns, read downwards: --rows is half of the list. */
+.hbars2 {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), auto);
+  column-gap: 44px;
+}
+
 .hbar {
   display: grid;
-  grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 2.5rem;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
   align-items: center;
-  gap: 12px;
-  padding: 5px 0;
+  gap: 14px;
+  padding: 6px 0;
   font-size: 0.88rem;
 }
 
@@ -558,70 +793,23 @@
   color: var(--u-ink);
 }
 
-.hbarLabel a {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--u-s1) 55%, transparent);
-  text-underline-offset: 3px;
-}
-
-.hbarTrack {
-  display: block;
-  width: 100%;
-  height: 12px;
-  overflow: visible;
-}
-
-.hbarValue {
-  text-align: right;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-/* ------------------------------------------------------ clean-up (small bars) */
-
-.clean {
+/* The longest bar leaves room for its number: 3.4rem is five digits. */
+.barTrack {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.cleanRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 112px 2.5rem;
   align-items: center;
-  gap: 12px;
-  padding: 4px 0;
-  font-size: 0.88rem;
+  gap: 8px;
+  min-width: 0;
 }
 
-.cleanLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--u-ink);
+.bar {
+  flex: 0 0 auto;
+  width: calc((100% - 3.4rem) * var(--share));
+  min-width: 3px;
+  height: 12px;
+  border-radius: 0 4px 4px 0;
 }
 
-/* A year of weeks: a wider track, bars stretched to it. */
-.cleanDense .cleanRow {
-  grid-template-columns: minmax(0, 1fr) 200px 2.5rem;
-}
-
-.cleanDense .cleanTrack {
-  width: 200px;
-}
-
-.cleanTrack {
-  display: block;
-  width: 112px;
-  height: 26px;
-  overflow: visible;
-}
-
-.cleanValue {
-  text-align: right;
+.barValue {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -631,15 +819,20 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .stackBar {
-  display: block;
-  width: 100%;
-  height: 26px;
-  border-radius: 6px;
+  display: flex;
+  gap: 2px;
+  height: 20px;
+  border-radius: 4px;
   overflow: hidden;
+}
+
+.stackBar > i {
+  flex: 1 1 0;
+  min-width: 3px;
 }
 
 /* --------------------------------------------------------------- top helpful */
@@ -651,6 +844,15 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Two columns, read downwards, where the card has the whole width. */
+.top2 {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  column-gap: 44px;
 }
 
 .topItem {
@@ -686,8 +888,9 @@
   min-width: 0;
 }
 
-.topBody .hbarTrack {
+.topBar {
   height: 6px;
+  border-radius: 0 3px 3px 0;
 }
 
 .topTitle {
@@ -707,6 +910,15 @@
   text-underline-offset: 3px;
 }
 
+.topCount {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: var(--u-ink);
+}
+
+/* ------------------------------------------------ searches with no good match */
+
 .zeroList {
   display: flex;
   flex-direction: column;
@@ -717,10 +929,10 @@
 
 .zeroItem {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 12px;
-  padding: 7px 0;
+  gap: 1px 14px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--u-grid);
 }
 
@@ -728,34 +940,34 @@
   border-bottom: none;
 }
 
+/* A person can paste a page of text into a search. */
 .zeroQuery {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-size: 0.9rem;
+  line-height: 1.4;
   overflow-wrap: anywhere;
 }
 
-.zeroMeta {
-  font-size: 0.75rem;
-  color: var(--u-muted);
+.zeroCount {
+  font-size: 0.82rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.zeroCount {
-  font-family: var(--font-head);
-  font-weight: 700;
+.zeroMeta {
+  grid-column: 1 / -1;
+  font-size: 0.78rem;
   color: var(--u-muted);
 }
 
-.topCount {
-  font-family: var(--font-head);
-  font-weight: 800;
-  font-size: 1.25rem;
-  color: var(--u-ink);
-}
+/* -------------------------------------------------------------- teams per week */
 
-/* ------------------------------------------------------------------ heatmap */
-
+/* A week is at most 5rem wide, so the first weeks of a new BAB stay small. */
 .heat {
-  width: 100%;
+  width: min(100%, calc(24rem + var(--weeks) * 5rem));
   table-layout: fixed;
   border-collapse: separate;
   border-spacing: 3px;
@@ -766,34 +978,38 @@
   font-weight: 600;
   font-size: 0.75rem;
   color: var(--u-muted);
-  text-align: center;
+  text-align: left;
   padding: 0 0 4px;
   white-space: nowrap;
-  overflow: hidden;
 }
 
-.heat th.heatTeam {
-  width: 7.5rem;
-  text-align: left;
-  font-size: 0.82rem;
-  color: var(--u-ink);
+.heat .heatTeam {
+  width: 9rem;
   padding: 0 6px 0 0;
+  font-size: 0.88rem;
+  font-weight: 400;
+  overflow: hidden;
   text-overflow: ellipsis;
+  color: var(--u-ink);
 }
 
-/* A year of weeks: colour blocks without numbers, month names in the header. */
+.heat .heatLive {
+  width: 15rem;
+  padding-right: 24px;
+  font-size: 0.88rem;
+}
+
+.heat th.heatLive {
+  font-size: 0.75rem;
+}
+
+/* A year of weeks: colour blocks without numbers. */
 .heatDense {
-  border-spacing: 1px;
-}
-
-.heatDense th {
-  overflow: visible;
-  text-align: left;
+  border-spacing: 1px 3px;
 }
 
 .heatDense .heatCell,
 .heatDense .heatZero {
-  height: 24px;
   border-radius: 2px;
 }
 
@@ -819,10 +1035,9 @@
 
 /* ------------------------------------------------------------- upkeep tiles */
 
-/* Eight tiles in two even rows of four, never six and two left over. */
 .minis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -863,7 +1078,7 @@ a.mini:hover {
 }
 
 .miniFoot {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   color: var(--u-muted);
 }
 
@@ -880,6 +1095,7 @@ a.mini:hover {
 .warnIcon {
   display: inline-grid;
   place-items: center;
+  flex: 0 0 auto;
   width: 16px;
   height: 16px;
   border-radius: 50%;
@@ -890,10 +1106,6 @@ a.mini:hover {
 }
 
 /* ------------------------------------------------------------------- health */
-
-.health {
-  scroll-margin-top: 90px;
-}
 
 .healthStats {
   display: grid;
@@ -942,13 +1154,6 @@ a.mini:hover {
   color: var(--u-muted);
 }
 
-.table a {
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--u-s1) 55%, transparent);
-  text-underline-offset: 3px;
-}
-
 /* ------------------------------------------------------------------- tables */
 
 .numbers summary {
@@ -969,10 +1174,27 @@ a.mini:hover {
   border-radius: 16px;
 }
 
+/* A year of weeks scrolls inside its own box, under its heads. */
+.numbersWrap {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.numbersWrap:focus-visible {
+  border-radius: 16px;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.86rem;
+}
+
+.table a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--u-s1) 55%, transparent);
+  text-underline-offset: 3px;
 }
 
 .caption {
@@ -998,10 +1220,21 @@ a.mini:hover {
   vertical-align: bottom;
 }
 
+.numbersWrap th {
+  position: sticky;
+  top: 0;
+  background: var(--u-surface);
+}
+
 .table td {
   padding: 10px 14px;
   border-bottom: 1px solid var(--u-grid);
   vertical-align: top;
+}
+
+.numbersWrap td {
+  padding-top: 6px;
+  padding-bottom: 6px;
 }
 
 .table tbody tr:last-child td {
@@ -1052,16 +1285,6 @@ a.mini:hover {
   white-space: nowrap;
 }
 
-.users {
-  scroll-margin-top: 90px;
-}
-
-.h2Row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .pager {
   display: flex;
   align-items: center;
@@ -1084,63 +1307,63 @@ a.mini:hover {
 /* --------------------------------------------------------------- responsive */
 
 @media (max-width: 1000px) {
-  .heroes {
+  .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .s5,
   .s6,
   .s7,
-  .column {
+  .cardColumn {
     grid-column: span 12;
   }
 
-  .s4 {
-    grid-column: span 6;
-  }
-
-  .grid > .s4:last-child:nth-child(odd) {
-    grid-column: span 12;
-  }
-
-  .minis {
+  .minis,
+  .cells[data-cells="6"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .heat .heatLive {
+    width: 9rem;
+    padding-right: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .how dl {
+    columns: 1;
+  }
+
+  .hbars2,
+  .top2 {
+    display: flex;
   }
 }
 
 @media (max-width: 640px) {
   .page {
-    gap: 26px;
+    gap: 30px;
   }
 
-  .h1 {
-    font-size: 1.8rem;
-  }
-
-  .heroes {
+  .tileRows,
+  .tiles,
+  .grid,
+  .cardColumn,
+  .minis {
     gap: 10px;
   }
 
-  .hero {
-    padding: 14px 14px 12px;
+  .tile {
+    padding: 14px;
     border-radius: 14px;
   }
 
-  .heroValue {
-    font-size: 2.2rem;
+  .tileValue {
+    font-size: 2.1rem;
   }
 
-  .heroValueText {
+  .tileValueText {
     font-size: 1rem;
-  }
-
-  .spark {
-    width: 100%;
-    height: 30px;
-  }
-
-  .s4 {
-    grid-column: span 12;
   }
 
   .card {
@@ -1148,51 +1371,87 @@ a.mini:hover {
     border-radius: 14px;
   }
 
-  .minis {
+  .minis,
+  .healthStats,
+  .cells[data-cells="4"],
+  .cells[data-cells="6"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .minis > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
   }
 
   .healthStats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
-  .hbar {
-    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 2.2rem;
-    gap: 10px;
+  .chart {
+    min-height: 210px;
+    column-gap: 8px;
   }
 
-  .heat th.heatTeam {
-    width: 5.6rem;
-  }
-
-  .heatMonth,
-  .heatAlt,
-  .tickAlt {
+  .xLabelAlt,
+  .monthWide {
     display: none;
   }
 
-  .cleanDense .cleanRow {
-    grid-template-columns: minmax(0, 1fr) 130px 2.2rem;
-    gap: 8px;
+  /* A ranked list is as long as it is useful on a small screen: the first five. */
+  .topItem:nth-child(n + 6),
+  .zeroItem:nth-child(n + 6) {
+    display: none;
   }
 
-  .cleanDense .cleanTrack {
-    width: 130px;
+  .hbar {
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    gap: 10px;
   }
 
-  /* The charts scale down with their viewBox; larger units keep the labels readable. */
-  .tick {
-    font-size: 17px;
+  /* The number stays, its bar goes; more weeks than fit with a number are colour only. */
+  .heat .heatTeam {
+    width: 6.4rem;
   }
 
-  .value {
-    font-size: 18px;
+  .heat .heatLive {
+    width: 3rem;
+    padding-right: 4px;
+  }
+
+  .heatLive .bar {
+    display: none;
+  }
+
+  .heatMany {
+    border-spacing: 1px 3px;
+  }
+
+  .heatMany .heatCell,
+  .heatMany .heatZero {
+    border-radius: 2px;
+    color: transparent;
+  }
+}
+
+/* No room beside a week: its box stands above it. */
+@media (max-width: 360px) {
+  .tip {
+    top: auto;
+    bottom: calc(100% + 4px);
+    min-width: 0;
+    padding: 8px 10px;
+  }
+
+  .tipRight {
+    left: -12px;
+  }
+
+  .tipLeft {
+    right: -12px;
+  }
+
+  .tipLine strong {
+    padding-left: 8px;
+  }
+
+  /* Into the padding of the card, away from the name before it. */
+  .xLabelEnd {
+    right: -12px;
   }
 }
 

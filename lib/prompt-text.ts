@@ -16,7 +16,8 @@ export function isBackgroundNotice(prompt: string): boolean {
  * first line to take off.
  */
 export function startsWithToolTag(text: string): boolean {
-  return /^\s*<[a-z][a-z-]*\s[^<>]*=[^<>]*>/.test(text);
+  const inside = /^\s*<[a-z][a-z-]*\s([^<>]*)>/.exec(text)?.[1];
+  return inside !== undefined && inside.includes("=");
 }
 
 /** The most lines taken off the front, and the longest one that counts as a tool's line. */

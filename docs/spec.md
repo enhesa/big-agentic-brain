@@ -1639,22 +1639,26 @@ every time.
   days by default; `WINDOW_DAYS` = 364 for the day-based cut-offs). Only the growth line, "What's in BAB", People enrolled and the Users
   directory are all-time, and the "+N saved this month, still in BAB" chip on Memories in BAB stays 30 days
   (`MONTH_DAYS`). Top to bottom:
-  1. Two rows of four tiles, outcomes first. Each tile has one label, the number, one short note
-     that names its window ("last 12 months", "this week", "since <date>" or "All time"), and a hover that says
-     how it is counted and what is left out. Under 1000px the rows are two columns.
+  1. Two rows of four tiles, outcomes first (two columns under 1000px). Every tile has the same five
+     lines: the label, the number, this week in a few words ("+12 this week", "none yet this week", or
+     last week's count), a note that names its window ("last 12 months", "since <date>", "All time"),
+     and a small trend. The tiles of a row share their lines (CSS subgrid), so numbers and trends stand
+     level. The hover says how the number is counted and what is left out; "How these are counted" under
+     the tiles says the same as text, for a phone and a keyboard. The trend of a total is its running
+     total as a line. A number that is not a running total has one column per week, the newest darker.
+     A total never goes down, so there is no down arrow and no red.
      Outcomes: agent time saved and tokens saved (measured, docs/savings.md "Measured savings":
      per reuse, the memory's discovery cost minus the reaction's reuse cost, floored at 0, summed;
      only reuses measured on both sides count; one reuse per person and memory with a `helpful` or
      `kudos` reaction since `MEASURED_SAVINGS_SINCE`; the note says how many measured reuses, the
-     hover how many were left out and why; with none measured yet the tile says "Measuring since
-     <date>", not 0); searches with a helpful reaction (helped searches over `identifiedSearches`, the searches by identified people, `n of d` in the note; a search is helped when the same person gives a `helpful` or `kudos` reaction within `HELPED_WINDOW_MINUTES` after it, and each reaction credits only the last search before it; anonymous search rows are left out of the base: they are calls `/mcp` refused because the caller had not identified yet, so nothing a reaction could credit was found; a search with no reaction counts as not helped and the reaction need not be for a memory from that search, so the hover calls the share a sign, not proof; a click on the memory page, via `ui`, never credits a search); and
+     hover how many were left out and why; `perWeek` has the two sums by the week of the reuse; with
+     none measured yet the tile says "Measuring since <date>", not 0); searches with a helpful reaction (helped searches over `identifiedSearches`, the searches by identified people, `n of d` in the note; a search is helped when the same person gives a `helpful` or `kudos` reaction within `HELPED_WINDOW_MINUTES` after it, and each reaction credits only the last search before it; anonymous search rows are left out of the base: they are calls `/mcp` refused because the caller had not identified yet, so nothing a reaction could credit was found; a search with no reaction counts as not helped and the reaction need not be for a memory from that search, so the hover calls the share a sign, not proof; a click on the memory page, via `ui`, never credits a search; a week without searches has no column); and
      People enrolled (every row in `users`, the people the maintainers' Users directory lists, all time, with
-     "+N new this week" and a running-total sparkline by week of `created_at`; `enrolledByWeek` in
+     "+N new this week" and the running total by week of `created_at`; `enrolledByWeek` in
      lib/users.ts). A row appears the first time someone reaches BAB as themselves (a device, the
-     sign-in proxy, a token or declared headers) and is not removed. It replaced the "Found nothing" tile; the share of searches that found nothing is no
-     longer shown, but searches still record their result count for the maintainers' list below.
+     sign-in proxy, a token or declared headers) and is not removed.
      Activity over the last 12 months: memories saved (audit `create` on a learning; labelled
-     "Memories saved (12 months)", with the note "N in BAB now, M archived or expired": N is
+     "Memories saved (12 months)", with the note "N in BAB now, M no longer": N is
      `savedStillLive`, the memories saved in the window that are still live, and M is
      `savedNoLongerLive`, the saved total minus N, never below 0, so the two add up to the total; the
      hover says how memories leave BAB: their own time limit passes, agents mark them not helpful or
@@ -1662,56 +1666,65 @@ every time.
      them), searches
      (`bab_search` calls and GETs on `/api/learnings`), "found it helpful" (`helpful`, `kudos` and
      `confirm` reactions), each the sum of its weekly counts, and active this week, split into
-     returning and new. Under the totals, how much they grew this week so far: "+12 this week", or
-     "none yet this week". Always calm: a total never goes down, so there is no down arrow or red. The
-     sparkline is the running total per week. People using BAB in the last 12 months (the
+     returning and new. People using BAB in the last 12 months (the
      distinct audit actors, not `anonymous` or `system`, each counted once) is not a tile: it is a chip
      on the weekly active people card and in the active-this-week hover. People enrolled is the
      all-time count from the users table, not from the audit log.
-     Never used (live, unpinned learnings and practices older than 14 days with no agent read and no
-     helpful, kudos or confirm from anyone but the author; reads carry no reader, so the author's own
-     reads count, and reads start on 7 Oct) is a small tile in Upkeep.
-  2. Memories in BAB: live memories (status active) by the week they were saved, added up
-     from the week of the oldest one (at most 156 weeks), with "+N saved this month, still in BAB"
-     (saved in the last 30 days and still live). There is no archive date, so the line is "still live, by week saved".
-  3. Activity per week: saves, searches and helpful reactions as grouped bars, with a numbers table.
-     At 52 weeks the bars thin out (no gap between them) and only about eight week labels are drawn
-     (four on a phone); every week keeps its bars and its tooltip. Below it, weekly active people as
-     grouped bars: returning (people minus new) and new (first active that week in the window).
-     Maintainers also see "Searches with no good match": the 10 most repeated queries that found
-     nothing or only weak matches, grouped case-insensitively, most recent first on a tie, each
+  2. Week by week. A chart shows every week since the first one with activity. The numbers of a week
+     stand in a box beside it on hover, and all of them in a "Numbers" table under the chart, newest week
+     first, which scrolls in its own box. At most eight weeks are named (four on a phone).
+     - Memories in BAB: live memories (status active) by the week they were saved, added up
+       from the week of the oldest one (at most 156 weeks), with "+N saved this month, still in BAB"
+       (saved in the last 30 days and still live). There is no archive date, so the line is "still live, by week saved".
+     - Activity per week: saves, searches and helpful reactions side by side.
+     - Weekly active people: returning (people minus new) and new (first active that week in the
+       window), one on the other, because together they are the week's people.
+     - Messages per week (`#messages`): messages sent (audit `send` on a message, by agents or in the
+       browser) and conversations (distinct threads with a message that week, from the message row by
+       primary key); the table adds senders; a chip gives the 12-month total.
+     - Reminders (`#reminders`): set, done, snoozed and dropped (`create`, `complete`, `snooze`,
+       `abandon` on a todo), each with its total and small columns per week (`TrendCells`). Reminders are
+       private, so they are totals only.
+     Messages and reminders are counts only, never a subject, body, title or name. `messagesByWeek` and
+     `remindersByWeek` are one query each on `audit_log(action, at)`.
+  3. What's in BAB: live memories by kind (each kind links to its memories) and the standing mix
+     (strong, fair, weak, from `standingsFor`, over the newest 5,000 live memories). Weak is shown as
+     "Low so far", in gray and not in red: a new memory starts there, and one line says so. (Few or no
+     reactions, more not-helpful votes or flags than helpful ones, or a level lost after 180 days
+     without a check.) The stored level stays `weak`. The top 10 projects (`PROJECTS_SHOWN`); memories
+     without a project are not a bar, because they would dwarf every project: their count stands beside
+     the title, as a link. Most helpful: the 8 memories (`TOP_HELPFUL_SHOWN`) with the most helpful, kudos
+     and confirm reactions in the last 12 months (deleted ones left out), linked to `/memory/<id>`.
+     Maintainers also see "Searches with no good match": the 8 queries (`ZERO_QUERIES_SHOWN`) that found
+     nothing or only weak matches for the most people, grouped case-insensitively. People come first, then how often,
+     then the latest, because one agent on a schedule can ask the same thing hundreds of times. A query
+     that starts with a tool's own tag (`startsWithToolTag` in lib/prompt-text.ts) is left out. Each is
      marked "nothing" or "weak" (what its latest search got) with its count and last date. The
      subtitle gives the share of searches that found nothing and the share with no good match
      (nothing or weak; weak is recorded since `SEARCH_WEAK_SINCE`, 27 Nov). Nobody else sees query text.
      Closed weeks are kept per process as audit parts tagged with `AUDIT_PART_VERSION`; a kept part
      of another version is read again, so a changed part shape never reads as zero.
-     Then "Messages and reminders" (`#messages`), counts only, never a subject, body, title or name.
-     Messages per week: messages sent (audit `send` on a message, by agents or in the browser) and
-     conversations (distinct threads with a message that week, from the message row by primary
-     key) as grouped bars, with a numbers table that adds senders; a chip gives the 12-month total.
-     Reminders (`#reminders`): set, done, snoozed and dropped per week (`create`, `complete`,
-     `snooze`, `abandon` on a todo) as `MiniBars`. Reminders are private, so they are totals only.
-     `messagesByWeek` and `remindersByWeek` are one query each on `audit_log(action, at)`.
-  4. What's in BAB: live memories by kind and by team tag (a memory with two team tags counts for
-     both; unreadable tags count as no team tag; its hover says authors can add one), and the
-     standing mix (strong, fair, weak, from `standingsFor`, over the newest 5,000 live memories).
-     Weak is shown as "Low so far" (few or no reactions, more not-helpful votes or flags than
-     helpful ones, or a level lost after 180 days without a check). The stored level stays `weak`.
-  5. Most helpful: the 5 memories with the most helpful, kudos and confirm reactions in the
-     last 12 months (deleted ones left out), linked to `/memory/<id>`; and the top 5 projects plus General.
-  6. Who writes: memories saved since 6 Oct by the model their author named (`learnings.model`;
-     "not stated" for none; past six models fold into "other"), and distinct authors per team tag per
-     week as a heat grid (past 13 weeks compact colour blocks with month names, the count in each
-     tooltip).
-  7. Upkeep: live memories no agent has read for 9 months or more (quiet), those the sweep archived unread in the last 12 months, and keeps, restores and retires in the last 12 months.
-     Flags waiting links to the Health card for maintainers. Below it a compact Clean-up card (swarm garbage collection,
-     see "Garbage collection"): the last 12 months as six rows of small bars (`MiniBars` in
-     `app/usage/charts.tsx`, a wider track at 52 weeks), each with its total: archived unread (`auto-archive`, reason `inactive`),
+     On a phone the two lists show their first five.
+  4. Who writes. Teams, one table: per team tag the live memories (the team links to them) and the
+     distinct authors per week as a heat grid. A memory with two team tags counts for both. No team tag
+     is the last row, and its hover says authors can add one; unreadable tags count there. Past 26 weeks the
+     cells are colour only, on a phone past 8, with the count in each hover. Models: memories saved
+     since 6 Oct by the model their author named (`learnings.model`; "not stated" for none; past six
+     models fold into "other").
+  5. Upkeep, six tiles, then the Clean-up card. The tiles: quiet (live memories no agent has read for
+     9 months or more), never used (live, unpinned learnings and practices older than 14 days with no
+     agent read and no helpful, kudos or confirm from anyone but the author; reads carry no reader, so
+     the author's own reads count, and reads start on 7 Oct), unchecked advice and checks answered (see
+     "Self-healing memory"), comments, and flags waiting, which links to the Health card for maintainers.
+     The Clean-up card (swarm garbage collection, see "Garbage collection") has six counts over the last
+     12 months, each with its total and small columns per week (`TrendCells` in
+     `app/usage/charts.tsx`): archived unread (`auto-archive`, reason `inactive`),
      archived after not-helpful votes (`downvote_archived`), archived by flags (`auto_archive`), retired
-     (`retire`), restored or kept (`restored`, `keep`) and old memories verified (`confirm` with details
-     `verified`). `cleanupByWeek` is one query on `audit_log(action, at)`; weeks before an action was
-     first recorded read 0.
-  8. Users (maintainers only): the user directory that was `/people` (name, email, last seen), most
+     (`retire`), restored or kept (`restored`, `keep`; its hover has the two apart) and old memories
+     verified (`confirm` with details `verified`). Coral marks the two that colleagues found bad, teal the
+     two where someone checked, gray the rest. `cleanupByWeek` is one query on `audit_log(action, at)`;
+     weeks before an action was first recorded read 0. "How these are counted" says both in text.
+  6. Users (maintainers only): the user directory that was `/people` (name, email, last seen), most
      recently seen first, 10 per page with Previous and Next (`?users=N`, clamped to the last page;
      `#users` anchor). `/people` redirects (307) to `/usage#users`, which lands at the top of the page for anyone else. Nobody else gets the section or
      its queries. Four all-time count columns: Memories saved (not
@@ -1720,7 +1733,7 @@ every time.
      exchanged (sent plus received, the split in the hover) and Conversations (distinct threads with
      a message from or to the person). Counts only, never a subject or body. `activityCountsForUsers` in
      lib/users.ts reads only the page's ids, on the votes and messages indexes.
-  9. Health (maintainers only): Stop-nudge conversion (a nudge counts as followed when the same person calls `bab_learn`
+  7. Health (maintainers only): Stop-nudge conversion (a nudge counts as followed when the same person calls `bab_learn`
      within 10 minutes), identify problems (loops of more than 3 identifies from one device or
      connection in a day, plus refusals), duplicates the 409 guard caught, and flagged standards and
      decisions, and protected memories marked not helpful, waiting for a maintainer (the same ids as the
@@ -1745,8 +1758,12 @@ every time.
   `audit_log(path, at)` or `audit_log(at)` (`+entity` keeps the planner off the unbounded
   `audit_log(entity, entity_id)`); learnings queries run on their status, created_at or expires_at
   indexes. No new migration was needed.
-- Charts are inline SVG with a `<title>` on every chart and mark. Colours are tokens on the page
-  (teal, steel and coral for the three series; a teal ramp for standing), checked with the dataviz
+- Charts are HTML and CSS (`app/usage/charts.tsx`), drawn on the server: no chart library and no
+  client code. Labels are page text, so they keep their size on a phone. Every chart is one picture with
+  an aria-label (`role="img"`); its numbers stand in the hover box and in the table under it. Bars are
+  backgrounds with `print-color-adjust: exact` and `forced-color-adjust: none`, so they print and stay
+  in a high-contrast theme. Colours are tokens on the page: teal, steel and violet for the three
+  series, always in that order. Coral is only for something bad, gray for what is neither. They were checked with the dataviz
   palette validator. Dark values are defined for `html[data-theme="dark"]`; the app has no dark theme
   yet, so the page follows the light one.
 - Audit rows behind it: `stop_nudge` (one per Stop nudge, already limited by the nudge cooldown) and

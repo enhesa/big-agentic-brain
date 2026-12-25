@@ -389,7 +389,7 @@ describe("activity per week and the hero tiles", () => {
     expect(r.contents.standing).toEqual({ strong: 0, fair: 0, weak: 0 });
     expect(r.topHelpful).toEqual([]);
     expect(r.models).toEqual([]);
-    expect(r.upkeep).toEqual({ quiet: 0, archivedUnread: 0, kept: 0, restored: 0, retired: 0, comments: 0 });
+    expect(r.upkeep).toEqual({ quiet: 0, kept: 0, restored: 0, comments: 0 });
     expect(r.dataSince).toBeNull();
     expect(allFinite(r)).toBe(true);
   });
@@ -474,7 +474,7 @@ describe("activity per week and the hero tiles", () => {
     expect(r.growth.live).toBe(2);
   });
 
-  it("in BAB now plus archived or expired always adds up to the saved total of the same window", async () => {
+  it("in BAB now plus no longer in it always adds up to the saved total of the same window", async () => {
     await people(A);
     for (const [at, status] of [
       ["2026-10-05 09:00:00", undefined],
@@ -497,7 +497,7 @@ describe("activity per week and the hero tiles", () => {
     expect(r.savedStillLive + r.savedNoLongerLive).toBe(r.totals.saves);
   });
 
-  it("never shows a negative archived or expired count when live memories have no save row", async () => {
+  it("never shows a negative archived count when live memories have no save row", async () => {
     await people(A);
     await memory(A, { createdAt: "2026-10-05 09:00:00" });
     // Imported: a live row with no audit "create" in the window.
@@ -678,14 +678,14 @@ describe("most helpful in the last 12 months", () => {
     ]);
   });
 
-  it("returns at most five", async () => {
+  it("returns as many as the card shows", async () => {
     await people(A);
-    for (let i = 0; i < 7; i++) {
+    const { topHelpful, TOP_HELPFUL_SHOWN } = await import("../lib/usage");
+    for (let i = 0; i < TOP_HELPFUL_SHOWN + 2; i++) {
       const id = await memory(A);
       await row(B, "helpful", "2026-10-05 10:00:00", { entity: "learning", entityId: id });
     }
-    const { topHelpful } = await import("../lib/usage");
-    expect(topHelpful(NOW)).toHaveLength(5);
+    expect(topHelpful(NOW)).toHaveLength(TOP_HELPFUL_SHOWN);
   });
 });
 
@@ -720,10 +720,10 @@ describe("models", () => {
 
 /* ------------------------------------------------------------------- upkeep */
 
-// The quiet and archived-unread numbers are checked with their sweep in tests/agent-reads.test.ts;
-// these pin the windows and the day reads began, and the keeps, restores and retires.
+// The quiet number is checked with its sweep in tests/agent-reads.test.ts; these pin the window and
+// the day reads began, and the keeps and restores.
 describe("upkeep", () => {
-  it("counts the keeps, restores and retires of the last 12 months", async () => {
+  it("counts the keeps and restores of the last 12 months", async () => {
     await people(A);
     await memory(A); // saved just now: not quiet
     await row(A, "keep", "2026-10-03 10:00:00", { entity: "learning" });
@@ -732,12 +732,9 @@ describe("upkeep", () => {
     await row(A, "keep", "2025-10-07 12:30:00", { entity: "learning" }); // just inside the window (WINDOW_DAYS)
     await row(A, "keep", "2025-10-07 11:30:00", { entity: "learning" }); // just outside
     await row(A, "restored", "2026-10-02 10:00:00", { entity: "learning" });
-    await row(A, "retire", "2026-09-20 10:00:00", { entity: "learning" });
-    await row(A, "retire", "2026-09-10 10:00:00", { entity: "learning" });
-    await row(A, "retire", "2026-08-20 10:00:00", { entity: "learning" }); // 6 weeks ago: inside now
-    await row(A, "retire", "2025-10-07 11:30:00", { entity: "learning" }); // just outside
+    await row(A, "retire", "2026-09-20 10:00:00", { entity: "learning" }); // on the Clean-up card, not here
     const { upkeep } = await import("../lib/usage");
-    expect(upkeep(NOW)).toEqual({ quiet: 0, archivedUnread: 0, kept: 4, restored: 1, retired: 3, comments: 0 });
+    expect(upkeep(NOW)).toEqual({ quiet: 0, kept: 4, restored: 1, comments: 0 });
   });
 
   it("counts a live learning or practice as quiet 270 days after its last agent read, else its save day, never from before reads began", async () => {
@@ -764,17 +761,18 @@ describe("upkeep", () => {
     expect(quietAt("2028-03-01T12:00:00Z")).toBe(3); // the read memory, 274 days after its last read
   });
 
-  it("counts the memories the sweep archived unread in the last 12 months, not those archived for their date, by flags or long ago", async () => {
+  it("counts on the Clean-up card what the sweep archived unread in these weeks, not what was archived for its date, by flags or long ago", async () => {
     const gone = (at: string, reason: string) => row("system", "auto-archive", at, { entity: "learning", details: { reason } });
     await gone("2026-10-01 10:00:00", "inactive");
-    await gone("2026-09-10 10:00:00", "inactive");
-    await gone("2026-08-01 10:00:00", "inactive"); // 9 weeks ago: inside now
-    await gone("2025-10-07 12:30:00", "inactive"); // just inside the window (WINDOW_DAYS)
-    await gone("2025-10-07 11:30:00", "inactive"); // just outside
+    await gone("2026-08-01 10:00:00", "inactive");
+    await gone("2025-10-13 00:30:00", "inactive"); // in the first of the 52 weeks
+    await gone("2025-10-12 23:30:00", "inactive"); // the week before
     await gone("2026-10-02 10:00:00", "valid-until"); // its author's own date
     await row(A, "auto_archive", "2026-10-02 10:00:00", { entity: "learning" }); // two flags, a different action
-    const { upkeep } = await import("../lib/usage");
-    expect(upkeep(NOW).archivedUnread).toBe(4);
+    const { cleanupByWeek, lastWeeks } = await import("../lib/usage");
+    const weeks = cleanupByWeek(lastWeeks(NOW));
+    expect(weeks.reduce((n, w) => n + w.inactive, 0)).toBe(3);
+    expect(weeks.reduce((n, w) => n + w.flagged, 0)).toBe(1);
   });
 });
 
@@ -1012,6 +1010,19 @@ describe("/usage page", () => {
     return { day, short, at: (sec: number) => `${day} 00:00:${String(sec).padStart(2, "0")}` };
   }
 
+  /** The Clean-up card: each count's label and total. */
+  function cleanUp(html: string): Record<string, number> {
+    const card = html.slice(html.indexOf('aria-label="Memory clean-up per week'));
+    return Object.fromEntries([...card.slice(0, card.indexOf("</ul>")).matchAll(/cellLabel[^>]*>([^<]+)<\/span><strong[^>]*>([\d,]+)</g)].map((m) => [m[1], Number(m[2])]));
+  }
+
+  /** What the box on one week of a chart says: name to number. */
+  function tipOf(html: string, chart: string, short: string): Record<string, string> {
+    const plot = html.slice(html.indexOf(`data-testid="${chart}"`));
+    const box = plot.slice(plot.indexOf(`<b>Week of ${short}</b>`));
+    return Object.fromEntries([...box.slice(0, box.indexOf("</div>")).matchAll(/<span>([^<]+)<\/span><strong>([^<]+)<\/strong>/g)].map((m) => [m[1], m[2]]));
+  }
+
   async function seedLoopAndFlag() {
     await people(A, B);
     const cur = await weekOf(0);
@@ -1092,7 +1103,7 @@ describe("/usage page", () => {
   it("shows everyone message and reminder totals, never the text", async () => {
     await seedMessageAndReminder();
     const html = await render(B);
-    expect(html).toContain("Messages and reminders");
+    expect(html).toContain("Messages per week");
     expect(html).toMatch(/data-testid="messages-total"[^>]*>1 message in 12 months</);
     expect(html).toContain("Reminders set, done, snoozed and dropped per week");
     expect(html).not.toContain("qx7");
@@ -1146,7 +1157,7 @@ describe("/usage page", () => {
     // The page view itself is the only audit row, so every earlier week collapses into one note.
     expect(html).toContain(`No data before ${cur.short}`);
     expect(html).not.toMatch(/NaN|Infinity/);
-    expect(html).not.toContain('viewBox="0 0 560'); // no chart of zeros
+    for (const id of ["growth", "activity", "messages"]) expect(html).not.toContain(`data-testid="chart-${id}"`); // no chart of zeros
     expect(html).toMatch(/data-testid="tile-flags"[^>]*>0</);
     expect(html).toMatch(/data-testid="tile-saved"[^>]*>0</);
     expect(html).toContain("none yet this week");
@@ -1161,10 +1172,11 @@ describe("/usage page", () => {
     const html = await render(MAINT);
     expect(html).toContain("A trend shows from the second week.");
     expect(html).toMatch(/data-testid="growth-live"[^>]*>1</);
-    expect(html).toContain('viewBox="0 0 560 230"'); // the activity bars, one week
+    expect(html).toContain('data-testid="chart-activity"'); // the activity bars, one week
+    expect(html).not.toContain('data-testid="chart-growth"');
   });
 
-  it("shows the Upkeep tiles: quiet, archived unread, kept, restored and retired, and no Expiring soon", async () => {
+  it("shows quiet on an Upkeep tile, and archived unread, kept, restored and retired on the Clean-up card only", async () => {
     // A memory is quiet 270 days after 2026-10-07 at the earliest, so the page needs a clock past that.
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2027-08-01T12:00:00Z"));
@@ -1173,7 +1185,7 @@ describe("/usage page", () => {
       await memory(A, { createdAt: "2026-11-01 09:00:00" });
       await memory(A, { kind: "practice", createdAt: "2026-11-02 09:00:00" });
       await memory(A, { createdAt: "2027-07-20 09:00:00" }); // saved lately: not quiet
-      // A different number for each tile, so a tile fed from the wrong field shows.
+      // A different number for each count, so a count fed from the wrong field shows.
       for (const day of [20, 21, 22]) await row(A, "keep", `2027-07-${day} 10:00:00`, { entity: "learning" });
       for (const day of [20, 21, 22, 23]) await row(A, "restored", `2027-07-${day} 11:00:00`, { entity: "learning" });
       for (const day of [20, 21, 22, 23, 24]) await row(A, "retire", `2027-07-${day} 12:00:00`, { entity: "learning" });
@@ -1181,12 +1193,9 @@ describe("/usage page", () => {
       const html = await render(MAINT);
       expect(html).toContain("Quiet 9+ months");
       expect(html).toMatch(/data-testid="upkeep-quiet"[^>]*>2</);
-      expect(html).toMatch(/data-testid="upkeep-archived-unread"[^>]*>1</);
-      expect(html).toMatch(/data-testid="upkeep-kept"[^>]*>3</);
-      expect(html).toMatch(/data-testid="upkeep-restored"[^>]*>4</);
-      expect(html).toMatch(/data-testid="upkeep-retired"[^>]*>5</);
-      expect(html).not.toContain("Expiring soon");
-      expect(html).not.toContain("upkeep-expiring");
+      expect(cleanUp(html)).toEqual({ "Archived unread": 1, "Archived, not helpful": 0, "Archived by flags": 0, Retired: 5, "Restored or kept": 7, "Old memories verified": 0 });
+      expect(html).toContain("Memories someone checked and kept (3), or brought back (4).");
+      for (const id of ["archived-unread", "kept", "restored", "retired"]) expect(html).not.toContain(`data-testid="upkeep-${id}"`);
     } finally {
       vi.useRealTimers();
     }
@@ -1231,7 +1240,8 @@ describe("/usage page", () => {
     expect(html).toContain('href="#health"');
     expect(html).toContain(`No data before ${prev.short}`);
     expect(html).toMatch(/data-testid="growth-live"[^>]*>2</);
-    expect(html).toContain('viewBox="0 0 560 220"'); // the growth line
+    expect(html).toContain('data-testid="chart-growth"');
+    expect(tipOf(html, "chart-growth", cur.short)).toEqual({ "In BAB": "2", "Saved that week": "1" });
     expect(html).toMatch(new RegExp(`data-testid="top-helpful".*href="/memory/${older}"`));
     expect(html).toContain(`href="/memory?author=${encodeURIComponent(A)}"`);
     expect(html).not.toMatch(/NaN|Infinity/);
@@ -1259,7 +1269,7 @@ describe("/usage page", () => {
     expect(html).toMatch(/data-testid="tile-helpful"[^>]*>0</);
     expect(html).toMatch(/data-testid="people-total"[^>]*>3 people in 12 months</);
     // Only audit rows are seeded here, no memories, so none are in BAB now: all 4 saved count as gone.
-    expect(html).toMatch(/data-testid="tile-saved-note"[^>]*>0 in BAB now, 4 archived or expired</);
+    expect(html).toMatch(/data-testid="tile-saved-note"[^>]*>0 in BAB now, 4 no longer</);
     expect(html).toContain("Memories saved (12 months)");
     expect(html).toContain("when their own time limit passes");
     expect(html).toMatch(/data-testid="tile-search-helped"[^>]*>0%</);
@@ -1297,15 +1307,16 @@ describe("/usage page", () => {
     expect(tiles).not.toContain("tile-people");
   });
 
-  it("shows a compact Clean-up card: six rows of small weekly bars, with the totals", async () => {
+  it("shows a Clean-up card: six counts, each with its total and small weekly bars", async () => {
     await people(A, B);
     const cur = await weekOf(0);
     const prev = await weekOf(-1);
     const act = (action: string, at: string, details?: unknown) =>
       row("system", action, at, { entity: "learning", entityId: `l-${action}`, details });
-    await act("auto-archive", cur.at(1), { reason: "inactive" });
+    // In the order they happened: the first row says since when there is data.
     await act("auto-archive", prev.at(1), { reason: "inactive" });
     await act("auto-archive", prev.at(2), { reason: "inactive" });
+    await act("auto-archive", cur.at(1), { reason: "inactive" });
     // A valid-until archive is not "unread": it is not on this card.
     await act("auto-archive", cur.at(3), { reason: "valid-until" });
     await act("downvote_archived", cur.at(4), { notHelpful: 3, support: 0 });
@@ -1323,11 +1334,10 @@ describe("/usage page", () => {
       expect(card).toContain(label);
     }
     expect(card).not.toMatch(/expir/i);
-    expect((card.match(/<li class="[^"]*cleanRow/g) ?? []).length).toBe(6);
-    // The total of each row sits at its end: 3 unread, 2 not helpful, 1 flagged, 1 retired, 2 kept, 1 verified.
-    const totals = [...card.matchAll(/class="[^"]*cleanValue[^"]*">(\d+)</g)].map((m) => Number(m[1]));
-    expect(totals).toEqual([3, 2, 1, 1, 2, 1]);
-    expect(card).toContain("Week of");
+    expect(cleanUp(html)).toEqual({ "Archived unread": 3, "Archived, not helpful": 2, "Archived by flags": 1, Retired: 1, "Restored or kept": 2, "Old memories verified": 1 });
+    // Last week had a clean-up and nothing else: it is shown, not folded away as a week without data.
+    expect(card).toContain(`Week of ${prev.short}: 2`);
+    expect(html).toContain(`No data before ${prev.short}`);
   });
 
   it("says so when nothing was cleaned up", async () => {
@@ -1555,7 +1565,7 @@ describe("/usage page", () => {
         ],
         "2026-10-27",
       );
-      expect(m).toEqual({ since: "2026-10-27", reuses: 4, measured: 2, noDiscovery: 1, noReuse: 1, savedMs: 1_500_000, savedTokens: 90_000 });
+      expect(m).toEqual({ since: "2026-10-27", reuses: 4, measured: 2, noDiscovery: 1, noReuse: 1, savedMs: 1_500_000, savedTokens: 90_000, perWeek: { "2026-10-26": { ms: 1_500_000, tokens: 90_000 } } });
     });
 
     it("reads the measured costs from the database, people's helpful and kudos reactions only", async () => {
@@ -1639,8 +1649,8 @@ describe("/usage page", () => {
       expect(html).toMatch(/data-testid="tile-enrolled-note"[^>]*>All time</);
       expect(html).not.toContain("tile-found-nothing");
       expect(html).toContain("Weekly active people");
-      expect(html).toContain("Week of ");
-      expect(html).toMatch(/3 people, 1 returning, 2 new/);
+      const { short } = await weekOf(0);
+      expect(tipOf(html, "chart-people", short)).toEqual({ Returning: "1", New: "2", All: "3" });
       expect(html).not.toMatch(/NaN|Infinity|-\d+(\.\d)? h</);
     });
 

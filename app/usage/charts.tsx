@@ -37,6 +37,25 @@ export function axisTicks(largest: number): number[] {
   return Array.from({ length: best.count + 1 }, (_, i) => i * best.step);
 }
 
+/**
+ * Which weeks (their Mondays, oldest first) name their month over a table with one narrow column per
+ * week: the first week of each month, and the oldest week when the next name leaves room for it.
+ * "wide" names only show where there is room. On a phone the names stand an equal number of months
+ * apart, and none runs into the next one or over the edge: at 320 pixels the columns share 118, and
+ * a name takes up to 27.
+ */
+export function monthMarks(mondays: string[]): Array<"all" | "wide" | null> {
+  const n = mondays.length;
+  const starts = mondays.flatMap((m, i) => (Number(m.slice(8)) <= 7 ? [i] : []));
+  if (starts[0] === undefined || starts[0] >= 2) starts.unshift(0);
+  const every = Math.ceil(n / 17);
+  const newest = starts.filter((i) => i <= n * 0.86).length - 1;
+  const onPhone = starts.filter((_, at) => at <= newest && (newest - at) % every === 0);
+  // The oldest week can stand just before a month.
+  if (onPhone[1] - onPhone[0] < n * 0.23) onPhone.shift();
+  return mondays.map((_, i) => (onPhone.includes(i) ? "all" : starts.includes(i) ? "wide" : null));
+}
+
 const fmt = new Intl.NumberFormat("en-GB");
 export function formatCount(n: number): string {
   return fmt.format(n);

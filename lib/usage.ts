@@ -70,6 +70,8 @@ export const GROWTH_WEEKS_MAX = 156;
 export const MODELS_SHOWN = 6;
 /** Projects on the Top projects card. */
 export const PROJECTS_SHOWN = 10;
+/** Memories on the Most helpful card: as long as the searches with no good match beside it. */
+export const TOP_HELPFUL_SHOWN = 8;
 
 const LEARN_PATH = "/mcp#tools/call:bab_learn";
 /** A search is a bab_search call or a GET on the REST search (the documented curl fallback). */
@@ -264,17 +266,13 @@ export interface HelpfulItem {
 export interface Upkeep {
   /** Live learnings and practices no agent has read for QUIET_DAYS or more: archived at INACTIVITY_ARCHIVE_DAYS unless read or kept. */
   quiet: number;
-  /** In the last WINDOW_DAYS days: memories the sweep archived because no agent read them for a year. */
-  archivedUnread: number;
   /** In the last WINDOW_DAYS days. */
   kept: number;
   restored: number;
-  retired: number;
-  /** Comments posted on memories in the last WINDOW_DAYS days, removed ones too (from the table: the audit log is kept 180 days). */
+  /** Comments posted on memories in the last WINDOW_DAYS days, removed ones too (from the table: the audit log may be kept for less, BAB_AUDIT_RETENTION_DAYS). */
   comments: number;
 }
 
-/** One week of the Clean-up card (swarm garbage collection, docs/spec.md), from audit_log. */
 /** Searches recorded with a result count (since SEARCH_RESULTS_SINCE) in the window, for the maintainers' "Searches with no good match" card. */
 export interface SearchOutcomes {
   /** The first day with a recorded count in the window (YYYY-MM-DD), or null when there is none yet. */
@@ -312,6 +310,7 @@ export interface Unused {
   eligible: number;
 }
 
+/** One week of the Clean-up card (swarm garbage collection, docs/spec.md), from audit_log. */
 export interface CleanupWeek {
   week: string;
   label: string;
@@ -645,7 +644,7 @@ export function helpfulPart(from: string, to: string): HelpfulPart {
 }
 
 /** The top memories from the parts of adjacent ranges: counts added up, deleted memories left out. */
-export function topHelpfulFromParts(parts: HelpfulPart[], limit = 5): HelpfulItem[] {
+export function topHelpfulFromParts(parts: HelpfulPart[], limit = TOP_HELPFUL_SHOWN): HelpfulItem[] {
   const all: HelpfulPart = new Map();
   for (const p of parts) {
     for (const [id, c] of p) {
@@ -671,7 +670,7 @@ export function topHelpfulFromParts(parts: HelpfulPart[], limit = 5): HelpfulIte
 }
 
 /** The memories with the most helpful, kudos and confirm reactions in the last WINDOW_DAYS days. */
-export function topHelpful(now: Date, limit = 5): HelpfulItem[] {
+export function topHelpful(now: Date, limit = TOP_HELPFUL_SHOWN): HelpfulItem[] {
   return topHelpfulFromParts([helpfulPart(sqlTime(new Date(now.getTime() - WINDOW_DAYS * DAY_MS)), OPEN_END)], limit);
 }
 
@@ -706,16 +705,10 @@ export function upkeep(now: Date): Upkeep {
     )
     .get(INACTIVITY_CLOCK_START, sqlTime(new Date(now.getTime() - QUIET_DAYS * DAY_MS))) as { n: number };
   const since = sqlTime(new Date(now.getTime() - WINDOW_DAYS * DAY_MS));
-  const archivedUnread = db
-    .prepare(
-      `SELECT COUNT(*) AS n FROM audit_log
-       WHERE action = 'auto-archive' AND at >= ? AND +entity = 'learning' AND json_extract(details, '$.reason') = 'inactive'`,
-    )
-    .get(since) as { n: number };
   const acts = db
     .prepare(
       `SELECT action, COUNT(*) AS n FROM audit_log
-       WHERE action IN ('keep', 'restored', 'retire') AND at >= ? AND +entity = 'learning' GROUP BY action`,
+       WHERE action IN ('keep', 'restored') AND at >= ? AND +entity = 'learning' GROUP BY action`,
     )
     .all(since) as Array<{ action: string; n: number }>;
   const n = (a: string) => num(acts.find((r) => r.action === a)?.n);
@@ -724,10 +717,8 @@ export function upkeep(now: Date): Upkeep {
     .get(since) as { n: number };
   return {
     quiet: num(quiet.n),
-    archivedUnread: num(archivedUnread.n),
     kept: n("keep"),
     restored: n("restored"),
-    retired: n("retire"),
     comments: num(comments.n),
   };
 }

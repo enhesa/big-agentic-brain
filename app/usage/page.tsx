@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { branding } from "@/lib/branding";
 import Shell from "@/app/components/shell/Shell";
@@ -23,6 +23,7 @@ import {
   SEARCH_WEAK_SINCE,
   cachedUsageReport,
   weekStart,
+  type CleanupWeek,
   type UsageReport,
 } from "@/lib/usage";
 import { INACTIVITY_CLOCK_START } from "@/lib/learnings";
@@ -39,6 +40,7 @@ import {
   StackedColumns,
   TrendCells,
   formatCount,
+  monthMarks,
   type BarRow,
   type Datum,
   type Series,
@@ -102,6 +104,11 @@ function hoursText(ms: number): string {
   if (h >= 10) return `${formatCount(Math.round(h))} h`;
   if (h >= 1 || ms === 0) return `${Math.round(h * 10) / 10} h`;
   return `${Math.max(1, Math.round(ms / 60_000))} min`;
+}
+
+/** Everything the Clean-up card counts in one week. */
+function cleanedUp(w: CleanupWeek): number {
+  return w.inactive + w.downvoted + w.flagged + w.retired + w.kept + w.verified;
 }
 
 /** Up to this many weeks a cell of the Teams table is wide enough for its number. */
@@ -317,7 +324,8 @@ export default async function UsagePage({
           identify[i].refused +
           quality[i].duplicateRejected +
           messages[i].messages +
-          reminders[i].created >
+          reminders[i].created +
+          cleanedUp(report.cleanup[i]) >
         0,
     ) ?? report.weeks[n - 1];
   const firstWeek = auditWeek === null ? report.weeks[n - 1] : auditWeek > activeWeek ? auditWeek : activeWeek;
@@ -464,8 +472,8 @@ export default async function UsagePage({
       testId: "tile-saved",
       how: `Every memory saved over the last 12 months, added up, including ones no longer in BAB. ${LEAVE_BAB}`,
       note: {
-        text: `${formatCount(report.savedStillLive)} in BAB now, ${formatCount(report.savedNoLongerLive)} archived or expired`,
-        title: `In BAB now: saved in these 12 months and still live. Archived or expired: the rest of the saved total, so the two add up. ${LEAVE_BAB}`,
+        text: `${formatCount(report.savedStillLive)} in BAB now${report.savedNoLongerLive > 0 ? `, ${formatCount(report.savedNoLongerLive)} no longer` : ""}`,
+        title: `In BAB now: saved in these 12 months and still live. No longer: the rest of the saved total, so the two add up. ${LEAVE_BAB}`,
         testId: "tile-saved-note",
       },
     },
@@ -575,15 +583,13 @@ export default async function UsagePage({
   const liveMax = Math.max(1, ...teamRows.map((r) => r.live));
   const heatMax = Math.max(1, ...teamRows.flatMap((r) => r.counts));
   const hasHeatNumbers = teams.length <= HEAT_NUMBERS_WEEKS;
-  // The header names a month above its first week; the oldest week too, when the next name leaves room.
-  const monthStarts = teams.flatMap((w, i) => (Number(w.week.slice(8)) <= 7 ? [i] : []));
-  if (monthStarts[0] === undefined || monthStarts[0] >= 2) monthStarts.unshift(0);
+  const months = monthMarks(teams.map((w) => w.week));
 
   const helpfulMax = Math.max(1, ...report.topHelpful.map((h) => h.total));
 
   // Clean-up (swarm garbage collection): what the votes cleaned, per week, last 12 months. Coral is
   // for what colleagues found bad, teal for what someone checked, muted for the rest.
-  const cleanup = report.cleanup;
+  const cleanup = report.cleanup.filter((w) => w.week >= firstWeek);
   const cleanupCells: TrendCell[] = [
     { key: "inactive", label: "Archived unread", values: cleanup.map((w) => w.inactive), className: styles.bgMuted, title: "Learnings and practices archived because no agent read them for a year. Any agent can restore one with keep." },
     { key: "downvoted", label: "Archived, not helpful", values: cleanup.map((w) => w.downvoted), className: styles.bgBad, title: "Learnings and practices that three or more colleagues marked not helpful, archived after 90 days without an agent read." },
@@ -592,7 +598,7 @@ export default async function UsagePage({
     { key: "kept", label: "Restored or kept", values: cleanup.map((w) => w.kept), className: styles.bg1, title: `Memories someone checked and kept (${formatCount(upkeep.kept)}), or brought back (${formatCount(upkeep.restored)}).` },
     { key: "verified", label: "Old memories verified", values: cleanup.map((w) => w.verified), className: styles.bg1, title: "Confirmations on memories over 90 days old that nobody had checked lately." },
   ];
-  const cleanupTotal = cleanupCells.reduce((s, r) => s + r.values.reduce((a, b) => a + b, 0), 0);
+  const cleanupTotal = cleanup.reduce((s, w) => s + cleanedUp(w), 0);
 
   const { freshness } = report;
   const quietMonths = Math.round(QUIET_DAYS / 30);
@@ -885,7 +891,7 @@ export default async function UsagePage({
               {report.topHelpful.length === 0 ? (
                 <Empty>No helpful reactions in the last 12 months.</Empty>
               ) : (
-                <ol className={styles.top} data-testid="top-helpful">
+                <ol className={`${styles.top} ${maintainer ? "" : styles.top2}`} data-testid="top-helpful">
                   {report.topHelpful.map((h, i) => (
                     <li
                       key={h.id}
@@ -946,6 +952,7 @@ export default async function UsagePage({
               ) : (
                 <table
                   className={`${styles.heat} ${hasHeatNumbers ? "" : styles.heatDense} ${teams.length > HEAT_PHONE_WEEKS ? styles.heatMany : ""}`}
+                  style={{ "--weeks": teams.length } as CSSProperties}
                   aria-label="Live memories and distinct authors per week, by team tag"
                 >
                   <thead>
@@ -956,7 +963,7 @@ export default async function UsagePage({
                       <th scope="col" className={styles.heatLive}>
                         In BAB
                       </th>
-                      <th scope="colgroup" colSpan={teams.length} className={styles.heatWhat}>
+                      <th scope="colgroup" colSpan={teams.length}>
                         People who saved, per week
                       </th>
                     </tr>
@@ -965,7 +972,9 @@ export default async function UsagePage({
                       <td />
                       {teams.map((w, i) => (
                         <th key={w.week} scope="col" title={weekOf(w.week)}>
-                          {monthStarts.includes(i) ? dayMonth(w.week).split(" ")[1] : <span className={styles.srOnly}>{dayMonth(w.week)}</span>}
+                          <span className={months[i] === null ? styles.srOnly : months[i] === "wide" ? styles.monthWide : undefined}>
+                            {months[i] === null ? dayMonth(w.week) : dayMonth(w.week).split(" ")[1]}
+                          </span>
                         </th>
                       ))}
                     </tr>
@@ -1135,7 +1144,7 @@ export default async function UsagePage({
 
         {/* 7. Health, maintainers only */}
         {maintainer && (
-        <section id="health" className={`${styles.card} ${styles.health}`} aria-labelledby="health-h">
+        <section id="health" className={styles.card} aria-labelledby="health-h">
           <header className={styles.cardHead}>
             <h2 id="health-h" className={styles.cardTitle}>
               Health
