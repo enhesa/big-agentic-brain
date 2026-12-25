@@ -12,12 +12,13 @@
  * a tool is an actual bug, not a refusal, and the route lets it surface as a
  * JSON-RPC protocol error instead of a quiet isError result.
  */
-import { parseAppliesToFilter, parseStack, PLATFORM_LABELS, platformLabels, readAppliesTo, STACK_LABELS } from "./applies-to";
+import { parseAppliesToFilter, parseStack, PLATFORM_LABELS, platformLabels, STACK_LABELS } from "./applies-to";
 import type { SessionUser } from "./session";
 import { identityDomain, identityHint } from "./identity";
 import { redeemLinkToken } from "./session-links";
 import { recordSearchOutcome } from "./request-audit";
 import { ownWords } from "./prompt-text";
+import { CUT_HINT, directoryEntry, inboxLine, MASKED_HINT, openedThread, savedMemory, searchResult, sentMessage } from "./mcp-answers";
 import { VERIFY_HINT } from "./swarm-gc";
 import { CHECK_DUE_HINT } from "./freshness";
 import { changeCheckBy, markChecksDelivered, recheck, recordServed, waitingFor } from "./checks";
@@ -50,7 +51,6 @@ import {
   readProvenance,
   parseAliases,
   parseQueries,
-  readAliases,
   QUERIES_MAX,
   searchFused,
   searchIsWeak,
@@ -115,7 +115,7 @@ import { config, sourceLinkText } from "./config";
 import { demoMode } from "./demo";
 import { ValidationError, NotFoundError, ConflictError } from "./errors";
 import { derivedNameFromEmail } from "./identity";
-import type { LearningConfidence } from "./types";
+import type { LearningConfidence, LearningRow } from "./types";
 
 /** What a tool needs to know about the request that is running it. */
 export interface ToolContext {
@@ -337,11 +337,9 @@ function runSearch(actor: SessionUser, args: Record<string, unknown>, ctx?: Tool
   // The house rules digest the first prompt got, to re-read after a compaction: company-wide rules
   // plus the project's, in digest order. Other filters and paging do not apply to it.
   if (houseRules) {
-    const rules = houseRulesFor(project && project !== GENERAL_PROJECT_KEY ? project : null).map((r) => ({
-      ...r,
-      url: memoryUrl(ctx, r.id),
-      ...(r.author_id === actor.id ? { own: true } : {}),
-    }));
+    const rules = houseRulesFor(project && project !== GENERAL_PROJECT_KEY ? project : null).map((r) =>
+      searchResult({ ...r, url: memoryUrl(ctx, r.id), ...(r.author_id === actor.id ? { own: true } : {}) }),
+    );
     return JSON.stringify({ results: rules, total: rules.length, nextOffset: null });
   }
 
@@ -354,16 +352,11 @@ function runSearch(actor: SessionUser, args: Record<string, unknown>, ctx?: Tool
   // Colleagues' comments: count and the newest few, only on memories that have any.
   const comments = commentDigestFor(found.results.filter((h) => h.status !== "deleted").map((h) => h.id));
   const results = found.results.map((hit) => ({
-    // A memory due for a check carries its warning right after the title, where an agent reads
-    // it, not only in verifyHint at the end (#32: agents read stale memories in 88% of eval runs
-    // and questioned them in 4%).
-    ...(hit.verify ? { id: hit.id, title: hit.title, stale: staleWarning(hit.ageDays) } : {}),
     ...hit,
-    // The stored JSON text becomes a list, like appliesTo.
-    aliases: readAliases(hit.aliases),
+    ...(hit.verify ? { stale: staleWarning(hit.ageDays) } : {}),
     url: memoryUrl(ctx, hit.id),
     // Only on the caller's own entries: BAB refuses a vote, confirm or kudos by the author.
-    ...(hit.author_id === actor.id ? { own: true } : {}),
+    ...(hit.author_id === actor.id ? { own: true as const } : {}),
     ...(comments.has(hit.id) ? { comments: comments.get(hit.id) } : {}),
   }));
   // The agent got these memories: a read (lib/learnings.ts touchRead). Maintenance views do not count.
@@ -382,7 +375,7 @@ function runSearch(actor: SessionUser, args: Record<string, unknown>, ctx?: Tool
   // Nothing found, or only weak matches, for a real query: name the people who volunteered as contacts for the area.
   const contacts = (total === 0 || weak) && offset === 0 && (hasText || tag) ? contactsForSearch(phrasings.join(" "), tag) : [];
   return JSON.stringify({
-    results,
+    results: results.map(searchResult),
     total,
     nextOffset,
     ...(weak ? { weak: true, weakHint: WEAK_SEARCH_HINT } : {}),
@@ -498,9 +491,12 @@ function runLearn(actor: SessionUser, args: Record<string, unknown>, ctx?: ToolC
   // A correction already names what it replaces; a new memory lists close matches, or with none
   // the related memories, so the author can still turn it into an update of one of them.
   const similar = supersedesIds.length > 0 ? [] : nearMatches(created);
+  // The agent has its own text; it comes back only when masking changed it.
+  const masked = created.title !== title || created.body !== body;
   return JSON.stringify({
-    learning: { ...getLearningById(created.id)!, appliesTo: readAppliesTo(created.applies_to) },
+    learning: { ...savedMemory(getLearningById(created.id)!), ...(masked ? { body: created.body } : {}) },
     url: memoryUrl(ctx, created.id),
+    ...(masked ? { bodyHint: MASKED_HINT } : {}),
     ...(similar.length > 0
       ? {
           similar: similar.map((m) => ({
@@ -589,7 +585,9 @@ function runInbox(actor: SessionUser, args: Record<string, unknown>): string {
   const includedReadCount = threads.filter((t) => t.unreadCount === 0).length;
   const readThreads = totalReadCount - includedReadCount;
 
-  return JSON.stringify({ threads, readThreads, total, nextOffset });
+  const lines = threads.map(inboxLine);
+  const cut = lines.some((l) => l.lastMessage.cut);
+  return JSON.stringify({ threads: lines, readThreads, total, nextOffset, ...(cut ? { cutHint: CUT_HINT } : {}) });
 }
 
 function openThread(actor: SessionUser, threadId: string): string {
@@ -598,16 +596,8 @@ function openThread(actor: SessionUser, threadId: string): string {
   markRead(threadId, actor.id, "mcp");
   const { thread, messages } = requireThreadForActor(threadId, actor.id);
 
-  const users = getUsersByIds([...new Set(messages.flatMap((m) => [m.from_id, m.to_id]))]);
-  return JSON.stringify({
-    thread,
-    participants: participantsOf(threadId),
-    messages: messages.map((m) => ({
-      ...m,
-      fromName: users.get(m.from_id)?.name ?? null,
-      toName: users.get(m.to_id)?.name ?? null,
-    })),
-  });
+  const users = getUsersByIds([...new Set(messages.map((m) => m.from_id))]);
+  return JSON.stringify(openedThread({ thread, messages }, participantsOf(threadId), (id) => users.get(id)?.name ?? null));
 }
 
 // ---------------------------------------------------------------------------
@@ -632,8 +622,7 @@ function runSend(actor: SessionUser, args: Record<string, unknown>): string {
   }
   const request = args.request == null ? undefined : validateRequest(args.request);
 
-  const result = send({ fromId: actor.id, to, subject, body, threadId, request }, "mcp");
-  return JSON.stringify(result);
+  return JSON.stringify(sentMessage(send({ fromId: actor.id, to, subject, body, threadId, request }, "mcp"), body));
 }
 
 // ---------------------------------------------------------------------------
@@ -778,7 +767,7 @@ function runPeople(actor: SessionUser, args: Record<string, unknown>, ctx?: Tool
     return JSON.stringify({ area: normalizeArea(args.area), contacts: contactsForArea(args.area) });
   }
 
-  const users = peopleDirectory(actor.id);
+  const users = peopleDirectory(actor.id).map(directoryEntry);
   // Who decides about a flagged standard or decision, and whom to ask to promote a practice to a
   // standard (bab_send, with the user's yes). From BAB_MAINTAINERS; empty while it is unset.
   const maintainerIds = maintainerIdList();
@@ -900,7 +889,7 @@ function runReact(actor: SessionUser, args: Record<string, unknown>, ctx?: ToolC
   }
   if (action === "delete") {
     // No url: the page of a deleted learning is a wiped tombstone, not worth sending anyone to.
-    return JSON.stringify({ learning: deleteOwn(learningId, actor.id, "mcp") });
+    return JSON.stringify({ learning: savedMemory(deleteOwn(learningId, actor.id, "mcp")) });
   }
   if (action === "pin" || action === "unpin") {
     // House rules: with BAB_MAINTAINERS set only a maintainer pins (setPinned throws a 403);
@@ -910,7 +899,7 @@ function runReact(actor: SessionUser, args: Record<string, unknown>, ctx?: ToolC
   if (action === "label") {
     // Anyone may set the labels of any active memory (fleet model); the server only validates them.
     const { learning, changed } = setLabels(learningId, actor.id, args.appliesTo, "mcp");
-    return withUrl(ctx, { learning: { ...learning, appliesTo: readAppliesTo(learning.applies_to) }, changed });
+    return withUrl(ctx, { learning, changed });
   }
   if (action === "keep") {
     // On an archived memory keep restores it, and then a non-author gives a note.
@@ -923,8 +912,8 @@ function runReact(actor: SessionUser, args: Record<string, unknown>, ctx?: ToolC
 }
 
 /** A bab_react answer, with the address of the learning's page next to it. */
-function withUrl<T extends { learning: { id: string } }>(ctx: ToolContext | undefined, result: T): string {
-  return JSON.stringify({ ...result, url: memoryUrl(ctx, result.learning.id) });
+function withUrl<T extends { learning: LearningRow }>(ctx: ToolContext | undefined, result: T): string {
+  return JSON.stringify({ ...result, learning: savedMemory(result.learning), url: memoryUrl(ctx, result.learning.id) });
 }
 
 // ---------------------------------------------------------------------------

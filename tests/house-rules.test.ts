@@ -181,7 +181,7 @@ describe("pin flow (bab_react pin / unpin)", () => {
   it("pins a standard or practice, unpins it, and records both in the audit log", async () => {
     const r = await rule({ kind: "practice", pinned: false });
     const pinned = await tool("bab_react", { learningId: r.id, action: "pin" }, VOTERS[0]);
-    expect(pinned.learning.pinned).toBe(1);
+    expect(pinned.learning.pinned).toBe(true);
     expect(pinned.changed).toBe(true);
     expect(pinned.url).toContain(`/memory/${r.id}`);
     expect((await tool("bab_react", { learningId: r.id, action: "pin" }, VOTERS[0])).changed).toBe(false);
@@ -190,7 +190,8 @@ describe("pin flow (bab_react pin / unpin)", () => {
     expect(houseRulesFor(null).map((x) => x.id)).toEqual([r.id]);
 
     const unpinned = await tool("bab_react", { learningId: r.id, action: "unpin" }, VOTERS[0]);
-    expect(unpinned.learning.pinned).toBe(0);
+    expect(unpinned.changed).toBe(true);
+    expect(unpinned.learning).not.toHaveProperty("pinned");
     expect(houseRulesFor(null)).toEqual([]);
 
     const { getDb } = await import("../lib/db");

@@ -37,11 +37,12 @@ Your first reply after your first publish includes the full page link {{ORIGIN}}
 Always paste the URL itself, never only say that BAB Tasks is tracking the work. Later replies do
 not repeat it.
 
-To see what another session published, call `list` with the `id`: it returns the full record and
-its `seq`. Merge, then `publish` with that `expectSeq`. A 409 answer carries the current record
-after `current:`: merge it and send the call again with the `expectSeq` it names. Never skip
-publishing for fear of overwriting; `expectSeq` protects the other session. To change only a few
-items, or to leave another session's changes alone, you may use `patch` instead (see The record).
+To see what another session published, call `list` with the `id`: it returns the record and its
+`seq`, without cleared questions and empty fields. Merge, then `publish` with that `expectSeq`. A 409
+answer carries the current record after `current:`: merge it and send the call again with the
+`expectSeq` it names. Never skip publishing for fear of overwriting; `expectSeq` protects the other
+session. To change only a few items, or to leave another session's changes alone, you may use `patch`
+instead (see The record).
 
 There is no switch: installing the bab-tasks plugin turns it on, and your first `publish`
 creates the person's page. If they ask you to leave it alone, or the tool answers that BAB Tasks
@@ -123,7 +124,7 @@ short. The server sets every time itself, so send none except `health.checkedAt`
 ## The other actions
 
 - `list`: your initiatives with `seq`, open questions and a data-health summary. With `id`: that
-  initiative's full record, with its `seq`.
+  initiative's record, with its `seq`. A field that is empty, false or zero is left out.
 - `remove` with `id`: when an initiative should not be shown any more. Its log stays.
 - `backfill_link`: only when the person asks to backfill their log from old sessions. It returns
   a link for one upload within 15 minutes. Give it to the person for the backfill tool's upload

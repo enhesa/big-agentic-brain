@@ -420,8 +420,8 @@ characters, redacted like other user text) says what to ask. At most 3 contacts 
 areas per person (a 400 otherwise). A person sets only their own home team and areas;
 a maintainer may also remove anyone from an area, never add one. Every change is audited
 (`home_team_set`, `area_contact_add`, `area_contact_update`, `area_contact_remove`); no realtime event is emitted
-(events never carry person names). `bab_people` lists each person's id, email, name, `homeTeam` and `areas`
-(maintainers also get roles, created_at, last_seen_at, trust and `learningCount`, like the `/usage` Users list);
+(events never carry person names). `bab_people` lists each person's id, email (when it is not the id), name, `homeTeam` and `areas`
+(maintainers also get roles, last_seen_at, trust and `learningCount`, like the `/usage` Users list);
 `area` lists the contacts for one area; `action` `set_home_team`, `add_contact` or
 `remove_contact` changes the caller's own profile. `GET /api/people` (`?area=`), `POST /api/me/team`,
 `GET`, `POST` and `DELETE /api/me/areas` mirror them, and `/me/devices` has a form for the signed-in person.
@@ -943,6 +943,15 @@ Plugin-delivery endpoints:
   identity, not proxy SSO). `bab_learn`, `bab_react` (except `delete`) and every `bab_search` hit
   carry `url`, the full address of the learning's page (`https://bab.example.com/memory/<id>`),
   as `bab_feedback` does for feedback; an agent that is not given a link guesses one.
+  **Answers are short** (`lib/mcp-answers.ts`). An agent pays for every character of an answer, again
+  on each later turn, so a tool answers with what an agent can act on. An empty field is left out, and
+  so is a default: a memory without `status` is active, without `source` native, without `project`
+  company-wide. `bab_search` gives the whole text of a memory and leaves out its snippet, aliases and
+  bookkeeping dates. `bab_learn` and `bab_react` answer how the memory stands now, not its text; the
+  text comes back with a `bodyHint` only when masking changed it, and so it is for `bab_send`. A
+  listing of `bab_inbox` gives an unread message whole and the first 300 characters of a read one,
+  marked `cut: true`. REST answers keep the whole row. A new column reaches agents only when it is
+  added there.
 
 ## Identity without proxy sign-in
 
