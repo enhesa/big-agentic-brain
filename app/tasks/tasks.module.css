@@ -696,6 +696,11 @@
   letter-spacing: -0.04em;
 }
 
+/* Four characters: a size smaller, so they stay clear of the ring. */
+.ringText100 {
+  font-size: 12px;
+}
+
 .isDone .ringText {
   fill: var(--c-ok-ink);
 }

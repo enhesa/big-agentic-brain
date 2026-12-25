@@ -400,7 +400,7 @@ export default async function BoardPage({
         </div>
       ) : (
         <ol className={styles.list}>
-          {results.map((l, i) => {
+          {results.map((l) => {
             const state = l.status === "archived" ? "archived" : expiryState(l);
             const tagList: string[] = JSON.parse(l.tags || "[]");
             const votes = voteCounts(l.id);
@@ -408,7 +408,7 @@ export default async function BoardPage({
             const flag = l.openFlags?.find((f) => f.note);
             const rowAuthor = l.authorName ?? l.author_id;
             return (
-              <li key={l.id} className={styles.row} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
+              <li key={l.id} className={styles.row}>
                 {/* The row card is a plain div, not a link: the title carries the one real
                     anchor, stretched over the whole card with .title::after (see the CSS
                     module) so the whole row stays clickable without nesting an <a> inside

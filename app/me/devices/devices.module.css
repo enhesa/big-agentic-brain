@@ -158,6 +158,13 @@
   font-weight: 700;
 }
 
+/* What the device runs, after its name. */
+.system {
+  margin-left: 8px;
+  color: var(--steel);
+  font-weight: 300;
+}
+
 /* The line between two parts of one sheet. */
 .split {
   margin-top: 22px;
@@ -166,15 +173,23 @@
 }
 
 /* A table scrolls inside its own box, so the page never scrolls sideways. tabindex="0" on the
-   box lets a keyboard reach the scroll. */
+   box lets a keyboard reach the scroll. The box is positioned to hold the hidden caption and head
+   texts: they are absolute, and outside it they would widen the page. */
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   margin: 16px -8px 0;
   padding: 0 8px;
 }
 
+/* First in its sheet, the head row has padding of its own. */
+.tableWrap:first-child {
+  margin-top: -8px;
+}
+
 /* A table that is a sheet by itself (the admin pages). */
 .tableSheet {
+  position: relative;
   overflow-x: auto;
   background: var(--sheet);
   border: 1px solid var(--hairline);
@@ -457,6 +472,50 @@
   .table th,
   .table td {
     white-space: nowrap;
+  }
+
+  /* One block a row, with its button beside it: a table this wide would hide the button. */
+  .stack,
+  .stack tbody {
+    display: block;
+  }
+
+  .stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .stack tr:last-child {
+    border-bottom: 0;
+  }
+
+  .stack td {
+    grid-column: 1;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .stack td[data-label]::before {
+    content: attr(data-label) " ";
+  }
+
+  .stack td:last-child {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-self: center;
   }
 
   .form .muted {

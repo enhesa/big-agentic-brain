@@ -5,9 +5,9 @@ import { getViewer } from "@/lib/notify-auth";
 import { auditRequest } from "@/lib/request-audit";
 import { isMaintainer } from "@/lib/feedback";
 import { listLinks, listRefusedSignIns } from "@/lib/proxy-links";
-import { listAllDevices } from "@/lib/devices";
+import { deviceName, listAllDevices } from "@/lib/devices";
 import { describeIp } from "@/lib/client-ip";
-import { formatDate } from "@/lib/me-web";
+import { formatDate } from "@/lib/branding";
 import { formatRelativeTime } from "@/lib/relative-time";
 import UnlinkButton from "./UnlinkButton";
 import RevokeDeviceButton from "./RevokeDeviceButton";
@@ -53,7 +53,7 @@ export default async function AdminLinksPage() {
         <p className={styles.none}>No links yet.</p>
       ) : (
         <div className={styles.tableSheet} tabIndex={0} role="region" aria-label="Browser links">
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <caption>Browser links</caption>
           <thead>
             <tr>
@@ -71,10 +71,10 @@ export default async function AdminLinksPage() {
             {links.map((l) => (
               <tr key={l.proxyUserId}>
                 <td>{l.proxyEmail ?? "-"}</td>
-                <td>{l.proxyName ?? "-"}</td>
-                <td>{l.proxyUserId}</td>
-                <td>{l.userId}</td>
-                <td>{l.linkedAt}</td>
+                <td data-label="Name">{l.proxyName ?? "-"}</td>
+                <td data-label="User id">{l.proxyUserId}</td>
+                <td data-label="Linked to">{l.userId}</td>
+                <td data-label="Linked at">{l.linkedAt}</td>
                 <td>
                   <UnlinkButton proxyUserId={l.proxyUserId} />
                 </td>
@@ -132,7 +132,7 @@ export default async function AdminLinksPage() {
         <p className={styles.none}>No devices yet.</p>
       ) : (
         <div className={styles.tableSheet} tabIndex={0} role="region" aria-label="Devices">
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <caption>Devices</caption>
           <thead>
             <tr>
@@ -147,18 +147,24 @@ export default async function AdminLinksPage() {
             </tr>
           </thead>
           <tbody>
-            {devices.map((d) => (
-              <tr key={d.id}>
-                <td>{d.userId}</td>
-                <td>{d.label}</td>
-                <td>{describeIp(d.connectedIp)}</td>
-                <td>{formatDate(d.createdAt)}</td>
-                <td>{d.lastSeenAt ? formatRelativeTime(new Date(d.lastSeenAt).toISOString()) : "never"}</td>
-                <td>
-                  <RevokeDeviceButton id={d.id} />
-                </td>
-              </tr>
-            ))}
+            {devices.map((d) => {
+              const { name, system } = deviceName(d.label);
+              return (
+                <tr key={d.id}>
+                  <td>{d.userId}</td>
+                  <td title={d.label} data-label="Device">
+                    {name}
+                    {system ? <span className={styles.system}>{system}</span> : null}
+                  </td>
+                  <td data-label="From">{describeIp(d.connectedIp)}</td>
+                  <td data-label="Identified">{formatDate(new Date(d.createdAt))}</td>
+                  <td data-label="Last seen">{d.lastSeenAt ? formatRelativeTime(new Date(d.lastSeenAt).toISOString()) : "never"}</td>
+                  <td>
+                    <RevokeDeviceButton id={d.id} />
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         </div>

@@ -19,6 +19,20 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-26",
+    title: "Long texts and lists stay short",
+    changes: [
+      "The Review page shows the start of a long memory, so the buttons stay near. One click shows it all.",
+      "Finished reminders are one line each. A click opens what the reminder said.",
+      "BAB Tasks marks upkeep that is overdue, and an old green check no longer looks healthy.",
+      "Your devices shows readable names, with the one in use first. On a phone you can reach Forget.",
+      "Usage and Browser links no longer scroll sideways on a phone.",
+      "Memories and messages show at once instead of fading in one by one.",
+      "Long project names have more room on Usage.",
+      "Feedback says when nothing is open, with a link to what was answered.",
+    ],
+  },
+  {
     date: "2026-12-25",
     title: "Clearer pages, shorter answers for agents",
     changes: [

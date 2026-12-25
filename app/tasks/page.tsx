@@ -119,7 +119,7 @@ function Board({ view }: { view: CcView }) {
         <h2 id="cc-initiatives" className={styles.srOnly}>
           Initiatives
         </h2>
-        {projects.length === 0 ? <Empty /> : <Columns records={projects} />}
+        {projects.length === 0 ? <Empty published={view.lastPush !== null} /> : <Columns records={projects} />}
         {view.offPage ? (
           <p className={styles.offPage}>
             {view.offPage} {view.offPage === 1 ? "initiative is" : "initiatives are"} off this page: parked, silent, done upkeep, or done over 14 days ago. They stay in your log.
@@ -134,9 +134,15 @@ function Board({ view }: { view: CcView }) {
 
 /**
  * No initiatives: installing the tasks plugin (BAB_TASKS_PLUGIN_NAME) is the opt-in, and the first
- * publish of the person's agent fills the board.
+ * publish of the person's agent fills the board. Who published before has the plugin.
  */
-function Empty() {
+function Empty({ published }: { published: boolean }) {
+  if (published)
+    return (
+      <p className={`${styles.panel} ${styles.empty}`} data-empty="">
+        No initiatives right now. A card appears when one of your agents starts something.
+      </p>
+    );
   const { tasksPluginName, installCommands } = branding();
   return (
     <p className={`${styles.panel} ${styles.empty}`} data-empty="">
@@ -304,7 +310,7 @@ function ProgressRing({ r, done, count = false }: { r: Rec; done: number; count?
       >
         <circle cx="22" cy="22" r="18" pathLength="100" className={styles.ringBg} />
         {r.progress > 0 ? <circle cx="22" cy="22" r="18" pathLength="100" strokeDasharray={`${r.progress} 100`} transform="rotate(-90 22 22)" className={styles.ringFill} /> : null}
-        <text x="22" y="22" textAnchor="middle" dominantBaseline="central" className={styles.ringText}>
+        <text x="22" y="22" textAnchor="middle" dominantBaseline="central" className={`${styles.ringText} ${r.progress === 100 ? styles.ringText100 : ""}`}>
           {`${r.progress}%`}
         </text>
       </svg>
@@ -687,9 +693,13 @@ function UpkeepSection({ upkeep }: { upkeep: Rec[] }) {
 }
 
 const HEALTH_LABEL: Record<string, string> = { green: "Healthy", amber: "Needs a look", red: "Failing", unknown: "Unknown" };
+/** How often a check is expected, as CC_OVERDUE_MS counts it. */
+const CADENCE_TEXT: Record<NonNullable<Rec["cadence"]>, string> = { daily: "every day", weekly: "every week", drain: "every 2 hours" };
 
 function Upkeep({ r }: { r: Rec }) {
-  const level = r.health?.level ?? "unknown";
+  const reported = r.health?.level ?? "unknown";
+  // A green check that is too old says nothing about today.
+  const level = r.overdue && reported === "green" ? "unknown" : reported;
   const paused = r.priority === "paused";
   const needs = openQuestionsOf(r).length > 0;
   return (
@@ -706,9 +716,14 @@ function Upkeep({ r }: { r: Rec }) {
               <span className={styles.badgeDot} aria-hidden="true" />
               Needs you
             </span>
-          ) : (
+          ) : r.overdue && level === "unknown" ? null : (
             <span className={`${styles.tag} ${styles[`ht_${level}`] ?? ""}`}>{r.health ? HEALTH_LABEL[level] : "No health yet"}</span>
           )}
+          {r.overdue ? (
+            <span className={`${styles.tag} ${styles.tagBad}`} title={`Expected ${CADENCE_TEXT[r.cadence ?? "daily"]}`}>
+              overdue
+            </span>
+          ) : null}
         </span>
         {r.health?.reason ? (
           <p className={styles.upReason} title={r.health.reason}>

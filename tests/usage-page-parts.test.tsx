@@ -123,6 +123,9 @@ describe("a chart per week", () => {
   it("opens the box of a week toward the middle", () => {
     const out = html(createElement(AreaLine, { data: [week("a", 1), week("b", 2), week("c", 3), week("d", 4)], label: "x", testId: "c" }));
     expect([...out.matchAll(/_tip(Right|Left)_/g)].map((m) => m[1])).toEqual(["Right", "Right", "Left", "Left"]);
+    // One week fills the plot: beside it the box would be off the page.
+    const one = html(createElement(GroupedColumns, { data: [week("1 Jan", 3, 10)], series: SERIES, label: "x", testId: "c" }));
+    expect([...one.matchAll(/_tip(Right|Left|In)_/g)].map((m) => m[1])).toEqual(["In"]);
   });
 
   it("stacks the parts of a week and writes the total on the newest one only", () => {

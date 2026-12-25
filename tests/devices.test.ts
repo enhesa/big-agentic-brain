@@ -130,6 +130,21 @@ describe("lookupDevice", () => {
   });
 });
 
+describe("deviceName", () => {
+  it("reads the host and the system out of a label that starts with uname -s", async () => {
+    const { deviceName } = await import("../lib/devices");
+    expect(deviceName("MINGW64_NT-10.0-26200 LAPTOP-123")).toEqual({ name: "LAPTOP-123", system: "Windows" });
+    expect(deviceName("Windows_NT LAPTOP-123")).toEqual({ name: "LAPTOP-123", system: "Windows" });
+    expect(deviceName("Darwin leas-mac.local")).toEqual({ name: "leas-mac.local", system: "macOS" });
+    expect(deviceName("Linux build-box")).toEqual({ name: "build-box", system: "Linux" });
+  });
+
+  it("leaves any other label as it is", async () => {
+    const { deviceName } = await import("../lib/devices");
+    for (const label of ["Mac mini", "Unknown device", "Linux", "Laptop"]) expect(deviceName(label)).toEqual({ name: label, system: null });
+  });
+});
+
 describe("listDevices / revokeDevice (Forget)", () => {
   it("lists only the user's live devices, newest first, without the hash", async () => {
     const d = await import("../lib/devices");

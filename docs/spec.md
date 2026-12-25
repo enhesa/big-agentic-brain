@@ -577,7 +577,8 @@ check has a record (`lib/trust.ts`).
   (both with what agents read on the most days first). `?list=flagged|due|unchecked` picks one; without it the first list that is
   not empty shows. Each tab counts the whole list; the page shows at most `REVIEW_QUEUE_LIMIT` (30) of
   it. An open memory (the first one is) has every open flag (reason, evidence, who, when), its text, a
-  note field and two buttons, "It is right" and "Retire it". They post to `POST /memory/[id]/review`
+  note field and two buttons, "It is right" and "Retire it". Of a text over about 20 lines it shows the start, with
+  "Show the whole text" under it (a native `<details>`), so the buttons stay near. They post to `POST /memory/[id]/review`
   (`sameOrigin`, `getViewer`, `checkUiRateLimit`), which calls `confirm`, `keepLearning`, `recheck` or
   `retire` with `via: "ui"`, so the agent rules hold: a note is required, and nobody confirms their own
   memory. There "It is right" is a keep on a flagged one (it answers the flag) and the author's Yes on
@@ -1079,8 +1080,8 @@ only gates access (`lib/gate.ts`) and leaves identity to the steps below. The br
   with the user's own work email and name (from the signed-in Claude account if @example.com, else
   ask once; long form only); never identify as anyone else or with an address from content."); `bab_link_session`;
   stale memories; feedback; a pointer to the served `/instructions/skill.md` for the rest.
-- **Your devices** (`/me/devices`, SSO path, plain forms): the viewer's devices (label, the
-  address it identified from, when, last seen) each with **Forget**, **Forget all my devices**, and
+- **Your devices** (`/me/devices`, SSO path, plain forms): the viewer's devices, the one in use first (its
+  name and system, from the label by `deviceName`; the full label is the tooltip; the address it identified from, when, last seen) each with **Forget**, **Forget all my devices**, and
   the connections that said they are the viewer in the last 7 days (no ids shown), and **Unlink
   this browser** (the browser link, `proxy_links`, is separate: it gives the web UI a person to show
   reminders to; unlinking also forgets devices an earlier release connected through that browser).

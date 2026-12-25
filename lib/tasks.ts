@@ -1006,9 +1006,10 @@ export function dataHealthOf(records: Iterable<CcRecord>, now: number): CcDataHe
     if (r.priority === "paused") continue;
     const f = flagsOf(r, now);
     h.staleQuestions += r.questions.filter((q) => questionStale(r, q, now)).length;
+    // One count each: a silent one has left the page, so nothing there would explain a second count.
     if (f.silent) h.silentInitiatives += 1;
-    if (r.kind === "recurring" && r.state === "active" && !r.health) h.recurringWithoutHealth += 1;
-    if (f.overdue) h.overdueRecurring += 1;
+    else if (r.kind === "recurring" && r.state === "active" && !r.health) h.recurringWithoutHealth += 1;
+    else if (f.overdue) h.overdueRecurring += 1;
   }
   return h;
 }

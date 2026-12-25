@@ -66,6 +66,17 @@ async function review(id: string, fields: Record<string, string>, headers: Recor
   );
 }
 
+/** A memory of `lines` lines, flagged by a colleague, so it is the open one on the Review page. */
+async function seedFlagged(lines: number) {
+  const { create, flag } = await import("../lib/learnings");
+  const { upsertUser } = await import("../lib/users");
+  upsertUser({ id: MAINT, email: MAINT, name: "Mia M", roles: [] });
+  upsertUser({ id: BOB, email: BOB, name: "Bob B", roles: [] });
+  const body = Array.from({ length: lines }, (_, i) => `- Step ${i + 1} of the runbook`).join("\n");
+  const l = create({ authorId: BOB, title: `A runbook of ${lines} steps`, body, confirmNotDuplicate: true });
+  flag(l.id, MAINT, "mcp", "Step 2 is gone");
+}
+
 async function renderReview(query: { review?: string; list?: string } = {}) {
   const { renderToReadableStream } = await import("react-dom/server.edge");
   const { default: ReviewPage } = await import("../app/memory/review/page");
@@ -77,6 +88,27 @@ async function history(id: string) {
   const { trustHistory } = await import("../lib/trust");
   return trustHistory(id);
 }
+
+describe("the text of a memory on the Review page", () => {
+  it("a long one shows its start, with the rest one click away and in the page", async () => {
+    signedIn("maint");
+    await seedFlagged(30);
+    await link("maint");
+    const html = await renderReview();
+    expect(html).toContain("Step 30 of the runbook");
+    // The control comes after the text and before the form.
+    expect(html).toMatch(/Step 30 of the runbook[\s\S]*<summary>Show the whole text<\/summary><\/details>[\s\S]*name="note"/);
+  });
+
+  it("a short one has nothing to open", async () => {
+    signedIn("maint");
+    await seedFlagged(12);
+    await link("maint");
+    const html = await renderReview();
+    expect(html).toContain("Step 12 of the runbook");
+    expect(html).not.toContain("Show the whole text");
+  });
+});
 
 describe("POST /memory/[id]/review", () => {
   it("confirms with the note, as the maintainer, and records it in the history", async () => {

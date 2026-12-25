@@ -27,7 +27,3 @@ export async function readFields(request: Request): Promise<Record<string, strin
   }
   return out;
 }
-
-export function formatDate(ms: number): string {
-  return new Date(ms).toISOString().slice(0, 10);
-}

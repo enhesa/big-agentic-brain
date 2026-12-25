@@ -112,6 +112,7 @@
 }
 
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   margin: 0 0 0.75em;
 }

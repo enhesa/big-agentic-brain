@@ -243,6 +243,15 @@ describe("one of each shared thing", () => {
     expect(devices).toMatch(/\.table td input\[type="email"\]:focus-visible\s*\{[^}]*border-radius: 12px/);
   });
 
+  it("keeps the hidden texts of a wide table in its scroll box", () => {
+    // They are absolute: from a box that is not positioned they reach past the screen, and the page scrolls sideways on a phone.
+    const boxes = ALL.flatMap((file) =>
+      [...sheet(file).matchAll(/(?:^|\n)\.table(?:Wrap|Sheet)\s*\{([^}]*)\}/g)].filter((m) => m[1].includes("overflow-x: auto")).map((m) => ({ file, body: m[1] })),
+    );
+    expect(boxes.length).toBeGreaterThanOrEqual(3);
+    for (const { file, body } of boxes) expect(body, file).toContain("position: relative");
+  });
+
   it("draws a heatmap cell as a rounded box with a centred navy number", () => {
     const usage = sheet("app/usage/usage.module.css");
     const cell = usage.match(/\.heatCell,\s*\.heatZero\s*\{([^}]*)\}/)?.[1] ?? "";

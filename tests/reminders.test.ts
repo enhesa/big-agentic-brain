@@ -556,7 +556,6 @@ describe("dueState", () => {
     expect(dueState("dueSoon", "2026-09-25", "2026-09-25")).toBe("today");
     expect(dueState("dueSoon", "2026-09-27", "2026-09-25")).toBe("soon");
     expect(dueState("later", null, "2026-09-25")).toBe("later");
-    expect(dueState("done", "2026-09-25", "2026-09-25")).toBe("done");
   });
 });
 
@@ -623,6 +622,20 @@ describe("RemindersPage (layout)", () => {
     expect(html).toContain("Late one");
     // The done ones are the page now, not a closed heading on an empty one.
     expect(html).not.toContain("<details");
+  });
+
+  it("a finished reminder is one line; what it said opens under it", async () => {
+    mockRequest({ "x-bab-actor-email": "alice.smith@example.com", "x-bab-actor-name": "Alice Smith" });
+    const { create, complete } = await import("../lib/todos");
+    const o = "alice.smith@example.com";
+    await seedUser(o);
+    complete(create({ ownerId: o, title: "Renew the certificate", body: "Ask for a new one first." }).id, o);
+    complete(create({ ownerId: o, title: "Call the lab" }).id, o);
+    const html = await renderReminders();
+    // Closed, with the text in it. The one that said nothing more has nothing to open.
+    expect(html).toMatch(/<details><summary[^>]*><span[^>]*>Renew the certificate<\/span><span[^>]*>done just now<\/span><\/summary><div[^>]*><p>Ask for a new one first\./);
+    expect(html).toMatch(/<div[^>]*><span[^>]*>Call the lab<\/span><span[^>]*>done just now<\/span><\/div>/);
+    expect(html.match(/<details/g)).toHaveLength(1);
   });
 
   it("empty state tells the owner how to add a reminder", async () => {

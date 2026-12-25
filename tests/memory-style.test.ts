@@ -168,6 +168,5 @@ describe("the Memory pages on paper", () => {
     for (const selector of [".rowLink", ".chip", ".search", ".select", ".pill", ".reactBtn", ".filters ~ *"]) {
       expect(listed, selector).toContain(selector);
     }
-    expect(calm).toMatch(/\.row\s*\{[^}]*animation:\s*none/);
   });
 });

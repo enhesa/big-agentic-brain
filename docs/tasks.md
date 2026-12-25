@@ -364,7 +364,8 @@ new initiatives per upload (so a `--max` over 20 needs a second link for the res
 - `priority: paused` hides the initiative's questions and counts nothing as stale or silent. A
   paused record is kept 180 days after its last write, like a parked one.
 - The list answer and the page header carry a data-health summary: stale questions, silent
-  initiatives, upkeep without health, overdue upkeep.
+  initiatives, upkeep without health, overdue upkeep. Each initiative counts in one of the last three at
+  most: a silent one has left the page, so it is not counted as overdue too.
 
 ## Storage
 
@@ -444,14 +445,16 @@ drawer: no switch, menu, delete, download or report-app grants.
   keeps the drawer open with fresh content. The link also opens a card that is off the page (parked,
   silent, long done). A removed card, or an id that never was one, says "This card is gone". The
   drawer needs JavaScript; without it the cards still show.
-- With no initiatives yet, one line says to install the tasks plugin, with the
+- With no initiatives on the page, one line says that a card appears when an agent starts something. For
+  who never published, it says to install the tasks plugin instead, with the
   `/plugin install bab-tasks@<marketplace>` command. `BAB_TASKS_PLUGIN_NAME` and
   `BAB_PLUGIN_MARKETPLACE_NAME` set the two names, for a marketplace that lists it under another one.
 - A line counts the initiatives that left the page: parked, silent, done upkeep, or done over
   14 days ago.
 - Recurring upkeep, a slim section under the board: rows that need a look (not green, overdue,
   silent or asking something), one line each: health dot, name, one label (Needs you when it
-  asks something, else the health label), the reason (cut short, full text in its tooltip;
+  asks something, else the health label), a red "overdue" tag when its check is late (an old green check then
+  no longer reads as healthy), the reason (cut short, full text in its tooltip;
   wrapped on phones) and when it was checked; then the green rows folded under "N healthy". A row
   that asks something gets the coloured edge. A click on a row
   opens the same drawer as a card: health, cadence and overdue tags, the reason, the questions,
