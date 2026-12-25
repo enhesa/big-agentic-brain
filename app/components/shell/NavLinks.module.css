@@ -1,0 +1,195 @@
+/* The links of both top bars (NavLinks.tsx). The bar around them is styled by the page's own
+   module: Shell.module.css for the inner pages, landing.module.css for the landing page. */
+
+.nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  /* Each link carries its own 12px of padding, so the words sit 26px apart. */
+  gap: 4px 2px;
+  flex-wrap: wrap;
+  margin-right: -12px;
+}
+
+.navLink {
+  position: relative;
+  display: inline-block;
+  font-size: 0.92rem;
+  color: var(--steel);
+  padding: 7px 12px;
+  border-radius: 999px;
+  transition:
+    color 0.18s ease,
+    background 0.18s ease;
+  white-space: nowrap;
+}
+
+/* Reserve the bold width of every label, so marking the current page (font-weight 600)
+   never widens the nav and nudges the other links. */
+.navLink::before {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+.navLink:hover {
+  color: var(--navy);
+  background: color-mix(in srgb, var(--sand) 60%, transparent);
+}
+
+/* The page you are on: weight plus a sand shape behind the word, never colour alone. */
+.navLinkOn,
+.navLinkOn:hover {
+  color: var(--navy);
+  font-weight: 600;
+  background: var(--sand);
+}
+
+/* More stands in the bar only where the words do not fit on one line beside the logo. */
+.more {
+  display: none;
+}
+
+.moreLabel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  color: var(--steel);
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.moreLabel::-webkit-details-marker {
+  display: none;
+}
+
+.moreLabel::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.more[open] > .moreLabel::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
+/* The page you are on stands under More. */
+.moreOn,
+.moreLabel:hover,
+.more[open] > .moreLabel {
+  color: var(--navy);
+}
+
+.moreOn,
+.more[open] > .moreLabel {
+  font-weight: 600;
+  background: var(--sand);
+}
+
+/* A sheet of links right under the bar, as wide as the screen. The sticky bar is what it hangs on. */
+.morePanel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px 8px;
+  padding: 10px calc(var(--shell-gutter) - 12px) 14px;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
+}
+
+.morePanel .navLink {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 960px) {
+  .wide {
+    display: none;
+  }
+
+  .more {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav {
+    flex-wrap: nowrap;
+    gap: 0;
+    margin-right: -8px;
+  }
+
+  .navLink,
+  .moreLabel {
+    font-size: 0.86rem;
+    padding: 6px 8px;
+  }
+
+  /* The word stays small; the place a thumb can hit is 44 pixels high. */
+  .navLink::after,
+  .moreLabel::before {
+    content: "";
+    position: absolute;
+    inset: -8px 0;
+  }
+
+  .morePanel .navLink::after {
+    content: none;
+  }
+}
+
+/* A smaller phone: the words move closer, so the bar keeps one line with "99+" on Inbox. */
+@media (max-width: 400px) {
+  .nav {
+    margin-right: -4px;
+  }
+
+  .navLink,
+  .moreLabel {
+    padding: 6px 4px;
+  }
+}
+
+@media (max-width: 350px) {
+  .nav {
+    margin-right: -3px;
+  }
+
+  .navLink,
+  .moreLabel {
+    font-size: 0.77rem;
+    padding: 6px 3px;
+  }
+
+  /* The unread count. */
+  .navLink > span {
+    margin-left: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navLink {
+    transition: none;
+  }
+}

@@ -9,8 +9,8 @@ import { branding } from "@/lib/branding";
  * Pages add their own forms where they need one (feedback, /me/devices, /inbox); agents write
  * through the JSON API (see app/api/**).
  *
- * The bar itself lives in TopNav (a client component: it marks the current page and
- * badges the Inbox) and is styled to match the landing page's top bar exactly.
+ * The bar itself lives in TopNav. Its links are NavLinks (a client component: it marks the current
+ * page and badges the Inbox), the same on the landing page.
  *
  * Bar, main column and footer all sit in the shared `.container` box (--shell-max-width and
  * --shell-gutter in app/globals.css), the same box the home page uses, so the bar never moves
