@@ -12,7 +12,7 @@ import type { Standing, StandingLevel } from "./standing";
 import { isMaintainer, maintainerIdList } from "./feedback";
 import { appliesToFields, appliesToFilterSql, mergeAppliesTo, parseAppliesTo, readAppliesTo, stackRankSql } from "./applies-to";
 import { downvotedLive, verifyDueIds } from "./swarm-gc";
-import { recordTrustEvent, trustFor, type TrustSummary } from "./trust";
+import { openFlagsFor, recordTrustEvent, SEARCH_OPEN_FLAGS, trustFor, type OpenFlag, type TrustSummary } from "./trust";
 import {
   DAILY_FLAG_MAX,
   DAILY_SUPERSEDE_MAX,
@@ -305,6 +305,8 @@ export interface LearningSearchResult extends LearningRow, AgeInfo {
   trust: string;
   /** true when nobody but the author has confirmed, kept or restored it. Absent otherwise. */
   unchecked?: true;
+  /** Why it is flagged: the newest open flags, with who, when, the reason and the evidence. Colleagues' text. Absent when none is open. */
+  openFlags?: OpenFlag[];
   /** Self-healing memory (lib/freshness.ts): fresh, due, disputed or stale. */
   freshness?: Freshness["freshness"];
   /** Who can tell whether it is still true: agent or person. */
@@ -1195,6 +1197,7 @@ export function search(
     const standings = standingsFor(rows, Date.now(), fresh);
     const retires = lastRetiresFor(rows);
     const trust = trustFor(rows);
+    const why = flagReasons(rows, trust);
     return rows.map((r) => ({
       ...r,
       ...ageInfo(r),
@@ -1205,6 +1208,7 @@ export function search(
       ...standingFields(standings.get(r.id)!),
       lastRetire: retires.get(r.id),
       ...trustFields(trust.get(r.id)!),
+      ...why(r.id),
       ...freshnessFields(fresh.get(r.id)),
     }));
   }
@@ -1277,6 +1281,7 @@ export function search(
   const standings = standingsFor(rows, Date.now(), fresh);
   const retires = lastRetiresFor(rows);
   const trust = trustFor(rows);
+  const why = flagReasons(rows, trust);
   // How well each row matched: counted on the returned page only, at most MATCH_TERMS_MAX terms.
   const terms = matchTerms(query);
   const matched = countMatchedTerms(
@@ -1295,6 +1300,7 @@ export function search(
     ...standingFields(standings.get(r.id)!),
     lastRetire: retires.get(r.id),
     ...trustFields(trust.get(r.id)!),
+    ...why(r.id),
     ...freshnessFields(fresh.get(r.id)),
   }));
   // An explicit sort is the caller's order over the whole result: leave it alone.
@@ -1488,6 +1494,12 @@ export function lastRetire(learning: Pick<LearningRow, "id" | "status">): Retire
  */
 function trustFields(t: TrustSummary): { trust: string; unchecked?: true; verify?: true } {
   return { trust: t.label, ...(t.unchecked ? { unchecked: true as const } : {}), ...(t.verify ? { verify: true as const } : {}) };
+}
+
+/** Per flagged memory of a page, its `openFlags` field: what is wrong with it, not only that something is. */
+function flagReasons(rows: Array<Pick<LearningRow, "id" | "status">>, trust: Map<string, TrustSummary>) {
+  const flags = openFlagsFor(rows.filter((r) => r.status !== "deleted" && trust.get(r.id)!.flags > 0).map((r) => r.id));
+  return (id: string): { openFlags?: OpenFlag[] } => (flags.has(id) ? { openFlags: flags.get(id)!.slice(0, SEARCH_OPEN_FLAGS) } : {});
 }
 
 /** The freshness fields of a search hit (lib/freshness.ts). Absent flags keep the answer small. */
@@ -3143,6 +3155,8 @@ export interface HouseRule extends LearningRow {
   standingReason: string;
   /** Distinct people who flagged it (lib/trust.ts); the digest line says so when it is over 0. */
   flags: number;
+  /** Why, as on a search result. */
+  openFlags?: OpenFlag[];
   /** `_general` for a company-wide rule, otherwise the project key it is scoped to. */
   scope: string;
 }
@@ -3172,6 +3186,7 @@ export function houseRulesFor(projectKey: string | null, now: number = Date.now(
     .all(...HOUSE_RULE_KINDS, todayUtc(), ...(projectKey ? [projectKey] : [])) as unknown as LearningRow[];
   const standings = standingsFor(rows, now);
   const trust = trustFor(rows, now);
+  const why = flagReasons(rows, trust);
   const ranked = rows
     .map((r, i) => ({ r, i, s: standings.get(r.id)!, flags: trust.get(r.id)!.flags }))
     .sort((a, b) => Number(a.flags > 0) - Number(b.flags > 0) || STANDING_ORDER[a.s.standing] - STANDING_ORDER[b.s.standing] || a.i - b.i)
@@ -3180,6 +3195,7 @@ export function houseRulesFor(projectKey: string | null, now: number = Date.now(
       standing: s.standing,
       standingReason: s.standingReason,
       flags: trust.get(r.id)!.flags,
+      ...why(r.id),
       scope: r.project ?? GENERAL_PROJECT_KEY,
     }));
   const general = ranked.filter((r) => r.project == null).slice(0, HOUSE_RULES_GENERAL_MAX);

@@ -248,10 +248,68 @@ describe("review queue", () => {
 
     const { reviewQueue } = await import("../lib/trust");
     const q = reviewQueue();
-    expect(q.flagged.map((i) => i.id)).toEqual([flagged.id]);
-    expect(q.due.map((i) => i.id)).toEqual([due.id]);
-    expect(q.unchecked.map((i) => i.id)).toEqual([unchecked.id]);
-    expect(q.flagged[0].authorName).toBe("Ada Author");
+    expect(q.flagged.items.map((i) => i.id)).toEqual([flagged.id]);
+    expect(q.due.items.map((i) => i.id)).toEqual([due.id]);
+    expect(q.unchecked.items.map((i) => i.id)).toEqual([unchecked.id]);
+    expect(q.flagged.items[0]).toMatchObject({ authorName: "Ada Author", body: expect.any(String), flags: [{ by: expect.any(String), note: "Wrong" }] });
+    expect(q.due.items[0].flags).toEqual([]);
+  });
+
+  it("counts every memory past the limit, and puts what agents read most first", async () => {
+    const { getDb } = await import("../lib/db");
+    const ids: string[] = [];
+    for (let i = 0; i < 6; i++) ids.push((await mk()).id);
+    const read = getDb().prepare("UPDATE learnings SET access_days = ? WHERE id = ?");
+    ids.forEach((id, i) => read.run(i * 3, id));
+    await backdate(ids[0], 200);
+    await backdate(ids[1], 200);
+    const { reviewQueue } = await import("../lib/trust");
+    const q = reviewQueue(2);
+    expect(q.due).toMatchObject({ total: 2, items: [{ id: ids[1], readDays: 3 }, { id: ids[0], readDays: 0 }] });
+    expect(q.unchecked.total).toBe(4);
+    expect(q.unchecked.items.map((i) => i.id)).toEqual([ids[5], ids[4]]);
+  });
+
+  it("tells an agent why a memory is flagged, in search and in the house rules, until someone answers", async () => {
+    const { flag, confirm, search, houseRulesFor } = await import("../lib/learnings");
+    const l = await mk({ title: "Rotate the zqwhy key", body: "Rotate it monthly zqwhy." });
+    expect(search("zqwhy")[0].openFlags).toBeUndefined();
+    flag(l.id, BOB, "mcp", "It rotates by itself now", { saw: "the job log" });
+    const why = [{ by: "Bob B", at: expect.any(String), note: "It rotates by itself now", evidence: { saw: "the job log" } }];
+    expect(search("zqwhy")[0]).toMatchObject({ openFlags: why, freshnessWarning: expect.stringContaining("openFlags") });
+    expect(search("", { status: "active" }).find((r) => r.id === l.id)!.openFlags).toEqual(why);
+    (await db()).prepare("UPDATE learnings SET kind = 'standard', pinned = 1 WHERE id = ?").run(l.id);
+    expect(houseRulesFor(null)[0]).toMatchObject({ id: l.id, flags: 1, openFlags: why });
+    (await db()).prepare("UPDATE votes SET created_at = datetime('now', '-1 day') WHERE learning_id = ?").run(l.id);
+    confirm(l.id, CID, "Checked the job", "mcp");
+    expect(search("zqwhy")[0].openFlags).toBeUndefined();
+    expect(houseRulesFor(null)[0].openFlags).toBeUndefined();
+  });
+
+  it("gives the open flags, newest first, without the ones a later check answered", async () => {
+    const { flag, confirm } = await import("../lib/learnings");
+    const { getDb } = await import("../lib/db");
+    const { upsertUser } = await import("../lib/users");
+    const DAN = "dan.d@example.com";
+    upsertUser({ id: DAN, email: DAN, name: "Dan D", roles: [] });
+    const at = (id: string, voter: string, kind: string, days: number) =>
+      getDb().prepare("UPDATE votes SET created_at = datetime('now', ?) WHERE learning_id = ? AND voter_id = ? AND kind = ?").run(`-${days} days`, id, voter, kind);
+    const l = await mk();
+    flag(l.id, BOB, "mcp", "The old reason");
+    at(l.id, BOB, "flag", 9);
+    confirm(l.id, CID, "Checked it", "mcp");
+    at(l.id, CID, "confirm", 7);
+    const { openFlagsFor } = await import("../lib/trust");
+    expect(openFlagsFor([l.id]).size).toBe(0);
+    flag(l.id, CID, "mcp", "It moved", { where: "the release notes" });
+    at(l.id, CID, "flag", 3);
+    flag(l.id, DAN, "ui", null);
+    at(l.id, DAN, "flag", 1);
+    expect(openFlagsFor([l.id, "nothing"]).get(l.id)).toMatchObject([
+      { by: "Dan D", note: null },
+      { by: "Cid C", note: "It moved", evidence: { where: "the release notes" } },
+    ]);
+    expect(openFlagsFor([])).toEqual(new Map());
   });
 });
 

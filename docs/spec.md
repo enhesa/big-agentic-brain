@@ -553,19 +553,24 @@ check has a record (`lib/trust.ts`).
   90 days without such a check it is also `verify` (see "Verify old memories"). The label is a line
   of counts and dates, never names or notes: "flagged by 1 (newest 2 days ago); not checked by
   anyone but its author; due a check". Search results carry it as `trust` (with `unchecked` and
-  `verify` when set), and the memory list and page show a chip and a banner.
+  `verify` when set), and the memory list and page show a chip and a banner. A flagged search result or
+  house rule also has `openFlags`: the newest `SEARCH_OPEN_FLAGS` (2) open flags with who, when, the
+  reason and the evidence, so an agent can weigh it without opening the page.
 - *Hook.* The unauthenticated hook adds a short tag (`trustTag`: "flagged 2x", "unchecked", "due a
   check") to the titles it injects per prompt, and puts a flagged title after the others. The
   project titles and the house rules say "flagged Nx" when flagged. A flagged house rule goes after
   the others in its group, so it is the first one cut over the character budget. It is not hidden:
   two flags already archive a practice, and a standard stays, tagged, until a maintainer decides. Search ranking: see
   Ranking.
-- *Review page.* `/memory/review` lists flagged memories, memories due a check and memories nobody
-  but the author checked, at most `REVIEW_QUEUE_LIMIT` (30) each. Each has a note field and Confirm,
-  Keep and Retire buttons that post to `POST /memory/[id]/review` (`sameOrigin`, `getViewer`,
-  `checkUiRateLimit`). They call `confirm`, `keepLearning` and `retire` with `via: "ui"`, so the
-  agent rules hold: a note is required, and nobody confirms their own memory (the button is hidden).
-  Maintainers see these sections; every signed-in person also sees "Waiting for you" (see
+- *Review page.* `/memory/review` has three lists for maintainers: flagged memories (newest flag
+  first), memories due a check, and memories nobody but the author checked (both with what agents read
+  on the most days first). `?list=flagged|due|unchecked` picks one; without it the first list that is
+  not empty shows. Each tab counts the whole list; the page shows at most `REVIEW_QUEUE_LIMIT` (30) of
+  it. An open memory (the first one is) has every open flag (reason, evidence, who, when), its text, a
+  note field and two buttons, "It is right" and "Retire it". They post to `POST /memory/[id]/review`
+  (`sameOrigin`, `getViewer`, `checkUiRateLimit`), which calls `confirm`, `keepLearning` or `retire`
+  with `via: "ui"`, so the agent rules hold: a note is required, and nobody confirms their own memory
+  ("It is right" is a keep there). Every signed-in person also sees "Waiting for you" (see
   "Self-healing memory"), and someone not signed in gets a 404. The page is optional: flags, sweeps
   and labels work without it.
 

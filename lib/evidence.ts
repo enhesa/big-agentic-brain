@@ -74,6 +74,18 @@ export function parseEvidence(raw: unknown): FlagEvidence | null {
   return Object.keys(out).length > 0 ? out : null;
 }
 
+/** The evidence as one plain line, for a page. */
+export function evidenceLine(e: FlagEvidence): string {
+  return [
+    e.failure ? `failure ${e.failure.replace(/_/g, " ")}` : null,
+    e.tried ? `tried ${e.tried}` : null,
+    e.saw ? `saw ${e.saw}` : null,
+    e.where ? `where ${e.where}` : null,
+  ]
+    .filter(Boolean)
+    .join("; ");
+}
+
 /** Stored evidence back as an object, or undefined for none or a row that no longer parses. */
 export function readEvidence(raw: string | null | undefined): FlagEvidence | undefined {
   if (!raw) return undefined;

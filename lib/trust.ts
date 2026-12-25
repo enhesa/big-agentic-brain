@@ -265,27 +265,72 @@ export function trustOf(row: TrustRow, now: number = Date.now()): TrustSummary {
   return trustFor([row], now).get(row.id)!;
 }
 
-/** One line of the review page (app/memory/review). */
+/** A flagged search result carries the reasons of at most this many open flags, newest first. */
+export const SEARCH_OPEN_FLAGS = 2;
+
+/** A flag no later check answered, with the reason the colleague gave. */
+export interface OpenFlag {
+  by: string;
+  /** SQLite datetime text (UTC). */
+  at: string;
+  note: string | null;
+  evidence?: FlagEvidence;
+}
+
+/**
+ * Why each memory is flagged: its open flags, newest first. A memory without one is not in the map.
+ * Open is the rule of trustFor: newer than the newest check that answers a flag (flagAnswerSql).
+ */
+export function openFlagsFor(ids: string[]): Map<string, OpenFlag[]> {
+  const out = new Map<string, OpenFlag[]>();
+  if (ids.length === 0) return out;
+  const rows = getDb()
+    .prepare(
+      `SELECT f.learning_id AS id, COALESCE(u.name, f.voter_id) AS by, f.created_at AS at, f.note AS note,
+              (SELECT t.evidence FROM trust_events t
+               WHERE t.learning_id = f.learning_id AND t.kind = 'flag' AND t.actor_id = f.voter_id ORDER BY t.id DESC LIMIT 1) AS evidence
+       FROM votes f JOIN learnings l ON l.id = f.learning_id LEFT JOIN users u ON u.id = f.voter_id
+       WHERE f.learning_id IN (${ids.map(() => "?").join(",")}) AND f.kind = 'flag'
+         AND f.created_at > COALESCE((SELECT MAX(c.created_at) FROM votes c
+           WHERE c.learning_id = f.learning_id AND c.kind IN ('confirm', 'keep', 'restore') AND ${flagAnswerSql("c", "l")}), '')
+       ORDER BY f.created_at DESC, f.rowid DESC`,
+    )
+    .all(...ids) as Array<{ id: string; by: string; at: string; note: string | null; evidence: string | null }>;
+  for (const { id, evidence, ...flag } of rows) {
+    const read = readEvidence(evidence);
+    out.set(id, [...(out.get(id) ?? []), { ...flag, ...(read ? { evidence: read } : {}) }]);
+  }
+  return out;
+}
+
+/** One memory of the review page (app/memory/review). */
 export interface ReviewItem {
   id: string;
   title: string;
+  body: string;
   kind: LearningKind;
   authorId: string;
   authorName: string;
   createdAt: string;
+  /** On how many days an agent read it. */
+  readDays: number;
   trust: TrustSummary;
+  /** Its open flags, newest first. */
+  flags: OpenFlag[];
 }
 
-export interface ReviewQueue {
-  /** Active memories with a flag no later check answered, newest flag first. */
-  flagged: ReviewItem[];
-  /** Active memories due a check (a tech fact over 90 days that nobody else checked lately, or a business fact past its window), oldest first. */
-  due: ReviewItem[];
-  /** Active memories nobody but the author has checked, not already listed above, newest first. */
-  unchecked: ReviewItem[];
-}
+export const REVIEW_LISTS = ["flagged", "due", "unchecked"] as const;
+export type ReviewList = (typeof REVIEW_LISTS)[number];
 
-/** At most this many memories in each part of the review page. */
+/**
+ * flagged: active memories with a flag no later check answered, newest flag first.
+ * due: a tech fact over 90 days old that nobody else checked lately, or a business fact past its window.
+ * unchecked: nobody but the author has checked it, and it is in neither list above.
+ * The last two start with what agents read on the most days: a wrong one does the most harm there.
+ */
+export type ReviewQueue = Record<ReviewList, { items: ReviewItem[]; total: number }>;
+
+/** At most this many memories in each list of the review page. */
 export const REVIEW_QUEUE_LIMIT = 30;
 
 /**
@@ -295,46 +340,56 @@ export const REVIEW_QUEUE_LIMIT = 30;
  */
 export function reviewQueue(limit: number = REVIEW_QUEUE_LIMIT, now: number = Date.now()): ReviewQueue {
   const db = getDb();
-  type Row = Pick<LearningRow, "id" | "title" | "kind" | "author_id" | "created_at" | "status"> & { authorName: string | null };
-  const select = `SELECT l.id, l.title, l.kind, l.author_id, l.created_at, l.status, u.name AS authorName FROM learnings l LEFT JOIN users u ON u.id = l.author_id`;
-  // Every memory with a flag, newest flag first; trustFor then drops the ones a later check
-  // answered, so a Keep or Confirm on this page takes an item off the list. Read a wider window.
-  const flaggedRows = db
+  type Row = Pick<LearningRow, "id" | "author_id" | "created_at" | "status"> & { byOthers: number };
+  // Every active memory, light: the counts say how many wait, also past the limit.
+  const rows = db
     .prepare(
-      `${select} JOIN (SELECT learning_id, MAX(created_at) AS at FROM votes WHERE kind = 'flag' GROUP BY learning_id) f ON f.learning_id = l.id
-       WHERE l.status = 'active' ORDER BY f.at DESC, l.id LIMIT ?`,
-    )
-    .all(limit * 10) as unknown as Row[];
-  const cutoff = new Date(now - 90 * DAY_MS).toISOString().slice(0, 19).replace("T", " ");
-  // Old enough to be due; verifyDueIds then drops the ones somebody else checked lately. Read a
-  // wider window than the limit, since checked ones drop out.
-  const oldRows = db
-    .prepare(`${select} WHERE l.status = 'active' AND l.created_at < ? ORDER BY l.created_at, l.id LIMIT ?`)
-    .all(cutoff, limit * 10) as unknown as Row[];
-  const recentRows = db
-    .prepare(
-      `${select} WHERE l.status = 'active' AND NOT EXISTS (
+      `SELECT l.id, l.author_id, l.created_at, l.status, EXISTS (
          SELECT 1 FROM votes v WHERE v.learning_id = l.id AND v.kind IN ('confirm', 'keep', 'restore')
-           AND lower(v.voter_id) <> lower(l.author_id))
-       ORDER BY l.created_at DESC, l.id LIMIT ?`,
+           AND lower(v.voter_id) <> lower(l.author_id)) AS byOthers
+       FROM learnings l WHERE l.status = 'active' ORDER BY l.access_days DESC, l.created_at DESC, l.id`,
     )
-    .all(limit * 3) as unknown as Row[];
-  const trust = trustFor([...flaggedRows, ...oldRows, ...recentRows], now);
+    .all() as unknown as Row[];
+  const withFlag = new Set((db.prepare("SELECT DISTINCT learning_id AS id FROM votes WHERE kind = 'flag'").all() as Array<{ id: string }>).map((r) => r.id));
+  // trustFor drops the flags a later check answered, so a decision on this page takes the memory off the list.
+  const flagTrust = trustFor(rows.filter((r) => withFlag.has(r.id)), now);
+  const flagged = [...flagTrust].filter(([, t]) => t.flags > 0).sort(([, a], [, b]) => b.lastFlagAt!.localeCompare(a.lastFlagAt!)).map(([id]) => id);
+  const listed = new Set(flagged);
+  const old = rows.filter((r) => parseDbTime(r.created_at).getTime() < now - 90 * DAY_MS && !listed.has(r.id));
+  const verify = verifyDueIds(db, old, now);
   // A business fact past its window is due a person's check, not a verify (lib/freshness.ts).
-  const fresh = freshnessFor(oldRows.map((r) => r.id), now);
-  const item = (r: Row): ReviewItem => ({
-    id: r.id,
-    title: r.title,
-    kind: r.kind,
-    authorId: r.author_id,
-    authorName: r.authorName ?? r.author_id,
-    createdAt: r.created_at,
-    trust: trust.get(r.id)!,
-  });
-  const flagged = flaggedRows.filter((r) => trust.get(r.id)!.flags > 0).slice(0, limit).map(item);
-  const shown = new Set(flagged.map((i) => i.id));
-  const due = oldRows.filter((r) => !shown.has(r.id) && (trust.get(r.id)!.verify || fresh.get(r.id)?.checkDue)).slice(0, limit).map(item);
-  for (const i of due) shown.add(i.id);
-  const unchecked = recentRows.filter((r) => !shown.has(r.id)).slice(0, limit).map(item);
-  return { flagged, due, unchecked };
+  const fresh = freshnessFor(old.map((r) => r.id), now);
+  const due = old.filter((r) => verify.has(r.id) || fresh.get(r.id)?.checkDue).map((r) => r.id);
+  for (const id of due) listed.add(id);
+  const unchecked = rows.filter((r) => !r.byOthers && !listed.has(r.id)).map((r) => r.id);
+
+  const lists = { flagged, due, unchecked };
+  const shown = REVIEW_LISTS.flatMap((list) => lists[list].slice(0, limit));
+  const flags = openFlagsFor(shown);
+  const items = new Map<string, ReviewItem>();
+  if (shown.length > 0) {
+    const full = db
+      .prepare(
+        `SELECT l.id, l.title, l.body, l.kind, l.author_id, l.created_at, l.status, l.access_days, u.name AS authorName
+         FROM learnings l LEFT JOIN users u ON u.id = l.author_id WHERE l.id IN (${shown.map(() => "?").join(",")})`,
+      )
+      .all(...shown) as unknown as Array<Pick<LearningRow, "id" | "title" | "body" | "kind" | "author_id" | "created_at" | "status" | "access_days"> & { authorName: string | null }>;
+    const trust = trustFor(full, now);
+    for (const r of full) {
+      items.set(r.id, {
+        id: r.id,
+        title: r.title,
+        body: r.body,
+        kind: r.kind,
+        authorId: r.author_id,
+        authorName: r.authorName ?? r.author_id,
+        createdAt: r.created_at,
+        readDays: r.access_days,
+        trust: trust.get(r.id)!,
+        flags: flags.get(r.id) ?? [],
+      });
+    }
+  }
+  const part = (list: ReviewList) => ({ items: lists[list].slice(0, limit).map((id) => items.get(id)!), total: lists[list].length });
+  return { flagged: part("flagged"), due: part("due"), unchecked: part("unchecked") };
 }

@@ -55,6 +55,7 @@ export function searchResult(hit: LearningRow & Partial<LearningSearchResult> & 
     title: hit.title,
     stale: hit.stale,
     freshnessWarning: hit.freshnessWarning,
+    openFlags: hit.openFlags?.map(filled),
     body: hit.body,
     kind: hit.kind,
     tags: readTextList(hit.tags),
