@@ -5,6 +5,8 @@ import type { LearningRow } from "../lib/types";
 const ANA = "ana@example.com";
 const BEN = "ben@example.com";
 const URL = "https://bab.example.com/memory/m1";
+// Built at runtime: masking leaves example.com alone, and the repository holds no other address.
+const CUSTOMER_MAIL = ["jane.doe", "customer-corp.com"].join("@");
 
 const ROW: LearningRow = {
   id: "m1",
@@ -128,6 +130,35 @@ describe("a search result", () => {
   });
 });
 
+describe("text that masking changed", () => {
+  const mail = CUSTOMER_MAIL;
+
+  it("a save gives back each changed text, and says so when only a tag or repo changed", () => {
+    const sent = { title: ROW.title, body: ROW.body, aliases: ["export without VAT"], tags: ["billing"], repo: undefined, project: "billing" };
+    expect(A.learnedMemory(ROW, sent)).toEqual({ learning: A.savedMemory(ROW) });
+    const masked = A.learnedMemory({ ...ROW, aliases: '["mail [redacted-email]"]' }, { ...sent, aliases: ["mail " + mail] });
+    expect(masked).toMatchObject({ learning: { aliases: ["mail [redacted-email]"] }, maskedHint: A.MASKED_HINT });
+    expect(masked.learning).not.toHaveProperty("body");
+    expect(A.learnedMemory(ROW, { ...sent, tags: ["x " + mail] })).toHaveProperty("maskedHint");
+    expect(A.learnedMemory(ROW, { ...sent, body: "Ask " + mail }).learning).toMatchObject({ body: ROW.body });
+  });
+
+  it("trimmed spaces and line ends are no change", () => {
+    expect(A.learnedMemory(ROW, { title: ROW.title, body: `  ${ROW.body}\r\n` })).not.toHaveProperty("maskedHint");
+  });
+
+  it("a send gives back a masked request, and says so for a masked subject", () => {
+    const request = { kind: "review-pr", goal: "Call [redacted-email]", ref: "PR 7" };
+    const sentOne = { thread: THREAD, message: { ...MESSAGE, request }, delivery: { page: "none" as const, note: "Sent." }, recipients: [] };
+    const out = A.sentMessage(sentOne, { subject: "Export", body: "Hi", request: { ...request, goal: "Call " + mail } });
+    expect(out).toMatchObject({ message: { id: "x1", request }, maskedHint: A.MASKED_HINT });
+    expect(out.message).not.toHaveProperty("body");
+    const subject = A.sentMessage(sentOne, { subject: "About " + mail, body: "Hi", request });
+    expect(subject).toMatchObject({ thread: { subject: "Export" }, message: { id: "x1" }, maskedHint: A.MASKED_HINT });
+    expect(subject.message).not.toHaveProperty("request");
+  });
+});
+
 describe("a saved memory", () => {
   it("says how it stands now, not its text", () => {
     expect(A.savedMemory(ROW)).toEqual({ id: "m1", title: ROW.title, status: "active", kind: "learning", project: "billing", tags: ["billing"], confidence: "high", score: 2, check_by: "agent" });
@@ -163,6 +194,12 @@ describe("the inbox", () => {
     expect(body.startsWith(line(0).body!.replace(/…$/, ""))).toBe(true);
   });
 
+  it("cuts before an emoji that sits on the edge, not through it", () => {
+    const body = "a".repeat(A.READ_PREVIEW_CHARS - 1) + "\u{1F600}" + "b".repeat(50);
+    const out = A.inboxLine({ thread: THREAD, participants: PEOPLE, unreadCount: 0, lastMessage: { ...MESSAGE, body } }).lastMessage.body;
+    expect(out).toBe("a".repeat(A.READ_PREVIEW_CHARS - 1) + "…");
+  });
+
   it("opens a thread with who wrote, when, and who has read it", () => {
     const recipients = [{ id: BEN, name: "Ben", readAt: null }];
     const out = A.openedThread({ thread: THREAD, messages: [{ ...MESSAGE, recipients }] }, PEOPLE, (id) => (id === ANA ? "Ana" : null));
@@ -172,10 +209,10 @@ describe("the inbox", () => {
   it("answers a send with where it went, and with the text only when it was masked", () => {
     const to = (id: string, page: "none" | "connected") => ({ id, name: null, delivery: { page, note: "Sent." } });
     const one = { thread: THREAD, message: MESSAGE, delivery: { page: "none" as const, note: "Sent." }, recipients: [to(BEN, "none")] };
-    expect(A.sentMessage(one, "Hi")).toEqual({ thread: { id: "t1", subject: "Export" }, message: { id: "x1" }, recipients: [{ id: BEN }], delivery: { page: "none", note: "Sent." } });
-    expect(A.sentMessage(one, "Hi, call me on 0123").message).toEqual({ id: "x1", body: "Hi", bodyHint: A.MASKED_HINT });
+    expect(A.sentMessage(one, { body: "Hi" })).toEqual({ thread: { id: "t1", subject: "Export" }, message: { id: "x1" }, recipients: [{ id: BEN }], delivery: { page: "none", note: "Sent." } });
+    expect(A.sentMessage(one, { body: "Hi " + CUSTOMER_MAIL })).toMatchObject({ message: { id: "x1", body: "Hi" }, maskedHint: A.MASKED_HINT });
     // In a group each person's page says who can see it now.
-    expect(A.sentMessage({ ...one, recipients: [to(ANA, "connected"), to(BEN, "none")] }, "Hi").recipients).toEqual([{ id: ANA, page: "connected" }, { id: BEN, page: "none" }]);
+    expect(A.sentMessage({ ...one, recipients: [to(ANA, "connected"), to(BEN, "none")] }, { body: "Hi" }).recipients).toEqual([{ id: ANA, page: "connected" }, { id: BEN, page: "none" }]);
   });
 });
 
@@ -205,7 +242,7 @@ describe("BAB Tasks", () => {
     writers: [{ session: "s1", at: "2026-01-02T08:00:00.000Z" }],
   };
 
-  it("list with an id: what a publish takes, the seq and what needs attention", () => {
+  it("list with an id: what a publish takes, the seq, what needs attention and which questions were cleared", () => {
     expect(A.tasksAnswer("list", { ...RECORD, silent: false, overdue: false, twoWriters: true, openQuestions: 1, progress: 100 })).toEqual({
       v: 1,
       id: "billing-export",
@@ -214,6 +251,7 @@ describe("BAB Tasks", () => {
       kind: "project",
       tasks: [{ id: "t1", text: "Build", status: "done" }],
       questions: [{ id: "q1", text: "Which months?", askedAt: "2026-01-02T08:00:00.000Z" }],
+      clearedQuestionIds: ["q0"],
       source: { session: "s1" },
       seq: 4,
       updatedAt: "2026-01-02T08:00:00.000Z",

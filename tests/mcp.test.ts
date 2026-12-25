@@ -1222,16 +1222,28 @@ it("bab_send attaches a valid structured request", async () => {
   expect(inboxFor("carol.c@example.com")[0].lastMessage.request).toMatchObject({ kind: "review-pr", goal: "Review the auth changes" });
 });
 
-it("bab_learn gives the text back only when masking changed it", async () => {
-  const learn = async (title: string, body: string) =>
-    JSON.parse((await rpc("tools/call", { name: "bab_learn", arguments: { title, body } }, ACTOR)).result.content[0].text);
+it("bab_learn gives a text back only when masking changed it, and bab_send does too", async () => {
+  const learn = async (title: string, body: string, more: object = {}) =>
+    JSON.parse((await rpc("tools/call", { name: "bab_learn", arguments: { title, body, ...more } }, ACTOR)).result.content[0].text);
   const plain = await learn("Reset the export", "Run the export again after a reset.");
   expect(plain.learning).not.toHaveProperty("body");
-  expect(plain).not.toHaveProperty("bodyHint");
+  expect(plain).not.toHaveProperty("maskedHint");
   const phone = ["+32 470", "12 34 56"].join(" ");
   const masked = await learn("Vendor line for a stuck import", `Call ${phone} when the import hangs.`);
   expect(masked.learning.body).toBe("Call [redacted phone] when the import hangs.");
-  expect(masked.bodyHint).toMatch(/masked/);
+  expect(masked.maskedHint).toMatch(/masked/);
+  const alias = await learn("Import hangs on Mondays", "Restart the import worker.", { aliases: ["import stuck", `call ${phone}`] });
+  expect(alias.learning.aliases).toEqual(["import stuck", "call [redacted phone]"]);
+  expect(alias.maskedHint).toMatch(/masked/);
+
+  const { upsertUser } = await import("../lib/users");
+  for (const a of [ACTOR, OTHER_ACTOR]) upsertUser({ id: a["X-Bab-Actor-Email"], email: a["X-Bab-Actor-Email"], name: a["X-Bab-Actor-Name"], roles: [] });
+  const send = async (more: object) =>
+    JSON.parse((await rpc("tools/call", { name: "bab_send", arguments: { to: OTHER_ACTOR["X-Bab-Actor-Email"], body: "Please look.", ...more } }, ACTOR)).result.content[0].text);
+  const request = { kind: "review-pr", goal: `Call ${phone} first` };
+  expect(await send({ request })).toMatchObject({ message: { request: { kind: "review-pr", goal: "Call [redacted phone] first" } }, maskedHint: expect.stringMatching(/masked/) });
+  expect(await send({ subject: `About ${phone}` })).toMatchObject({ thread: { subject: "About [redacted phone]" }, maskedHint: expect.stringMatching(/masked/) });
+  expect(await send({ subject: "Import", request: { kind: "review-pr", goal: "Read it" } })).not.toHaveProperty("maskedHint");
 });
 
 it("a bab_inbox listing cuts the last message of a thread the caller has read, and says so", async () => {

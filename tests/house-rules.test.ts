@@ -252,6 +252,7 @@ describe("bab_search houseRules: re-read after a compaction", () => {
     expect(out.results[0].body).toContain("with the detail");
     expect(out.results[0].url).toContain(`/memory/${g.id}`);
     expect(out.results[0].standing).toBe("fair");
+    expect(out.results[0].ageDays).toBe(0);
     expect(out.total).toBe(2);
     expect(out.nextOffset).toBeNull();
 

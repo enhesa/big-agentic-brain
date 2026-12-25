@@ -112,9 +112,10 @@ In short:
   already exactly the current one (a retried request): that is `unchanged: true`, not a 409.
 - The MCP tool answers shorter than REST, because an agent pays for every character on each later
   turn (`lib/mcp-answers.ts`). A publish or patch answers `id`, `seq`, `openQuestionIds`, `dismissed`,
-  `unchanged` and `logged: true`. `list` leaves out what is empty, false or zero, and the kind of a
-  project; with `id` it gives what a publish takes, plus `seq`, `updatedAt`, `progress` and what
-  needs attention. Cleared questions, task times and the list of writers are on REST only.
+  `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
+  the kind of a project; with `id` it gives what a publish takes, plus `seq`, `updatedAt`, `progress`,
+  `clearedQuestionIds` and what needs attention. The text of cleared questions, task times and the
+  list of writers are on REST only.
 - A 409 answer includes the current record: merge it and send the publish or patch again. REST returns it as
   `current`; the MCP tool puts it in the error text after `current: `, because an MCP error is text only.
 - Publishing the same record again changes nothing (`unchanged: true`): no new `seq` or audit row.

@@ -511,7 +511,7 @@ describe("plain words on the MCP path", () => {
     expect(stored()).toMatchObject({ seq: 2, questions: [{ id: "q-scope", clearedAt: null }, { id: "q-old", clearedAt: new Date(NOW + HOUR).toISOString() }] });
     expect(stored().tasks[1].finishedAt).toBe(new Date(NOW + HOUR).toISOString());
     // The whole answer may be older than another session's work, and a sent progress would not be kept: refused by name.
-    expect(refusal(() => mcp({ action: "publish", id: "billing-export", record: answer })).message).toMatch(/^unknown field '(updatedAt|seq)'/);
+    expect(refusal(() => mcp({ action: "publish", id: "billing-export", record: answer })).message).toMatch(/^unknown field '(clearedQuestionIds|updatedAt|seq)'/);
     expect(refusal(() => mcp({ action: "patch", id: "billing-export", record: { progress: 80 } })).message).toMatch(/^unknown field 'progress'/);
     expect(stored().seq).toBe(2);
   });

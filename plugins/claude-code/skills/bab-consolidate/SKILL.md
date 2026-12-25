@@ -28,7 +28,8 @@ that truly say the same thing; when in doubt, leave them apart.
    or the user asked to review the plan first.
 
 4. **Merge each group into ONE learning.** One idea per merged learning, and the current
-   truth, not a stack of history. Keep the source links. Use the union of the tags. Set
+   truth, not a stack of history. Keep the source links. Use the union of the tags. Leave out
+   `aliases`: BAB takes them over from the members. Set
    `expiresAt` (the last valid day) only if a member is time-bound (`expiresInDays` set). End
    the body with "Consolidated from <ids> on <date>". Post it with `bab_learn`,
    `supersedes` set to the ARRAY of every member's id (all are archived), the same `kind`

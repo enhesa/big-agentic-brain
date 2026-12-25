@@ -11,6 +11,7 @@ import { readAppliesTo as readTextList } from "./applies-to";
 import type { LearningSearchResult } from "./learnings";
 import type { InboxThread, requireThreadForActor, send, ThreadParticipant } from "./messages";
 import type { peopleDirectory } from "./people-directory";
+import { redact } from "./redact";
 import type { CcFlags, CcListItem, CcRecord, PublishResult } from "./tasks";
 import type { LearningRow } from "./types";
 
@@ -22,6 +23,19 @@ export function filled<T extends object>(o: T): Partial<T> {
 
 /** `value`, or nothing when it is the default everyone assumes. */
 const unless = <T>(value: T, usual: T): T | null => (value === usual ? null : value);
+
+/** Said when masking changed any text an agent sent; the answer then carries the changed fields as stored. */
+export const MASKED_HINT = "BAB changed your text before it saved it: secrets and personal data are masked. Check that it still says what a reader needs.";
+
+/** True when masking changes any text in `value`. */
+const masks = (value: unknown): boolean =>
+  typeof value === "string" ? redact(value) !== value : typeof value === "object" && value !== null && Object.values(value).some(masks);
+
+/** The stored value of each field that masking changed in what was sent. */
+const maskedFields = <T extends object>(sent: { [K in keyof T]?: unknown }, stored: T): Partial<T> =>
+  Object.fromEntries(Object.entries(stored).filter(([name]) => masks(sent[name as keyof T]))) as Partial<T>;
+
+const maskedHint = (sent: object) => (masks(sent) ? { maskedHint: MASKED_HINT } : {});
 
 // ---------------------------------------------------------------------------
 // Memories
@@ -103,6 +117,14 @@ export function savedMemory(row: LearningRow) {
   });
 }
 
+/** The answer to a save: how it stands, plus the text of each field that masking changed. */
+export function learnedMemory(row: LearningRow, sent: { title: string; body: string; aliases?: string[]; tags?: string[]; repo?: string; project?: string | null }) {
+  return {
+    learning: { ...savedMemory(row), ...maskedFields(sent, { body: row.body, aliases: readTextList(row.aliases) }) },
+    ...maskedHint(sent),
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Messages and people
 // ---------------------------------------------------------------------------
@@ -112,6 +134,9 @@ export const READ_PREVIEW_CHARS = 300;
 
 /** Sent with a listing that holds a cut message. */
 export const CUT_HINT = "cut: true marks the start of a message in a thread you have read. Open the thread with threadId for the rest.";
+
+/** The first `max` characters, without half an emoji at the end. */
+const start = (text: string, max: number) => text.slice(0, max).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
 
 /** An id is an email address, so the address is said once. */
 const person = ({ id, name, email }: ThreadParticipant) => filled({ id, name, email: email === id ? null : email });
@@ -130,7 +155,7 @@ export function inboxLine({ thread, participants, unreadCount, lastMessage: m }:
       created_at: m.created_at,
       kind: unless(m.kind, "human"),
       request: m.request,
-      body: cut ? `${m.body.slice(0, READ_PREVIEW_CHARS).trimEnd()}…` : m.body,
+      body: cut ? `${start(m.body, READ_PREVIEW_CHARS)}…` : m.body,
       cut,
     }),
   };
@@ -160,14 +185,15 @@ export function openedThread(
   };
 }
 
-/** A sent message: where it went. Its text comes back only when masking changed what the agent sent. */
-export function sentMessage({ thread, message, delivery, recipients }: ReturnType<typeof send>, sentBody: string) {
+/** A sent message: where it went, plus the body or request when masking changed it. */
+export function sentMessage({ thread, message, delivery, recipients }: ReturnType<typeof send>, sent: { subject?: string; body: string; request?: unknown }) {
   const alone = recipients.length === 1;
   return {
     thread: { id: thread.id, subject: thread.subject },
-    message: { id: message.id, ...(message.body === sentBody ? {} : { body: message.body, bodyHint: MASKED_HINT }) },
+    message: { id: message.id, ...maskedFields(sent, { body: message.body, request: message.request }) },
     recipients: recipients.map((r) => filled({ id: r.id, name: r.name, page: alone ? null : r.delivery.page })),
     delivery,
+    ...maskedHint(sent),
   };
 }
 
@@ -178,16 +204,14 @@ export function directoryEntry(user: ReturnType<typeof peopleDirectory>[number])
   return filled({ id, name, email: email === id ? null : email, homeTeam, areas, ...seen });
 }
 
-/** Said when the stored text is not the text that was sent. */
-export const MASKED_HINT = "BAB changed your text before it saved it: secrets and personal data are masked. Check that it still says what a reader needs.";
-
 // ---------------------------------------------------------------------------
 // BAB Tasks
 // ---------------------------------------------------------------------------
 
 /**
  * An initiative to read and merge: what a publish takes, plus its seq, its age and what needs
- * attention. A cleared question is left out: a publish without it keeps it cleared.
+ * attention. Of a cleared question only the id: a publish without it keeps it cleared, and an agent
+ * that looks for something to ask sees that it was asked.
  */
 export function taskRecord(r: CcRecord & Partial<CcFlags>) {
   return filled({
@@ -203,6 +227,7 @@ export function taskRecord(r: CcRecord & Partial<CcFlags>) {
     priority: r.priority,
     tasks: r.tasks.map(({ id, text, status }) => ({ id, text, status })),
     questions: r.questions.filter((q) => !q.clearedAt).map(({ id, text, options, askedAt }) => filled({ id, text, options, askedAt })),
+    clearedQuestionIds: r.questions.filter((q) => q.clearedAt).map((q) => q.id),
     health: r.health && filled({ level: r.health.level, reason: r.health.reason, checkedAt: r.health.checkedAt }),
     links: r.links,
     source: r.source && filled(r.source),
