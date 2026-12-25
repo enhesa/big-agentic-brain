@@ -108,7 +108,7 @@ function hoursText(ms: number): string {
 
 /** Everything the Clean-up card counts in one week. */
 function cleanedUp(w: CleanupWeek): number {
-  return w.inactive + w.downvoted + w.flagged + w.retired + w.kept + w.verified;
+  return w.inactive + w.downvoted + w.flagged + w.retired + w.kept + w.restored + w.verified;
 }
 
 /** Up to this many weeks a cell of the Teams table is wide enough for its number. */
@@ -514,14 +514,14 @@ export default async function UsagePage({
   ];
 
   // The charts per week: what stands in each, and what its box says.
-  const growthData: Datum[] = growth.points.map((p, i) => ({
+  const growthData: Datum[] = growth.points.map((p) => ({
     label: dayMonth(p.week),
     values: [p.total],
     tip: {
       title: weekOf(p.week),
       lines: [
         { name: "In BAB", value: formatCount(p.total) },
-        { name: "Saved that week", value: formatCount(p.total - (growth.points[i - 1]?.total ?? 0)) },
+        { name: "From that week", value: formatCount(p.ofWeek) },
       ],
     },
   }));
@@ -590,12 +590,13 @@ export default async function UsagePage({
   // Clean-up (swarm garbage collection): what the votes cleaned, per week, last 12 months. Coral is
   // for what colleagues found bad, teal for what someone checked, muted for the rest.
   const cleanup = report.cleanup.filter((w) => w.week >= firstWeek);
+  const cleanupSum = (key: "kept" | "restored") => formatCount(cleanup.reduce((s, w) => s + w[key], 0));
   const cleanupCells: TrendCell[] = [
     { key: "inactive", label: "Archived unread", values: cleanup.map((w) => w.inactive), className: styles.bgMuted, title: "Learnings and practices archived because no agent read them for a year. Any agent can restore one with keep." },
     { key: "downvoted", label: "Archived, not helpful", values: cleanup.map((w) => w.downvoted), className: styles.bgBad, title: "Learnings and practices that three or more colleagues marked not helpful, archived after 90 days without an agent read." },
     { key: "flagged", label: "Archived by flags", values: cleanup.map((w) => w.flagged), className: styles.bgBad, title: "Memories archived because two people flagged them." },
     { key: "retired", label: "Retired", values: cleanup.map((w) => w.retired), className: styles.bgMuted, title: "Memories someone retired as out of date." },
-    { key: "kept", label: "Restored or kept", values: cleanup.map((w) => w.kept), className: styles.bg1, title: `Memories someone checked and kept (${formatCount(upkeep.kept)}), or brought back (${formatCount(upkeep.restored)}).` },
+    { key: "kept", label: "Restored or kept", values: cleanup.map((w) => w.kept + w.restored), className: styles.bg1, title: `Memories someone checked and kept (${cleanupSum("kept")}), or brought back (${cleanupSum("restored")}).` },
     { key: "verified", label: "Old memories verified", values: cleanup.map((w) => w.verified), className: styles.bg1, title: "Confirmations on memories over 90 days old that nobody had checked lately." },
   ];
   const cleanupTotal = cleanup.reduce((s, w) => s + cleanedUp(w), 0);
@@ -740,7 +741,7 @@ export default async function UsagePage({
                   />
                   <NumbersTable
                     label="Memories in BAB, numbers per week"
-                    head={["Week of", "In BAB", "Saved that week"]}
+                    head={["Week of", "In BAB", "From that week"]}
                     rows={growthData.map((d) => [d.label, ...d.tip.lines.map((l) => l.value)])}
                   />
                 </>

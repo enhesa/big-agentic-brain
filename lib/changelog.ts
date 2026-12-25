@@ -23,7 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Clearer pages, shorter answers for agents",
     changes: [
       "The Memory page starts with the list: one line of filters, sorting in view, one trust status a row.",
-      "The Usage page is rebuilt: every number with its trend, and charts you can read on a phone.",
+      "The Usage page is rebuilt: the numbers on top show their trend, and charts are readable on a phone.",
       "BAB Tasks opens much faster with many cards: a card's details load when you open it.",
       "Needs you shows what is asked now; cards with only questions over 3 days old fold below.",
       "The Inbox starts with what you have not read, and opens the first thread beside the list.",

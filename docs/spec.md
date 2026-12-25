@@ -1698,7 +1698,8 @@ every time.
      Maintainers also see "Searches with no good match": the 8 queries (`ZERO_QUERIES_SHOWN`) that found
      nothing or only weak matches for the most people, grouped case-insensitively. People come first, then how often,
      then the latest, because one agent on a schedule can ask the same thing hundreds of times. A query
-     that starts with a tool's own tag (`startsWithToolTag` in lib/prompt-text.ts) is left out. Each is
+     that starts with a tool's own tag (`startsWithToolTag` in lib/prompt-text.ts: a name of two words
+     or more, with attributes) is left out. Each is
      marked "nothing" or "weak" (what its latest search got) with its count and last date. The
      subtitle gives the share of searches that found nothing and the share with no good match
      (nothing or weak; weak is recorded since `SEARCH_WEAK_SINCE`, 27 Nov). Nobody else sees query text.

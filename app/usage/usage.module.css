@@ -1029,7 +1029,7 @@
 
 .heatZero {
   background: var(--u-plane);
-  color: var(--u-muted-fill);
+  color: var(--u-muted);
   font-weight: 400;
 }
 
@@ -1406,6 +1406,10 @@ a.mini:hover {
   /* The number stays, its bar goes; more weeks than fit with a number are colour only. */
   .heat .heatTeam {
     width: 6.4rem;
+  }
+
+  .heat th[colspan] {
+    white-space: normal;
   }
 
   .heat .heatLive {

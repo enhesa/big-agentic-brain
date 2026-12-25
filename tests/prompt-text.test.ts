@@ -69,15 +69,14 @@ describe("startsWithToolTag", () => {
   });
 
   it("leaves what a person types alone", () => {
-    for (const text of ["<Button> does not render", "<my-widget> has no height", "a < b and c > d", "why does <div class=\"x\"> not show?", "x = <y>", ""]) {
+    for (const text of ["<Button> does not render", "<my-widget> has no height", "a < b and c > d", "why does <div class=\"x\"> not show?", '<input type="date"> loses its value', "<div class='x'> overflows", "x = <y>", ""]) {
       expect(startsWithToolTag(text), text).toBe(false);
     }
   });
 
   it("stays quick on a long text that never closes the tag", () => {
-    const long = `<a ${"b=".repeat(60_000)}`;
     const started = performance.now();
-    expect(startsWithToolTag(long)).toBe(false);
+    for (const long of [`<a-b ${"b=".repeat(60_000)}`, `<a${"-a".repeat(60_000)}`]) expect(startsWithToolTag(long)).toBe(false);
     expect(performance.now() - started).toBeLessThan(250);
   });
 });

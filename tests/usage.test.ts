@@ -281,17 +281,12 @@ describe("performance at 50k audit rows", () => {
     );
     expect(top).toContain("idx_audit_action_at");
     expect(top).not.toMatch(/SCAN (TABLE )?audit_log(?! USING)/);
-    // The upkeep tiles: memories the sweep archived unread, and the keeps, restores and retires, over the last 12 months.
+    // The Clean-up card: archived, retired, kept and restored per week, over the last 12 months.
     expect(
       plan(
-        "SELECT COUNT(*) FROM audit_log WHERE action = 'auto-archive' AND at >= ? AND +entity = 'learning' AND json_extract(details, '$.reason') = 'inactive'",
+        "SELECT SUM(action = 'keep'), SUM(action = 'auto-archive' AND json_extract(details, '$.reason') = 'inactive') FROM audit_log WHERE action IN ('auto-archive', 'retire', 'keep', 'restored', 'confirm') AND at >= ? AND at < ? AND +entity = 'learning'",
         since,
-      ),
-    ).toContain("idx_audit_action_at");
-    expect(
-      plan(
-        "SELECT action, COUNT(*) FROM audit_log WHERE action IN ('keep', 'restored', 'retire') AND at >= ? AND +entity = 'learning' GROUP BY action",
-        since,
+        end,
       ),
     ).toContain("idx_audit_action_at");
     // The quiet count reads the live learnings and practices through the status index, never the whole table.
@@ -389,7 +384,7 @@ describe("activity per week and the hero tiles", () => {
     expect(r.contents.standing).toEqual({ strong: 0, fair: 0, weak: 0 });
     expect(r.topHelpful).toEqual([]);
     expect(r.models).toEqual([]);
-    expect(r.upkeep).toEqual({ quiet: 0, kept: 0, restored: 0, comments: 0 });
+    expect(r.upkeep).toEqual({ quiet: 0, comments: 0 });
     expect(r.dataSince).toBeNull();
     expect(allFinite(r)).toBe(true);
   });
@@ -585,11 +580,23 @@ describe("growth", () => {
     expect(g.lastMonth).toBe(3); // since 6 Sep, 12:00
   });
 
+  it("says which memories are from a week, also in the first one shown, where older weeks fold into the start", async () => {
+    await people(A);
+    await memory(A, { createdAt: "2022-03-02 10:00:00" });
+    await memory(A, { createdAt: "2026-10-06 08:00:00" });
+    await memory(A, { createdAt: "2026-10-06 09:00:00" });
+    const { growth, GROWTH_WEEKS_MAX } = await import("../lib/usage");
+    const { points } = growth(NOW);
+    expect(points).toHaveLength(GROWTH_WEEKS_MAX);
+    expect(points[0]).toMatchObject({ total: 1, ofWeek: 0 });
+    expect(points.at(-1)).toMatchObject({ total: 3, ofWeek: 2 });
+  });
+
   it("is a single point when every memory is from this week", async () => {
     await people(A);
     await memory(A, { createdAt: "2026-10-06 08:00:00" });
     const { growth } = await import("../lib/usage");
-    expect(growth(NOW)).toEqual({ points: [{ week: "2026-10-05", total: 1 }], live: 1, lastMonth: 1 });
+    expect(growth(NOW)).toEqual({ points: [{ week: "2026-10-05", total: 1, ofWeek: 1 }], live: 1, lastMonth: 1 });
   });
 });
 
@@ -723,18 +730,18 @@ describe("models", () => {
 // The quiet number is checked with its sweep in tests/agent-reads.test.ts; these pin the window and
 // the day reads began, and the keeps and restores.
 describe("upkeep", () => {
-  it("counts the keeps and restores of the last 12 months", async () => {
+  it("counts the keeps and restores apart, in the 52 weeks the other clean-up counts have", async () => {
     await people(A);
-    await memory(A); // saved just now: not quiet
+    const { cleanupByWeek, lastWeeks } = await import("../lib/usage");
+    const weeks = lastWeeks(NOW);
     await row(A, "keep", "2026-10-03 10:00:00", { entity: "learning" });
     await row(A, "keep", "2026-10-01 10:00:00", { entity: "learning" });
-    await row(A, "keep", "2026-09-30 10:00:00", { entity: "learning" });
-    await row(A, "keep", "2025-10-07 12:30:00", { entity: "learning" }); // just inside the window (WINDOW_DAYS)
-    await row(A, "keep", "2025-10-07 11:30:00", { entity: "learning" }); // just outside
+    await row(A, "keep", `${weeks[0]} 00:00:00`, { entity: "learning" }); // the first second of the first week
+    await row(A, "keep", "2025-10-07 12:30:00", { entity: "learning" }); // a year ago, but before that week
     await row(A, "restored", "2026-10-02 10:00:00", { entity: "learning" });
-    await row(A, "retire", "2026-09-20 10:00:00", { entity: "learning" }); // on the Clean-up card, not here
-    const { upkeep } = await import("../lib/usage");
-    expect(upkeep(NOW)).toEqual({ quiet: 0, kept: 4, restored: 1, comments: 0 });
+    await row(A, "retire", "2026-09-20 10:00:00", { entity: "learning" });
+    const sum = (key: "kept" | "restored" | "retired") => cleanupByWeek(weeks).reduce((s, w) => s + w[key], 0);
+    expect([sum("kept"), sum("restored"), sum("retired")]).toEqual([3, 1, 1]);
   });
 
   it("counts a live learning or practice as quiet 270 days after its last agent read, else its save day, never from before reads began", async () => {
@@ -1241,7 +1248,7 @@ describe("/usage page", () => {
     expect(html).toContain(`No data before ${prev.short}`);
     expect(html).toMatch(/data-testid="growth-live"[^>]*>2</);
     expect(html).toContain('data-testid="chart-growth"');
-    expect(tipOf(html, "chart-growth", cur.short)).toEqual({ "In BAB": "2", "Saved that week": "1" });
+    expect(tipOf(html, "chart-growth", cur.short)).toEqual({ "In BAB": "2", "From that week": "1" });
     expect(html).toMatch(new RegExp(`data-testid="top-helpful".*href="/memory/${older}"`));
     expect(html).toContain(`href="/memory?author=${encodeURIComponent(A)}"`);
     expect(html).not.toMatch(/NaN|Infinity/);

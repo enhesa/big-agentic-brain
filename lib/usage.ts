@@ -227,6 +227,8 @@ export interface GrowthPoint {
   week: string;
   /** Live memories saved up to the end of this week. */
   total: number;
+  /** Of those, the ones saved in this week. */
+  ofWeek: number;
 }
 
 export interface Growth {
@@ -266,9 +268,6 @@ export interface HelpfulItem {
 export interface Upkeep {
   /** Live learnings and practices no agent has read for QUIET_DAYS or more: archived at INACTIVITY_ARCHIVE_DAYS unless read or kept. */
   quiet: number;
-  /** In the last WINDOW_DAYS days. */
-  kept: number;
-  restored: number;
   /** Comments posted on memories in the last WINDOW_DAYS days, removed ones too (from the table: the audit log may be kept for less, BAB_AUDIT_RETENTION_DAYS). */
   comments: number;
 }
@@ -322,8 +321,10 @@ export interface CleanupWeek {
   flagged: number;
   /** Retired by someone (`retire`). */
   retired: number;
-  /** Brought back or kept (`restored`, `keep`). */
+  /** Checked and kept by someone (`keep`). */
   kept: number;
+  /** Brought back by someone (`restored`). */
+  restored: number;
   /** Confirms on old memories nobody had checked in 90 days (`confirm` with details.verified). */
   verified: number;
 }
@@ -566,9 +567,10 @@ export function growth(now: Date): Growth {
   let total = 0;
   for (const [w, n] of byWeek) if (w < shown[0]) total += n;
   const points = shown.map((week, i) => {
-    total += byWeek.get(week) ?? 0;
-    if (i === shown.length - 1) for (const [w, n] of byWeek) if (w > week) total += n;
-    return { week, total };
+    let ofWeek = byWeek.get(week) ?? 0;
+    if (i === shown.length - 1) for (const [w, n] of byWeek) if (w > week) ofWeek += n;
+    total += ofWeek;
+    return { week, total, ofWeek };
   });
   return { points, live, lastMonth };
 }
@@ -705,20 +707,11 @@ export function upkeep(now: Date): Upkeep {
     )
     .get(INACTIVITY_CLOCK_START, sqlTime(new Date(now.getTime() - QUIET_DAYS * DAY_MS))) as { n: number };
   const since = sqlTime(new Date(now.getTime() - WINDOW_DAYS * DAY_MS));
-  const acts = db
-    .prepare(
-      `SELECT action, COUNT(*) AS n FROM audit_log
-       WHERE action IN ('keep', 'restored') AND at >= ? AND +entity = 'learning' GROUP BY action`,
-    )
-    .all(since) as Array<{ action: string; n: number }>;
-  const n = (a: string) => num(acts.find((r) => r.action === a)?.n);
   const comments = db
     .prepare("SELECT COUNT(*) AS n FROM memory_comments WHERE created_at >= ?")
     .get(since) as { n: number };
   return {
     quiet: num(quiet.n),
-    kept: n("keep"),
-    restored: n("restored"),
     comments: num(comments.n),
   };
 }
@@ -1145,7 +1138,7 @@ export function authorsPerTeamByWeek(weeks: string[]): TeamWeek[] {
 }
 
 /**
- * The clean-up per week (swarm garbage collection and the unread sweep): six counts from audit_log,
+ * The clean-up per week (swarm garbage collection and the unread sweep): seven counts from audit_log,
  * one query on idx_audit_action_at. Weeks before an action was first recorded read 0, like the other
  * audit numbers (`auto-archive` started with agent reads, `downvote_archived` with this card).
  */
@@ -1157,7 +1150,8 @@ export function cleanupRows(from: string, to: string): Array<Record<string, numb
               SUM(action = 'downvote_archived') AS downvoted,
               SUM(action = 'auto_archive') AS flagged,
               SUM(action = 'retire') AS retired,
-              SUM(action IN ('keep', 'restored')) AS kept,
+              SUM(action = 'keep') AS kept,
+              SUM(action = 'restored') AS restored,
               SUM(action = 'confirm' AND json_extract(details, '$.verified') = 1) AS verified
        FROM audit_log
        WHERE action IN ('auto-archive', 'downvote_archived', 'auto_archive', 'retire', 'keep', 'restored', 'confirm')
@@ -1179,6 +1173,7 @@ export function cleanupByWeek(weeks: string[], rows: Array<Record<string, number
       flagged: n("flagged"),
       retired: n("retired"),
       kept: n("kept"),
+      restored: n("restored"),
       verified: n("verified"),
     };
   });

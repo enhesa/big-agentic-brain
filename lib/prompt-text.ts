@@ -11,12 +11,13 @@ export function isBackgroundNotice(prompt: string): boolean {
 }
 
 /**
- * True for a text that starts with a tag only a tool writes, one with attributes
- * (`<view-context id="7"> {"mode": ...`). For a prompt kept on one line, where ownWords finds no
- * first line to take off.
+ * True for a text that starts with a tag only a tool writes: a name of two words or more, with
+ * attributes (`<view-context id="7"> {"mode": ...`). `<input type="date"> loses its value` is a
+ * person's question about HTML, so a one-word tag stays. For a prompt kept on one line, where
+ * ownWords finds no first line to take off.
  */
 export function startsWithToolTag(text: string): boolean {
-  const inside = /^\s*<[a-z][a-z-]*\s([^<>]*)>/.exec(text)?.[1];
+  const inside = /^\s*<[a-z]+(?:-[a-z]+)+\s([^<>]*)>/.exec(text)?.[1];
   return inside !== undefined && inside.includes("=");
 }
 
