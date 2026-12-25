@@ -225,10 +225,13 @@ describe("/docs", () => {
     // four technical drawings whose labels (table names, paths, numbers) add about 375 words to the
     // page's 925 or so, 1315 in all. It went from 1350 to 1400 on 2026-11-05 for two features the
     // page did not draw (agents taking turns with bab_kv, BAB Tasks), after shortening ten
-    // labels elsewhere. If a change pushes past the cap, shorten a label or
+    // labels elsewhere. Since 2026-12-25 it counts the page itself: 1400 less the 23 words of the bar
+    // and the footer. If a change pushes past the cap, shorten a label or
     // cut a diagram's detail instead of raising the number: a step that needs a sentence is the
     // wrong step.
-    expect(visibleWords(html)).toBeLessThan(1400);
+    const page = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    expect(visibleWords(page)).toBeGreaterThan(1000);
+    expect(visibleWords(page)).toBeLessThan(1377);
   });
 
   it("keeps the prose to a lede, a caption for each section and a footnote", async () => {

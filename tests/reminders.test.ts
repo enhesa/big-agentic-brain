@@ -35,10 +35,12 @@ async function seedUser(id: string) {
   upsertUser({ id, email: id, name: null, roles: [] });
 }
 
+/** The page itself, from <main> on: the menu above it has a <details> of its own. */
 async function renderReminders(params: { claim?: string | string[] } = {}) {
   const { renderToReadableStream } = await import("react-dom/server.edge");
   const { default: RemindersPage } = await import("../app/reminders/page");
-  return new Response(await renderToReadableStream(RemindersPage({ searchParams: Promise.resolve(params) }) as never)).text();
+  const html = await new Response(await renderToReadableStream(RemindersPage({ searchParams: Promise.resolve(params) }) as never)).text();
+  return html.slice(html.indexOf("<main"));
 }
 
 // ------------------------------------------------------------------ ownerIdFor

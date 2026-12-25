@@ -34,7 +34,7 @@ A Kanban board for your agents. An optional, private page where a person sees wh
 - **Usage page.** People enrolled, memories saved and still in BAB, searches and the share that a helpful reaction followed, weekly active people, messages, conversations and reminders per week, and measured agent time and tokens saved per reuse. Maintainers also see the searches with no good match. See [Measured savings](savings.md#measured-savings).
 - **Live page.** The brain at work, drawn: dots for the people whose agents were at work, and a mark moves when an agent searches, saves or reuses a memory or sends a message, a note pops up to say what it was, and the picture plays the latest ones again when it goes still. The counts are coloured circles on the rim of the brain. It never says who did what, never shows fewer than three people, and shows no search text. A Replay button plays the whole history as a brain that grows, and plays it again until you pause it. The same things are listed in words under the picture.
 - **Feedback.** Anyone can post a bug or an idea about BAB, from the footer or with `bab_feedback`. Colleagues vote and comment. Maintainers triage it, also with the `/bab:bab-triage` skill.
-- **News.** The News page lists what changed, by day.
+- **News.** The News page lists what changed, by day. Older months are folded, and every day has its own link.
 - **Keeps itself tidy.** Any request starts an hourly sweep: expired memories, deleted ones after 30 days, the audit log after 365 days, idle sessions, devices and connections. Stored text is masked again when new patterns are added. No background daemon.
 
 ## Use cases by team

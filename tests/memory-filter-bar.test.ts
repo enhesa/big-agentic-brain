@@ -23,11 +23,13 @@ afterEach(async () => {
   vi.resetModules();
 });
 
+/** The page itself, from <main> on: the menu above it has a <details> of its own. */
 async function renderList(searchParams: Record<string, string>): Promise<string> {
   vi.doMock("next/headers", () => ({ headers: async () => new Headers() }));
   const { default: MemoryPage } = await import("../app/memory/page");
   const { renderToReadableStream } = await import("react-dom/server.edge");
-  return new Response(await renderToReadableStream(MemoryPage({ searchParams: Promise.resolve(searchParams) }) as never)).text();
+  const html = await new Response(await renderToReadableStream(MemoryPage({ searchParams: Promise.resolve(searchParams) }) as never)).text();
+  return html.slice(html.indexOf("<main"));
 }
 
 describe("/memory filter bar", () => {
