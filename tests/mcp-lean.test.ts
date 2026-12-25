@@ -145,15 +145,15 @@ describe("tool description size", () => {
     const leanAbout = about(wire(toolsFor("lean")).length).toLocaleString("en-US");
     expect(fullAbout).toBe("6,900");
     expect(leanAbout).toBe("3,300");
-    expect(wire(TOOLS).length).toBe(27622);
-    expect(wire(toolsFor("lean")).length).toBe(13110);
+    expect(wire(TOOLS).length).toBe(27635);
+    expect(wire(toolsFor("lean")).length).toBe(13111);
     for (const file of ["README.md", "docs/connecting.md", "app/docs/page.tsx"]) {
       const text = readFileSync(file, "utf8");
       expect(text, file).toContain(fullAbout);
       expect(text, file).toContain(leanAbout);
     }
-    expect(readFileSync("docs/connecting.md", "utf8")).toContain("27,622");
-    expect(readFileSync("docs/connecting.md", "utf8")).toContain("13,110");
+    expect(readFileSync("docs/connecting.md", "utf8")).toContain("27,635");
+    expect(readFileSync("docs/connecting.md", "utf8")).toContain("13,111");
     expect(mcpInstructions(ORIGIN, "lean").length).toBeLessThan(mcpInstructions(ORIGIN).length);
   });
 });
@@ -175,5 +175,7 @@ describe("tool description size", () => {
 // Related memories on save (2026-11-28): bab_learn says when a memory is replaced, 67 characters, paid for by
 // shorter bab_inbox and bab_identify field texts (94 fewer).
 // Required aliases (2026-11-29): bab_learn lists aliases as required and its field text says so, 19 characters. Full is 25968, lean 12599.
+// The record shape in bab_tasks (2026-12-25), so an agent without the skill at hand sends our field names: 191
+// characters, paid for by shorter bab_inbox texts. Full is 25981, lean 12600.
 const CEILING_FULL = 26000;
 const CEILING_LEAN = 12600;

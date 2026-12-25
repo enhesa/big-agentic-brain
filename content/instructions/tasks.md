@@ -91,7 +91,8 @@ value, and `null` clears an optional one (never `title`, `state` or `kind`). In 
 `questions` and `links`, each item is a change, found by its `id` (links by `url`): a known one is
 updated with the fields you send, a new one is added, and `"remove": true` drops it (a removed
 question is cleared). Items you do not name stay as they are. `source` merges field by field; send
-it with every patch, as on publish. The same limits and checks apply to the merged record. For example
+it with every patch, as on publish. The same limits and checks apply to the merged record: on a full
+one, drop finished tasks or old links in the same patch (the log keeps finished tasks). For example
 `{ "action": "patch", "id": "billing-export", "record": { "tasks": [{ "id": "build", "status": "done" }, { "id": "ship", "text": "Ship it", "status": "pending" }], "source": { "session": "<session id>" } } }`.
 
 | Field | Rules |

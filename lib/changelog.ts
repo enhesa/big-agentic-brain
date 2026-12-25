@@ -19,6 +19,16 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-25",
+    title: "Fewer refused calls",
+    changes: [
+      "BAB Tasks understands more of the words agents use, so far fewer publishes are refused and sent again.",
+      "On a full card, BAB Tasks names the finished tasks or old links to drop.",
+      "Linking a session twice no longer shows your agent an error.",
+      "Reacting to a memory works with the id field a search result carries.",
+    ],
+  },
+  {
     date: "2026-12-22",
     title: "Routine updates",
     changes: [

@@ -323,15 +323,15 @@ describe("bab_tasks", () => {
     expect((await action("billing", { action: "comment", record: { text: "x" } })).status).toBe(400);
   });
 
-  it("ignores action and id inside record: only the top-level ones count", async () => {
+  it("ignores action inside record, and an id there when one stands beside it", async () => {
     await mcp({ action: "publish", id: "billing", record: RECORD });
     expect(await mcp({ action: "publish", id: "billing", record: { ...RECORD, action: "remove", id: "x" } })).toMatchObject({ id: "billing", seq: 1, unchanged: true });
     const { ccGet } = await import("../lib/tasks");
     expect(ccGet(OWNER, "billing").seq).toBe(1);
     expect(ccGet(OWNER, "billing").title).toBe("Billing export");
-    const noTopId = await mcpRefusal({ action: "publish", record: { ...RECORD, id: "billing-2" } });
-    expect(noTopId.status).toBe(400);
-    expect((await mcp({ action: "list" })).initiatives).toHaveLength(1);
+    // "status" beside another id may be a task's: it is never read as the initiative's state.
+    expect((await mcpRefusal({ action: "patch", id: "billing", record: { id: "t1", status: "done" } })).message).toMatch(/unknown field 'status'/);
+    expect(ccGet(OWNER, "billing").state).toBe("active");
     const noTopAction = await mcpRefusal({ id: "billing", record: { action: "remove" } });
     expect(noTopAction.status).toBe(400);
     expect(noTopAction.message).toMatch(/^action must be one of/);

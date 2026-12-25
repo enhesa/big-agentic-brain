@@ -92,6 +92,17 @@ In short:
 
 - `v: 1` is required. Unknown fields are refused with the allowed list. Too long is 400; nothing is
   cut short. Text that looks like a secret or personal data is refused and the field is named.
+- The skill asks for a task text of at most 120 characters, a question of 500 and a `worked` line of
+  200. The server takes 160, 700 and 300: an agent does not count characters, and a near miss should
+  not cost a refused call.
+- The MCP tool reads a call by its meaning when only the words differ, because a refused call is
+  written again in full. An `id` sent only inside `record` counts, a publish without `v` is
+  version 1, and `get` is `list`. An initiative's `status` is its `state`; a task's `title` is its
+  `text` and its `state` its `status`; `todo` and `open` are `pending`, `doing` and `active` are
+  `in_progress`, `completed` is `done`. A health may be a bare level, checked now. Times only the
+  server sets are ignored, and a cleared question stays cleared, so an answer of `list` can go back
+  as a publish. A word that could mean two things, such as `blocked`, is refused by name. REST takes
+  the exact names only.
 - At most 1000 initiatives and 20 MB per person, 32 KB per record (413), 256 KB per request.
 - The server owns every time except `health.checkedAt`: `updatedAt`, `seq`, a question's
   `askedAt` and `clearedAt`, a task's `startedAt` and `finishedAt`, health `receivedAt`, and the
@@ -131,6 +142,9 @@ the change and writes it in one transaction.
 - The merged record passes the same checks as a publish: limits, unique ids, the secret check on
   every text, and the 32 KB and per-person caps. The log, the server times and `unchanged: true`
   work the same way. A patch is audited as `cc_patch`.
+- A patch that adds to a full list (50 tasks, 5 open questions, 20 links) is refused, and the answer
+  names what to drop in the same patch: the tasks finished longest ago, the questions open longest,
+  the oldest links. The agent sends it again once, without reading the record first.
 - An unknown `id` is 404: a patch never creates an initiative. Publish the whole record first.
 - `expectSeq` is optional. Without it, a patch applies to whatever is stored now. With it, a
   mismatch is 409 with the current record, as on publish. The answer carries the new `seq`.
@@ -141,7 +155,7 @@ the change and writes it in one transaction.
 
 ## The work log
 
-`worked` is one line (at most 200 characters, no line break) on what the turn did; `size` is an
+`worked` is one line (200 characters, at most 300, no line break) on what the turn did; `size` is an
 optional `small`, `medium` or `large` beside it, never a time estimate. Neither is stored in the
 record. The server writes each `worked` line to the log with its own time, the initiative id, title
 and key, and the `source` machine and session. It also logs what it sees by itself: a task started
@@ -231,7 +245,7 @@ The link:
 
 The import:
 
-- Each entry is checked like a `worked` line on publish: one line, at most 200 characters, and
+- Each entry is checked like a `worked` line on publish: one line, at most 300 characters, and
   text that looks like a secret or personal data is refused, naming the field. `at` needs a time
   zone, may be at most 5 minutes in the future and no older than `BAB_TASKS_LOG_DAYS`.
 - The server sets `source: "backfill"` and kind `worked`; an entry that sends `source`, `kind` or

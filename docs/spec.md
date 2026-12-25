@@ -930,7 +930,8 @@ Plugin-delivery endpoints:
   `requireActorForApi()` off `X-Bab-Actor-Email` (long-form addresses only, same
   validation as the REST API). `bab_link_session` redeems the token from `POST /api/hook`
   (`lib/session-links.ts`: single-use, 10-minute TTL, refuses to hand a session to a
-  different owner than the one who already claimed it) and binds `session_id → user` so
+  different owner than the one who already claimed it; a repeat by the same person answers as linked,
+  because the plugin and the model may both redeem it) and binds `session_id → user` so
   later hook calls on that session resolve identity without a token. `/mcp` is a public path on the reverse proxy (the MCP connection carries its own header-based
   identity, not proxy SSO). `bab_learn`, `bab_react` (except `delete`) and every `bab_search` hit
   carry `url`, the full address of the learning's page (`https://bab.example.com/memory/<id>`),

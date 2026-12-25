@@ -848,10 +848,11 @@ function runRemind(actor: SessionUser, args: Record<string, unknown>): string {
 // ---------------------------------------------------------------------------
 
 function runReact(actor: SessionUser, args: Record<string, unknown>, ctx?: ToolContext): string {
-  const learningId = str(args.learningId);
-  if (!learningId) throw new ValidationError("learningId is required");
+  // Names agents send instead: a search hit calls the memory id, and the action is a reaction.
+  const learningId = str(args.learningId ?? args.id);
+  if (!learningId) throw new ValidationError("learningId is required: the id of the memory, as bab_search returns it");
 
-  const action = str(args.action);
+  const action = str(args.action ?? args.reaction ?? args.kind);
   // Not in the schema: the plugin attaches the measured effort of a save or reaction BAB already
   // accepted, so it never changes the input auto mode reviewed (lib/effort-cost.ts).
   if (action === "cost") return JSON.stringify({ stored: attachCost(learningId, actor.id, args.for, args.cost) });
@@ -1156,7 +1157,7 @@ export const TOOLS: Tool[] = [
         supersedes: { anyOf: [{ type: "string" }, { type: "array", items: { type: "string" } }], description: "Id (or list of ids, for a consolidation) of learnings this one corrects and archives; none if any id is bad. Never supersede someone else's standard or decision, unless you are a BAB maintainer: flag it. Correcting your own decision needs the user's yes." },
         checkBy: { type: "string", enum: ["agent", "person"], description: "agent: an agent can test it (command, path, setting, code). person: only a person can say (price, policy, owner, decision). Default: person for decision and standard." },
         checkEveryDays: { type: "number", description: "person only: days between checks, 30 to 365." },
-        evidence: { type: "object", description: "With supersedes: like bab_react flag evidence." },
+        evidence: { type: "object", description: "With supersedes: { tried, saw, where } as text." },
         confirmNotDuplicate: { type: "boolean", description: "true: a different fact from the ones named." },
         kind: { type: "string", enum: ["learning", "practice", "standard", "decision"], description: "learning (default), practice (should), decision (an ADR, needs the user's yes), standard (posted and changed by BAB maintainers only). A correction keeps the replaced kind unless you pass one." },
         source: { type: "string", enum: ["native", "confluence"], description: "confluence only for a mirror of a Confluence page (needs source_url and source_version)." },
@@ -1177,13 +1178,13 @@ export const TOOLS: Tool[] = [
     title: "Read your inbox",
     annotations: { title: "Read your inbox", readOnlyHint: true, openWorldHint: false },
     description:
-      "Lists the caller's message threads with unread counts, newest activity first, returning only threads with unread messages by default. Pass threadId to read one whole thread, which also marks it read. The listing response carries `total` and `nextOffset` (null once there's no more); pass that back as `offset` to page through the rest.",
+      "Lists your message threads with unread counts, newest activity first, only those with unread messages by default. Pass threadId to read one whole thread and mark it read. `nextOffset` (null at the end) goes back as `offset` for the next page.",
     inputSchema: {
       type: "object",
       properties: {
-        threadId: { type: "string", description: "Open this thread: returns its messages and marks them read." },
-        includeRead: { type: "boolean", description: "Also return threads with nothing unread; default false." },
-        limit: { type: "number", description: "Max threads to return (default 20, capped at 50)." },
+        threadId: { type: "string", description: "Open this thread." },
+        includeRead: { type: "boolean", description: "Also threads with nothing unread." },
+        limit: { type: "number", description: "Max threads (default 20, at most 50)." },
         offset: { type: "number", description: "Skip this many threads (default 0); ignored with threadId." },
       },
     },
@@ -1398,7 +1399,7 @@ export const TOOLS: Tool[] = [
       properties: {
         action: { type: "string", enum: [...CC_ACTIONS], description: "Required, has no default." },
         id: { type: "string" },
-        record: { type: "object", additionalProperties: true, description: "publish: whole record, with worked. patch: changes only; items merge by id, remove: true drops one. Optional expectSeq." },
+        record: { type: "object", additionalProperties: true, description: "publish: the whole { v: 1, title, state: active|done|parked, tasks: [{ id, text, status: pending|in_progress|done }], questions: [{ id, text, options }], links: [{ label, url }], worked }. patch: changes only; tasks and questions merge by id, links by url, remove: true drops one. Optional expectSeq." },
       },
       required: ["action"],
     },
