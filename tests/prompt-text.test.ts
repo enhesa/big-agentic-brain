@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { isBackgroundNotice, ownWords } from "../lib/prompt-text";
+import { isBackgroundNotice, ownWords, startsWithToolTag } from "../lib/prompt-text";
 
 const TASK = "The invoice export skips VAT lines for the bravo region.\nCan you fix it?";
 
@@ -57,6 +57,26 @@ describe("ownWords: the task behind a tool's line", () => {
     const started = performance.now();
     expect(ownWords(log).startsWith("GET /health")).toBe(true);
     expect(ownWords(long)).toBe(long);
+    expect(performance.now() - started).toBeLessThan(250);
+  });
+});
+
+describe("startsWithToolTag", () => {
+  it("knows a prompt that a tool wrapped and that was kept on one line", () => {
+    expect(startsWithToolTag('<page-context id="7"> {"mode":"edit"} </page-context> what is on this page')).toBe(true);
+    expect(startsWithToolTag("  <view-context page=42 cut off")).toBe(false); // no end of the tag: not known for sure
+    expect(startsWithToolTag("<view-context page=42> cut off")).toBe(true);
+  });
+
+  it("leaves what a person types alone", () => {
+    for (const text of ["<Button> does not render", "<my-widget> has no height", "a < b and c > d", "why does <div class=\"x\"> not show?", '<input type="date"> loses its value', "<div class='x'> overflows", "x = <y>", ""]) {
+      expect(startsWithToolTag(text), text).toBe(false);
+    }
+  });
+
+  it("stays quick on a long text that never closes the tag", () => {
+    const started = performance.now();
+    for (const long of [`<a-b ${"b=".repeat(60_000)}`, `<a${"-a".repeat(60_000)}`]) expect(startsWithToolTag(long)).toBe(false);
     expect(performance.now() - started).toBeLessThan(250);
   });
 });

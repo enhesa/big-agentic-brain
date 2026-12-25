@@ -434,17 +434,15 @@ export default async function BoardPage({
                       <span className={styles.author}>{rowAuthor}</span>
                       <span className={styles.dot}>·</span>
                       <span>{`Saved ${formatAge(l.ageDays)}${formatExpiry(l.expiresInDays) ? ` · ${formatExpiry(l.expiresInDays)}` : ""}`}</span>
+                      {/* The project has a border, so no dot, which would stay behind when the line wraps. */}
                       {l.project ? (
-                        <>
-                          <span className={styles.dot}>·</span>
-                          <Link href={href({ project: l.project })} className={styles.project}>
-                            {l.project}
-                          </Link>
-                        </>
+                        <Link href={href({ project: l.project })} className={styles.project}>
+                          {l.project}
+                        </Link>
                       ) : null}
                       {l.repo ? (
                         <>
-                          <span className={styles.dot}>·</span>
+                          {l.project ? null : <span className={styles.dot}>·</span>}
                           <span className={styles.repo}>{l.repo}</span>
                         </>
                       ) : null}

@@ -492,7 +492,7 @@ describe("migration v40 run again", () => {
 });
 
 describe("usage upkeep", () => {
-  it("counts quiet memories and those the sweep archived unread, and leaves pinned, standards and read ones out", async () => {
+  it("counts quiet memories, and leaves pinned, standards and read ones out", async () => {
     const { upkeep } = await import("../lib/usage");
     const now = new Date("2027-09-01T12:00:00Z");
     const quiet = await mk();
@@ -504,12 +504,6 @@ describe("usage upkeep", () => {
     const standard = await mk({ kind: "standard" });
     await setRow(standard.id, "created_at = '2026-10-20 00:00:00'");
 
-    const database = await db();
-    const { audit } = await import("../lib/audit");
-    audit(database, "system", "auto-archive", "learning", "gone-1", "ui", { details: { reason: "inactive" } });
-    audit(database, "system", "auto-archive", "learning", "gone-2", "ui", { details: { reason: "valid-until" } });
-    database.prepare("UPDATE audit_log SET at = '2027-08-25 00:00:00' WHERE entity_id IN ('gone-1', 'gone-2')").run();
-
-    expect(upkeep(now)).toMatchObject({ quiet: 1, archivedUnread: 1 });
+    expect(upkeep(now).quiet).toBe(1);
   });
 });

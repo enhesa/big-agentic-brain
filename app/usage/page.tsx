@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { branding } from "@/lib/branding";
 import Shell from "@/app/components/shell/Shell";
@@ -22,10 +23,29 @@ import {
   SEARCH_WEAK_SINCE,
   cachedUsageReport,
   weekStart,
+  type CleanupWeek,
   type UsageReport,
 } from "@/lib/usage";
 import { INACTIVITY_CLOCK_START } from "@/lib/learnings";
-import { AreaLine, GroupedBars, HBars, MiniBars, Sparkline, StackedBar, formatCount, type BarRow, type MiniBarRow } from "./charts";
+import {
+  AreaLine,
+  Bar,
+  GroupedColumns,
+  HBars,
+  Legend,
+  NumbersTable,
+  SparkColumns,
+  SparkLine,
+  StackedBar,
+  StackedColumns,
+  TrendCells,
+  formatCount,
+  monthMarks,
+  type BarRow,
+  type Datum,
+  type Series,
+  type TrendCell,
+} from "./charts";
 import { teamLabel, teamTags } from "@/lib/teams";
 import styles from "./usage.module.css";
 
@@ -33,18 +53,18 @@ import styles from "./usage.module.css";
  * /usage: how the organization uses BAB, as charts and numbers (docs/spec.md "Usage page"). Read-only and open
  * to everyone who can open the site, like /memory (an anonymous viewer is treated as a
  * non-maintainer). Plain words for everyone; tool names only in the Health card. The Users
- * directory (name, email, last seen, per-person counts) and the Health card (identify loops, flag
- * authors) are for maintainers only; everyone else sees totals and charts.
+ * directory (name, email, last seen, per-person counts), the searches with no good match and the
+ * Health card (identify loops, flag authors) are for maintainers only; everyone else sees totals and charts.
  *
  * Honest about missing data: weeks before the first activity collapse into one note, numbers that
  * only exist since USAGE_COLLECTING_SINCE say so, and an empty chart is a short note, not zeros.
  */
 
-/** "6 Oct" for a Monday given as YYYY-MM-DD. */
 /** How a memory leaves BAB, for the hovers that compare saved with in BAB. */
 const LEAVE_BAB =
   "Memories leave BAB when their own time limit passes, when agents mark them not helpful or flag them as wrong or outdated and BAB archives them, when an author or agent retires them, or when a corrected memory replaces them. Saved counts everything saved; in BAB counts what is live now.";
 
+/** "6 Oct" for a Monday given as YYYY-MM-DD. */
 function dayMonth(day: string | Date): string {
   const d = typeof day === "string" ? new Date(`${day}T00:00:00Z`) : day;
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -78,14 +98,39 @@ function shortCount(n: number): string {
   return n < 10_000 ? formatCount(n) : compact.format(n);
 }
 
-/** Hours with one decimal under 10, whole hours from 10 up. */
+/** Minutes under an hour, one decimal under ten hours, whole hours from there. */
 function hoursText(ms: number): string {
   const h = ms / 3_600_000;
-  return `${h >= 10 ? formatCount(Math.round(h)) : (Math.round(h * 10) / 10).toString()} h`;
+  if (h >= 10) return `${formatCount(Math.round(h))} h`;
+  if (h >= 1 || ms === 0) return `${Math.round(h * 10) / 10} h`;
+  return `${Math.max(1, Math.round(ms / 60_000))} min`;
 }
 
-/** More weeks than this make the Authors-per-team grid compact. */
-const HEAT_DENSE_WEEKS = 13;
+/** Everything the Clean-up card counts in one week. */
+function cleanedUp(w: CleanupWeek): number {
+  return w.inactive + w.downvoted + w.flagged + w.retired + w.kept + w.restored + w.verified;
+}
+
+/** Up to this many weeks a cell of the Teams table is wide enough for its number. */
+const HEAT_NUMBERS_WEEKS = 26;
+/** More weeks than this are colour only on a phone. */
+const HEAT_PHONE_WEEKS = 8;
+
+const SERIES = {
+  activity: [
+    { name: "Saves", className: styles.bg1 },
+    { name: "Searches", className: styles.bg2 },
+    { name: "Found helpful", className: styles.bg3 },
+  ],
+  people: [
+    { name: "Returning", className: styles.bg1 },
+    { name: "New", className: styles.bg3 },
+  ],
+  messages: [
+    { name: "Messages", className: styles.bg1 },
+    { name: "Conversations", className: styles.bg2 },
+  ],
+} satisfies Record<string, Series[]>;
 
 const KIND_LABELS: Record<string, string> = {
   learning: "Learnings",
@@ -101,70 +146,76 @@ function modelLabel(id: string): string | null {
 }
 
 /** How much a total grew this week. A total never goes down, so there is no down state. */
-function Grew({ n, what, title }: { n: number; what: "this week" | "new this week"; title: string }) {
-  return (
-    <span className={`${styles.delta} ${n > 0 ? styles.deltaUp : styles.deltaFlat}`} title={title}>
-      {n > 0 ? `+${formatCount(n)} ${what}` : "none yet this week"}
-    </span>
-  );
+function Grew({ by, what = "this week" }: { by: string | null; what?: "this week" | "new this week" }) {
+  return <span className={by ? styles.up : undefined}>{by ? `+${by} ${what}` : "none yet this week"}</span>;
 }
 
-function HeroTile({
-  label,
-  value,
-  grew,
-  what = "this week",
-  spark,
-  testId,
-  title,
-  note,
-  isWaiting = false,
-}: {
+interface TileProps {
   label: string;
   /** A count, or text such as a share or an amount of hours. */
   value: number | string;
   /** The value is a sentence ("Measuring since 27 Oct"), not a number: drawn smaller. */
   isWaiting?: boolean;
-  /** How much the total grew this week; left out on a tile that is not a running total. */
-  grew?: number;
-  what?: "this week" | "new this week";
-  spark?: { values: number[]; label: string };
+  /** This week in a few words. */
+  pace?: ReactNode;
+  /** One short line that puts the number in context. */
+  note: { text: string; title: string; testId: string };
+  /** The small trend at the foot of the tile: a line for a running total, columns for weeks on their own. */
+  trend?: ReactNode;
   testId: string;
-  title: string;
-  /** One short line under the tile that puts the number in context. */
-  note?: { text: string; title: string; testId: string };
-}) {
+  /** How the number is counted: the tile's hover, and its entry under "How these are counted". */
+  how: string;
+}
+
+/** Five rows, shared with the tiles beside it (subgrid), so numbers, notes and trends stand on one line. */
+function Tile({ label, value, isWaiting = false, pace, note, trend, testId, how }: TileProps) {
   return (
-    <div className={styles.hero} title={title}>
-      <span className={styles.heroLabel}>{label}</span>
-      <div className={styles.heroRow}>
-        <span className={isWaiting ? `${styles.heroValue} ${styles.heroValueText}` : styles.heroValue} data-testid={testId}>
-          {typeof value === "number" ? formatCount(value) : value}
-        </span>
-        {spark && <Sparkline values={spark.values} label={spark.label} />}
-      </div>
-      {grew !== undefined && <Grew n={grew} what={what} title={`${title} Grew by ${formatCount(grew)} this week so far.`} />}
-      {note && (
-        <span className={styles.heroNote} title={note.title} data-testid={note.testId}>
-          {note.text}
-        </span>
-      )}
+    <div className={styles.tile} title={how}>
+      <span className={styles.tileLabel}>{label}</span>
+      <span className={isWaiting ? `${styles.tileValue} ${styles.tileValueText}` : styles.tileValue} data-testid={testId}>
+        {typeof value === "number" ? formatCount(value) : value}
+      </span>
+      <span className={styles.pace}>{pace}</span>
+      <span className={styles.tileNote} title={note.title} data-testid={note.testId}>
+        {note.text}
+      </span>
+      <div className={styles.tileTrend}>{trend}</div>
     </div>
+  );
+}
+
+/** What the hovers say, as text: a hover is out of reach on a phone and from the keyboard. */
+function HowCounted({ items }: { items: Array<{ label: string; how: string }> }) {
+  return (
+    <details className={styles.how}>
+      <summary>How these are counted</summary>
+      <dl>
+        {items.map((t) => (
+          <div key={t.label}>
+            <dt>{t.label}</dt>
+            <dd>{t.how}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 
 function Card({
   title,
   sub,
+  legend,
   span,
   id,
   children,
 }: {
   title: string;
-  sub?: React.ReactNode;
-  span: "s4" | "s5" | "s6" | "s7" | "s12";
+  sub?: ReactNode;
+  /** The names of a chart's series, on a line of their own above it. */
+  legend?: Series[];
+  span: "s5" | "s6" | "s7" | "s12";
   id?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section id={id} className={`${styles.card} ${styles[span]}`} aria-label={title}>
@@ -172,12 +223,13 @@ function Card({
         <h3 className={styles.cardTitle}>{title}</h3>
         {sub && <div className={styles.cardSub}>{sub}</div>}
       </header>
+      {legend && <Legend series={legend} />}
       {children}
     </section>
   );
 }
 
-function Empty({ children }: { children: React.ReactNode }) {
+function Empty({ children }: { children: ReactNode }) {
   return <p className={styles.empty}>{children}</p>;
 }
 
@@ -185,46 +237,45 @@ function Since() {
   return <span className={styles.since}>since {dayMonth(USAGE_COLLECTING_SINCE)}</span>;
 }
 
-function MiniTile({
-  label,
-  value,
-  title,
-  href,
-  tone,
-  testId,
-  foot,
-}: {
+interface MiniTileProps {
   label: string;
-  value: React.ReactNode;
-  title: string;
+  value: ReactNode;
+  /** A few words under the label: of how many, or what comes next. */
+  foot: string;
+  /** How the number is counted: the hover, and the entry under "How these are counted". */
+  how: string;
   href?: string;
-  tone?: "warn";
-  testId?: string;
-  foot?: React.ReactNode;
-}) {
-  const cls = `${styles.mini} ${tone === "warn" ? styles.miniWarn : ""}`;
+  isWarning?: boolean;
+  testId: string;
+  footTestId?: string;
+}
+
+function MiniTile({ label, value, foot, how, href, isWarning = false, testId, footTestId }: MiniTileProps) {
+  const cls = `${styles.mini} ${isWarning ? styles.miniWarn : ""}`;
   const body = (
     <>
       <span className={styles.miniValue} data-testid={testId}>
         {value}
       </span>
       <span className={styles.miniLabel}>
-        {tone === "warn" && (
+        {isWarning && (
           <span className={styles.warnIcon} aria-hidden="true">
             !
           </span>
         )}
         {label}
       </span>
-      {foot && <span className={styles.miniFoot}>{foot}</span>}
+      <span className={styles.miniFoot} data-testid={footTestId}>
+        {foot}
+      </span>
     </>
   );
   return href ? (
-    <a href={href} className={cls} title={title}>
+    <a href={href} className={cls} title={how}>
       {body}
     </a>
   ) : (
-    <div className={cls} title={title}>
+    <div className={cls} title={how}>
       {body}
     </div>
   );
@@ -273,20 +324,28 @@ export default async function UsagePage({
           identify[i].refused +
           quality[i].duplicateRejected +
           messages[i].messages +
-          reminders[i].created >
+          reminders[i].created +
+          cleanedUp(report.cleanup[i]) >
         0,
     ) ?? report.weeks[n - 1];
   const firstWeek = auditWeek === null ? report.weeks[n - 1] : auditWeek > activeWeek ? auditWeek : activeWeek;
   const shown = activity.filter((w) => w.week >= firstWeek);
   const hiddenWeeks = n - shown.length;
   const weekOf = (week: string) => `Week of ${dayMonth(week)}`;
-  // Tile sparklines are running totals. People count once, in the week they first appeared, so the
-  // line ends on the distinct total. Weeks left out above are folded into the starting value.
-  const sparkOf = (key: "saves" | "searches" | "reactions" | "newPeople", what: string) => {
+  // The trend of a total is a running total: weeks left out above are folded into its starting value.
+  const totalTrend = (key: "saves" | "searches" | "reactions", what: string) => {
     let run = activity.filter((w) => w.week < firstWeek).reduce((s, w) => s + w[key], 0);
     const values = shown.map((w) => (run += w[key]));
-    return { values, label: `${what}, running total: ${shown.map((w, i) => `${dayMonth(w.week)} ${values[i]}`).join(", ")}` };
+    return <SparkLine values={values} label={`${what}, running total: ${shown.map((w, i) => `${dayMonth(w.week)} ${values[i]}`).join(", ")}`} />;
   };
+  // Any other number shows its weeks on their own; null is a week with nothing to measure.
+  const weekTrend = (what: string, weeks: Array<{ week: string; value: number | null; text: string }>) => (
+    <SparkColumns
+      className2={styles.bg1Strong}
+      label={`${what} per week: ${weeks.map((w) => `${dayMonth(w.week)} ${w.text}`).join(", ")}`}
+      weeks={weeks.map((w) => ({ value: w.value, title: `${weekOf(w.week)}: ${w.text}` }))}
+    />
+  );
   // People enrolled: all time, from the users table (the Users directory), not from the audit log.
   const enrolled = enrolledByWeek(shown.map((w) => w.week));
 
@@ -315,56 +374,181 @@ export default async function UsagePage({
     `Counted: ${formatCount(measured.measured)} of ${plural(measured.reuses, "reuse")} since ${measuredSince} (one per person and memory, a helpful or kudos reaction). ` +
     `Left out, because one side was not measured: ${plural(measured.noDiscovery, "reuse")} of memories saved without a measured cost (older memories, other clients), ` +
     `and ${plural(measured.noReuse, "reaction")} with no measured reuse (the memory was not surfaced by a search in that session, another client, or a click on the memory page).`;
+  const measuredWeeks = shown.filter((w) => w.week >= weekStart(new Date(`${measured.since}T00:00:00Z`)));
+  const savedIn = (week: string) => measured.perWeek[week] ?? { ms: 0, tokens: 0 };
+  const savedNow = savedIn(current.week);
   const outcomes = report.searchOutcomes;
   const unused = report.unused;
 
+  const outcomeTiles: TileProps[] = [
+    {
+      label: "Agent time saved",
+      value: isMeasuring ? `Measuring since ${measuredSince}` : hoursText(measured.savedMs),
+      isWaiting: isMeasuring,
+      pace: isMeasuring ? null : <Grew by={savedNow.ms > 0 ? hoursText(savedNow.ms) : null} />,
+      trend: isMeasuring
+        ? null
+        : weekTrend(
+            "Agent time saved",
+            measuredWeeks.map((w) => ({ week: w.week, value: savedIn(w.week).ms, text: hoursText(savedIn(w.week).ms) })),
+          ),
+      testId: "tile-time-saved",
+      how:
+        "Measured, not estimated. For each reuse: the agent time spent to find the answer before the memory was saved, minus the agent time from the search that surfaced it to the helpful reaction, never below 0, added up. " +
+        "Agent time is active time, the sum of turn durations, not idle time. The save side counts the turns since the session started, the last save or the last helpful reaction, up to 4 hours. People's own time is not counted. " +
+        excludedText +
+        " Details in docs/savings.md.",
+      note: {
+        text: isMeasuring ? "No reuse measured on both sides yet" : measuredNote,
+        title: excludedText,
+        testId: "tile-time-saved-note",
+      },
+    },
+    {
+      label: "Tokens saved",
+      value: isMeasuring ? `Measuring since ${measuredSince}` : shortCount(measured.savedTokens),
+      isWaiting: isMeasuring,
+      pace: isMeasuring ? null : <Grew by={savedNow.tokens > 0 ? shortCount(savedNow.tokens) : null} />,
+      trend: isMeasuring
+        ? null
+        : weekTrend(
+            "Tokens saved",
+            measuredWeeks.map((w) => ({ week: w.week, value: savedIn(w.week).tokens, text: shortCount(savedIn(w.week).tokens) })),
+          ),
+      testId: "tile-tokens-saved",
+      how:
+        "Measured, not estimated. For each reuse: the tokens spent to find the answer before the memory was saved, minus the tokens from the search that surfaced it to the helpful reaction, never below 0, added up. " +
+        "Tokens are the ones new to the conversation: output, plus the fresh input and cache writes that made it longer, subagents included. Cache reads are left out. Older plugin versions counted every cache write, so their numbers can be too high. " +
+        excludedText +
+        " Details in docs/savings.md.",
+      note: {
+        text: isMeasuring ? "No reuse measured on both sides yet" : `${formatCount(measured.savedTokens)} tokens since ${measuredSince}`,
+        title: excludedText,
+        testId: "tile-tokens-saved-note",
+      },
+    },
+    {
+      label: "Searches with a helpful reaction",
+      value: pct(totals.helpedSearches, totals.identifiedSearches) ?? "-",
+      pace: current.identifiedSearches > 0 ? `${pct(current.helpedSearches, current.identifiedSearches)} this week` : "no searches yet this week",
+      trend: weekTrend(
+        "Searches with a helpful reaction",
+        shown.map((w) => ({
+          week: w.week,
+          value: w.identifiedSearches > 0 ? w.helpedSearches / w.identifiedSearches : null,
+          text: w.identifiedSearches > 0 ? `${pct(w.helpedSearches, w.identifiedSearches)} of ${formatCount(w.identifiedSearches)}` : "no searches",
+        })),
+      ),
+      testId: "tile-search-helped",
+      how: `The share of searches the same person followed with a helpful or kudos reaction within ${HELPED_WINDOW_MINUTES} minutes. Each reaction credits only the last search before it, so several searches before one reaction count once. A search with no reaction counts as not helped, so help an agent did not react to is missed, and the reaction need not be for a memory from that search: a sign, not proof. Searches BAB refused because it did not know the caller yet, and clicks on the memory page, do not count.`,
+      note: {
+        text: `${formatCount(totals.helpedSearches)} of ${formatCount(totals.identifiedSearches)}, last 12 months`,
+        title: "Searches by identified people, with the search tool or the REST search, over the last 12 months. The Searches tile also counts search calls BAB refused because it did not know the caller yet.",
+        testId: "tile-helped-note",
+      },
+    },
+    {
+      label: "People enrolled",
+      value: enrolled.total,
+      pace: <Grew by={enrolled.lastWeek > 0 ? formatCount(enrolled.lastWeek) : null} what="new this week" />,
+      trend: (
+        <SparkLine
+          values={enrolled.running}
+          label={`People enrolled, running total: ${shown.map((w, i) => `${dayMonth(w.week)} ${enrolled.running[i]}`).join(", ")}`}
+        />
+      ),
+      testId: "tile-enrolled",
+      how: "Everyone who has ever reached BAB as themselves, through a linked device, the sign-in or their agent, each counted once.",
+      note: { text: "All time", title: "Counted from the Users directory, not from the last 12 months of activity.", testId: "tile-enrolled-note" },
+    },
+  ];
+  const lastWeek = shown[shown.length - 2];
+  const activityTiles: TileProps[] = [
+    {
+      label: "Memories saved (12 months)",
+      value: totals.saves,
+      pace: <Grew by={current.saves > 0 ? formatCount(current.saves) : null} />,
+      trend: totalTrend("saves", "Memories saved"),
+      testId: "tile-saved",
+      how: `Every memory saved over the last 12 months, added up, including ones no longer in BAB. ${LEAVE_BAB}`,
+      note: {
+        text: `${formatCount(report.savedStillLive)} in BAB now${report.savedNoLongerLive > 0 ? `, ${formatCount(report.savedNoLongerLive)} no longer` : ""}`,
+        title: `In BAB now: saved in these 12 months and still live. No longer: the rest of the saved total, so the two add up. ${LEAVE_BAB}`,
+        testId: "tile-saved-note",
+      },
+    },
+    {
+      label: "Searches",
+      value: totals.searches,
+      pace: <Grew by={current.searches > 0 ? formatCount(current.searches) : null} />,
+      trend: totalTrend("searches", "Searches"),
+      testId: "tile-searches",
+      how: "Searches agents ran in BAB over the last 12 months, added up: the search tool and the REST search.",
+      note: { text: "Last 12 months", title: "Weeks run Monday to Sunday, UTC.", testId: "tile-searches-note" },
+    },
+    {
+      label: "Found it helpful",
+      value: totals.reactions,
+      pace: <Grew by={current.reactions > 0 ? formatCount(current.reactions) : null} />,
+      trend: totalTrend("reactions", "Helpful reactions"),
+      testId: "tile-helpful",
+      how: "Helpful, kudos and confirm reactions on memories over the last 12 months, added up. Not helpful and flags are left out.",
+      note: { text: "Last 12 months", title: "Helpful, kudos and confirm reactions.", testId: "tile-helpful-note" },
+    },
+    {
+      label: "Active this week",
+      value: current.people,
+      pace: lastWeek ? `${formatCount(lastWeek.people)} last week` : null,
+      trend: weekTrend(
+        "Active people",
+        shown.map((w) => ({ week: w.week, value: w.people, text: plural(w.people, "person", "people") })),
+      ),
+      testId: "tile-active-week",
+      how: `Different people whose agent or browser used BAB this week. Over the last 12 months: ${plural(totals.people, "person", "people")}, each counted once.`,
+      note: {
+        text: `${formatCount(current.people - current.newPeople)} returning, ${formatCount(current.newPeople)} new`,
+        title: "Returning: also active in an earlier week of the last 12 months. New: first active this week.",
+        testId: "tile-active-week-note",
+      },
+    },
+  ];
+
+  // The charts per week: what stands in each, and what its box says.
+  const growthData: Datum[] = growth.points.map((p) => ({
+    label: dayMonth(p.week),
+    values: [p.total],
+    tip: {
+      title: weekOf(p.week),
+      lines: [
+        { name: "In BAB", value: formatCount(p.total) },
+        { name: "From that week", value: formatCount(p.ofWeek) },
+      ],
+    },
+  }));
+  const perWeek = (week: string, series: Series[], values: number[], more: Array<{ name: string; value: string }> = []): Datum => ({
+    label: dayMonth(week),
+    values,
+    tip: { title: weekOf(week), lines: [...series.map((x, j) => ({ name: x.name, value: formatCount(values[j]), className: x.className })), ...more] },
+  });
+  const activityData = shown.map((w) => perWeek(w.week, SERIES.activity, [w.saves, w.searches, w.reactions]));
+  const peopleData = shown.map((w) => perWeek(w.week, SERIES.people, [w.people - w.newPeople, w.newPeople], [{ name: "All", value: formatCount(w.people) }]));
+
   const kindRows: BarRow[] = contents.byKind.map((k) => ({
     key: k.key,
-    label: KIND_LABELS[k.key] ?? k.key,
+    label: <Link href={`/memory?kind=${encodeURIComponent(k.key)}`}>{KIND_LABELS[k.key] ?? k.key}</Link>,
     n: k.n,
     title: `${KIND_LABELS[k.key] ?? k.key}: ${plural(k.n, "live memory", "live memories")}`,
   }));
   const kindTotal = contents.byKind.reduce((s, k) => s + k.n, 0);
-  const teamRows: BarRow[] = [
-    ...contents.byTeam.map((t) => ({
-      key: t.key,
-      label: teamLabel(t.key),
-      n: t.n,
-      title: `Tagged ${t.key}: ${plural(t.n, "live memory", "live memories")}`,
-    })),
-    ...(contents.noTeamTag > 0
-      ? [
-          {
-            key: "_none",
-            label: "No team tag",
-            n: contents.noTeamTag,
-            title: `No team tag: ${plural(contents.noTeamTag, "live memory", "live memories")} with none of the team tags. Authors can add one to their memories.`,
-            muted: true,
-          },
-        ]
-      : []),
-  ];
   const standingTotal = contents.standing.strong + contents.standing.fair + contents.standing.weak;
 
-  const projectRows: BarRow[] = [
-    ...report.topProjects.map((p) => ({
-      key: p.project,
-      label: <Link href={`/memory?project=${encodeURIComponent(p.project)}`}>{p.project}</Link>,
-      n: p.n,
-      title: `${p.project}: ${plural(p.n, "live memory", "live memories")}`,
-    })),
-    ...(report.generalCount > 0
-      ? [
-          {
-            key: GENERAL_PROJECT_KEY,
-            label: <Link href={`/memory?project=${GENERAL_PROJECT_KEY}`}>General</Link>,
-            n: report.generalCount,
-            title: `Company-wide, no project: ${plural(report.generalCount, "live memory", "live memories")}`,
-            muted: true,
-          },
-        ]
-      : []),
-  ];
+  // General is no project: it is named beside the title, so it does not set the scale of the bars.
+  const projectRows: BarRow[] = report.topProjects.map((p) => ({
+    key: p.project,
+    label: <Link href={`/memory?project=${encodeURIComponent(p.project)}`}>{p.project}</Link>,
+    n: p.n,
+    title: `${p.project}: ${plural(p.n, "live memory", "live memories")}`,
+  }));
 
   const modelRows: BarRow[] = report.models.map((m) => ({
     key: m.key || "_none",
@@ -377,46 +561,109 @@ export default async function UsagePage({
   const modelsTotal = report.models.reduce((sum, m) => sum + m.n, 0);
   const modelsStated = report.models.reduce((sum, m) => sum + (m.key === "" ? 0 : m.n), 0);
 
-  // Authors per team per week, as a heat grid over the weeks with data.
+  // Teams: the live memories of each team tag, and its authors per week over the weeks with data.
   const teams = report.teams.filter((w) => w.week >= firstWeek);
-  const teamsInUse = teamTags().filter((t) => teams.some((w) => (w.byTeam[t] ?? 0) > 0));
-  const heatRows = [
-    ...teamsInUse.map((t) => ({ name: teamLabel(t), tag: t as string, counts: teams.map((w) => w.byTeam[t] ?? 0) })),
-    { name: "No team tag", tag: "", counts: teams.map((w) => w.noTeamTag) },
-  ];
-  const heatMax = Math.max(0, ...heatRows.flatMap((r) => r.counts));
-  // Past about a quarter of weeks the cells are too narrow for numbers and dates: they become
-  // plain colour blocks (the number stays in the tooltip) and the header names months, not weeks.
-  const heatDense = teams.length > HEAT_DENSE_WEEKS;
-  const monthStarts = teams.flatMap((w, i) => (Number(w.week.slice(8)) <= 7 ? [i] : []));
+  const liveByTeam = new Map(contents.byTeam.map((t) => [t.key, t.n]));
+  const teamRows = [
+    ...[...liveByTeam.keys(), ...teamTags().filter((t) => !liveByTeam.has(t) && teams.some((w) => (w.byTeam[t] ?? 0) > 0))].map((t) => ({
+      tag: t,
+      name: teamLabel(t),
+      title: `Tagged ${t}: ${plural(liveByTeam.get(t) ?? 0, "live memory", "live memories")}`,
+      live: liveByTeam.get(t) ?? 0,
+      counts: teams.map((w) => w.byTeam[t] ?? 0),
+    })),
+    {
+      tag: "",
+      name: "No team tag",
+      title: `No team tag: ${plural(contents.noTeamTag, "live memory", "live memories")} with none of the team tags. Authors can add one to their memories.`,
+      live: contents.noTeamTag,
+      counts: teams.map((w) => w.noTeamTag),
+    },
+  ].filter((r) => r.live > 0 || r.counts.some((c) => c > 0));
+  const liveMax = Math.max(1, ...teamRows.map((r) => r.live));
+  const heatMax = Math.max(1, ...teamRows.flatMap((r) => r.counts));
+  const hasHeatNumbers = teams.length <= HEAT_NUMBERS_WEEKS;
+  const months = monthMarks(teams.map((w) => w.week));
 
   const helpfulMax = Math.max(1, ...report.topHelpful.map((h) => h.total));
 
-  // Clean-up card (swarm garbage collection): what the votes cleaned, per week, last 12 months.
-  const cleanup = report.cleanup;
-  const cleanupWeeks = cleanup.map((w) => weekOf(w.week));
-  const cleanupRows: MiniBarRow[] = [
-    { key: "inactive", label: "Archived unread", values: cleanup.map((w) => w.inactive), className: styles.fillMuted, title: "Learnings and practices archived because no agent read them for a year." },
-    { key: "downvoted", label: "Archived, not helpful", values: cleanup.map((w) => w.downvoted), className: styles.fill3, title: "Learnings and practices that three or more colleagues marked not helpful, archived after 90 days without an agent read." },
-    { key: "flagged", label: "Archived by flags", values: cleanup.map((w) => w.flagged), className: styles.fill3Soft, title: "Memories archived because two people flagged them." },
-    { key: "retired", label: "Retired", values: cleanup.map((w) => w.retired), className: styles.fill2, title: "Memories someone retired as out of date." },
-    { key: "kept", label: "Restored or kept", values: cleanup.map((w) => w.kept), className: styles.fill1, title: "Memories someone checked and kept, or brought back." },
-    { key: "verified", label: "Old memories verified", values: cleanup.map((w) => w.verified), className: styles.ord3, title: "Confirmations on memories over 90 days old that nobody had checked lately." },
+  // Clean-up (swarm garbage collection): what the votes cleaned, per week, last 12 months. Coral is
+  // for what colleagues found bad, teal for what someone checked, muted for the rest.
+  const cleanup = report.cleanup.filter((w) => w.week >= firstWeek);
+  const cleanupSum = (key: "kept" | "restored") => formatCount(cleanup.reduce((s, w) => s + w[key], 0));
+  const cleanupCells: TrendCell[] = [
+    { key: "inactive", label: "Archived unread", values: cleanup.map((w) => w.inactive), className: styles.bgMuted, title: "Learnings and practices archived because no agent read them for a year. Any agent can restore one with keep." },
+    { key: "downvoted", label: "Archived, not helpful", values: cleanup.map((w) => w.downvoted), className: styles.bgBad, title: "Learnings and practices that three or more colleagues marked not helpful, archived after 90 days without an agent read." },
+    { key: "flagged", label: "Archived by flags", values: cleanup.map((w) => w.flagged), className: styles.bgBad, title: "Memories archived because two people flagged them." },
+    { key: "retired", label: "Retired", values: cleanup.map((w) => w.retired), className: styles.bgMuted, title: "Memories someone retired as out of date." },
+    { key: "kept", label: "Restored or kept", values: cleanup.map((w) => w.kept + w.restored), className: styles.bg1, title: `Memories someone checked and kept (${cleanupSum("kept")}), or brought back (${cleanupSum("restored")}).` },
+    { key: "verified", label: "Old memories verified", values: cleanup.map((w) => w.verified), className: styles.bg1, title: "Confirmations on memories over 90 days old that nobody had checked lately." },
   ];
-  const cleanupTotal = cleanupRows.reduce((s, r) => s + r.values.reduce((a, b) => a + b, 0), 0);
+  const cleanupTotal = cleanup.reduce((s, w) => s + cleanedUp(w), 0);
+
+  const { freshness } = report;
+  const quietMonths = Math.round(QUIET_DAYS / 30);
+  const upkeepTiles: MiniTileProps[] = [
+    {
+      label: `Quiet ${quietMonths}+ months`,
+      value: formatCount(upkeep.quiet),
+      foot: "archived at 12 months",
+      how: `Live memories no agent has read for ${quietMonths} months or more. They are archived at 12 months unless an agent reads or keeps them.`,
+      testId: "upkeep-quiet",
+    },
+    {
+      label: "Never used",
+      value: pct(unused.unused, unused.eligible) ?? "-",
+      foot: `${formatCount(unused.unused)} of ${plural(unused.eligible, "memory", "memories")}`,
+      how: `Live learnings and practices older than ${UNUSED_MIN_AGE_DAYS} days that no agent has read and no one but the author has reacted to. A read is any search result or listing an agent got, and it does not record who read it, so the author's own reads count as use. Reads are recorded since ${dayMonth(INACTIVITY_CLOCK_START)}, so only memories saved since then are judged. Pinned house rules are left out.`,
+      testId: "tile-never-used",
+      footTestId: "tile-never-used-note",
+    },
+    {
+      label: "Unchecked advice",
+      value: freshness.rate === null ? "-" : `${Math.round(freshness.rate * 100)}%`,
+      foot: `${formatCount(freshness.unchecked)} of ${formatCount(freshness.served)} served`,
+      how: "Of the top 3 search results agents got in the last 30 days, the share that were due a check, disputed or stale. It measures how often agents get unchecked advice, not how often they get wrong advice: a memory that went wrong last week but is inside its check window counts as fresh.",
+      isWarning: freshness.rate !== null && freshness.rate > 0.2,
+      testId: "tile-unchecked-serve",
+    },
+    {
+      label: "Checks answered",
+      value: freshness.answerRate === null ? "-" : `${Math.round(freshness.answerRate * 100)}%`,
+      foot: freshness.asked === 0 ? "none asked yet" : `${formatCount(freshness.answered)} of ${formatCount(freshness.asked)} asked`,
+      how: "Of the Is this still true? questions BAB asked people in the last 30 days (older than 7 days), the share answered within 7 days. Ask me later is not an answer.",
+      testId: "tile-check-answers",
+    },
+    {
+      label: "Comments",
+      value: formatCount(upkeep.comments),
+      foot: "last 12 months",
+      how: "Comments people and agents posted on memories, to add context.",
+      testId: "upkeep-comments",
+    },
+    {
+      label: "Flags waiting",
+      value: formatCount(flags),
+      foot: flags > 0 ? "for a maintainer" : "nothing to decide",
+      how: "Flagged standards and decisions, and protected memories marked not helpful, waiting for a maintainer.",
+      href: maintainer ? "#health" : undefined,
+      isWarning: flags > 0,
+      testId: "tile-flags",
+    },
+  ];
 
   // Messages and reminders: totals per week for everyone. Reminders are private, so never per person.
   const shownMessages = messages.filter((w) => w.week >= firstWeek);
   const messagesTotal = shownMessages.reduce((s, w) => s + w.messages, 0);
+  const messagesData = shownMessages.map((w) => perWeek(w.week, SERIES.messages, [w.messages, w.conversations], [{ name: "Senders", value: formatCount(w.senders) }]));
   const shownReminders = reminders.filter((w) => w.week >= firstWeek);
-  const reminderWeeks = shownReminders.map((w) => weekOf(w.week));
-  const reminderRows: MiniBarRow[] = [
-    { key: "created", label: "Set", values: shownReminders.map((w) => w.created), className: styles.fill1, title: "Reminders people asked their agent to set." },
-    { key: "done", label: "Done", values: shownReminders.map((w) => w.done), className: styles.fill2, title: "Reminders marked done." },
-    { key: "snoozed", label: "Snoozed", values: shownReminders.map((w) => w.snoozed), className: styles.fillMuted, title: "Reminders pushed to a later date." },
-    { key: "dropped", label: "Dropped", values: shownReminders.map((w) => w.dropped), className: styles.fill3, title: "Reminders dropped without being done." },
+  const reminderCells: TrendCell[] = [
+    { key: "created", label: "Set", values: shownReminders.map((w) => w.created), className: styles.bg1, title: "Reminders people asked their agent to set." },
+    { key: "done", label: "Done", values: shownReminders.map((w) => w.done), className: styles.bg1, title: "Reminders marked done." },
+    { key: "snoozed", label: "Snoozed", values: shownReminders.map((w) => w.snoozed), className: styles.bgMuted, title: "Reminders pushed to a later date." },
+    { key: "dropped", label: "Dropped", values: shownReminders.map((w) => w.dropped), className: styles.bgMuted, title: "Reminders dropped without being done." },
   ];
-  const remindersTotal = reminderRows.reduce((s, r) => s + r.values.reduce((a, b) => a + b, 0), 0);
+  const remindersTotal = reminderCells.reduce((s, r) => s + r.values.reduce((a, b) => a + b, 0), 0);
 
   const people = maintainer ? getUsersByIds(report.flagged.map((f) => f.authorId)) : new Map();
   const nameOf = (id: string) => people.get(id)?.name ?? id;
@@ -446,327 +693,158 @@ export default async function UsagePage({
           </div>
         </header>
 
-        {/* 1. Outcomes: measured savings and how well search works */}
-        <section aria-label="Outcomes" className={styles.heroes} data-testid="usage-tiles">
-          <HeroTile
-            label="Agent time saved"
-            value={isMeasuring ? `Measuring since ${measuredSince}` : hoursText(measured.savedMs)}
-            isWaiting={isMeasuring}
-            testId="tile-time-saved"
-            title={
-              "Measured, not estimated. For each reuse: the agent time spent to find the answer before the memory was saved, minus the agent time from the search that surfaced it to the helpful reaction, never below 0, added up. " +
-              "Agent time is active time, the sum of turn durations, not idle time. The save side counts the turns since the session started, the last save or the last helpful reaction, up to 4 hours. People's own time is not counted. " +
-              excludedText +
-              " Details in docs/savings.md."
-            }
-            note={{
-              text: isMeasuring ? "No reuse measured on both sides yet" : measuredNote,
-              title: excludedText,
-              testId: "tile-time-saved-note",
-            }}
-          />
-          <HeroTile
-            label="Tokens saved"
-            value={isMeasuring ? `Measuring since ${measuredSince}` : shortCount(measured.savedTokens)}
-            isWaiting={isMeasuring}
-            testId="tile-tokens-saved"
-            title={
-              "Measured, not estimated. For each reuse: the tokens spent to find the answer before the memory was saved, minus the tokens from the search that surfaced it to the helpful reaction, never below 0, added up. " +
-              "Tokens are the ones new to the conversation: output, plus the fresh input and cache writes that made it longer, subagents included. Cache reads are left out. Older plugin versions counted every cache write, so their numbers can be too high. " +
-              excludedText +
-              " Details in docs/savings.md."
-            }
-            note={{
-              text: isMeasuring ? "No reuse measured on both sides yet" : `${formatCount(measured.savedTokens)} tokens since ${measuredSince}`,
-              title: excludedText,
-              testId: "tile-tokens-saved-note",
-            }}
-          />
-          <HeroTile
-            label="Searches with a helpful reaction"
-            value={pct(totals.helpedSearches, totals.identifiedSearches) ?? "-"}
-            testId="tile-search-helped"
-            title={`The share of searches the same person followed with a helpful or kudos reaction within ${HELPED_WINDOW_MINUTES} minutes. Each reaction credits only the last search before it, so several searches before one reaction count once. A search with no reaction counts as not helped, so help an agent did not react to is missed, and the reaction need not be for a memory from that search: a sign, not proof. Searches BAB refused because it did not know the caller yet, and clicks on the memory page, do not count.`}
-            note={{
-              text: `${formatCount(totals.helpedSearches)} of ${formatCount(totals.identifiedSearches)}, last 12 months`,
-              title: "Searches by identified people, with the search tool or the REST search, over the last 12 months. The Searches tile also counts search calls BAB refused because it did not know the caller yet.",
-              testId: "tile-helped-note",
-            }}
-          />
-          <HeroTile
-            label="People enrolled"
-            value={enrolled.total}
-            grew={enrolled.lastWeek}
-            what="new this week"
-            spark={{
-              values: enrolled.running,
-              label: `People enrolled, running total: ${shown.map((w, i) => `${dayMonth(w.week)} ${enrolled.running[i]}`).join(", ")}`,
-            }}
-            testId="tile-enrolled"
-            title="Everyone who has ever reached BAB as themselves, through a linked device, the sign-in or their agent, each counted once."
-            note={{ text: "All time", title: "Counted from the Users directory, not from the last 12 months of activity.", testId: "tile-enrolled-note" }}
-          />
-        </section>
-
-        {/* 1b. Activity over the last 12 months */}
-        <section aria-label="Activity" className={styles.heroes} data-testid="usage-tiles-2">
-          <HeroTile
-            label="Memories saved (12 months)"
-            value={totals.saves}
-            grew={current.saves}
-            spark={sparkOf("saves", "Memories saved")}
-            testId="tile-saved"
-            title={`Every memory saved over the last 12 months, added up, including ones no longer in BAB. ${LEAVE_BAB}`}
-            note={{
-              text: `${formatCount(report.savedStillLive)} in BAB now, ${formatCount(report.savedNoLongerLive)} archived or expired`,
-              title: `In BAB now: saved in these 12 months and still live. Archived or expired: the rest of the saved total, so the two add up. ${LEAVE_BAB}`,
-              testId: "tile-saved-note",
-            }}
-          />
-          <HeroTile
-            label="Searches"
-            value={totals.searches}
-            grew={current.searches}
-            spark={sparkOf("searches", "Searches")}
-            testId="tile-searches"
-            title="Searches agents ran in BAB over the last 12 months, added up: the search tool and the REST search."
-            note={{ text: "Last 12 months", title: "Weeks run Monday to Sunday, UTC.", testId: "tile-searches-note" }}
-          />
-          <HeroTile
-            label="Found it helpful"
-            value={totals.reactions}
-            grew={current.reactions}
-            spark={sparkOf("reactions", "Helpful reactions")}
-            testId="tile-helpful"
-            title="Helpful, kudos and confirm reactions on memories over the last 12 months, added up. Not helpful and flags are left out."
-            note={{ text: "Last 12 months", title: "Helpful, kudos and confirm reactions.", testId: "tile-helpful-note" }}
-          />
-          <HeroTile
-            label="Active this week"
-            value={current.people}
-            testId="tile-active-week"
-            title={`Different people whose agent or browser used BAB this week. Over the last 12 months: ${plural(totals.people, "person", "people")}, each counted once.`}
-            note={{
-              text: `${formatCount(current.people - current.newPeople)} returning, ${formatCount(current.newPeople)} new`,
-              title: "Returning: also active in an earlier week of the last 12 months. New: first active this week.",
-              testId: "tile-active-week-note",
-            }}
-          />
-        </section>
-
-        {/* 2 and 3. Growth and activity */}
-        <div className={styles.grid}>
-          <Card
-            title="Memories in BAB"
-            span="s6"
-            sub={
-              <>
-                <strong className={styles.bigInline} data-testid="growth-live" title={`Memories live in BAB now, whenever they were saved. ${LEAVE_BAB}`}>
-                  {formatCount(growth.live)}
-                </strong>{" "}
-                {growth.lastMonth > 0 && (
-                  <span className={styles.chip} title={`Memories saved in the last ${MONTH_DAYS} days that are still in BAB now.`} data-testid="growth-month">
-                    +{formatCount(growth.lastMonth)} saved this month, still in BAB
-                  </span>
-                )}
-              </>
-            }
-          >
-            {growth.points.length < 2 ? (
-              <Empty>{growth.live === 0 ? "No memories yet." : "A trend shows from the second week."}</Empty>
-            ) : (
-              <AreaLine
-                label={`Live memories by the week they were saved, ${dayMonth(growth.points[0].week)} to now: ${formatCount(growth.live)}`}
-                data={growth.points.map((p) => ({
-                  label: dayMonth(p.week),
-                  value: p.total,
-                  title: `${weekOf(p.week)}: ${plural(p.total, "memory", "memories")}`,
-                }))}
-              />
-            )}
-          </Card>
-
-          <Card title="Activity per week" span="s6" sub={<Legend3 />}>
-            {activityTotal === 0 ? (
-              <Empty>No saves, searches or reactions yet.</Empty>
-            ) : (
-              <>
-                <GroupedBars
-                  label={`Saves, searches and helpful reactions per week, last ${plural(shown.length, "week")}`}
-                  series={[
-                    { name: "Saves", className: styles.fill1 },
-                    { name: "Searches", className: styles.fill2 },
-                    { name: "Found helpful", className: styles.fill3 },
-                  ]}
-                  data={shown.map((w) => ({
-                    label: dayMonth(w.week),
-                    values: [w.saves, w.searches, w.reactions],
-                    title: `${weekOf(w.week)}: ${plural(w.saves, "save")}, ${plural(w.searches, "search", "searches")}, ${plural(w.reactions, "helpful reaction")}`,
-                  }))}
-                />
-                <details className={styles.numbers}>
-                  <summary>Numbers</summary>
-                  <div className={styles.tableWrap}>
-                  <table className={styles.table}>
-                    <thead>
-                      <tr>
-                        <th>Week of</th>
-                        <th className={styles.num}>Saves</th>
-                        <th className={styles.num}>Searches</th>
-                        <th className={styles.num}>Helpful</th>
-                        <th className={styles.num}>People</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {shown.map((w) => (
-                        <tr key={w.week}>
-                          <td>{dayMonth(w.week)}</td>
-                          <td className={styles.num}>{formatCount(w.saves)}</td>
-                          <td className={styles.num}>{formatCount(w.searches)}</td>
-                          <td className={styles.num}>{formatCount(w.reactions)}</td>
-                          <td className={styles.num}>{formatCount(w.people)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  </div>
-                </details>
-              </>
-            )}
-          </Card>
+        {/* 1. Outcomes (measured savings, how well search works), then activity over the last 12 months */}
+        <div className={styles.tileRows}>
+          <section aria-label="Outcomes" className={styles.tiles} data-testid="usage-tiles">
+            {outcomeTiles.map((t) => (
+              <Tile key={t.testId} {...t} />
+            ))}
+          </section>
+          <section aria-label="Activity" className={styles.tiles} data-testid="usage-tiles-2">
+            {activityTiles.map((t) => (
+              <Tile key={t.testId} {...t} />
+            ))}
+          </section>
+          <HowCounted items={[...outcomeTiles, ...activityTiles]} />
         </div>
 
-        {/* 3b. Weekly active people and the searches with no good match */}
-        <div className={styles.grid}>
-          <Card
-            title="Weekly active people"
-            span={maintainer ? "s7" : "s12"}
-            sub={
-              <>
-                <span className={styles.chip} title="Different people whose agent or browser used BAB in the last 12 months, each counted once." data-testid="people-total">
-                  {plural(totals.people, "person", "people")} in 12 months
-                </span>{" "}
-                <Legend2 />
-              </>
-            }
-          >
-            {activityTotal === 0 || peopleTotal === 0 ? (
-              <Empty>No activity yet.</Empty>
-            ) : (
-              <GroupedBars
-                label={`Distinct active people per week, returning and new, last ${plural(shown.length, "week")}`}
-                series={[
-                  { name: "Returning", className: styles.fill1 },
-                  { name: "New", className: styles.fill3 },
-                ]}
-                data={shown.map((w) => ({
-                  label: dayMonth(w.week),
-                  values: [w.people - w.newPeople, w.newPeople],
-                  title: `${weekOf(w.week)}: ${plural(w.people, "person", "people")}, ${formatCount(w.people - w.newPeople)} returning, ${formatCount(w.newPeople)} new`,
-                }))}
-              />
-            )}
-          </Card>
-          {maintainer && (
-            <Card title="Searches with no good match" span="s5" sub={searchSub(outcomes)}>
-              {outcomes.noGoodQueries.length === 0 ? (
-                <Empty>No search with text has come back empty or weak yet.</Empty>
-              ) : (
-                <ol className={styles.zeroList} data-testid="zero-queries">
-                  {outcomes.noGoodQueries.map((q) => (
-                    <li key={q.query} className={styles.zeroItem} title={`${plural(q.n, "time")}, last ${dayMonth(parseDbTime(q.last))}: ${q.kind === "weak" ? "only weak matches" : "nothing found"}`}>
-                      <span className={styles.zeroQuery}>{q.query}</span>
-                      <span className={styles.zeroMeta} data-kind={q.kind}>
-                        {q.kind}, {dayMonth(parseDbTime(q.last))}
-                      </span>
-                      <span className={styles.zeroCount}>{formatCount(q.n)}</span>
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </Card>
-          )}
-        </div>
-
-        {/* 3c. Messages and reminders: totals only, never who or what */}
-        <section className={styles.group} aria-labelledby="messages-h" id="messages">
-          <h2 id="messages-h" className={styles.h2}>
-            Messages and reminders
+        {/* 2. Week by week. Messages and reminders are totals only, never who or what. */}
+        <section className={styles.group} aria-labelledby="weeks-h">
+          <h2 id="weeks-h" className={styles.h2}>
+            Week by week
           </h2>
           <div className={styles.grid}>
             <Card
-              title="Messages per week"
-              span="s7"
+              title="Memories in BAB"
+              span="s6"
               sub={
                 <>
-                  <span className={styles.chip} title="Messages sent through BAB in the last 12 months, by agents or in the browser." data-testid="messages-total">
-                    {plural(messagesTotal, "message")} in 12 months
-                  </span>{" "}
-                  <LegendMessages />
+                  <strong className={styles.bigInline} data-testid="growth-live" title={`Memories live in BAB now, whenever they were saved. ${LEAVE_BAB}`}>
+                    {formatCount(growth.live)}
+                  </strong>{" "}
+                  {growth.lastMonth > 0 && (
+                    <span className={styles.chip} title={`Memories saved in the last ${MONTH_DAYS} days that are still in BAB now.`} data-testid="growth-month">
+                      +{formatCount(growth.lastMonth)} saved this month, still in BAB
+                    </span>
+                  )}
                 </>
+              }
+            >
+              {growth.points.length < 2 ? (
+                <Empty>{growth.live === 0 ? "No memories yet." : "A trend shows from the second week."}</Empty>
+              ) : (
+                <>
+                  <AreaLine
+                    testId="chart-growth"
+                    label={`Live memories by the week they were saved, ${dayMonth(growth.points[0].week)} to now: ${formatCount(growth.live)}`}
+                    data={growthData}
+                  />
+                  <NumbersTable
+                    label="Memories in BAB, numbers per week"
+                    head={["Week of", "In BAB", "From that week"]}
+                    rows={growthData.map((d) => [d.label, ...d.tip.lines.map((l) => l.value)])}
+                  />
+                </>
+              )}
+            </Card>
+
+            <Card title="Activity per week" span="s6" legend={activityTotal === 0 ? undefined : SERIES.activity}>
+              {activityTotal === 0 ? (
+                <Empty>No saves, searches or reactions yet.</Empty>
+              ) : (
+                <>
+                  <GroupedColumns
+                    testId="chart-activity"
+                    label={`Saves, searches and helpful reactions per week, last ${plural(shown.length, "week")}`}
+                    series={SERIES.activity}
+                    data={activityData}
+                  />
+                  <NumbersTable
+                    label="Activity, numbers per week"
+                    head={["Week of", "Saves", "Searches", "Found helpful"]}
+                    rows={shown.map((w) => [dayMonth(w.week), formatCount(w.saves), formatCount(w.searches), formatCount(w.reactions)])}
+                  />
+                </>
+              )}
+            </Card>
+
+            <Card
+              title="Weekly active people"
+              span="s6"
+              legend={peopleTotal === 0 ? undefined : SERIES.people}
+              sub={
+                <span className={styles.chip} title="Different people whose agent or browser used BAB in the last 12 months, each counted once." data-testid="people-total">
+                  {plural(totals.people, "person", "people")} in 12 months
+                </span>
+              }
+            >
+              {peopleTotal === 0 ? (
+                <Empty>No activity yet.</Empty>
+              ) : (
+                <>
+                  <StackedColumns
+                    testId="chart-people"
+                    label={`Distinct active people per week, returning and new, last ${plural(shown.length, "week")}`}
+                    series={SERIES.people}
+                    data={peopleData}
+                  />
+                  <NumbersTable
+                    label="Active people, numbers per week"
+                    head={["Week of", "Returning", "New", "All"]}
+                    rows={shown.map((w) => [dayMonth(w.week), formatCount(w.people - w.newPeople), formatCount(w.newPeople), formatCount(w.people)])}
+                  />
+                </>
+              )}
+            </Card>
+
+            <Card
+              id="messages"
+              title="Messages per week"
+              span="s6"
+              legend={messagesTotal === 0 ? undefined : SERIES.messages}
+              sub={
+                <span className={styles.chip} title="Messages sent through BAB in the last 12 months, by agents or in the browser." data-testid="messages-total">
+                  {plural(messagesTotal, "message")} in 12 months
+                </span>
               }
             >
               {messagesTotal === 0 ? (
                 <Empty>No messages yet.</Empty>
               ) : (
                 <>
-                  <GroupedBars
+                  <GroupedColumns
+                    testId="chart-messages"
                     label={`Messages and conversations per week, last ${plural(shownMessages.length, "week")}`}
-                    series={[
-                      { name: "Messages", className: styles.fill1 },
-                      { name: "Conversations", className: styles.fill2 },
-                    ]}
-                    data={shownMessages.map((w) => ({
-                      label: dayMonth(w.week),
-                      values: [w.messages, w.conversations],
-                      title: `${weekOf(w.week)}: ${plural(w.messages, "message")} in ${plural(w.conversations, "conversation")}, from ${plural(w.senders, "person", "people")}`,
-                    }))}
+                    series={SERIES.messages}
+                    data={messagesData}
                   />
-                  <details className={styles.numbers}>
-                    <summary>Numbers</summary>
-                    <div className={styles.tableWrap}>
-                      <table className={styles.table} data-testid="messages-table">
-                        <thead>
-                          <tr>
-                            <th>Week of</th>
-                            <th className={styles.num}>Messages</th>
-                            <th className={styles.num}>Conversations</th>
-                            <th className={styles.num}>Senders</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {shownMessages.map((w) => (
-                            <tr key={w.week}>
-                              <td>{dayMonth(w.week)}</td>
-                              <td className={styles.num}>{formatCount(w.messages)}</td>
-                              <td className={styles.num}>{formatCount(w.conversations)}</td>
-                              <td className={styles.num}>{formatCount(w.senders)}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </details>
+                  <NumbersTable
+                    label="Messages, numbers per week"
+                    testId="messages-table"
+                    head={["Week of", "Messages", "Conversations", "Senders"]}
+                    rows={shownMessages.map((w) => [dayMonth(w.week), formatCount(w.messages), formatCount(w.conversations), formatCount(w.senders)])}
+                  />
                 </>
               )}
             </Card>
-            <Card title="Reminders" span="s5" sub="Last 12 months, totals only" id="reminders">
+
+            <Card title="Reminders" span="s12" sub="Last 12 months, totals only" id="reminders">
               {remindersTotal === 0 ? (
                 <Empty>No reminders yet.</Empty>
               ) : (
-                <MiniBars label="Reminders set, done, snoozed and dropped per week, last 12 months" rows={reminderRows} weeks={reminderWeeks} />
+                <TrendCells label="Reminders set, done, snoozed and dropped per week, last 12 months" cells={reminderCells} weeks={shownReminders.map((w) => weekOf(w.week))} />
               )}
             </Card>
           </div>
         </section>
 
-        {/* 4. What's in BAB */}
+        {/* 3. What's in BAB, what helps and what is missing */}
         <section className={styles.group} aria-labelledby="contents-h">
           <h2 id="contents-h" className={styles.h2}>
             What&apos;s in BAB
           </h2>
           <div className={styles.grid}>
-            <div className={styles.column}>
+            <div className={styles.cardColumn}>
               <Card title="By kind" span="s12">
                 {kindTotal === 0 ? <Empty>No memories yet.</Empty> : <HBars label="Live memories by kind" rows={kindRows} />}
               </Card>
@@ -782,65 +860,158 @@ export default async function UsagePage({
                 {standingTotal === 0 ? (
                   <Empty>No memories yet.</Empty>
                 ) : (
-                  <StackedBar
-                    label={`Standing of live memories: ${contents.standing.strong} strong, ${contents.standing.fair} fair, ${contents.standing.weak} low so far`}
-                    segments={[
-                      { key: "strong", name: "Strong", n: contents.standing.strong, className: styles.ord3, swatchClassName: styles.swOrd3 },
-                      { key: "fair", name: "Fair", n: contents.standing.fair, className: styles.ord2, swatchClassName: styles.swOrd2 },
-                      { key: "weak", name: "Low so far", n: contents.standing.weak, className: styles.ord1, swatchClassName: styles.swOrd1 },
-                    ]}
-                  />
+                  <>
+                    <StackedBar
+                      label={`Standing of live memories: ${contents.standing.strong} strong, ${contents.standing.fair} fair, ${contents.standing.weak} low so far`}
+                      segments={[
+                        { key: "strong", name: "Strong", n: contents.standing.strong, className: styles.bg1Strong },
+                        { key: "fair", name: "Fair", n: contents.standing.fair, className: styles.bg1 },
+                        { key: "weak", name: "Low so far", n: contents.standing.weak, className: styles.bgMuted },
+                      ]}
+                    />
+                    <p className={styles.explain}>A new memory starts low. Helpful reactions and checks by colleagues&apos; agents raise it.</p>
+                  </>
                 )}
               </Card>
             </div>
-            <Card title="By team" span="s6">
-              {teamRows.length === 0 ? <Empty>No memories yet.</Empty> : <HBars label="Live memories by team tag" rows={teamRows} />}
+            <Card
+              title="Top projects"
+              span="s6"
+              sub={
+                report.generalCount > 0 && (
+                  <Link href={`/memory?project=${GENERAL_PROJECT_KEY}`} title={`Company-wide, no project: ${plural(report.generalCount, "live memory", "live memories")}`}>
+                    {formatCount(report.generalCount)} more without a project
+                  </Link>
+                )
+              }
+            >
+              {projectRows.length === 0 ? <Empty>No memories with a project yet.</Empty> : <HBars label="Live memories by project" rows={projectRows} />}
             </Card>
+
+            <Card title="Most helpful" span={maintainer ? "s7" : "s12"} sub="Last 12 months">
+              {report.topHelpful.length === 0 ? (
+                <Empty>No helpful reactions in the last 12 months.</Empty>
+              ) : (
+                <ol className={`${styles.top} ${maintainer ? "" : styles.top2}`} data-testid="top-helpful">
+                  {report.topHelpful.map((h, i) => (
+                    <li
+                      key={h.id}
+                      className={styles.topItem}
+                      title={`${plural(h.helpful, "helpful")}, ${plural(h.kudos, "kudos", "kudos")}, ${plural(h.confirm, "confirm")}`}
+                    >
+                      <span className={styles.rank}>{i + 1}</span>
+                      <div className={styles.topBody}>
+                        <Link href={`/memory/${h.id}`} className={styles.topTitle}>
+                          {h.title}
+                        </Link>
+                        <i className={`${styles.topBar} ${styles.bg1}`} style={{ width: `${Math.max(1.5, Math.round((h.total / helpfulMax) * 100))}%` }} />
+                      </div>
+                      <span className={styles.topCount}>{formatCount(h.total)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </Card>
+            {maintainer && (
+              <Card title="Searches with no good match" span="s5" sub={searchSub(outcomes)}>
+                {outcomes.noGoodQueries.length === 0 ? (
+                  <Empty>No search with text has come back empty or weak yet.</Empty>
+                ) : (
+                  <>
+                    <ol className={styles.zeroList} data-testid="zero-queries">
+                      {outcomes.noGoodQueries.map((q) => (
+                        <li
+                          key={q.query}
+                          className={styles.zeroItem}
+                          title={`${plural(q.n, "time")} by ${plural(q.people, "person", "people")}, last ${dayMonth(parseDbTime(q.last))}: ${q.kind === "weak" ? "only weak matches" : "nothing found"}`}
+                        >
+                          <span className={styles.zeroQuery}>{q.query}</span>
+                          <span className={styles.zeroCount}>{plural(q.people, "person", "people")}</span>
+                          <span className={styles.zeroMeta} data-kind={q.kind}>
+                            {q.kind}, {plural(q.n, "time")}, last {dayMonth(parseDbTime(q.last))}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className={styles.explain}>What several people look for is worth a memory.</p>
+                  </>
+                )}
+              </Card>
+            )}
           </div>
         </section>
 
-        {/* 5. Most helpful */}
-        <div className={styles.grid}>
-          <Card title="Most helpful" span="s7" sub="Last 12 months">
-            {report.topHelpful.length === 0 ? (
-              <Empty>No helpful reactions in the last 12 months.</Empty>
-            ) : (
-              <ol className={styles.top} data-testid="top-helpful">
-                {report.topHelpful.map((h, i) => (
-                  <li
-                    key={h.id}
-                    className={styles.topItem}
-                    title={`${plural(h.helpful, "helpful")}, ${plural(h.kudos, "kudos", "kudos")}, ${plural(h.confirm, "confirm")}`}
-                  >
-                    <span className={styles.rank}>{i + 1}</span>
-                    <div className={styles.topBody}>
-                      <Link href={`/memory/${h.id}`} className={styles.topTitle}>
-                        {h.title}
-                      </Link>
-                      <svg className={styles.hbarTrack} aria-hidden="true">
-                        <rect x="0" y="0" width={`${Math.max(1.5, (h.total / helpfulMax) * 100)}%`} height="100%" rx="4" className={styles.fill1} />
-                      </svg>
-                    </div>
-                    <span className={styles.topCount}>{formatCount(h.total)}</span>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </Card>
-          <Card title="Top projects" span="s5">
-            {projectRows.length === 0 ? <Empty>No memories yet.</Empty> : <HBars label="Live memories by project" rows={projectRows} />}
-          </Card>
-        </div>
-
-        {/* 6. Who writes */}
+        {/* 4. Who writes */}
         <section className={styles.group} aria-labelledby="writers-h">
           <h2 id="writers-h" className={styles.h2}>
             Who writes
           </h2>
           <div className={styles.grid}>
+            <Card title="Teams" span="s12" sub="By team tag">
+              {teamRows.length === 0 ? (
+                <Empty>No memories saved in these weeks.</Empty>
+              ) : (
+                <table
+                  className={`${styles.heat} ${hasHeatNumbers ? "" : styles.heatDense} ${teams.length > HEAT_PHONE_WEEKS ? styles.heatMany : ""}`}
+                  style={{ "--weeks": teams.length } as CSSProperties}
+                  aria-label="Live memories and distinct authors per week, by team tag"
+                >
+                  <thead>
+                    <tr>
+                      <th className={styles.heatTeam}>
+                        <span className={styles.srOnly}>Team</span>
+                      </th>
+                      <th scope="col" className={styles.heatLive}>
+                        In BAB
+                      </th>
+                      <th scope="colgroup" colSpan={teams.length}>
+                        People who saved, per week
+                      </th>
+                    </tr>
+                    <tr>
+                      <td />
+                      <td />
+                      {teams.map((w, i) => (
+                        <th key={w.week} scope="col" title={weekOf(w.week)}>
+                          <span className={months[i] === null ? styles.srOnly : months[i] === "wide" ? styles.monthWide : undefined}>
+                            {months[i] === null ? dayMonth(w.week) : dayMonth(w.week).split(" ")[1]}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {teamRows.map((r) => (
+                      <tr key={r.tag || "_none"}>
+                        <th scope="row" className={styles.heatTeam} title={r.title}>
+                          {r.tag ? <Link href={`/memory?tag=${encodeURIComponent(r.tag)}`}>{r.name}</Link> : r.name}
+                        </th>
+                        <td className={styles.heatLive} title={r.title}>
+                          <Bar n={r.live} max={liveMax} muted={r.tag === ""} />
+                        </td>
+                        {r.counts.map((c, i) => {
+                          // The fill stops at half strength, so the navy number on it is always 5 to 1 or better.
+                          const share = c === 0 ? 0 : 0.12 + 0.38 * (c / heatMax);
+                          return (
+                            <td
+                              key={teams[i].week}
+                              className={c === 0 ? styles.heatZero : styles.heatCell}
+                              style={c === 0 ? undefined : { background: `color-mix(in srgb, var(--u-s1-strong) ${Math.round(share * 100)}%, var(--u-surface))` }}
+                              title={`${r.name}, ${weekOf(teams[i].week).toLowerCase()}: ${plural(c, "author")}`}
+                            >
+                              {hasHeatNumbers ? (c === 0 ? "·" : c) : null}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </Card>
             <Card
               title="Models"
-              span="s5"
+              span="s12"
               sub={
                 modelsTotal === 0 ? (
                   <Since />
@@ -859,138 +1030,35 @@ export default async function UsagePage({
               {modelRows.length === 0 ? (
                 <Empty>No memories saved since {dayMonth(USAGE_COLLECTING_SINCE)}.</Empty>
               ) : (
-                <HBars label={`Memories saved since ${dayMonth(USAGE_COLLECTING_SINCE)}, by model`} rows={modelRows} />
-              )}
-            </Card>
-            <Card title="Authors per team" span="s7" sub="People who saved, per week">
-              {heatMax === 0 ? (
-                <Empty>No memories saved in these weeks.</Empty>
-              ) : (
-                <table className={`${styles.heat} ${heatDense ? styles.heatDense : ""}`} aria-label="Distinct authors per team tag per week">
-                  <thead>
-                    <tr>
-                      <th className={styles.heatTeam}>
-                        <span className={styles.srOnly}>Team</span>
-                      </th>
-                      {teams.map((w, i) => {
-                        const [day, month] = dayMonth(w.week).split(" ");
-                        if (heatDense) {
-                          const k = monthStarts.indexOf(i);
-                          return (
-                            <th key={w.week} scope="col" title={weekOf(w.week)} className={k % 2 === 1 ? styles.heatAlt : undefined}>
-                              {k >= 0 ? month : <span className={styles.srOnly}>{dayMonth(w.week)}</span>}
-                            </th>
-                          );
-                        }
-                        return (
-                          <th key={w.week} scope="col" title={weekOf(w.week)}>
-                            {day}
-                            <span className={styles.heatMonth}> {month}</span>
-                          </th>
-                        );
-                      })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {heatRows.map((r) => (
-                      <tr key={r.name}>
-                        <th scope="row" className={styles.heatTeam}>
-                          {r.name}
-                        </th>
-                        {r.counts.map((c, i) => {
-                          // The fill stops at half strength, so the navy number on it is always 5 to 1 or better.
-                          const share = heatMax === 0 || c === 0 ? 0 : 0.12 + 0.38 * (c / heatMax);
-                          return (
-                            <td
-                              key={teams[i].week}
-                              className={c === 0 ? styles.heatZero : styles.heatCell}
-                              style={
-                                c === 0
-                                  ? undefined
-                                  : {
-                                      background: `color-mix(in srgb, var(--u-s1-strong) ${Math.round(share * 100)}%, var(--u-surface))`,
-                                    }
-                              }
-                              title={`${r.name}, ${weekOf(teams[i].week).toLowerCase()}: ${plural(c, "author")}`}
-                            >
-                              {heatDense ? null : c === 0 ? "·" : c}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <HBars label={`Memories saved since ${dayMonth(USAGE_COLLECTING_SINCE)}, by model`} rows={modelRows} columns={2} />
               )}
             </Card>
           </div>
         </section>
 
-        {/* 7. Upkeep */}
+        {/* 5. Upkeep: what needs care now, then what was cleaned */}
         <section className={styles.group} aria-labelledby="upkeep-h">
           <h2 id="upkeep-h" className={styles.h2}>
-            Upkeep <span className={styles.h2Note}>last 12 months</span>
+            Upkeep
           </h2>
           <div className={styles.minis}>
-            <MiniTile
-              label={`Quiet ${Math.round(QUIET_DAYS / 30)}+ months`}
-              value={formatCount(upkeep.quiet)}
-              title={`Live memories no agent has read for ${Math.round(QUIET_DAYS / 30)} months or more. They are archived at 12 months unless an agent reads or keeps them.`}
-              testId="upkeep-quiet"
-            />
-            <MiniTile
-              label="Archived unread"
-              value={formatCount(upkeep.archivedUnread)}
-              title="Memories archived because no agent read them for a year. Any agent can restore one with keep."
-              testId="upkeep-archived-unread"
-            />
-            <MiniTile
-              label="Never used"
-              value={pct(unused.unused, unused.eligible) ?? "-"}
-              title={`Live learnings and practices older than ${UNUSED_MIN_AGE_DAYS} days that no agent has read and no one but the author has reacted to. A read is any search result or listing an agent got, and it does not record who read it, so the author's own reads count as use. Reads are recorded since ${dayMonth(INACTIVITY_CLOCK_START)}, so only memories saved since then are judged. Pinned house rules are left out.`}
-              testId="tile-never-used"
-              foot={<span data-testid="tile-never-used-note">{`${formatCount(unused.unused)} of ${plural(unused.eligible, "memory", "memories")}`}</span>}
-            />
-            <MiniTile label="Kept" value={formatCount(upkeep.kept)} title="Memories someone checked and kept." testId="upkeep-kept" />
-            <MiniTile label="Restored" value={formatCount(upkeep.restored)} title="Retired memories brought back." testId="upkeep-restored" />
-            <MiniTile label="Retired" value={formatCount(upkeep.retired)} title="Memories someone retired as out of date." testId="upkeep-retired" />
-            <MiniTile label="Comments" value={formatCount(upkeep.comments)} title="Comments people and agents posted on memories, to add context." testId="upkeep-comments" />
-            <MiniTile
-              label="Unchecked advice"
-              value={report.freshness.rate === null ? "-" : `${Math.round(report.freshness.rate * 100)}%`}
-              title="Of the top 3 search results agents got in the last 30 days, the share that were due a check, disputed or stale. It measures how often agents get unchecked advice, not how often they get wrong advice: a memory that went wrong last week but is inside its check window counts as fresh."
-              tone={report.freshness.rate !== null && report.freshness.rate > 0.2 ? "warn" : undefined}
-              testId="tile-unchecked-serve"
-              foot={<span>{`${formatCount(report.freshness.unchecked)} of ${formatCount(report.freshness.served)} served`}</span>}
-            />
-            <MiniTile
-              label="Checks answered"
-              value={report.freshness.answerRate === null ? "-" : `${Math.round(report.freshness.answerRate * 100)}%`}
-              title="Of the Is this still true? questions BAB asked people in the last 30 days (older than 7 days), the share answered within 7 days. Ask me later is not an answer."
-              testId="tile-check-answers"
-              foot={<span>{`${formatCount(report.freshness.answered)} of ${formatCount(report.freshness.asked)} asked`}</span>}
-            />
-            <MiniTile
-              label="Flags waiting"
-              value={formatCount(flags)}
-              title="Flagged standards and decisions, and protected memories marked not helpful, waiting for a maintainer."
-              href={maintainer ? "#health" : undefined}
-              tone={flags > 0 ? "warn" : undefined}
-              testId="tile-flags"
-            />
+            {upkeepTiles.map((t) => (
+              <MiniTile key={t.testId} {...t} />
+            ))}
           </div>
           <div className={styles.grid}>
-            <Card title="Clean-up" span="s7" sub="Last 12 months" id="cleanup">
+            <Card title="Clean-up" span="s12" sub="Last 12 months" id="cleanup">
               {cleanupTotal === 0 ? (
                 <Empty>No clean-up in these weeks.</Empty>
               ) : (
-                <MiniBars label="Memory clean-up per week, last 12 months" rows={cleanupRows} weeks={cleanupWeeks} />
+                <TrendCells label="Memory clean-up per week, last 12 months" cells={cleanupCells} weeks={cleanup.map((w) => weekOf(w.week))} />
               )}
             </Card>
           </div>
+          <HowCounted items={[...upkeepTiles, ...cleanupCells.map((c) => ({ label: c.label, how: c.title }))]} />
         </section>
 
-        {/* 8. Users, maintainers only. A demo has no sign-in, so it shows a note instead of the directory. */}
+        {/* 6. Users, maintainers only. A demo has no sign-in, so it shows a note instead of the directory. */}
         {demoMode() && !usersPage && (
           <section id="users" className={styles.group} aria-labelledby="users-h">
             <h2 id="users-h" className={styles.h2}>People</h2>
@@ -1075,9 +1143,9 @@ export default async function UsagePage({
         </section>
         )}
 
-        {/* 9. Health, maintainers only */}
+        {/* 7. Health, maintainers only */}
         {maintainer && (
-        <section id="health" className={`${styles.card} ${styles.health}`} aria-labelledby="health-h">
+        <section id="health" className={styles.card} aria-labelledby="health-h">
           <header className={styles.cardHead}>
             <h2 id="health-h" className={styles.cardTitle}>
               Health
@@ -1196,48 +1264,6 @@ export default async function UsagePage({
         )}
       </div>
     </Shell>
-  );
-}
-
-function Legend2() {
-  return (
-    <ul className={styles.legend} aria-label="Legend">
-      <li>
-        <span className={`${styles.swatch} ${styles.sw1}`} /> Returning
-      </li>
-      <li>
-        <span className={`${styles.swatch} ${styles.sw3}`} /> New
-      </li>
-    </ul>
-  );
-}
-
-function LegendMessages() {
-  return (
-    <ul className={styles.legend} aria-label="Legend">
-      <li>
-        <span className={`${styles.swatch} ${styles.sw1}`} /> Messages
-      </li>
-      <li>
-        <span className={`${styles.swatch} ${styles.sw2}`} /> Conversations
-      </li>
-    </ul>
-  );
-}
-
-function Legend3() {
-  return (
-    <ul className={styles.legend} aria-label="Legend">
-      <li>
-        <span className={`${styles.swatch} ${styles.sw1}`} /> Saves
-      </li>
-      <li>
-        <span className={`${styles.swatch} ${styles.sw2}`} /> Searches
-      </li>
-      <li>
-        <span className={`${styles.swatch} ${styles.sw3}`} /> Found helpful
-      </li>
-    </ul>
   );
 }
 
