@@ -620,8 +620,9 @@ function runSend(actor: SessionUser, args: Record<string, unknown>): string {
   }
   const request = args.request == null ? undefined : validateRequest(args.request);
 
-  // The request as it was sent: validateRequest has masked its own copy.
-  return JSON.stringify(sentMessage(send({ fromId: actor.id, to, subject, body, threadId, request }, "mcp"), { subject, body, request: args.request }));
+  // The request as the agent wrote it: validateRequest has masked its own copy. A reply keeps its thread's subject.
+  const sent = { subject: threadId ? undefined : subject, body, request: args.request as object | undefined };
+  return JSON.stringify(sentMessage(send({ fromId: actor.id, to, subject, body, threadId, request }, "mcp"), sent));
 }
 
 // ---------------------------------------------------------------------------

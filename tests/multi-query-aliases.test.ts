@@ -266,7 +266,7 @@ describe("aliases at save time", () => {
     expect(JSON.parse(none.aliases)).toEqual([]);
   });
 
-  it("a merge of several entries takes one alias from each in turn, up to 5, unless it passes its own", async () => {
+  it("a merge of several entries keeps its own aliases and fills up to 5 with theirs, one from each in turn", async () => {
     const { createWithSupersedes } = await import("../lib/learnings");
     const a = await make("Merge a", "First body about topic.", { aliases: ["a1", "a2", "a3", "a4"] });
     const b = await make("Merge b", "Second body about topic.", { aliases: ["b1", "A2"] });
@@ -275,7 +275,10 @@ describe("aliases at save time", () => {
     expect(JSON.parse(merged.aliases)).toEqual(["a1", "b1", "a2", "a3", "a4"]);
     const d = await make("Merge d", "Fourth body about topic.", { aliases: ["d1"] });
     const own = createWithSupersedes({ authorId: ME, title: "Merged again", body: "All of it together.", aliases: ["mine"], confirmNotDuplicate: true }, [merged.id, d.id]);
-    expect(JSON.parse(own.aliases)).toEqual(["mine"]);
+    expect(JSON.parse(own.aliases)).toEqual(["mine", "a1", "d1", "b1", "a2"]);
+    const e = await make("Merge e", "Fifth body about topic.", { aliases: ["e1"] });
+    const none = createWithSupersedes({ authorId: ME, title: "Merged once more", body: "Everything together.", aliases: [], confirmNotDuplicate: true }, [own.id, e.id]);
+    expect(JSON.parse(none.aliases)).toEqual([]);
   });
 
   it("deleting a memory wipes its aliases", async () => {

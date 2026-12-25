@@ -58,7 +58,8 @@ are posted on autopilot (the agent posts, then tells the user what it posted); m
    other wordings, symptoms or error strings (120 characters each, redacted, trimmed, de-duplicated) that
    `bab_learn` takes as `aliases`. They are a fourth `learnings_fts` column, weighted like tags in bm25,
    shown on the memory page as plain text, and never in the hook or in the duplicate guard. A correction that
-   passes none keeps the aliases of what it replaces; a merge of several takes one from each in turn, up to 5. The `bab_learn` schema lists `aliases` as
+   passes none keeps the aliases of what it replaces. A merge of several fills its own up to 5 with theirs, one
+   from each in turn. The `bab_learn` schema lists `aliases` as
    required, so an agent writes them with every save; the server does not refuse a save without them, so a
    caller that ignores the schema keeps working. `bab_search` takes `queries` (up to 3
    phrasings, 300 characters each) with or instead of `query`: one search per phrasing with the same filters,
@@ -948,8 +949,8 @@ Plugin-delivery endpoints:
   so is a default: a memory without `status` is active, without `source` native, without `project`
   company-wide. `bab_search` gives the whole text of a memory and leaves out its snippet, aliases and
   bookkeeping dates. `bab_learn` and `bab_react` answer how the memory stands now, not its text. When
-  masking changed anything in a `bab_learn` or `bab_send` call, the answer has a `maskedHint` and the
-  changed text as it is stored. A
+  masking changed a text of a saved memory (title, body, aliases, tags, repo or project) or of a message
+  (subject, body or request), the answer has a `maskedHint` and that text as it is stored. A
   listing of `bab_inbox` gives an unread message whole and the first 300 characters of a read one,
   marked `cut: true`. REST answers keep the whole row. A new column reaches agents only when it is
   added there.

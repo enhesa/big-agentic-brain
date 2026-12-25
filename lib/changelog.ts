@@ -33,6 +33,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Your agent no longer gets memory titles each time a background command ends, which saves tokens.",
       "Answers to agents are much shorter: empty, repeated and internal fields are left out.",
       "A memory merged from several keeps the search words of the ones it replaces.",
+      "An address in a memory's project or in the folder name of a request is masked too.",
     ],
   },
   {

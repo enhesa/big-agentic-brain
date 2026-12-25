@@ -185,9 +185,17 @@ export function openedThread(
   };
 }
 
-/** A sent message: where it went, plus the body or request when masking changed it. */
-export function sentMessage({ thread, message, delivery, recipients }: ReturnType<typeof send>, sent: { subject?: string; body: string; request?: unknown }) {
+/**
+ * A sent message: where it went, plus the body or request when masking changed it. `sent` is what the
+ * agent passed; of its request only the fields BAB stored count, so an ignored one gives no hint.
+ */
+export function sentMessage(
+  { thread, message, delivery, recipients }: ReturnType<typeof send>,
+  { request: asked, ...text }: { subject?: string; body: string; request?: object },
+) {
   const alone = recipients.length === 1;
+  const request = message.request && Object.fromEntries(Object.keys(message.request).map((k) => [k, (asked as Record<string, unknown> | undefined)?.[k]]));
+  const sent = { ...text, request };
   return {
     thread: { id: thread.id, subject: thread.subject },
     message: { id: message.id, ...maskedFields(sent, { body: message.body, request: message.request }) },

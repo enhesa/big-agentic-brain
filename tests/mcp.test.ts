@@ -1243,7 +1243,11 @@ it("bab_learn gives a text back only when masking changed it, and bab_send does 
   const request = { kind: "review-pr", goal: `Call ${phone} first` };
   expect(await send({ request })).toMatchObject({ message: { request: { kind: "review-pr", goal: "Call [redacted phone] first" } }, maskedHint: expect.stringMatching(/masked/) });
   expect(await send({ subject: `About ${phone}` })).toMatchObject({ thread: { subject: "About [redacted phone]" }, maskedHint: expect.stringMatching(/masked/) });
-  expect(await send({ subject: "Import", request: { kind: "review-pr", goal: "Read it" } })).not.toHaveProperty("maskedHint");
+  expect(await send({ request: { kind: "review-pr", goal: "Read it", cwd: `for ${phone}` } })).toMatchObject({ message: { request: { cwd: "for [redacted phone]" } } });
+  const clean = await send({ subject: "Import", request: { kind: "review-pr", goal: "Read it", extra: phone } });
+  expect(clean).not.toHaveProperty("maskedHint");
+  // A reply keeps the subject of its thread, so the one it passes says nothing.
+  expect(await send({ to: undefined, threadId: clean.thread.id, subject: `About ${phone}` })).not.toHaveProperty("maskedHint");
 });
 
 it("a bab_inbox listing cuts the last message of a thread the caller has read, and says so", async () => {

@@ -402,7 +402,7 @@ function normalizeAliases(raw: string[] | null | undefined): string[] | undefine
   return out;
 }
 
-/** Up to ALIASES_MAX aliases of several memories, one from each in turn, so the wordings of every one still find the merged memory. */
+/** ALIASES_MAX aliases of several memories, one from each in turn, so as many of them as fit still find the merged memory. */
 function mergeAliases(lists: string[][]): string[] {
   const merged = new Map<string, string>();
   for (let i = 0; i < ALIASES_MAX; i++) {
@@ -459,7 +459,7 @@ function normalizeRepo(repo: string | null | undefined): string | null {
  */
 export interface InheritedFields {
   appliesTo?: string[];
-  /** A consolidation of several entries passes mergeAliases(), so create() does not copy only the first one's. */
+  /** The aliases of every entry a merge of several replaces (mergeAliases()): they fill the places the caller's own leave free. */
   aliases?: string[];
 }
 
@@ -488,7 +488,7 @@ export function create(input: CreateLearningInput, via: AuditVia = "ui", inherit
   const project =
     input.project === null || input.project === GENERAL_PROJECT_KEY
       ? null
-      : normalizeProjectKey(input.project) ?? (repo ? deriveProjectFromRepo(repo) : null);
+      : normalizeProjectKey(input.project && redact(input.project)) ?? (repo ? deriveProjectFromRepo(repo) : null);
   const id = randomUUID();
   // A bogus supersedes id must not silently skip the dedup guard below: validate
   // it exists (and isn't deleted) before anything else, whether the route already
@@ -512,7 +512,12 @@ export function create(input: CreateLearningInput, via: AuditVia = "ui", inherit
   // A correction keeps the applies-to labels of what it replaces unless given (an empty list is given).
   const appliesTo = parseAppliesTo(input.appliesTo) ?? inherited?.appliesTo ?? (target ? readAppliesTo(target.applies_to) : []);
   // A correction keeps the aliases of what it replaces unless it passes its own (an empty list is its own).
-  const aliases = aliasesGiven ?? inherited?.aliases ?? (target ? readAliases(target.aliases) : []);
+  // On a merge of several its own come first, and theirs fill up the list.
+  const aliases = !aliasesGiven
+    ? inherited?.aliases ?? (target ? readAliases(target.aliases) : [])
+    : aliasesGiven.length > 0 && inherited?.aliases
+      ? [...aliasesGiven, ...inherited.aliases.filter((a) => !aliasesGiven.some((own) => own.toLowerCase() === a.toLowerCase()))].slice(0, ALIASES_MAX)
+      : aliasesGiven;
   // Who checks it: given, else what a correction of the same kind replaces, else the kind's default.
   const checkBy: CheckBy =
     parseCheckBy(input.checkBy) ?? (target && target.kind === kind && target.check_by ? target.check_by : defaultCheckBy(kind));
