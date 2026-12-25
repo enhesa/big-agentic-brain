@@ -31,7 +31,7 @@ its evidence and correct the status. You change status only. The person decides 
 The audit runs every night. Every item it adds uses a fixed id, so a rerun never adds it twice:
 
 - `audit-owner-gone` (task), `audit-still-active` (question), `audit-quiet-<taskid>` (task), `audit-confirm-<questionid>` (task), `audit-closed-pr-<taskid>` (question).
-- Before adding, check the record: skip an id already present, and skip a question whose id is in `dismissed` with the same text.
+- Before adding, check the record: skip an id already present, and skip a question whose id is in `clearedQuestionIds` (it was asked before).
 - A card with 5 open questions gets no new question. Count it as a flag in your summary.
 - Task text is at most 120 characters. Cut it.
 - Patch a card only when something really changed. Any patch counts as activity, so a needless patch keeps a dead card alive.
@@ -41,7 +41,7 @@ The audit runs every night. Every item it adds uses a fixed id, so a rerun never
 1. `bab_tasks` `list`. Take every `active` initiative and every `parked` one. Skip `done`, and skip `priority: paused` cards. Note each card's `silent`, `overdue` and `expiresInDays`.
 2. Write the checklist first: one line per card id from step 1, in order, in a scratch file or your reply, before you check anything. Work through it and mark each line `checked` or `could not verify: <reason>`. The run may close only when no line is left blank. Do not stop at a few cards because the first ones took long.
    If the task prompt names an evidence file (card ids, links, PR states), read it and use it instead of fetching the same state again. Fetch only what it lacks.
-3. For each card, `list` with its `id` for the full record and `seq`.
+3. For each card, `list` with its `id` for the record and `seq`.
 4. Check each task that is not `done` against its evidence. Use the card's `links` and the task text, with whatever the person has: a forge CLI or MCP for PR state, an issue tracker for ticket state, the file system for a file, a fetch for a doc. Rules of thumb:
    - A linked PR is merged: the task that PR delivers is `done`.
    - A PR is closed unmerged: do not mark done. Add question `audit-closed-pr-<taskid>`: "PR closed without merge, drop this task?"

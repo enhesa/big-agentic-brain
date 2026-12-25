@@ -74,7 +74,7 @@ async function api(who: { email: string; name: string }, route: string, method: 
 }
 
 describe("bab_people", () => {
-  it("shows homeTeam and areas in the directory, null and empty until someone opts in", async () => {
+  it("shows homeTeam and areas in the directory, left out until someone opts in", async () => {
     await tool(ADA, "bab_people");
     await tool(BOB, "bab_people");
     expect(await tool(ADA, "bab_people", { action: "set_home_team", team: "regulatory" })).toEqual({ homeTeam: "regulatory" });
@@ -82,8 +82,9 @@ describe("bab_people", () => {
     const out = await tool(BOB, "bab_people");
     const ada = out.users.find((u: { id: string }) => u.id === ADA.email);
     const bob = out.users.find((u: { id: string }) => u.id === BOB.email);
-    expect(ada).toEqual({ id: ADA.email, email: ADA.email, name: expect.any(String), homeTeam: "regulatory", areas: ["toxicology"] });
-    expect(bob).toMatchObject({ homeTeam: null, areas: [] });
+    // The address is the id, so it is said once.
+    expect(ada).toEqual({ id: ADA.email, name: expect.any(String), homeTeam: "regulatory", areas: ["toxicology"] });
+    expect(bob).toEqual({ id: BOB.email, name: expect.any(String) });
     expect(out.self).toBe(BOB.email);
   });
 

@@ -338,7 +338,7 @@ describe("bab_tasks", () => {
     expect(ccGet(OWNER, "billing").id).toBe("billing");
   });
 
-  it("answers list with an id with the full record, the same as REST GET; without an id the list", async () => {
+  it("answers list with an id with the record, without what only the page needs; without an id the list", async () => {
     await mcp({ action: "publish", id: "billing", record: RECORD });
     await mcp({ action: "publish", id: "billing", record: { ...RECORD, area: "money" } });
     const one = await mcp({ action: "list", id: "billing" });
@@ -346,7 +346,12 @@ describe("bab_tasks", () => {
     expect(one).not.toHaveProperty("comments");
     expect(one).not.toHaveProperty("initiatives");
     headers = asDevice();
-    expect(one).toEqual(await (await getOne("billing")).json());
+    const rest = await (await getOne("billing")).json();
+    expect(rest).toMatchObject({ publishedBy: expect.any(String), tasks: [{ startedAt: null, finishedAt: null }] });
+    // Every value the tool gives is the REST one; what it leaves out is a time, a writer or empty.
+    expect(rest).toMatchObject(one);
+    expect(one).not.toHaveProperty("publishedBy");
+    expect(one.tasks).toEqual([{ id: "t1", text: "Build", status: rest.tasks[0].status }]);
     expect((await mcp({ action: "list" })).initiatives).toHaveLength(1);
   });
 
@@ -393,7 +398,7 @@ describe("bab_tasks", () => {
     const r = await mcpRefusal({ action: "publish", id: "billing", record: { v: 1, title: "Big", tasks, links, questions } });
     expect(r.status).toBe(413);
     expect(r.message).toMatch(/at most 32 KB per initiative/);
-    expect(((await mcp({ action: "list", id: "billing" })).tasks as unknown[]).length).toBe(0);
+    expect(await mcp({ action: "list", id: "billing" })).not.toHaveProperty("tasks");
   });
 
   it("answers the gates before reading MCP args: off on the server, identity, rate", async () => {

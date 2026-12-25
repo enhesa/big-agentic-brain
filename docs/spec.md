@@ -57,8 +57,9 @@ are posted on autopilot (the agent posts, then tells the user what it posted); m
 - **Aliases and several phrasings.** `learnings.aliases` (migration v47, JSON text, default `[]`) holds up to 5
    other wordings, symptoms or error strings (120 characters each, redacted, trimmed, de-duplicated) that
    `bab_learn` takes as `aliases`. They are a fourth `learnings_fts` column, weighted like tags in bm25,
-   shown on the memory page as plain text, and never in the hook or in the duplicate guard. A correction of
-   exactly one entry that passes none keeps that entry's aliases. The `bab_learn` schema lists `aliases` as
+   shown on the memory page as plain text, and never in the hook or in the duplicate guard. A correction that
+   passes none keeps the aliases of what it replaces. A merge of several fills its own up to 5 with theirs, one
+   from each in turn. The `bab_learn` schema lists `aliases` as
    required, so an agent writes them with every save; the server does not refuse a save without them, so a
    caller that ignores the schema keeps working. `bab_search` takes `queries` (up to 3
    phrasings, 300 characters each) with or instead of `query`: one search per phrasing with the same filters,
@@ -420,8 +421,8 @@ characters, redacted like other user text) says what to ask. At most 3 contacts 
 areas per person (a 400 otherwise). A person sets only their own home team and areas;
 a maintainer may also remove anyone from an area, never add one. Every change is audited
 (`home_team_set`, `area_contact_add`, `area_contact_update`, `area_contact_remove`); no realtime event is emitted
-(events never carry person names). `bab_people` lists each person's id, email, name, `homeTeam` and `areas`
-(maintainers also get roles, created_at, last_seen_at, trust and `learningCount`, like the `/usage` Users list);
+(events never carry person names). `bab_people` lists each person's id, email (when it is not the id), name, `homeTeam` and `areas`
+(maintainers also get roles, last_seen_at, trust and `learningCount`, like the `/usage` Users list);
 `area` lists the contacts for one area; `action` `set_home_team`, `add_contact` or
 `remove_contact` changes the caller's own profile. `GET /api/people` (`?area=`), `POST /api/me/team`,
 `GET`, `POST` and `DELETE /api/me/areas` mirror them, and `/me/devices` has a form for the signed-in person.
@@ -943,6 +944,16 @@ Plugin-delivery endpoints:
   identity, not proxy SSO). `bab_learn`, `bab_react` (except `delete`) and every `bab_search` hit
   carry `url`, the full address of the learning's page (`https://bab.example.com/memory/<id>`),
   as `bab_feedback` does for feedback; an agent that is not given a link guesses one.
+  **Answers are short** (`lib/mcp-answers.ts`). An agent pays for every character of an answer, again
+  on each later turn, so a tool answers with what an agent can act on. An empty field is left out, and
+  so is a default: a memory without `status` is active, without `source` native, without `project`
+  company-wide. `bab_search` gives the whole text of a memory and leaves out its snippet, aliases and
+  bookkeeping dates. `bab_learn` and `bab_react` answer how the memory stands now, not its text. When
+  masking changed a text of a saved memory (title, body, aliases, tags, repo or project) or of a message
+  (subject, body or request), the answer has a `maskedHint` and that text as it is stored. A
+  listing of `bab_inbox` gives an unread message whole and the first 300 characters of a read one,
+  marked `cut: true`. REST answers keep the whole row. A new column reaches agents only when it is
+  added there.
 
 ## Identity without proxy sign-in
 

@@ -122,11 +122,15 @@ describe("bab_people", () => {
     return out.result.content[0].text as string;
   };
 
-  it("gives a non-maintainer only id, email, name, homeTeam and areas, and still self and maintainers", async () => {
+  it("gives a non-maintainer nothing but directory fields, and still self and maintainers", async () => {
     await seed();
     const parsed = JSON.parse(await people()) as { users: Record<string, unknown>[]; self: string; maintainers: unknown[] };
     expect(parsed.users).toHaveLength(2);
-    for (const u of parsed.users) expectDirectoryOnly(u);
+    // The tool leaves out what is empty, and an address that is the id (lib/mcp-answers.ts).
+    for (const u of parsed.users) {
+      expect(u).toMatchObject({ id: expect.any(String), name: expect.any(String) });
+      expect(DIRECTORY_KEYS).toEqual(expect.arrayContaining(Object.keys(u)));
+    }
     expect(parsed.self).toBe(ME);
     expect(Array.isArray(parsed.maintainers)).toBe(true);
   });
@@ -138,7 +142,10 @@ describe("bab_people", () => {
       const text = await people();
       const users = (JSON.parse(text) as { users: Record<string, unknown>[] }).users;
       expect(users).toHaveLength(2);
-      for (const u of users) expectOnlyPublic(u, ["learningCount", "homeTeam", "areas"]);
+      for (const u of users) {
+        expect(u).toMatchObject({ id: expect.any(String), last_seen_at: expect.any(String) });
+        expect([...PUBLIC_KEYS, "learningCount", "homeTeam", "areas"]).toEqual(expect.arrayContaining(Object.keys(u)));
+      }
       for (const key of INTERNAL_KEYS) expect(text).not.toContain(key);
     } finally {
       delete process.env.BAB_MAINTAINERS;

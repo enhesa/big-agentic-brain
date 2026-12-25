@@ -124,7 +124,7 @@ export function validateRequest(input: unknown): MessageRequest {
     if (cwd.includes("/") || cwd.includes("\\")) {
       throw new ValidationError("request.cwd must be a folder name, not a path (no / or \\)");
     }
-    result.cwd = cwd;
+    result.cwd = redact(cwd);
   }
 
   if (record.links !== undefined) {

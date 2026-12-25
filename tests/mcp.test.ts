@@ -776,7 +776,8 @@ it("bab_search results carry ageDays, and expiresInDays only for a memory with i
   const byId = new Map<string, { ageDays: number; expiresInDays: number | null }>(
     parsed.results.map((r: { id: string; ageDays: number; expiresInDays: number | null }) => [r.id, r]),
   );
-  expect(byId.get(plain.id)).toMatchObject({ ageDays: 10, expiresInDays: null });
+  expect(byId.get(plain.id)).toMatchObject({ ageDays: 10 });
+  expect(byId.get(plain.id)).not.toHaveProperty("expiresInDays");
   expect(byId.get(dated.id)).toMatchObject({ ageDays: 0, expiresInDays: 5 });
 });
 
@@ -901,7 +902,7 @@ it.each([
 it("bab_learn treats tags: null like absent tags", async () => {
   const out = await rpc("tools/call", { name: "bab_learn", arguments: { title: "Null tags", body: "Body about null tags.", tags: null } }, ACTOR);
   expect(out.result.isError).toBeFalsy();
-  expect(JSON.parse(JSON.parse(out.result.content[0].text).learning.tags)).toEqual([]);
+  expect(JSON.parse(out.result.content[0].text).learning).not.toHaveProperty("tags");
 });
 
 it("bab_learn refuses an out-of-enum confidence", async () => {
@@ -935,7 +936,8 @@ it("bab_learn's explicit project:null is company-wide, not derived from repo", a
   );
   expect(out.result.isError).toBeFalsy();
   const { learning } = JSON.parse(out.result.content[0].text);
-  expect(learning.project).toBeNull();
+  expect(learning.repo).toBe("acme.job");
+  expect(learning).not.toHaveProperty("project");
 });
 
 it("bab_learn's project \"_general\" is company-wide too, as in bab_search", async () => {
@@ -946,7 +948,8 @@ it("bab_learn's project \"_general\" is company-wide too, as in bab_search", asy
   );
   expect(out.result.isError).toBeFalsy();
   const { learning } = JSON.parse(out.result.content[0].text);
-  expect(learning.project).toBeNull();
+  expect(learning.repo).toBe("acme.job");
+  expect(learning).not.toHaveProperty("project");
 });
 
 it("bab_learn with project absent still derives one from repo", async () => {
@@ -1215,8 +1218,57 @@ it("bab_send attaches a valid structured request", async () => {
     ACTOR,
   );
   expect(out.result.isError).toBeFalsy();
-  const parsed = JSON.parse(out.result.content[0].text);
-  expect(parsed.message.request.kind).toBe("review-pr");
+  const { inboxFor } = await import("../lib/messages");
+  expect(inboxFor("carol.c@example.com")[0].lastMessage.request).toMatchObject({ kind: "review-pr", goal: "Review the auth changes" });
+});
+
+it("bab_learn gives a text back only when masking changed it, and bab_send does too", async () => {
+  const learn = async (title: string, body: string, more: object = {}) =>
+    JSON.parse((await rpc("tools/call", { name: "bab_learn", arguments: { title, body, ...more } }, ACTOR)).result.content[0].text);
+  const plain = await learn("Reset the export", "Run the export again after a reset.");
+  expect(plain.learning).not.toHaveProperty("body");
+  expect(plain).not.toHaveProperty("maskedHint");
+  const phone = ["+32 470", "12 34 56"].join(" ");
+  const masked = await learn("Vendor line for a stuck import", `Call ${phone} when the import hangs.`);
+  expect(masked.learning.body).toBe("Call [redacted phone] when the import hangs.");
+  expect(masked.maskedHint).toMatch(/masked/);
+  const alias = await learn("Import hangs on Mondays", "Restart the import worker.", { aliases: ["import stuck", `call ${phone}`] });
+  expect(alias.learning.aliases).toEqual(["import stuck", "call [redacted phone]"]);
+  expect(alias.maskedHint).toMatch(/masked/);
+
+  const { upsertUser } = await import("../lib/users");
+  for (const a of [ACTOR, OTHER_ACTOR]) upsertUser({ id: a["X-Bab-Actor-Email"], email: a["X-Bab-Actor-Email"], name: a["X-Bab-Actor-Name"], roles: [] });
+  const send = async (more: object) =>
+    JSON.parse((await rpc("tools/call", { name: "bab_send", arguments: { to: OTHER_ACTOR["X-Bab-Actor-Email"], body: "Please look.", ...more } }, ACTOR)).result.content[0].text);
+  const request = { kind: "review-pr", goal: `Call ${phone} first` };
+  expect(await send({ request })).toMatchObject({ message: { request: { kind: "review-pr", goal: "Call [redacted phone] first" } }, maskedHint: expect.stringMatching(/masked/) });
+  expect(await send({ subject: `About ${phone}` })).toMatchObject({ thread: { subject: "About [redacted phone]" }, maskedHint: expect.stringMatching(/masked/) });
+  expect(await send({ request: { kind: "review-pr", goal: "Read it", cwd: `for ${phone}` } })).toMatchObject({ message: { request: { cwd: "for [redacted phone]" } } });
+  const clean = await send({ subject: "Import", request: { kind: "review-pr", goal: "Read it", extra: phone } });
+  expect(clean).not.toHaveProperty("maskedHint");
+  // A reply keeps the subject of its thread, so the one it passes says nothing.
+  expect(await send({ to: undefined, threadId: clean.thread.id, subject: `About ${phone}` })).not.toHaveProperty("maskedHint");
+});
+
+it("a bab_inbox listing cuts the last message of a thread the caller has read, and says so", async () => {
+  const { upsertUser } = await import("../lib/users");
+  for (const a of [ACTOR, OTHER_ACTOR]) upsertUser({ id: a["X-Bab-Actor-Email"], email: a["X-Bab-Actor-Email"], name: a["X-Bab-Actor-Name"], roles: [] });
+  const { send } = await import("../lib/messages");
+  const body = "The export skips VAT lines. ".repeat(40).trim();
+  const { thread } = send({ fromId: OTHER_ACTOR["X-Bab-Actor-Email"], to: ACTOR["X-Bab-Actor-Email"], subject: "Export", body });
+  const list = async () => JSON.parse((await rpc("tools/call", { name: "bab_inbox", arguments: { includeRead: true } }, ACTOR)).result.content[0].text);
+
+  const unread = await list();
+  expect(unread.threads[0].lastMessage.body).toBe(body);
+  expect(unread).not.toHaveProperty("cutHint");
+
+  const opened = JSON.parse((await rpc("tools/call", { name: "bab_inbox", arguments: { threadId: thread.id } }, ACTOR)).result.content[0].text);
+  expect(opened.messages[0]).toMatchObject({ from_id: OTHER_ACTOR["X-Bab-Actor-Email"], body });
+
+  const read = await list();
+  expect(read.threads[0].lastMessage.cut).toBe(true);
+  expect(read.threads[0].lastMessage.body.length).toBeLessThan(320);
+  expect(read.cutHint).toMatch(/threadId/);
 });
 
 it("bab_send refuses toSession alone: messages go to a person's inbox", async () => {
@@ -1239,7 +1291,7 @@ it("bab_send ignores toSession next to `to`, and has no toSession in its schema"
   );
   expect(out.result.isError).toBeFalsy();
   const parsed = JSON.parse(out.result.content[0].text);
-  expect(parsed.message.to_id).toBe("carol.c@example.com");
+  expect(parsed.recipients).toMatchObject([{ id: "carol.c@example.com" }]);
   expect(parsed.message).not.toHaveProperty("toSession");
 
   const { TOOLS } = await import("../lib/mcp");
@@ -1489,8 +1541,9 @@ it("bab_react action=keep on your own live memory answers changed false with its
   // No valid-until date of its own, so there is nothing a keep leaves alone to explain.
   expect(parsed).not.toHaveProperty("message");
   // A keep moves no date and no status; it says the memory is in use.
-  expect(parsed.learning).toMatchObject({ status: "active", expires_at: null, access_days: 1 });
-  expect(parsed.learning.last_accessed_at).not.toBeNull();
+  expect(parsed.learning.status).toBe("active");
+  const { getById } = await import("../lib/learnings");
+  expect(getById(mine.id)).toMatchObject({ expires_at: null, access_days: 1, last_accessed_at: expect.any(String) });
 });
 
 it("bab_react action=keep restores a flag-archived memory to its author, no note needed", async () => {
@@ -1648,18 +1701,19 @@ it("no tool text teaches the retired expiry: no 6-month expiry, no 180 days, no 
 it("bab_react helpful twice: the second answers changed false and still counts as a read, moving no date", async () => {
   const { upsertUser } = await import("../lib/users");
   upsertUser({ id: "carol.c@example.com", email: "carol.c@example.com", name: "Carol", roles: [] });
-  const { create } = await import("../lib/learnings");
+  const { create, getById } = await import("../lib/learnings");
   const learning = create({ authorId: "carol.c@example.com", title: "Used twice", body: "body text" });
   const { getDb } = await import("../lib/db");
   const call = () => rpc("tools/call", { name: "bab_react", arguments: { learningId: learning.id, action: "helpful" } }, ACTOR);
   const first = JSON.parse((await call()).result.content[0].text);
   expect(first.changed).toBe(true);
-  expect(first.learning.access_days).toBe(1);
+  expect(getById(learning.id)!.access_days).toBe(1);
   // Another day: the vote stands, and the memory was used again.
   getDb().prepare("UPDATE learnings SET last_accessed_at = datetime('now', '-3 days') WHERE id = ?").run(learning.id);
   const second = JSON.parse((await call()).result.content[0].text);
   expect(second.changed).toBe(false);
-  expect(second.learning).toMatchObject({ status: "active", expires_at: null, access_days: 2 });
+  expect(second.learning.status).toBe("active");
+  expect(getById(learning.id)).toMatchObject({ status: "active", expires_at: null, access_days: 2 });
 });
 
 /**
@@ -1698,7 +1752,7 @@ it("bab_learn tells the agent to pass project _general for a company-wide learni
     { name: "bab_learn", arguments: { title: "House rule written in a repo", body: "Never push to trunk.", repo: "acme.bab", project: "_general" } },
     ACTOR,
   );
-  expect(JSON.parse(made.result.content[0].text).learning.project).toBeNull();
+  expect(JSON.parse(made.result.content[0].text).learning).not.toHaveProperty("project");
 });
 
 it("bab_learn resets prompts_since_learn for the actor's linked sessions only", async () => {
@@ -1812,14 +1866,14 @@ it('bab_learn stores no expiry by default, accepts expiresAt "never" as no date,
     ACTOR,
   );
   expect(never.result.isError).toBeFalsy();
-  expect(JSON.parse(never.result.content[0].text).learning.expires_at).toBeNull();
+  expect(JSON.parse(never.result.content[0].text).learning).not.toHaveProperty("expires_at");
   const plain = await rpc(
     "tools/call",
     { name: "bab_learn", arguments: { title: "Review rule", body: "Open a pull request for every change." } },
     ACTOR,
   );
   expect(plain.result.isError).toBeFalsy();
-  expect(JSON.parse(plain.result.content[0].text).learning.expires_at).toBeNull();
+  expect(JSON.parse(plain.result.content[0].text).learning).not.toHaveProperty("expires_at");
 
   const tools = await rpc("tools/list", {}, ACTOR);
   const learn = tools.result.tools.find((t: { name: string }) => t.name === "bab_learn");
@@ -2086,12 +2140,15 @@ describe("bab_learn kind and source fields", () => {
     const out = await learn({ kind: "decision", source: "confluence", source_url: url, source_version: 2 });
     expect(out.result.isError).toBeFalsy();
     const parsed = JSON.parse(out.result.content[0].text);
-    expect(parsed.learning).toMatchObject({ kind: "decision", source: "confluence", source_url: url, source_version: 2, expires_at: null });
+    expect(parsed.learning).toMatchObject({ kind: "decision", source: "confluence", source_url: url, source_version: 2 });
   });
 
   it("bab_learn without the new fields still stores a learning/native entry", async () => {
     const out = await learn({});
-    expect(JSON.parse(out.result.content[0].text).learning).toMatchObject({ kind: "learning", source: "native" });
+    const { learning } = JSON.parse(out.result.content[0].text);
+    expect(learning.kind).toBe("learning");
+    const { getById } = await import("../lib/learnings");
+    expect(getById(learning.id)).toMatchObject({ kind: "learning", source: "native" });
   });
 
   it("bab_learn refuses sourceUrl (camelCase) with a message naming source_url", async () => {

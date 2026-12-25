@@ -36,6 +36,11 @@ afterEach(async () => {
   vi.resetModules();
 });
 
+async function storedAliases(id: string) {
+  const { getById } = await import("../lib/learnings");
+  return JSON.parse(getById(id)!.aliases);
+}
+
 async function make(title: string, body: string, extra: Record<string, unknown> = {}) {
   const { create } = await import("../lib/learnings");
   return create({ authorId: ME, title, body, confirmNotDuplicate: true, ...extra });
@@ -229,10 +234,10 @@ describe("aliases at save time", () => {
     expect(JSON.parse(repeats.aliases)).toHaveLength(5);
   });
 
-  it("bab_learn takes aliases and returns them", async () => {
+  it("bab_learn takes aliases and stores them", async () => {
     const out = await call("bab_learn", { title: "Consumer lag", body: "Raise max.poll.interval.ms.", aliases: ["queue reader behind", "rebalance storm"] }, ME);
     expect(out.isError).toBe(false);
-    expect(JSON.parse(out.json.learning.aliases)).toEqual(["queue reader behind", "rebalance storm"]);
+    expect(await storedAliases(out.json.learning.id)).toEqual(["queue reader behind", "rebalance storm"]);
     const bad = await call("bab_learn", { title: "Bad aliases", body: "Some body text.", aliases: "nope" }, ME);
     expect(bad.isError).toBe(true);
   });
@@ -241,7 +246,7 @@ describe("aliases at save time", () => {
     // The schema asks for them; the server does not refuse, so a client that ignores `required` keeps working.
     const out = await call("bab_learn", { title: "Cache warm-up", body: "Warm the cache before the first request." }, ME);
     expect(out.isError).toBe(false);
-    expect(JSON.parse(out.json.learning.aliases)).toEqual([]);
+    expect(await storedAliases(out.json.learning.id)).toEqual([]);
   });
 
   it("carries the aliases of the one entry it supersedes when it passes none", async () => {
@@ -261,12 +266,19 @@ describe("aliases at save time", () => {
     expect(JSON.parse(none.aliases)).toEqual([]);
   });
 
-  it("carries nothing over a consolidation of several entries", async () => {
+  it("a merge of several entries keeps its own aliases and fills up to 5 with theirs, one from each in turn", async () => {
     const { createWithSupersedes } = await import("../lib/learnings");
-    const a = await make("Merge a", "First body about topic.", { aliases: ["alias a"] });
-    const b = await make("Merge b", "Second body about topic.", { aliases: ["alias b"] });
-    const merged = createWithSupersedes({ authorId: ME, title: "Merged", body: "Both facts together.", confirmNotDuplicate: true }, [a.id, b.id]);
-    expect(JSON.parse(merged.aliases)).toEqual([]);
+    const a = await make("Merge a", "First body about topic.", { aliases: ["a1", "a2", "a3", "a4"] });
+    const b = await make("Merge b", "Second body about topic.", { aliases: ["b1", "A2"] });
+    const c = await make("Merge c", "Third body about topic.");
+    const merged = createWithSupersedes({ authorId: ME, title: "Merged", body: "The facts together.", confirmNotDuplicate: true }, [a.id, b.id, c.id]);
+    expect(JSON.parse(merged.aliases)).toEqual(["a1", "b1", "a2", "a3", "a4"]);
+    const d = await make("Merge d", "Fourth body about topic.", { aliases: ["d1"] });
+    const own = createWithSupersedes({ authorId: ME, title: "Merged again", body: "All of it together.", aliases: ["mine"], confirmNotDuplicate: true }, [merged.id, d.id]);
+    expect(JSON.parse(own.aliases)).toEqual(["mine", "a1", "d1", "b1", "a2"]);
+    const e = await make("Merge e", "Fifth body about topic.", { aliases: ["e1"] });
+    const none = createWithSupersedes({ authorId: ME, title: "Merged once more", body: "Everything together.", aliases: [], confirmNotDuplicate: true }, [own.id, e.id]);
+    expect(JSON.parse(none.aliases)).toEqual([]);
   });
 
   it("deleting a memory wipes its aliases", async () => {
@@ -422,9 +434,10 @@ describe("review fixes", () => {
     expect(three.json.results.map((r: { id: string }) => r.id)).toContain(fourth.id);
   });
 
-  it("bab_search returns aliases as a list, not the stored JSON text", async () => {
+  it("bab_search finds a memory by its aliases and leaves them out of the answer", async () => {
     await make("Alias in results", "Body in results.", { aliases: ["wording one", "wording two"] });
-    const out = await search({ query: "alias in results" });
-    expect(out.json.results[0].aliases).toEqual(["wording one", "wording two"]);
+    const out = await search({ query: "wording two" });
+    expect(out.json.results[0].title).toBe("Alias in results");
+    expect(out.json.results[0]).not.toHaveProperty("aliases");
   });
 });

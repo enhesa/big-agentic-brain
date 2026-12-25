@@ -110,7 +110,7 @@ describe("BAB_MAINTAINERS is set", () => {
     const r = await rule();
     const out = await tool({ learningId: r.id, action: "pin" }, MAINTAINER);
     expect(out.changed).toBe(true);
-    expect(out.learning.pinned).toBe(1);
+    expect(out.learning.pinned).toBe(true);
     const after = await row(r.id);
     expect(after.pinned).toBe(1);
     expect(after.pinned_by).toBe(MAINTAINER);

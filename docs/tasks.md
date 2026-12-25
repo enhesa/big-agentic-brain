@@ -58,7 +58,7 @@ One lib (`lib/tasks.ts`) behind one MCP tool and the REST routes.
 | `publish` (the whole record, optional `worked`, `size` and `expectSeq`) | `PUT /api/tasks/<id>` |
 | `patch` (only what changes in an existing record, optional `worked`, `size` and `expectSeq`; see Patch) | `PATCH /api/tasks/<id>` |
 | `list` | `GET /api/tasks` |
-| `list` with `id` (the full record, owner only; 404 for an unknown id) | `GET /api/tasks/<id>` |
+| `list` with `id` (one record, owner only; 404 for an unknown id) | `GET /api/tasks/<id>` |
 | `remove` (`id`) | `POST /api/tasks/<id>/actions` |
 | `backfill_link` (a single-use upload link, see Backfill) | `POST /api/tasks/backfill/<token>` takes the upload |
 | `delete_all` (records, log and export grants, cannot be undone) | `POST /api/tasks` `{"action":"delete_all","confirm":true}` (MCP: `"record": {"confirm": true}`) |
@@ -110,10 +110,16 @@ In short:
   time of every log entry. Clock skew between machines never shows.
 - `expectSeq` that does not match is 409 with the current record, unless the record you send is
   already exactly the current one (a retried request): that is `unchanged: true`, not a 409.
+- The MCP tool answers shorter than REST, because an agent pays for every character on each later
+  turn (`lib/mcp-answers.ts`). A publish or patch answers `id`, `seq`, `openQuestionIds`, `dismissed`,
+  `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
+  the kind of a project; with `id` it gives what a publish takes, plus `seq`, `updatedAt`, `progress`,
+  `clearedQuestionIds` and what needs attention. The text of cleared questions, task times and the
+  list of writers are on REST only.
 - A 409 answer includes the current record: merge it and send the publish or patch again. REST returns it as
   `current`; the MCP tool puts it in the error text after `current: `, because an MCP error is text only.
 - Publishing the same record again changes nothing (`unchanged: true`): no new `seq` or audit row.
-  A new `worked` line on it is still logged, and the answer carries its id in `logged`.
+  A new `worked` line on it is still logged, and the REST answer carries its id in `logged`.
 - Leaving out `health` on a recurring initiative keeps it; `null` clears it. A `comments` field is
   refused with a pointer to `worked`.
 - A question left out of a publish is cleared. The page has no Dismiss any more; a question

@@ -302,7 +302,8 @@ describe("no default expiry, and the author's own valid-until date", () => {
     expect((await row(plain.id)).expires_at).toBeNull();
     await seedUsers();
     const never = await tool("bab_learn", { title: "No date zrnever", body: "Body zrneverx", expiresAt: "never" }, ALICE);
-    expect(never.body.learning.expires_at).toBeNull();
+    expect(never.body.learning).not.toHaveProperty("expires_at");
+    expect((await row(never.body.learning.id)).expires_at).toBeNull();
     const dated = await tool("bab_learn", { title: "Freeze zrfreeze", body: "Code freeze zrfreezex", expiresAt: "2099-01-31" }, ALICE);
     expect(dated.body.learning.expires_at).toBe("2099-01-31");
   });

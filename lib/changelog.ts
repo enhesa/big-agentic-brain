@@ -31,6 +31,9 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Addresses that name nobody, such as git@host, noreply@host and example.com, are no longer masked.",
       "Memory titles on a prompt fit the task itself, not the line a scheduler or other agent added.",
       "Your agent no longer gets memory titles each time a background command ends, which saves tokens.",
+      "Answers to agents are much shorter: empty, repeated and internal fields are left out.",
+      "A memory merged from several keeps the search words of the ones it replaces.",
+      "An address in a memory's project or in the folder name of a request is masked too.",
     ],
   },
   {

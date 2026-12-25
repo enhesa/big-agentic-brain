@@ -225,7 +225,8 @@ describe("bab_react label over MCP", () => {
     const changed = JSON.parse((await rpc("bab_react", { learningId: l.id, action: "label", appliesTo: ["python"] })).content[0].text);
     expect(changed.learning.appliesTo).toEqual(["python"]);
     const cleared = JSON.parse((await rpc("bab_react", { learningId: l.id, action: "label", appliesTo: [] })).content[0].text);
-    expect(cleared.learning.appliesTo).toEqual([]);
+    expect(cleared.changed).toBe(true);
+    expect(cleared.learning).not.toHaveProperty("appliesTo");
     expect(await auditRows(l.id)).toHaveLength(3);
   });
 

@@ -123,7 +123,7 @@
         }
       },
       "expect": {
-        "answer": { "seq": 3, "questions": [{ "id": "date-format" }] },
+        "answer": { "seq": 3, "openQuestionIds": ["date-format"] },
         "state": {
           "billing-export": [
             ["questions", "len", 1],
@@ -246,14 +246,14 @@
       "name": "list shows both, with seq and the data-health summary",
       "call": { "action": "list" },
       "expect": {
-        "answer": { "initiatives": [{ "id": "billing-export", "seq": 4, "openQuestions": 0 }, { "id": "nightly-sync", "seq": 1 }] },
+        "answer": { "initiatives": [{ "id": "billing-export", "seq": 4 }, { "id": "nightly-sync", "kind": "recurring", "seq": 1 }] },
         "answerChecks": [["initiatives", "len", 2], ["dataHealth", "set"]]
       }
     },
     {
-      "name": "list with an id returns the full record",
+      "name": "list with an id returns the record, and the ids of cleared questions",
       "call": { "action": "list", "id": "billing-export" },
-      "expect": { "answer": { "id": "billing-export", "seq": 4 }, "answerChecks": [["tasks", "len", 3], ["questions.0.clearedAt", "set"]] }
+      "expect": { "answer": { "id": "billing-export", "seq": 4 }, "answerChecks": [["tasks", "len", 3], ["questions", "unset"], ["clearedQuestionIds.0", "eq", "date-format"]] }
     },
     {
       "name": "a stale expectSeq from a second session is a 409 and changes nothing",

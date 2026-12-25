@@ -145,14 +145,14 @@ describe("tool description size", () => {
     const leanAbout = about(wire(toolsFor("lean")).length).toLocaleString("en-US");
     expect(fullAbout).toBe("6,900");
     expect(leanAbout).toBe("3,300");
-    expect(wire(TOOLS).length).toBe(27635);
+    expect(wire(TOOLS).length).toBe(27640);
     expect(wire(toolsFor("lean")).length).toBe(13111);
     for (const file of ["README.md", "docs/connecting.md", "app/docs/page.tsx"]) {
       const text = readFileSync(file, "utf8");
       expect(text, file).toContain(fullAbout);
       expect(text, file).toContain(leanAbout);
     }
-    expect(readFileSync("docs/connecting.md", "utf8")).toContain("27,635");
+    expect(readFileSync("docs/connecting.md", "utf8")).toContain("27,640");
     expect(readFileSync("docs/connecting.md", "utf8")).toContain("13,111");
     expect(mcpInstructions(ORIGIN, "lean").length).toBeLessThan(mcpInstructions(ORIGIN).length);
   });

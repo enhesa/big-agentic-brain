@@ -33,6 +33,7 @@ import { assertBoundIdentity, type BoundCaller } from "./bound-identity";
 import { checkTasksRateLimit, CC_RATE_LIMIT_BURST, CC_RATE_LIMIT_PER_MINUTE } from "./rate-limit";
 import { ApiError, NotFoundError, TooManyRequestsError, ValidationError } from "./errors";
 import { ownerIdFor } from "./reminders-view";
+import { taskRecord, tasksAnswer } from "./mcp-answers";
 import type { AuditVia } from "./types";
 
 // ---------------------------------------------------------------------------
@@ -1746,10 +1747,10 @@ export function runTasks(
 export function runTasksMcp(actor: CcActor, args: Record<string, unknown>, origin: string): unknown {
   try {
     const call = args.action === "get" ? { ...args, action: "list" } : args;
-    return runTasks(actor, call, "mcp", origin, (a) => readPlainWords(mergeRecordArg(ccMcpArgs(a)), Date.now()));
+    return tasksAnswer(call.action, runTasks(actor, call, "mcp", origin, (a) => readPlainWords(mergeRecordArg(ccMcpArgs(a)), Date.now())));
   } catch (err) {
     if (err instanceof CcConflictError) {
-      throw new CcConflictError(`${err.message}\ncurrent: ${JSON.stringify(err.current)}`, err.current);
+      throw new CcConflictError(`${err.message}\ncurrent: ${JSON.stringify(err.current && taskRecord(err.current))}`, err.current);
     }
     throw err;
   }
