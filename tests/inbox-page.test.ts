@@ -177,6 +177,22 @@ describe("/inbox the list", () => {
     expect(unreadCountFor(BOB)).toBe(2);
   });
 
+  it("draws no list for someone without messages who opens a link to another person's thread", async () => {
+    const threadId = await bobGetsTwo();
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "dana@example.com", email: "dana@example.com", name: "Dana D", roles: [] });
+    asViewer("dana@example.com", "Dana D");
+    const html = await render(threadId);
+    expect(html).toContain("That thread was not found.");
+    expect(html).toContain("noList");
+    expect(html).not.toContain('aria-label="Your threads"');
+    expect(html).not.toContain("Review my PR");
+    asViewer(BOB, "Bob B");
+    const own = await render(threadId);
+    expect(own).not.toContain("noList");
+    expect(own).toContain("Review my PR");
+  });
+
   it("puts the unread threads on top, under their own heading", async () => {
     await seed();
     const { send, markRead } = await import("../lib/messages");

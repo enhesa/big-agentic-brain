@@ -102,8 +102,11 @@ export default async function InboxPage({
           </p>
         </div>
       ) : (
-        <div className={selectedId !== undefined ? `${styles.layout} ${styles.hasOpen}` : styles.layout}>
-          <ThreadList threads={summary.threads} total={summary.total} shownId={shownId} selectedId={selectedId} />
+        <div className={[styles.layout, selectedId !== undefined && styles.hasOpen, summary.threads.length === 0 && styles.noList].filter(Boolean).join(" ")}>
+          {/* A link to a thread that is not theirs, opened by someone without any message: there is no list to draw. */}
+          {summary.threads.length > 0 ? (
+            <ThreadList threads={summary.threads} total={summary.total} shownId={shownId} selectedId={selectedId} />
+          ) : null}
           <section className={styles.detail} aria-label="Open thread">
             {selectedId !== undefined ? (
               <Link href="/inbox" className={`back-link ${styles.backToList}`}>
@@ -112,7 +115,7 @@ export default async function InboxPage({
             ) : null}
             <SelectedThread viewer={viewer} threadId={shownId} autoOpenApp={selectedId !== undefined && open === "app"} />
           </section>
-          <KeepThread id={shownId} />
+          <KeepThread id={shownId} chosen={selectedId !== undefined} />
         </div>
       )}
     </Shell>

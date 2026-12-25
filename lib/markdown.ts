@@ -10,6 +10,9 @@
  * a single newline is a line break (agents rarely leave blank lines), and a list may
  * start right under a paragraph line. Underscores only mark emphasis at word edges, so
  * names like extract_sddr_from_lines stay intact.
+ *
+ * A body is another person's text, read on every page view. So each pattern and each search for a
+ * closing mark reads a line once, whatever it holds: 8,000 openers cost no more than 8,000 letters.
  */
 
 export type Inline =
@@ -35,12 +38,13 @@ export type Block =
 /** Deeper nesting than this renders as plain text, so a hostile body cannot blow the stack. */
 const MAX_DEPTH = 8;
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([^`\s]*)[^`]*$/;
-const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+/** A fence's marker and the text after it. The lookaheads take a whole run of marks or nothing. */
+const FENCE = /^ {0,3}(`{3,}(?!`)|~{3,}(?!~))([^`]*)$/;
+const HEADING = /^ {0,3}(#{1,6})(?: (.*))?$/;
 const HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const QUOTE = /^ {0,3}> ?(.*)$/;
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])(?:[ \t]+(.*)|[ \t]*$)/;
-const TABLE_SEP = /^ *\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$/;
+const TABLE_RULE_CELL = /^:?-+:?$/;
 
 function indentOf(line: string): number {
   return line.length - line.replace(/^ +/, "").length;
@@ -77,8 +81,17 @@ function splitRow(line: string): string[] {
 }
 
 function isTableStart(lines: string[], i: number): boolean {
-  return i + 1 < lines.length && lines[i].includes("|") && lines[i + 1].includes("-") && TABLE_SEP.test(lines[i + 1]) &&
-    splitRow(lines[i]).length === splitRow(lines[i + 1]).length;
+  if (i + 1 >= lines.length || !lines[i].includes("|") || !lines[i + 1].includes("-")) return false;
+  const rule = splitRow(lines[i + 1]);
+  return rule.every((cell) => TABLE_RULE_CELL.test(cell)) && splitRow(lines[i]).length === rule.length;
+}
+
+/** A heading's words, without the spaces around them and a closing run of #. */
+function headingText(rest: string): string {
+  const s = rest.trim();
+  let end = s.length;
+  while (s[end - 1] === "#") end--;
+  return end > 0 && end < s.length && s[end - 1] === " " ? s.slice(0, end).trimEnd() : s;
 }
 
 /** True when the line starts a block other than a paragraph, so it ends the paragraph above it. */
@@ -120,13 +133,13 @@ function parseBlocks(lines: string[], depth: number): Block[] {
         i++;
       }
       i++; // the closing fence, or past the end
-      out.push({ t: "pre", lang: fence[2] || null, v: body.join("\n") });
+      out.push({ t: "pre", lang: /\S+/.exec(fence[2])?.[0] ?? null, v: body.join("\n") });
       continue;
     }
 
     const heading = HEADING.exec(line);
     if (heading) {
-      out.push({ t: "h", level: heading[1].length as 1 | 2 | 3 | 4 | 5 | 6, c: parseInline(heading[2] ?? "") });
+      out.push({ t: "h", level: heading[1].length as 1 | 2 | 3 | 4 | 5 | 6, c: parseInline(headingText(heading[2] ?? "")) });
       i++;
       continue;
     }
@@ -281,7 +294,7 @@ function codeSpanEnd(s: string, i: number): number {
   }
 }
 
-/** Finds the closing delimiter for emphasis opened at `from`, skipping code spans and escapes. */
+/** Finds the closing delimiter for emphasis opened before `from`, skipping code spans and escapes. */
 function findCloser(s: string, from: number, delim: string): number {
   for (let k = from; k < s.length; k++) {
     const ch = s[k];
@@ -298,7 +311,6 @@ function findCloser(s: string, from: number, delim: string): number {
       while (s[k + 1] === "`") k++;
       continue;
     }
-    if (ch === "\n" && s[k + 1] === "\n") return -1;
     if (s.startsWith(delim, k) && k > from && !isSpace(s[k - 1])) {
       // A single * or _ must not be part of a longer run (that is the ** closer of an outer span).
       if (delim.length === 1 && s[k + 1] === delim) {
@@ -312,38 +324,42 @@ function findCloser(s: string, from: number, delim: string): number {
   return -1;
 }
 
-/** Index of the `]` matching the `[` at i, or -1. */
-function matchBracket(s: string, i: number): number {
-  let depth = 0;
-  for (let k = i; k < s.length; k++) {
+/** Every `[` from `from` on with the index of its `]`. Code spans and escapes are skipped. */
+function bracketPairs(s: string, from: number): Map<number, number> {
+  const pairs = new Map<number, number>();
+  const open: number[] = [];
+  for (let k = from; k < s.length; k++) {
     if (s[k] === "\\") {
       k++;
-      continue;
-    }
-    if (s[k] === "`") {
+    } else if (s[k] === "`") {
       const end = codeSpanEnd(s, k);
       if (end > 0) k = end - 1;
-      continue;
+      else while (s[k + 1] === "`") k++;
+    } else if (s[k] === "[") {
+      open.push(k);
+    } else if (s[k] === "]" && open.length > 0) {
+      pairs.set(open.pop()!, k);
     }
-    if (s[k] === "[") depth++;
-    else if (s[k] === "]" && --depth === 0) return k;
   }
-  return -1;
+  return pairs;
 }
 
-/** Parses `(url "title")` at i; returns the url and the index past `)`, or null. */
-function linkTarget(s: string, i: number): { url: string; end: number } | null {
-  if (s[i] !== "(") return null;
-  let depth = 0;
-  for (let k = i; k < s.length && s[k] !== "\n"; k++) {
-    if (s[k] === "(") depth++;
-    else if (s[k] === ")" && --depth === 0) {
-      const inner = s.slice(i + 1, k).trim();
-      const url = inner.startsWith("<") ? inner.slice(1, inner.indexOf(">") >>> 0) : inner.split(/\s+/)[0];
-      return { url, end: k + 1 };
-    }
+/** Every `(` from `from` on with the index of its `)`, when both stand on one line. */
+function parenPairs(s: string, from: number): Map<number, number> {
+  const pairs = new Map<number, number>();
+  let open: number[] = [];
+  for (let k = from; k < s.length; k++) {
+    if (s[k] === "\n") open = [];
+    else if (s[k] === "(") open.push(k);
+    else if (s[k] === ")" && open.length > 0) pairs.set(open.pop()!, k);
   }
-  return null;
+  return pairs;
+}
+
+/** The url in `(url "title")`, the text between the two brackets. */
+function linkUrl(between: string): string {
+  const inner = between.trim();
+  return inner.startsWith("<") ? inner.slice(1, inner.indexOf(">") >>> 0) : inner.split(/\s+/, 1)[0];
 }
 
 const BARE_URL = /^https?:\/\/[^\s<>"'`]+/i;
@@ -381,6 +397,16 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     text = "";
   };
   const deeper = depth + 1 < MAX_DEPTH;
+  let brackets: Map<number, number> | null = null;
+  let parens: Map<number, number> | null = null;
+  // A mark with no closing one after this point has none after a later point either.
+  const unclosed = new Set<string>();
+  const closerOf = (from: number, delim: string): number => {
+    if (unclosed.has(delim)) return -1;
+    const at = findCloser(s, from, delim);
+    if (at < 0) unclosed.add(delim);
+    return at;
+  };
 
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
@@ -416,22 +442,21 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
 
     if (!inLink && (ch === "[" || (ch === "!" && s[i + 1] === "["))) {
       const open = ch === "!" ? i + 1 : i;
-      const close = matchBracket(s, open);
-      const target = close > 0 ? linkTarget(s, close + 1) : null;
-      if (target) {
-        const label = s.slice(open + 1, close);
-        const href = safeHref(target.url);
-        flush();
-        const children = deeper ? parseInline(label || target.url, depth + 1, true) : [{ t: "text" as const, v: label }];
-        if (!href) {
-          // Not a link we may follow: keep the source as written, e.g. arr[i](args).
-          text += s.slice(i, open + 1);
-          i = open;
+      brackets ??= bracketPairs(s, open);
+      const close = brackets.get(open);
+      if (close !== undefined && s[close + 1] === "(") {
+        parens ??= parenPairs(s, open);
+        const end = parens.get(close + 1);
+        const url = end === undefined ? "" : linkUrl(s.slice(close + 2, end));
+        const href = safeHref(url);
+        if (end !== undefined && href) {
+          const label = s.slice(open + 1, close);
+          flush();
+          out.push({ t: "link", href, c: deeper ? parseInline(label || url, depth + 1, true) : [{ t: "text", v: label }] });
+          i = end;
           continue;
         }
-        out.push({ t: "link", href, c: children });
-        i = target.end - 1;
-        continue;
+        // Not a link we may follow: the source stays as written, e.g. arr[i](args).
       }
     }
 
@@ -461,7 +486,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
       while (s[i + run] === ch) run++;
       const canOpen = !isSpace(s[i + run]) && !(ch === "_" && isWordChar(s[i - 1]));
       if (canOpen && ch === "~" && run === 2) {
-        const close = findCloser(s, i + 2, "~~");
+        const close = closerOf(i + 2, "~~");
         if (close > 0) {
           flush();
           out.push({ t: "del", c: parseInline(s.slice(i + 2, close), depth + 1, inLink) });
@@ -470,7 +495,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
         }
       }
       if (canOpen && ch !== "~" && run >= 3) {
-        const close = findCloser(s, i + 3, ch.repeat(3));
+        const close = closerOf(i + 3, ch.repeat(3));
         if (close > 0) {
           flush();
           out.push({ t: "strong", c: [{ t: "em", c: parseInline(s.slice(i + 3, close), depth + 2, inLink) }] });
@@ -480,7 +505,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
       }
       if (canOpen && ch !== "~" && run >= 2) {
         const delim = ch + ch;
-        const close = findCloser(s, i + 2, delim);
+        const close = closerOf(i + 2, delim);
         if (close > 0) {
           flush();
           out.push({ t: "strong", c: parseInline(s.slice(i + 2, close), depth + 1, inLink) });
@@ -489,7 +514,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
         }
       }
       if (canOpen && ch !== "~" && run === 1) {
-        const close = findCloser(s, i + 1, ch);
+        const close = closerOf(i + 1, ch);
         if (close > 0) {
           flush();
           out.push({ t: "em", c: parseInline(s.slice(i + 1, close), depth + 1, inLink) });

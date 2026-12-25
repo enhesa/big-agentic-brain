@@ -192,6 +192,34 @@ describe("markdown: review edge cases", () => {
     expect(html("[x](/apis-guide)")).toContain('href="/apis-guide"');
   });
 
+  // Each of these took seconds to minutes at this length when a mark was looked for again and again.
+  it("reads a long text of nothing but marks once", () => {
+    const N = 100_000;
+    const fill = (s: string) => s.repeat(Math.ceil(N / s.length));
+    const start = performance.now();
+    for (const s of ["_a ", " *a", "**a ", "***a ", "~~a ", "[", "[_a ", "[a](", "[a]((", "`a``b```c "]) html(fill(s));
+    html("[".repeat(N / 2) + "]".repeat(N / 2));
+    html("# a" + "\t".repeat(N) + "x");
+    html("a|b\n-" + "\t".repeat(N) + "x");
+    html("```" + "\t".repeat(N) + "a`");
+    html("~".repeat(N) + "`");
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
+
+  it("still finds a link or emphasis after marks that never close", () => {
+    expect(html("[x and ~~y [a](https://a.example/) **b**")).toBe(
+      '<div><p>[x and ~~y <a href="https://a.example/" target="_blank" rel="noopener noreferrer nofollow">a</a> <strong>b</strong></p></div>',
+    );
+    // The outer pair is no link, the one inside it is.
+    expect(html("![x [a](https://a.example/) y](")).toContain('<a href="https://a.example/"');
+  });
+
+  it("reads a closing run of # as part of the heading's marks only after a space", () => {
+    expect(html("## Sub ##")).toBe("<div><h4>Sub</h4></div>");
+    expect(html("## C#")).toBe("<div><h4>C#</h4></div>");
+    expect(html("##")).toBe("<div><h4></h4></div>");
+  });
+
   it("trims a URL followed by thousands of closers in linear time", () => {
     const start = performance.now();
     html("http://a" + ")".repeat(7990));

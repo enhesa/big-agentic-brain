@@ -72,6 +72,10 @@
   align-items: start;
 }
 
+.noList {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media (max-width: 760px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

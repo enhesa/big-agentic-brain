@@ -28,6 +28,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Reacting to a memory works with the id field a search result carries.",
       "The Inbox starts with what you have not read, and opens the first thread beside the list.",
       "Links in Inbox messages open, and previews no longer show raw web addresses.",
+      "A message or memory made of thousands of marks no longer holds up the page.",
       "Reminders says when nothing is open, instead of an almost blank page.",
       "The Usage page counts the duplicate memories BAB refused; until now it always showed zero.",
       "A memory's standing names every reaction it got, so a rated one no longer says it has none.",
