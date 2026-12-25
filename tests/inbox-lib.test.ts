@@ -70,7 +70,34 @@ describe("inboxSummary", () => {
     expect(alice.unread).toBe(0);
     expect(alice.threads).toHaveLength(2);
     expect(alice.threads.every((t) => t.lastFromViewer)).toBe(true);
-    expect(inboxSummary("nobody@example.com")).toEqual({ unread: 0, threads: [] });
+    expect(inboxSummary("nobody@example.com")).toEqual({ unread: 0, total: 0, threads: [] });
+  });
+
+  it("puts unread threads first, also one that is older than the list is long", async () => {
+    await seed();
+    const { send, markRead } = await import("../lib/messages");
+    const { inboxSummary, INBOX_LIST_MAX } = await import("../lib/inbox-page");
+    const old = send({ fromId: ALICE, to: BOB, subject: "Old question", body: "still waiting" });
+    for (let i = 0; i < INBOX_LIST_MAX + 1; i++) markRead(send({ fromId: ALICE, to: BOB, subject: `T${i}`, body: "x" }).thread.id, BOB, "ui");
+    const s = inboxSummary(BOB);
+    expect(s.threads).toHaveLength(INBOX_LIST_MAX);
+    expect(s.total).toBe(INBOX_LIST_MAX + 2);
+    expect(s.threads[0]).toMatchObject({ id: old.thread.id, unread: 1 });
+    expect(s.threads[1].subject).toBe(`T${INBOX_LIST_MAX}`);
+  });
+
+  it("previews a message as words: no Markdown marks, and a link by its site and last part", async () => {
+    const { messagePreview, shortUrls } = await import("../lib/inbox-page");
+    expect(messagePreview("## Review\n\n**Please** look at `retry()`:\n- [the PR](https://git.example.com/acme/web/pull/12)")).toBe(
+      "Review Please look at retry(): the PR",
+    );
+    expect(messagePreview("https://git.example.com/acme/refunds/pull/118?tab=files is ready.")).toBe("git.example.com/…/118 is ready.");
+    expect(shortUrls("see https://wiki.example.com/pages/12.")).toBe("see wiki.example.com/pages/12.");
+    expect(shortUrls("https://ci.example.com/")).toBe("ci.example.com");
+    expect(shortUrls(`https://ci.example.com/runs/${"9".repeat(60)}`)).toBe(`ci.example.com/…/${"9".repeat(14)}…`);
+    expect(shortUrls("no link here")).toBe("no link here");
+    // Only the start of a long message is read, and never more than the row shows.
+    expect(messagePreview("word ".repeat(50_000)).length).toBeLessThanOrEqual(120);
   });
 
   it("collapses whitespace and cuts long snippets", async () => {

@@ -68,9 +68,17 @@ describe("Inbox, a thread and Reminders on paper", () => {
     expect(list).toContain("var(--hairline)");
     expect(list).toContain("border-radius: var(--sheet-radius)");
     expect(rule(inbox, ".list li + li")).toContain("border-top: 1px solid var(--hairline)");
-    // An inbox without threads draws no empty box, and the note takes the whole width.
-    expect(rule(inbox, ".list:empty")).toMatch(/display:\s*none/);
-    expect(rule(inbox, ".layout:has(> .list:empty)")).toContain("grid-template-columns: minmax(0, 1fr)");
+  });
+
+  it("beside a thread the list stays in view and scrolls on its own; on a phone only one of the two shows", () => {
+    const wide = media(inbox, "(min-width: 761px)");
+    expect(wide).toMatch(/\.list\s*\{[^}]*position:\s*sticky/);
+    expect(wide).toMatch(/\.list\s*\{[^}]*overflow-y:\s*auto/);
+    // The thread that opened by itself: not on a phone, where nobody tapped it.
+    expect(rule(inbox, ".layout:not(.hasOpen) > .detail")).toMatch(/display:\s*none/);
+    expect(rule(inbox, ".hasOpen > .list")).toMatch(/display:\s*none/);
+    // KeepThread asks for the same width as the stylesheet.
+    expect(read("app/inbox/KeepThread.tsx")).toContain("(min-width: 761px)");
   });
 
   it("a row's focus ring is drawn inside the sheet that clips it, and follows its corners", () => {
@@ -78,8 +86,8 @@ describe("Inbox, a thread and Reminders on paper", () => {
     const focus = rule(inbox, ".row:focus-visible");
     expect(focus).toContain("outline: 3px solid var(--teal-ink)");
     expect(focus).toMatch(/outline-offset:\s*-\d+px/);
-    expect(rule(inbox, ".list li:first-child .row")).toContain("border-top-left-radius: var(--sheet-radius)");
-    expect(rule(inbox, ".list li:last-child .row")).toContain("border-bottom-right-radius: var(--sheet-radius)");
+    expect(rule(inbox, ".list > .rows:first-child > li:first-child .row")).toContain("border-top-left-radius: var(--sheet-radius)");
+    expect(rule(inbox, ".list > .rows:last-child > li:last-child .row")).toContain("border-bottom-right-radius: var(--sheet-radius)");
   });
 
   it("the open thread is marked by a surface and an edge, an unread one by weight and a count", () => {

@@ -1,5 +1,6 @@
 import { config } from "./config";
 import { getDb } from "./db";
+import { markdownToPlainText } from "./markdown";
 import { inboxFor, participantsForThreads, thread, threadForViewer, type ViewerMessage } from "./messages";
 import { getUsersByIds } from "./users";
 import { THREAD_ID_RE } from "./handoff";
@@ -26,6 +27,8 @@ export function inboxEnabled(): boolean {
 /** The list is a glance at recent threads, not an archive; the unread total is not capped. */
 export const INBOX_LIST_MAX = 50;
 const SNIPPET_MAX = 120;
+/** A preview is made from the start of a message only: enough for two lines, also after long links are cut. */
+const PREVIEW_SOURCE_MAX = 1000;
 
 export interface InboxListItem {
   id: string;
@@ -43,18 +46,36 @@ export interface InboxListItem {
 
 export interface InboxSummary {
   unread: number;
+  /** Threads with something unread first, then the others, each newest first. At most INBOX_LIST_MAX. */
   threads: InboxListItem[];
+  /** All threads of the viewer, also the ones the list leaves out. */
+  total: number;
 }
 
-function oneLine(text: string): string {
-  const flat = text.replace(/\s+/g, " ").trim();
-  return flat.length > SNIPPET_MAX ? flat.slice(0, SNIPPET_MAX) : flat;
+const URL_RE = /https?:\/\/([^\s/?#<>"'`]+)([^\s<>"'`]*)/gi;
+/** A path up to this long stays whole in a preview. */
+const SHORT_PATH_MAX = 14;
+
+/** "https://git.example.com/acme/web/pull/12?tab=files" reads "git.example.com/…/12" in a preview. */
+export function shortUrls(text: string): string {
+  return text.replace(URL_RE, (_url, host: string, rest: string) => {
+    const path = rest.replace(/[?#].*$/, "").replace(/\/+$/, "");
+    if (path.length <= SHORT_PATH_MAX) return host + path;
+    const last = path.slice(path.lastIndexOf("/") + 1);
+    return `${host}/…/${last.length > SHORT_PATH_MAX ? `${last.slice(0, SHORT_PATH_MAX)}…` : last}`;
+  });
+}
+
+/** A message as one line for the list: no Markdown marks, no long links. */
+export function messagePreview(body: string): string {
+  return shortUrls(markdownToPlainText(body.slice(0, PREVIEW_SOURCE_MAX))).slice(0, SNIPPET_MAX);
 }
 
 export function inboxSummary(viewerId: string): InboxSummary {
   const all = inboxFor(viewerId);
   const unread = all.reduce((n, t) => n + t.unreadCount, 0);
-  const shown = all.slice(0, INBOX_LIST_MAX);
+  // Unread first, before the cap: an unread thread under fifty newer ones would never show.
+  const shown = [...all.filter((t) => t.unreadCount > 0), ...all.filter((t) => t.unreadCount === 0)].slice(0, INBOX_LIST_MAX);
 
   const otherIds = shown.map((t) => (t.lastMessage.from_id === viewerId ? t.lastMessage.to_id : t.lastMessage.from_id));
   const names = getUsersByIds(Array.from(new Set(otherIds)));
@@ -68,6 +89,7 @@ export function inboxSummary(viewerId: string): InboxSummary {
 
   return {
     unread,
+    total: all.length,
     threads: shown.map((t, i) => ({
       id: t.thread.id,
       subject: t.thread.subject || "(no subject)",
@@ -75,7 +97,7 @@ export function inboxSummary(viewerId: string): InboxSummary {
       lastAt: t.lastMessage.created_at,
       otherName: otherName(t, i),
       lastFromViewer: t.lastMessage.from_id === viewerId,
-      snippet: oneLine(t.lastMessage.body),
+      snippet: messagePreview(t.lastMessage.body),
     })),
   };
 }

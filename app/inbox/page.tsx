@@ -21,6 +21,7 @@ import DemoExamples from "@/app/components/DemoExamples";
 import { demoMode } from "@/lib/demo";
 import AutoOpenApp from "./AutoOpenApp";
 import InboxLive from "./InboxLive";
+import KeepThread from "./KeepThread";
 import styles from "./inbox.module.css";
 
 /**
@@ -38,10 +39,12 @@ export async function generateMetadata(): Promise<Metadata> {
  * SSO viewer only: getViewer refuses agent headers, devices and connections, so this page
  * can never be driven by anyone typing a header, and one person never sees another's
  * threads (the selected thread goes through threadForParticipant, a participant check).
- * Message text, subjects and names are rendered as React text, nothing else.
+ * Message text is Markdown as React elements, subjects and names are React text: never HTML.
  *
  * Read-only: no forms or buttons. Opening a thread marks nothing read; only the agent does that
  * (bab_inbox). Earlier threads of the same conversation ("Re: ..." replies) show above the thread.
+ * On a wide screen the first thread of the list opens by itself, so the pane beside it is never
+ * empty. On a phone the page starts with the list.
  *
  * `?thread=<id>&open=app` opens the Claude app once (the mod's "Open chat" link; /handoff/<id>
  * redirects here). Only the exact value `app` counts, and only after threadForParticipant passed,
@@ -71,38 +74,50 @@ export default async function InboxPage({
 
   const selectedId = Array.isArray(threadParam) ? threadParam[0] : threadParam;
   const summary = inboxSummary(viewer.ownerId);
+  const shownId = selectedId ?? summary.threads[0]?.id;
 
   return (
     <Shell>
       {/* use-credentials: a manifest fetched without the SSO cookie gets the login page. React hoists this into <head>. */}
       <link rel="manifest" href="/inbox/manifest" crossOrigin="use-credentials" />
       <div className={styles.header}>
-        <h1 className={styles.h1}>Inbox</h1>
-        <p className={styles.subline}>
-          {summary.unread > 0
-            ? `${summary.unread} unread ${summary.unread === 1 ? "message" : "messages"}`
-            : "Nothing unread"}
-        </p>
+        <div>
+          <h1 className={styles.h1}>Inbox</h1>
+          <p className={styles.subline}>
+            {summary.unread > 0
+              ? `${summary.unread} unread ${summary.unread === 1 ? "message" : "messages"}`
+              : "Nothing unread"}
+          </p>
+        </div>
         <InboxLive unread={summary.unread} accent={branding().accentColor} />
       </div>
 
-      <div className={selectedId !== undefined ? `${styles.layout} ${styles.hasOpen}` : styles.layout}>
-        <ThreadList threads={summary.threads} selectedId={selectedId} />
-        <div className={styles.detail}>
-          {selectedId !== undefined ? (
-            <Link href="/inbox" className={`back-link ${styles.backToList}`}>
-              All threads
-            </Link>
-          ) : null}
-          {selectedId !== undefined ? (
-            <SelectedThread viewer={viewer} threadId={selectedId} autoOpenApp={open === "app"} />
-          ) : (
-            <p className={summary.threads.length > 0 ? `${styles.placeholder} ${styles.pick}` : styles.placeholder}>
-              {summary.threads.length > 0 ? "Pick a thread to read it." : "No messages yet. When a colleague's agent writes to you, it shows up here."}
-            </p>
-          )}
+      {shownId === undefined ? (
+        <div className={`card ${styles.notice}`}>
+          <p className={styles.noticeTitle}>No messages yet</p>
+          <p>When a colleague&apos;s agent writes to you, it shows up here.</p>
+          <p>
+            To write to someone, ask your agent: <em>ask Maya whether the campaign copy is final</em>. You see the text
+            before it goes out.
+          </p>
         </div>
-      </div>
+      ) : (
+        <div className={[styles.layout, selectedId !== undefined && styles.hasOpen, summary.threads.length === 0 && styles.noList].filter(Boolean).join(" ")}>
+          {/* A link to a thread that is not theirs, opened by someone without any message: there is no list to draw. */}
+          {summary.threads.length > 0 ? (
+            <ThreadList threads={summary.threads} total={summary.total} shownId={shownId} selectedId={selectedId} />
+          ) : null}
+          <section className={styles.detail} aria-label="Open thread">
+            {selectedId !== undefined ? (
+              <Link href="/inbox" className={`back-link ${styles.backToList}`}>
+                All threads
+              </Link>
+            ) : null}
+            <SelectedThread viewer={viewer} threadId={shownId} autoOpenApp={selectedId !== undefined && open === "app"} />
+          </section>
+          <KeepThread id={shownId} chosen={selectedId !== undefined} />
+        </div>
+      )}
     </Shell>
   );
 }
@@ -128,15 +143,17 @@ async function SignedOut({ claim }: { claim?: string | string[] }) {
   );
 }
 
-function ThreadList({ threads, selectedId }: { threads: InboxListItem[]; selectedId: string | undefined }) {
-  if (threads.length === 0) return <div className={styles.list} />;
-  return (
-    <ol className={styles.list} aria-label="Your threads">
-      {threads.map((t) => (
-        <li key={t.id}>
+/** The threads with something unread, then the others, each newest first. */
+function ThreadList({ threads, total, shownId, selectedId }: { threads: InboxListItem[]; total: number; shownId: string; selectedId: string | undefined }) {
+  const unread = threads.filter((t) => t.unread > 0);
+  const read = threads.filter((t) => t.unread === 0);
+  const rows = (items: InboxListItem[], label: string) => (
+    <ol className={styles.rows} aria-label={label}>
+      {items.map((t) => (
+        <li key={t.id} data-thread={t.id}>
           <Link
             href={`/inbox?thread=${t.id}`}
-            className={`${styles.row} ${t.id === selectedId ? styles.rowOn : ""} ${t.unread > 0 ? styles.rowUnread : ""}`}
+            className={`${styles.row} ${t.id === shownId ? styles.rowOn : ""} ${t.unread > 0 ? styles.rowUnread : ""}`}
             aria-current={t.id === selectedId ? "true" : undefined}
           >
             <Avatar name={t.otherName} size={30} />
@@ -160,6 +177,23 @@ function ThreadList({ threads, selectedId }: { threads: InboxListItem[]; selecte
       ))}
     </ol>
   );
+  return (
+    <div className={styles.list}>
+      {unread.length > 0 ? (
+        <>
+          <h2 className={styles.groupTitle}>Unread</h2>
+          {rows(unread, "Unread threads")}
+          {read.length > 0 ? <h2 className={styles.groupTitle}>Read</h2> : null}
+        </>
+      ) : null}
+      {read.length > 0 ? rows(read, unread.length > 0 ? "Read threads" : "Your threads") : null}
+      {total > threads.length ? (
+        <p className={styles.older}>
+          {threads.length} of {total.toLocaleString("en-US")} threads. Ask your agent for an older one.
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 async function SelectedThread({ viewer, threadId, autoOpenApp }: { viewer: Viewer; threadId: string; autoOpenApp: boolean }) {
@@ -168,7 +202,9 @@ async function SelectedThread({ viewer, threadId, autoOpenApp }: { viewer: Viewe
   if (!result) return <p className={styles.placeholder}>That thread was not found.</p>;
   const { thread, messages } = result;
 
-  const unread = messages.filter((m) => m.recipients.some((r) => r.id === viewer.ownerId && !r.readAt)).length;
+  const isUnread = (m: (typeof messages)[number]) => m.recipients.some((r) => r.id === viewer.ownerId && !r.readAt);
+  const unread = messages.filter(isUnread).length;
+  const firstUnread = messages.findIndex(isUnread);
   const earlier = earlierThreads(result, viewer.ownerId);
   // Only the Claude Code mod's "Open chat" link sets open=app. It is the one automatic step: no button.
   const appUrl = autoOpenApp
@@ -221,7 +257,18 @@ async function SelectedThread({ viewer, threadId, autoOpenApp }: { viewer: Viewe
         {unread > 0 ? (
           <p className={styles.unreadNote}>
             <span className={styles.unreadDot} aria-hidden="true" />
-            {unread} unread for you. Your agent marks messages read when it opens them.
+            <span>
+              {unread} unread for you. Your agent marks messages read when it opens them.
+              {/* Further down than a screen shows: a way to skip what the reader knows. */}
+              {firstUnread >= 3 ? (
+                <>
+                  {" "}
+                  <a href="#new" className={styles.toNew}>
+                    Go to the first one
+                  </a>
+                </>
+              ) : null}
+            </span>
           </p>
         ) : null}
         {delivery ? (
@@ -241,7 +288,7 @@ async function SelectedThread({ viewer, threadId, autoOpenApp }: { viewer: Viewe
         </section>
       ))}
       {earlier.length > 0 ? <p className={styles.thisThread}>This thread</p> : null}
-      <ThreadTimeline thread={thread} messages={messages} />
+      <ThreadTimeline thread={thread} messages={messages} newFrom={firstUnread > 0 ? messages[firstUnread].id : undefined} />
       <p className={styles.readOnly}>Read-only. Agents send, reply and manage messages with bab_send and bab_inbox.</p>
     </>
   );

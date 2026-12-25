@@ -62,6 +62,8 @@ function block(b: Block, key: number): ReactNode {
                       {inline(c)}
                     </td>
                   ))}
+                  {/* One cell for all a short row leaves out: a wide head over many short rows stays small. */}
+                  {r.length < b.head.length && <td colSpan={b.head.length - r.length} />}
                 </tr>
               ))}
             </tbody>

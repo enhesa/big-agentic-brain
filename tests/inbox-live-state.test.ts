@@ -4,6 +4,7 @@ import {
   parseUnreadResponse,
   UNREAD_EVENT,
   inboxTitle,
+  keepThreadStep,
   faviconDotHref,
   nextStatus,
   isSilent,
@@ -15,6 +16,22 @@ import {
 } from "../lib/inbox-live-state";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+
+describe("keepThreadStep", () => {
+  it("puts the thread in the address on a wide window, also after the address lost it", () => {
+    expect(keepThreadStep({ wide: true, inAddress: false, chosen: false })).toBe("address");
+    // A click on Inbox in the top bar: drawn with a thread, the address without one.
+    expect(keepThreadStep({ wide: true, inAddress: false, chosen: true })).toBe("address");
+    expect(keepThreadStep({ wide: true, inAddress: true, chosen: false })).toBeNull();
+    expect(keepThreadStep({ wide: true, inAddress: true, chosen: true })).toBeNull();
+  });
+
+  it("leaves a phone on its list, and keeps the thread of a window that got narrow", () => {
+    expect(keepThreadStep({ wide: false, inAddress: false, chosen: false })).toBeNull();
+    expect(keepThreadStep({ wide: false, inAddress: true, chosen: true })).toBeNull();
+    expect(keepThreadStep({ wide: false, inAddress: true, chosen: false })).toBe("refresh");
+  });
+});
 
 describe("refreshDelayMs", () => {
   it("refreshes a hidden tab at once, where the browser throttles timers", () => {

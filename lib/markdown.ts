@@ -10,6 +10,9 @@
  * a single newline is a line break (agents rarely leave blank lines), and a list may
  * start right under a paragraph line. Underscores only mark emphasis at word edges, so
  * names like extract_sddr_from_lines stay intact.
+ *
+ * A body is another person's text, read on every page view. So each pattern and each search for a
+ * closing mark reads a line once, whatever it holds: 8,000 openers cost no more than 8,000 letters.
  */
 
 export type Inline =
@@ -29,18 +32,20 @@ export type Block =
   | { t: "pre"; lang: string | null; v: string }
   | { t: "quote"; c: Block[] }
   | { t: "list"; ordered: boolean; start: number; items: Block[][] }
+  /** A row holds the cells its line has, at most as many as the head. */
   | { t: "table"; align: Align[]; head: Inline[][]; rows: Inline[][][] }
   | { t: "hr" };
 
 /** Deeper nesting than this renders as plain text, so a hostile body cannot blow the stack. */
 const MAX_DEPTH = 8;
 
-const FENCE = /^ {0,3}(`{3,}|~{3,})\s*([^`\s]*)[^`]*$/;
-const HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+/** A fence's marker and the text after it. The lookaheads take a whole run of marks or nothing. */
+const FENCE = /^ {0,3}(`{3,}(?!`)|~{3,}(?!~))([^`]*)$/;
+const HEADING = /^ {0,3}(#{1,6})(?: (.*))?$/;
 const HR = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const QUOTE = /^ {0,3}> ?(.*)$/;
 const ITEM = /^( *)([-*+]|\d{1,9}[.)])(?:[ \t]+(.*)|[ \t]*$)/;
-const TABLE_SEP = /^ *\|? *:?-+:? *(?:\| *:?-+:? *)*\|? *$/;
+const TABLE_RULE_CELL = /^:?-+:?$/;
 
 function indentOf(line: string): number {
   return line.length - line.replace(/^ +/, "").length;
@@ -77,8 +82,17 @@ function splitRow(line: string): string[] {
 }
 
 function isTableStart(lines: string[], i: number): boolean {
-  return i + 1 < lines.length && lines[i].includes("|") && lines[i + 1].includes("-") && TABLE_SEP.test(lines[i + 1]) &&
-    splitRow(lines[i]).length === splitRow(lines[i + 1]).length;
+  if (i + 1 >= lines.length || !lines[i].includes("|") || !lines[i + 1].includes("-")) return false;
+  const rule = splitRow(lines[i + 1]);
+  return rule.every((cell) => TABLE_RULE_CELL.test(cell)) && splitRow(lines[i]).length === rule.length;
+}
+
+/** A heading's words, without the spaces around them and a closing run of #. */
+function headingText(rest: string): string {
+  const s = rest.trim();
+  let end = s.length;
+  while (s[end - 1] === "#") end--;
+  return end > 0 && end < s.length && s[end - 1] === " " ? s.slice(0, end).trimEnd() : s;
 }
 
 /** True when the line starts a block other than a paragraph, so it ends the paragraph above it. */
@@ -120,13 +134,13 @@ function parseBlocks(lines: string[], depth: number): Block[] {
         i++;
       }
       i++; // the closing fence, or past the end
-      out.push({ t: "pre", lang: fence[2] || null, v: body.join("\n") });
+      out.push({ t: "pre", lang: /\S+/.exec(fence[2])?.[0] ?? null, v: body.join("\n") });
       continue;
     }
 
     const heading = HEADING.exec(line);
     if (heading) {
-      out.push({ t: "h", level: heading[1].length as 1 | 2 | 3 | 4 | 5 | 6, c: parseInline(heading[2] ?? "") });
+      out.push({ t: "h", level: heading[1].length as 1 | 2 | 3 | 4 | 5 | 6, c: parseInline(headingText(heading[2] ?? "")) });
       i++;
       continue;
     }
@@ -165,8 +179,7 @@ function parseBlocks(lines: string[], depth: number): Block[] {
       i += 2;
       const rows: Inline[][][] = [];
       while (i < lines.length && !isBlank(lines[i]) && lines[i].includes("|")) {
-        const cells = splitRow(lines[i]);
-        rows.push(head.map((_, k) => parseInline(cells[k] ?? "")));
+        rows.push(splitRow(lines[i]).slice(0, head.length).map((c) => parseInline(c)));
         i++;
       }
       out.push({ t: "table", align, head: head.map((c) => parseInline(c)), rows });
@@ -265,40 +278,60 @@ function isSpace(ch: string | undefined): boolean {
   return ch === undefined || /\s/.test(ch);
 }
 
-/** Index just past the code span opening at i, or -1 when its backtick run has no match. */
-function codeSpanEnd(s: string, i: number): number {
+/** How many backticks stand in a row from i on. */
+function ticksAt(s: string, i: number): number {
   let n = 0;
   while (s[i + n] === "`") n++;
-  const run = "`".repeat(n);
-  let j = i + n;
+  return n;
+}
+
+/** Where the last run of exactly n backticks starts, by n: a span of n closes there or before. */
+type LastTicks = Map<number, number>;
+
+function lastTicks(s: string): LastTicks {
+  const last: LastTicks = new Map();
+  for (let i = s.indexOf("`"); i >= 0; ) {
+    const n = ticksAt(s, i);
+    last.set(n, i);
+    i = s.indexOf("`", i + n);
+  }
+  return last;
+}
+
+/** Index just past the code span opening at i, or -1 when its backtick run has no match. */
+function codeSpanEnd(s: string, i: number, last: LastTicks): number {
+  const n = ticksAt(s, i);
+  let k = i + n;
+  if ((last.get(n) ?? -1) < k) return -1;
   while (true) {
-    const k = s.indexOf(run, j);
-    if (k < 0) return -1;
-    let m = 0;
-    while (s[k + m] === "`") m++;
+    k = s.indexOf("`", k);
+    const m = ticksAt(s, k);
     if (m === n) return k + n;
-    j = k + m;
+    k += m;
   }
 }
 
-/** Finds the closing delimiter for emphasis opened at `from`, skipping code spans and escapes. */
-function findCloser(s: string, from: number, delim: string): number {
+/**
+ * Where a search for a mark goes on when the text at k can hold none: past an escape, a code span or
+ * backticks without a partner. k itself otherwise. As for parseInline, a backtick right after a
+ * backslash is a plain letter, also after two of them.
+ */
+function pastLiteral(s: string, k: number, last: LastTicks): number {
+  if (s[k] === "\\") return k + 2;
+  if (s[k] !== "`") return k;
+  if (s[k - 1] === "\\") return k + 1;
+  const end = codeSpanEnd(s, k, last);
+  return end < 0 ? k + ticksAt(s, k) : end;
+}
+
+/** Finds the closing delimiter for emphasis opened before `from`, skipping code spans and escapes. */
+function findCloser(s: string, from: number, delim: string, last: LastTicks): number {
   for (let k = from; k < s.length; k++) {
-    const ch = s[k];
-    if (ch === "\\") {
-      k++;
+    const past = pastLiteral(s, k, last);
+    if (past > k) {
+      k = past - 1;
       continue;
     }
-    if (ch === "`") {
-      const end = codeSpanEnd(s, k);
-      if (end > 0) {
-        k = end - 1;
-        continue;
-      }
-      while (s[k + 1] === "`") k++;
-      continue;
-    }
-    if (ch === "\n" && s[k + 1] === "\n") return -1;
     if (s.startsWith(delim, k) && k > from && !isSpace(s[k - 1])) {
       // A single * or _ must not be part of a longer run (that is the ** closer of an outer span).
       if (delim.length === 1 && s[k + 1] === delim) {
@@ -312,38 +345,39 @@ function findCloser(s: string, from: number, delim: string): number {
   return -1;
 }
 
-/** Index of the `]` matching the `[` at i, or -1. */
-function matchBracket(s: string, i: number): number {
-  let depth = 0;
-  for (let k = i; k < s.length; k++) {
-    if (s[k] === "\\") {
-      k++;
-      continue;
+/** Every `[` from `from` on with the index of its `]`. Code spans and escapes are skipped. */
+function bracketPairs(s: string, from: number, last: LastTicks): Map<number, number> {
+  const pairs = new Map<number, number>();
+  const open: number[] = [];
+  for (let k = from; k < s.length; k++) {
+    const past = pastLiteral(s, k, last);
+    if (past > k) {
+      k = past - 1;
+    } else if (s[k] === "[") {
+      open.push(k);
+    } else if (s[k] === "]" && open.length > 0) {
+      pairs.set(open.pop()!, k);
     }
-    if (s[k] === "`") {
-      const end = codeSpanEnd(s, k);
-      if (end > 0) k = end - 1;
-      continue;
-    }
-    if (s[k] === "[") depth++;
-    else if (s[k] === "]" && --depth === 0) return k;
   }
-  return -1;
+  return pairs;
 }
 
-/** Parses `(url "title")` at i; returns the url and the index past `)`, or null. */
-function linkTarget(s: string, i: number): { url: string; end: number } | null {
-  if (s[i] !== "(") return null;
-  let depth = 0;
-  for (let k = i; k < s.length && s[k] !== "\n"; k++) {
-    if (s[k] === "(") depth++;
-    else if (s[k] === ")" && --depth === 0) {
-      const inner = s.slice(i + 1, k).trim();
-      const url = inner.startsWith("<") ? inner.slice(1, inner.indexOf(">") >>> 0) : inner.split(/\s+/)[0];
-      return { url, end: k + 1 };
-    }
+/** Every `(` from `from` on with the index of its `)`, when both stand on one line. */
+function parenPairs(s: string, from: number): Map<number, number> {
+  const pairs = new Map<number, number>();
+  let open: number[] = [];
+  for (let k = from; k < s.length; k++) {
+    if (s[k] === "\n") open = [];
+    else if (s[k] === "(") open.push(k);
+    else if (s[k] === ")" && open.length > 0) pairs.set(open.pop()!, k);
   }
-  return null;
+  return pairs;
+}
+
+/** The url in `(url "title")`, the text between the two brackets. */
+function linkUrl(between: string): string {
+  const inner = between.trim();
+  return inner.startsWith("<") ? inner.slice(1, inner.indexOf(">") >>> 0) : inner.split(/\s+/, 1)[0];
 }
 
 const BARE_URL = /^https?:\/\/[^\s<>"'`]+/i;
@@ -381,6 +415,19 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     text = "";
   };
   const deeper = depth + 1 < MAX_DEPTH;
+  const last = lastTicks(s);
+  let brackets: Map<number, number> | null = null;
+  let parens: Map<number, number> | null = null;
+  // Where the run of emphasis marks at i ends. Counted once: thousands of * open one pair after another.
+  let runEnd = 0;
+  // A mark with no closing one after this point has none after a later point either.
+  const unclosed = new Set<string>();
+  const closerOf = (from: number, delim: string): number => {
+    if (unclosed.has(delim)) return -1;
+    const at = findCloser(s, from, delim, last);
+    if (at < 0) unclosed.add(delim);
+    return at;
+  };
 
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
@@ -398,14 +445,13 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     }
 
     if (ch === "`") {
-      const end = codeSpanEnd(s, i);
+      const n = ticksAt(s, i);
+      const end = codeSpanEnd(s, i, last);
       if (end < 0) {
-        while (s[i + 1] === "`") text += s[i++];
-        text += "`";
+        text += s.slice(i, i + n);
+        i += n - 1;
         continue;
       }
-      let n = 0;
-      while (s[i + n] === "`") n++;
       let code = s.slice(i + n, end - n).replace(/\n/g, " ");
       if (code.length > 2 && code.startsWith(" ") && code.endsWith(" ") && code.trim()) code = code.slice(1, -1);
       flush();
@@ -416,22 +462,21 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
 
     if (!inLink && (ch === "[" || (ch === "!" && s[i + 1] === "["))) {
       const open = ch === "!" ? i + 1 : i;
-      const close = matchBracket(s, open);
-      const target = close > 0 ? linkTarget(s, close + 1) : null;
-      if (target) {
-        const label = s.slice(open + 1, close);
-        const href = safeHref(target.url);
-        flush();
-        const children = deeper ? parseInline(label || target.url, depth + 1, true) : [{ t: "text" as const, v: label }];
-        if (!href) {
-          // Not a link we may follow: keep the source as written, e.g. arr[i](args).
-          text += s.slice(i, open + 1);
-          i = open;
+      brackets ??= bracketPairs(s, open, last);
+      const close = brackets.get(open);
+      if (close !== undefined && s[close + 1] === "(") {
+        parens ??= parenPairs(s, open);
+        const end = parens.get(close + 1);
+        const url = end === undefined ? "" : linkUrl(s.slice(close + 2, end));
+        const href = safeHref(url);
+        if (end !== undefined && href) {
+          const label = s.slice(open + 1, close);
+          flush();
+          out.push({ t: "link", href, c: deeper ? parseInline(label || url, depth + 1, true) : [{ t: "text", v: label }] });
+          i = end;
           continue;
         }
-        out.push({ t: "link", href, c: children });
-        i = target.end - 1;
-        continue;
+        // Not a link we may follow: the source stays as written, e.g. arr[i](args).
       }
     }
 
@@ -457,11 +502,11 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     }
 
     if (deeper && (ch === "*" || ch === "_" || ch === "~")) {
-      let run = 0;
-      while (s[i + run] === ch) run++;
-      const canOpen = !isSpace(s[i + run]) && !(ch === "_" && isWordChar(s[i - 1]));
+      if (runEnd <= i) for (runEnd = i + 1; s[runEnd] === ch; ) runEnd++;
+      const run = runEnd - i;
+      const canOpen = !isSpace(s[runEnd]) && !(ch === "_" && isWordChar(s[i - 1]));
       if (canOpen && ch === "~" && run === 2) {
-        const close = findCloser(s, i + 2, "~~");
+        const close = closerOf(i + 2, "~~");
         if (close > 0) {
           flush();
           out.push({ t: "del", c: parseInline(s.slice(i + 2, close), depth + 1, inLink) });
@@ -470,7 +515,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
         }
       }
       if (canOpen && ch !== "~" && run >= 3) {
-        const close = findCloser(s, i + 3, ch.repeat(3));
+        const close = closerOf(i + 3, ch.repeat(3));
         if (close > 0) {
           flush();
           out.push({ t: "strong", c: [{ t: "em", c: parseInline(s.slice(i + 3, close), depth + 2, inLink) }] });
@@ -480,7 +525,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
       }
       if (canOpen && ch !== "~" && run >= 2) {
         const delim = ch + ch;
-        const close = findCloser(s, i + 2, delim);
+        const close = closerOf(i + 2, delim);
         if (close > 0) {
           flush();
           out.push({ t: "strong", c: parseInline(s.slice(i + 2, close), depth + 1, inLink) });
@@ -489,7 +534,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
         }
       }
       if (canOpen && ch !== "~" && run === 1) {
-        const close = findCloser(s, i + 1, ch);
+        const close = closerOf(i + 1, ch);
         if (close > 0) {
           flush();
           out.push({ t: "em", c: parseInline(s.slice(i + 1, close), depth + 1, inLink) });
@@ -497,8 +542,8 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
           continue;
         }
       }
-      text += s.slice(i, i + run);
-      i += run - 1;
+      text += s.slice(i, runEnd);
+      i = runEnd - 1;
       continue;
     }
 
