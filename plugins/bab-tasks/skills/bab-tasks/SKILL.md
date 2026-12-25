@@ -126,7 +126,8 @@ short. The server sets every time itself, so send none except `health.checkedAt`
 
 ## The other actions
 
-- `list`: your initiatives with `seq`, open questions and a data-health summary. With `id`: that
+- `list`: your initiatives that are not done, with `seq`, open questions and a data-health summary.
+  `done` counts the finished ones; `"record": { "state": "done" }` lists them. With `id`: that
   initiative's record, with its `seq`. A field that is empty or false is left out; no `kind` means a
   project.
 - `remove` with `id`: when an initiative should not be shown any more. Its log stays.
@@ -157,7 +158,7 @@ The command, from a checkout of the BAB repository: `node <repo>/scripts/cc-back
   shown as possibly stale. Leave answered ones out of the next publish.
 - The page shows active initiatives, and a done one under Finished for 14 days after its last
   publish. Parked and silent ones (no publish for 14 days) leave the page. Whatever leaves the
-  page stays in `list` and in the log. A record goes 30 days after its last publish, a
+  page can still be listed and stays in the log. A record goes 30 days after its last publish, a
   parked or paused one after 180 days. `list` gives each record's `expiresInDays`.
 - Recurring upkeep is overdue when its health is older than 26 hours (daily), 8 days (weekly) or
   2 hours (drain).

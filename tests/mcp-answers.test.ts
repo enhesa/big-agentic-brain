@@ -283,6 +283,24 @@ describe("BAB Tasks", () => {
     });
   });
 
+  it("list: counts the finished initiatives, and lists them only when nothing else is there", () => {
+    const listed = (...states: string[]) =>
+      A.tasksAnswer("list", { initiatives: states.map((state, i) => ({ id: `i${i}`, title: "A", state, kind: "project" })), lastPush: null });
+    expect(listed("active", "done", "parked", "done")).toEqual({
+      initiatives: [
+        { id: "i0", title: "A", state: "active" },
+        { id: "i2", title: "A", state: "parked" },
+      ],
+      done: 2,
+      doneHint: A.DONE_HINT,
+      lastPush: null,
+    });
+    expect(listed("active")).toEqual({ initiatives: [{ id: "i0", title: "A", state: "active" }], lastPush: null });
+    // No initiatives is how an agent knows a first use.
+    expect(listed("done")).toEqual({ initiatives: [{ id: "i0", title: "A", state: "done" }], lastPush: null });
+    expect(listed()).toEqual({ initiatives: [], lastPush: null });
+  });
+
   it("publish and patch: the new seq and the questions still open", () => {
     const questions = RECORD.questions.map(({ id, askedAt, clearedAt }) => ({ id, askedAt, clearedAt }));
     expect(A.tasksAnswer("patch", { id: "billing-export", seq: 5, questions, logged: "e1" })).toEqual({ id: "billing-export", seq: 5, openQuestionIds: ["q1"], logged: true });

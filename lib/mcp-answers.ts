@@ -254,6 +254,20 @@ function taskListLine(i: CcListItem) {
   return filled({ ...i, kind: unless(i.kind, "project"), openQuestions: i.openQuestions || null, staleQuestions: i.staleQuestions || null });
 }
 
+/** Sent with a list that leaves the finished initiatives out. */
+export const DONE_HINT = 'done counts your finished initiatives, not listed here. To list them: "record": { "state": "done" }.';
+
+/**
+ * The list of initiatives. Finished ones only grow in number and are rarely what an agent looks for,
+ * so they are counted. When nothing else is left they are listed: an empty list means a first use.
+ */
+function taskList({ initiatives, ...totals }: { initiatives: CcListItem[] }) {
+  const open = initiatives.filter((i) => i.state !== "done");
+  const done = initiatives.length - open.length;
+  if (done === 0 || open.length === 0) return { initiatives: initiatives.map(taskListLine), ...totals };
+  return { initiatives: open.map(taskListLine), done, doneHint: DONE_HINT, ...totals };
+}
+
 /** The answer to a publish or patch: the new seq, and which questions are still open. */
 function taskWrite({ questions, logged, ...rest }: PublishResult) {
   const openQuestionIds = questions.filter((q) => !q.clearedAt).map((q) => q.id);
@@ -264,6 +278,5 @@ function taskWrite({ questions, logged, ...rest }: PublishResult) {
 export function tasksAnswer(action: unknown, out: unknown): unknown {
   if (action === "publish" || action === "patch") return taskWrite(out as PublishResult);
   if (action !== "list") return out;
-  const list = out as { initiatives?: CcListItem[] };
-  return list.initiatives ? { ...list, initiatives: list.initiatives.map(taskListLine) } : taskRecord(out as CcRecord & CcFlags);
+  return "initiatives" in (out as object) ? taskList(out as { initiatives: CcListItem[] }) : taskRecord(out as CcRecord & CcFlags);
 }

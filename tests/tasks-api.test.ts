@@ -355,6 +355,18 @@ describe("bab_tasks", () => {
     expect((await mcp({ action: "list" })).initiatives).toHaveLength(1);
   });
 
+  it("counts finished initiatives in a list, and lists those of one state when asked", async () => {
+    const ids = async (args: object = {}) => ((await mcp({ action: "list", ...args })).initiatives as { id: string }[]).map((i) => i.id);
+    for (const [id, state] of [["billing", "active"], ["mail", "done"], ["search", "parked"], ["login", "done"]]) await mcp({ action: "publish", id, record: { ...RECORD, state } });
+    expect(await mcp({ action: "list" })).toMatchObject({ done: 2, doneHint: expect.stringContaining('"state": "done"'), usage: { initiatives: 4 } });
+    expect((await ids()).sort()).toEqual(["billing", "search"]);
+    expect((await ids({ record: { state: "done" } })).sort()).toEqual(["login", "mail"]);
+    expect(await ids({ record: { status: "parked" } })).toEqual(["search"]);
+    expect((await mcpRefusal({ action: "list", record: { state: "finished" } })).message).toBe("state must be active, done or parked");
+    headers = asDevice();
+    expect((await (await list()).json()).initiatives).toHaveLength(4);
+  });
+
   it("answers list with an unknown id, or another person's id, with a 404", async () => {
     const missing = await mcpRefusal({ action: "list", id: "missing" });
     expect(missing.status).toBe(404);
