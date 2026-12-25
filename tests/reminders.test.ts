@@ -603,6 +603,26 @@ describe("RemindersPage (layout)", () => {
     expect(html).not.toContain("<details");
   });
 
+  it("counts what is open, and with only done ones left says so and shows them", async () => {
+    mockRequest({ "x-bab-actor-email": "alice.smith@example.com", "x-bab-actor-name": "Alice Smith" });
+    const { create, complete } = await import("../lib/todos");
+    const { todayUtc, addDaysUtc } = await import("../lib/dates");
+    const o = "alice.smith@example.com";
+    await seedUser(o);
+    const late = create({ ownerId: o, title: "Late one", dueAt: addDaysUtc(todayUtc(), -2) });
+    const far = create({ ownerId: o, title: "Far one", dueAt: addDaysUtc(todayUtc(), 60) });
+    expect(await renderReminders()).toContain("2 open, 1 overdue");
+    complete(late.id, o);
+    expect(await renderReminders()).toContain(">1 open<");
+    complete(far.id, o);
+    const html = await renderReminders();
+    expect(html).toContain("Nothing open");
+    expect(html).toContain("You are up to date");
+    expect(html).toContain("Late one");
+    // The done ones are the page now, not a closed heading on an empty one.
+    expect(html).not.toContain("<details");
+  });
+
   it("empty state tells the owner how to add a reminder", async () => {
     mockRequest({ "x-bab-actor-email": "dana.lee@example.com", "x-bab-actor-name": "Dana Lee" });
     const html = await renderReminders();

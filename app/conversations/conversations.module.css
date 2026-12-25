@@ -168,7 +168,8 @@
   border: 1px solid var(--hairline);
   border-radius: 18px;
   padding: 10px 14px;
-  white-space: pre-wrap;
+  /* A wide table or code block scrolls inside its message, not the page. */
+  max-width: 100%;
   overflow-wrap: anywhere;
   font-size: 0.92rem;
   line-height: 1.5;
@@ -185,9 +186,32 @@
   border-bottom-right-radius: 5px;
 }
 
+/* The line above the first message the reader has not read. */
+.newMark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  /* Clear of the bar that stays on top. */
+  scroll-margin-top: 90px;
+  color: var(--alert-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.newMark::before,
+.newMark::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: color-mix(in srgb, var(--coral) 45%, var(--hairline));
+}
+
 .autoTag {
   display: inline-block;
-  margin-left: 8px;
+  margin-top: 8px;
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--sage);

@@ -1,4 +1,10 @@
+/* The title and the count, with the live status at the other end of the line. */
 .header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 4px 24px;
   margin-bottom: 18px;
 }
 
@@ -47,6 +53,16 @@
 /* A sheet, from the shared .card class. */
 .notice {
   max-width: 640px;
+  color: var(--steel);
+}
+
+.notice p {
+  margin: 0 0 6px;
+}
+
+.notice .noticeTitle {
+  font-weight: 600;
+  color: var(--navy);
 }
 
 .layout {
@@ -66,26 +82,59 @@
 
 /* One sheet of threads with a hairline between them, not a stack of boxes. */
 .list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   background: var(--sheet);
   border: 1px solid var(--hairline);
   border-radius: var(--sheet-radius);
   overflow: hidden;
 }
 
-/* No threads yet: no empty box and no empty column beside the note. */
-.list:empty {
-  display: none;
+/* Beside a thread the list stays in view and scrolls on its own, so a thread from far down the
+   list opens next to its row. */
+@media (min-width: 761px) {
+  .list {
+    position: sticky;
+    top: 77px;
+    /* The title above it and a margin below: the whole list fits the window before any scrolling. */
+    max-height: calc(100dvh - 194px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
 }
 
-.layout:has(> .list:empty) {
-  grid-template-columns: minmax(0, 1fr);
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .list li + li {
   border-top: 1px solid var(--hairline);
+}
+
+.groupTitle {
+  margin: 0;
+  padding: 10px 16px 8px;
+  border-bottom: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--sand) 45%, var(--sheet));
+  color: var(--steel);
+  font-family: var(--font-head);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rows + .groupTitle {
+  border-top: 1px solid var(--hairline);
+}
+
+.older {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.8rem;
+  color: var(--steel);
 }
 
 .row {
@@ -108,12 +157,12 @@
   border-radius: 0;
 }
 
-.list li:first-child .row {
+.list > .rows:first-child > li:first-child .row {
   border-top-left-radius: var(--sheet-radius);
   border-top-right-radius: var(--sheet-radius);
 }
 
-.list li:last-child .row {
+.list > .rows:last-child > li:last-child .row {
   border-bottom-left-radius: var(--sheet-radius);
   border-bottom-right-radius: var(--sheet-radius);
 }
@@ -218,7 +267,7 @@
   max-width: 760px;
 }
 
-/* Nothing open yet: a quiet sand shape, not a dashed box. */
+/* A thread that is not there (any more): a quiet sand shape, not a dashed box. */
 .placeholder {
   margin: 0;
   max-width: 420px;
@@ -229,15 +278,8 @@
   text-align: center;
 }
 
-/* On a phone the list fills the page and a tap opens a thread: the hint to pick one is noise. */
-@media (max-width: 760px) {
-  .pick {
-    display: none;
-  }
-}
-
-/* On a phone an open thread takes the page, with a way back to the list above it. Wider, the
-   list stays beside the thread and the way back is not drawn. */
+/* On a phone the page is the list, or the thread somebody opened, with a way back to the list
+   above it. Wider, both stand side by side and the way back is not drawn. */
 .backToList {
   display: none;
 }
@@ -245,6 +287,16 @@
 @media (max-width: 760px) {
   .hasOpen > .list {
     display: none;
+  }
+
+  .layout:not(.hasOpen) > .detail {
+    display: none;
+  }
+
+  /* Nothing is open on a phone until a tap, so no row is marked. */
+  .layout:not(.hasOpen) .rowOn {
+    background: none;
+    box-shadow: none;
   }
 
   .hasOpen .backToList {
@@ -301,6 +353,13 @@
   margin: 12px 0 0;
   font-size: 0.84rem;
   color: var(--steel);
+}
+
+.toNew {
+  color: var(--navy);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .unreadDot {

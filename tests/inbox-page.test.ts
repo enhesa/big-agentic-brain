@@ -63,6 +63,13 @@ async function render(thread?: string | string[], open?: string | string[]) {
   return new Response(await renderToReadableStream(element as never)).text();
 }
 
+/** The list part of the page, without the open thread beside it. */
+function listOf(html: string): string {
+  const end = html.indexOf('aria-label="Open thread"');
+  expect(end).toBeGreaterThan(0);
+  return html.slice(0, end);
+}
+
 async function bobGetsTwo() {
   await seed();
   const { send } = await import("../lib/messages");
@@ -149,8 +156,51 @@ describe("/inbox the list", () => {
     expect(html).toMatch(/aria-label="2 unread"/);
     expect(html).not.toContain("Only for Carl");
     expect(html).not.toContain("CARL-ONLY-BODY");
-    // A list row shows a snippet, not the thread: the full text is on the selected thread.
-    expect(html).not.toContain("SECRET-BODY-TEXT");
+    // A list row shows a snippet, not the thread: the full text is in the pane beside the list.
+    expect(listOf(html)).not.toContain("SECRET-BODY-TEXT");
+  });
+
+  it("opens the first thread beside the list, without choosing it for the reader or marking it read", async () => {
+    const threadId = await bobGetsTwo();
+    asViewer(BOB, "Bob B");
+    const html = await render();
+    expect(html).toContain("SECRET-BODY-TEXT please look");
+    // Nobody chose it: on a phone the page is the list, so no row says it is the current one and there is no way back.
+    expect(html).not.toContain('aria-current="true"');
+    expect(html).not.toContain("All threads");
+    expect(html).not.toContain("hasOpen");
+    const chosen = await render(threadId);
+    expect(chosen).toContain('aria-current="true"');
+    expect(chosen).toContain("All threads");
+    expect(chosen).toContain("hasOpen");
+    const { unreadCountFor } = await import("../lib/messages");
+    expect(unreadCountFor(BOB)).toBe(2);
+  });
+
+  it("puts the unread threads on top, under their own heading", async () => {
+    await seed();
+    const { send, markRead } = await import("../lib/messages");
+    send({ fromId: ALICE, to: BOB, subject: "OLD-UNREAD", body: "waiting" });
+    const newer = send({ fromId: CARL, to: BOB, subject: "NEW-READ", body: "seen" });
+    markRead(newer.thread.id, BOB, "ui");
+    asViewer(BOB, "Bob B");
+    const list = listOf(await render());
+    const at = ["Unread</h2>", "OLD-UNREAD", "Read</h2>", "NEW-READ"].map((s) => list.indexOf(s));
+    expect(at.every((n) => n >= 0)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+    // With nothing unread the list needs no headings.
+    markRead((await import("../lib/inbox-page")).inboxSummary(BOB).threads[0].id, BOB, "ui");
+    expect(listOf(await render())).not.toContain("</h2>");
+  });
+
+  it("says how many threads the list leaves out", async () => {
+    await seed();
+    const { send } = await import("../lib/messages");
+    const { INBOX_LIST_MAX } = await import("../lib/inbox-page");
+    for (let i = 0; i < INBOX_LIST_MAX + 2; i++) send({ fromId: ALICE, to: BOB, subject: `T${i}`, body: "x" });
+    asViewer(BOB, "Bob B");
+    const text = (await render()).replace(/<!-- -->/g, "");
+    expect(text).toContain(`${INBOX_LIST_MAX} of ${INBOX_LIST_MAX + 2} threads.`);
   });
 
   it("has an empty state for a viewer with no messages", async () => {
@@ -186,6 +236,47 @@ describe("/inbox a selected thread", () => {
     await render(threadId);
     const { unreadCountFor } = await import("../lib/messages");
     expect(unreadCountFor(BOB)).toBe(2);
+  });
+
+  it("marks where the unread messages start, with a way to skip a long history", async () => {
+    await seed();
+    const { send, markRead } = await import("../lib/messages");
+    const { thread } = send({ fromId: ALICE, to: BOB, subject: "Long", body: "READ-1" });
+    send({ fromId: ALICE, to: BOB, threadId: thread.id, body: "READ-2" });
+    markRead(thread.id, BOB, "ui");
+    send({ fromId: ALICE, to: BOB, threadId: thread.id, body: "FRESH-1" });
+    asViewer(BOB, "Bob B");
+    const short = await render(thread.id);
+    expect(short.indexOf('id="new"')).toBeGreaterThan(short.indexOf("READ-2"));
+    // From the end: the list row shows the last message too.
+    expect(short.indexOf('id="new"')).toBeLessThan(short.lastIndexOf("FRESH-1"));
+    expect(short).not.toContain('href="#new"');
+
+    markRead(thread.id, BOB, "ui");
+    send({ fromId: ALICE, to: BOB, threadId: thread.id, body: "FRESH-2" });
+    expect(await render(thread.id)).toContain('href="#new"');
+    // The sender has nothing unread in it, so no line. Nor does a thread that is new from its first message.
+    asViewer(ALICE, "Alice A");
+    expect(await render(thread.id)).not.toContain('id="new"');
+    const first = send({ fromId: ALICE, to: BOB, subject: "Brand new", body: "hello" });
+    asViewer(BOB, "Bob B");
+    expect(await render(first.thread.id)).not.toContain('id="new"');
+  });
+
+  it("draws a message's text like a memory's: lists, code and links that open", async () => {
+    await seed();
+    const { send } = await import("../lib/messages");
+    const { thread } = send({
+      fromId: ALICE,
+      to: BOB,
+      subject: "Two things",
+      body: "See https://git.example.com/acme/web/pull/12.\n- run `pnpm check`\n- [not a link](javascript:alert(1))",
+    });
+    asViewer(BOB, "Bob B");
+    const html = await render(thread.id);
+    expect(html).toContain('<a href="https://git.example.com/acme/web/pull/12" target="_blank" rel="noopener noreferrer nofollow">');
+    expect(html).toContain("<code>pnpm check</code>");
+    expect(html).not.toContain("javascript:alert(1)\"");
   });
 
   it("drops the unread note once there is nothing unread", async () => {
