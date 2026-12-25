@@ -2405,7 +2405,8 @@ export const RESTORE_NOTE_MAX = 300;
  * Flags a learning as wrong or stale. The note is the evidence (what moved, where, when); it
  * lands in votes.note and is shown on the detail page only. Required on the agent paths (via
  * "mcp"), optional for the web. A repeat flag by the
- * same person keeps the original date and replaces the note only when a new one is given.
+ * same person keeps the original date and replaces the note only when a new one is given. When a
+ * check answered the first one, a new reason or new evidence is news: the flag opens again, dated now.
  */
 export function flag(
   learningId: string,
@@ -2435,12 +2436,26 @@ export function flag(
   let autoArchived = false;
   inTransaction(db, () => {
     const before = db
-      .prepare("SELECT note FROM votes WHERE learning_id = ? AND voter_id = ? AND kind = 'flag'")
-      .get(learningId, voterId) as { note: string | null } | undefined;
+      .prepare(
+        `SELECT f.note AS note, f.created_at <= (SELECT MAX(c.created_at) FROM votes c
+             WHERE c.learning_id = f.learning_id AND c.kind IN ('confirm', 'keep', 'restore') AND ${flagAnswerSql("c", "l")}) AS answered
+         FROM votes f JOIN learnings l ON l.id = f.learning_id
+         WHERE f.learning_id = ? AND f.voter_id = ? AND f.kind = 'flag'`,
+      )
+      .get(learningId, voterId) as { note: string | null; answered: number | null } | undefined;
+    const lastEvidence = evidence
+      ? (db
+          .prepare("SELECT evidence FROM trust_events WHERE learning_id = ? AND lower(actor_id) = lower(?) AND kind = 'flag' ORDER BY id DESC LIMIT 1")
+          .get(learningId, voterId) as { evidence: string | null } | undefined)
+      : undefined;
+    const news =
+      (normalizedNote != null && normalizedNote !== before?.note) ||
+      (evidence != null && JSON.stringify(evidence) !== (lastEvidence?.evidence ?? null));
+    const again = before?.answered === 1 && news;
     // Against flag spam: a new flag counts toward DAILY_FLAG_MAX in any 24 hours. A repeat of
     // one's own flag adds a note, not a flag. Checked inside the transaction, so two calls at once
     // cannot both pass.
-    if (!before) {
+    if (!before || again) {
       const { n: today } = db
         .prepare("SELECT COUNT(*) AS n FROM votes WHERE lower(voter_id) = lower(?) AND kind = 'flag' AND created_at > datetime('now', '-1 day')")
         .get(voterId) as { n: number };
@@ -2450,21 +2465,17 @@ export function flag(
         );
       }
     }
-    // created_at is left alone on a repeat: only the note may change, and only when one is given.
+    // created_at is left alone on a repeat, unless it opens an answered flag again: only the note
+    // may change, and only when one is given. The row keeps its rowid either way (see below).
     db.prepare(
       `INSERT INTO votes (learning_id, voter_id, kind, note) VALUES (?, ?, 'flag', ?)
-       ON CONFLICT(learning_id, voter_id, kind) DO UPDATE SET note = COALESCE(excluded.note, votes.note)`,
+       ON CONFLICT(learning_id, voter_id, kind) DO UPDATE SET note = COALESCE(excluded.note, votes.note)
+         ${again ? ", created_at = datetime('now')" : ""}`,
     ).run(learningId, voterId, normalizedNote);
     audit(db, voterId, "flag", "learning", learningId, via);
     // The history keeps every flag and every new note or new evidence on a repeat; a bare repeat,
     // or the same evidence again, adds nothing.
-    const lastEvidence = evidence
-      ? (db
-          .prepare("SELECT evidence FROM trust_events WHERE learning_id = ? AND lower(actor_id) = lower(?) AND kind = 'flag' ORDER BY id DESC LIMIT 1")
-          .get(learningId, voterId) as { evidence: string | null } | undefined)
-      : undefined;
-    const newEvidence = evidence != null && JSON.stringify(evidence) !== (lastEvidence?.evidence ?? null);
-    if (!before || (normalizedNote != null && normalizedNote !== before.note) || newEvidence) {
+    if (!before || news) {
       recordTrustEvent(db, { learningId, actorId: voterId, kind: "flag", authorId: learning.author_id, note: normalizedNote, evidence });
     }
 
@@ -2513,8 +2524,8 @@ export function flag(
  * hears how many are waiting (app/api/hook/route.ts). Waiting means: still live (active),
  * flagged, and the newest flag is newer than any confirm by a maintainer, or keep or
  * restore by a maintainer, after it. A supersede or a retire takes the entry out of the live
- * statuses, which also ends its wait. A repeat flag by the same person keeps its date, so it does
- * not reopen an entry a maintainer has answered; a flag by someone else does. 0 while
+ * statuses, which also ends its wait. A flag by someone else reopens an entry a maintainer has
+ * answered, and so does the same person with a new reason (see flag()). 0 while
  * BAB_MAINTAINERS is unset: nobody could decide.
  *
  * Swarm garbage collection adds the same signal for the memories the sweep never archives (a

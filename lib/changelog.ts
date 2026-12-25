@@ -36,6 +36,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "An address in a memory's project or in the folder name of a request is masked too.",
       "The Review page shows why a memory was flagged and what it says, one short list at a time.",
       "Your agent sees the reason with a flagged memory, not only that someone flagged it.",
+      "A second flag from the same person, with a new reason, opens again after someone answered the first.",
     ],
   },
   {

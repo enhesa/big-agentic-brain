@@ -244,15 +244,18 @@ describe("what reopens it", () => {
     expect(await waiting()).toBe(1);
   });
 
-  it("not a repeat flag by the same person: it keeps its date and only replaces the note", async () => {
+  it("a repeat flag by the same person with a new reason, not the same reason again", async () => {
     await seedUsers();
     const s = await mk("standard");
     await flagAged(s.id, "flagger-1", 3);
     const { confirm, flag } = await import("../lib/learnings");
+    flag(s.id, "flagger-1", "mcp", "The file moved, 2026-09-30");
     confirm(s.id, "maint-1@example.com", "Checked src/lib/x.ts, 2026-10-01", "mcp");
     await age(s.id, "maint-1@example.com", "confirm", 2);
-    flag(s.id, "flagger-1", "mcp", "New evidence: the file moved again, 2026-10-02");
+    flag(s.id, "flagger-1", "mcp", "The file moved, 2026-09-30");
     expect(await waiting()).toBe(0);
+    flag(s.id, "flagger-1", "mcp", "New evidence: the file moved again, 2026-10-02");
+    expect(await waiting()).toBe(1);
   });
 
   it("a maintainer who confirmed recently answers a newer flag by confirming again", async () => {

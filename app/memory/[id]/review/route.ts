@@ -8,7 +8,7 @@ import { mayReview, REVIEW_OK_CODES, REVIEW_MESSAGES, reviewListOf, runReviewAct
 export const dynamic = "force-dynamic";
 
 /**
- * POST /memory/[id]/review {action: confirm|keep|retire, note}: a button on the maintainer review
+ * POST /memory/[id]/review {action: confirm|keep|recheck|retire, note}: a button on the maintainer review
  * page (app/memory/review, lib/review-web.ts). Maintainers only; anyone else gets a 404, like
  * /admin. It lives under /memory so the sign-in proxy attaches the viewer. sameOrigin first: the
  * cookie makes a cross-site post possible. A form post is answered with a redirect back to the
@@ -30,7 +30,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (json) {
     const ok = REVIEW_OK_CODES.includes(code);
     if (code === "recent") return notifyJson({ ok: true, code, changed: false, message: REVIEW_MESSAGES.recent }, 200);
-    return notifyJson(ok ? { ok: true, code } : { error: REVIEW_MESSAGES[code], code }, ok ? 200 : code === "own" ? 403 : code === "gone" ? 404 : 400);
+    return notifyJson(ok ? { ok: true, code } : { error: REVIEW_MESSAGES[code], code }, ok ? 200 : code === "own" ? 403 : code === "gone" ? 404 : code === "streak" ? 409 : 400);
   }
   return back(code);
 }

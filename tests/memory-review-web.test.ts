@@ -175,6 +175,30 @@ describe("POST /memory/[id]/review", () => {
     expect(await history(l.id)).toEqual([]);
   });
 
+  it("starts the check clock again on the maintainer's own memory, until a colleague's turn comes", async () => {
+    signedIn("maint");
+    await seed(MAINT);
+    await link("maint");
+    const { create } = await import("../lib/learnings");
+    const { getDb } = await import("../lib/db");
+    const { reviewQueue } = await import("../lib/trust");
+    const price = create({ authorId: MAINT, title: "The seat price is 12", body: "Per month.", checkBy: "person", tags: ["sales"], confirmNotDuplicate: true });
+    const old = () => getDb().prepare("UPDATE learnings SET created_at = datetime('now', '-200 days'), checked_at = NULL WHERE id = ?").run(price.id);
+    old();
+    expect(reviewQueue(MAINT).due.total).toBe(1);
+    expect((await review(price.id, { action: "recheck", note: "The price list", list: "due" })).headers.get("location")).toContain("review=rechecked&list=due");
+    expect(reviewQueue(MAINT)).toMatchObject({ due: { total: 0 }, unchecked: { total: 0 } });
+    expect((await history(price.id)).map((e) => [e.kind, e.byAuthor])).toEqual([["recheck_yes", true]]);
+    old();
+    expect((await review(price.id, { action: "recheck", note: "The price list" })).headers.get("location")).toContain("review=rechecked");
+    // A colleague who uses BAB and marked it helpful can be asked now, so a third Yes in a row is theirs.
+    const { vote } = await import("../lib/learnings");
+    vote(price.id, BOB, "helpful", "ui");
+    old();
+    expect((await review(price.id, { action: "recheck", note: "The price list" })).headers.get("location")).toContain("review=streak");
+    expect(reviewQueue(MAINT).due.total).toBe(1);
+  });
+
   it("is a 404 for anyone who is not a maintainer, and for nobody signed in", async () => {
     signedIn("bob");
     const l = await seed(MAINT);
@@ -208,13 +232,21 @@ describe("GET /memory/review", () => {
     expect(html).toContain("Marked as right. Your note is in the memory&#x27;s validation history.");
   });
 
-  it("keeps instead of confirming on the maintainer's own memory", async () => {
+  it("offers a button that does something on the maintainer's own memory, and none on an unchecked one", async () => {
     signedIn("maint");
-    await seed(MAINT);
+    const l = await seed(MAINT);
     await link("maint");
-    const html = await renderReview();
-    expect(html).toMatch(/value="keep"[^>]*>It is right</);
-    expect(html).not.toContain('value="confirm"');
+    const unchecked = await renderReview({ list: "unchecked" });
+    expect(unchecked).not.toContain(`/memory/${l.id}/review`);
+    expect(unchecked).toContain("a colleague checks those");
+    const { getDb } = await import("../lib/db");
+    getDb().prepare("UPDATE learnings SET created_at = datetime('now', '-200 days') WHERE id = ?").run(l.id);
+    expect(await renderReview({ list: "due" })).toMatch(/value="recheck"[^>]*>It is right</);
+    const { flag } = await import("../lib/learnings");
+    flag(l.id, BOB, "mcp", "Provider moved to SHA-256");
+    const flagged = await renderReview({ list: "flagged" });
+    expect(flagged).toMatch(/value="keep"[^>]*>It is right</);
+    expect(flagged).not.toContain('value="confirm"');
   });
 
   it("shows why a memory is flagged: every open reason, its evidence and who said it", async () => {
@@ -246,6 +278,8 @@ describe("GET /memory/review", () => {
     const flagged = await renderReview();
     expect(flagged).toContain(`/memory/${l.id}/review`);
     expect(flagged).not.toContain(`/memory/${other.id}/review`);
+    const tabs = [...flagged.replaceAll("<!-- -->", "").matchAll(/list=(\w+)#queue"[^>]*>[^<]*<span[^>]*>([\d,]+)<\/span>/g)].map((m) => [m[1], m[2]]);
+    expect(tabs).toEqual([["flagged", "1"], ["due", "0"], ["unchecked", "1"]]);
     const unchecked = await renderReview({ list: "unchecked" });
     expect(unchecked).toContain(`/memory/${other.id}/review`);
     expect(unchecked).not.toContain(`/memory/${l.id}/review`);

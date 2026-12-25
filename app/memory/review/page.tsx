@@ -5,7 +5,7 @@ import Shell from "@/app/components/shell/Shell";
 import { getViewer } from "@/lib/notify-auth";
 import { auditRequest } from "@/lib/request-audit";
 import { REVIEW_LISTS, reviewQueue, type OpenFlag, type ReviewItem, type ReviewList } from "@/lib/trust";
-import { mayReview, reviewListOf, reviewMessage, REVIEW_NOTE_MAX, REVIEW_OK_CODES } from "@/lib/review-web";
+import { mayReview, reviewListOf, reviewMessage, REVIEW_NOTE_MAX, REVIEW_OK_CODES, rightAction } from "@/lib/review-web";
 import { evidenceLine } from "@/lib/evidence";
 import { RECHECK_NOTE_MAX, waitingFor, type CheckItem } from "@/lib/checks";
 import { recheckMessage, RECHECK_OK_CODES } from "@/lib/recheck-web";
@@ -32,8 +32,8 @@ const LISTS: Record<ReviewList, { tab: string; hint: string; empty: string }> = 
   },
   unchecked: {
     tab: "Never checked",
-    hint: "Nobody but the author has checked these. What agents read most comes first: a mistake there does the most harm.",
-    empty: "Someone has checked every memory.",
+    hint: "Nobody but the author has checked these. What agents read most comes first: a mistake there does the most harm. Your own are not here: a colleague checks those.",
+    empty: "Nothing here waits for your check. Your own memories are not here: a colleague checks those.",
   },
 };
 
@@ -53,7 +53,7 @@ export default async function ReviewPage({ searchParams }: { searchParams?: Prom
   const query = (await searchParams) ?? {};
   const message = maintainer ? reviewMessage(one(query.review)) : null;
   const checkNote = recheckMessage(one(query.check));
-  const queue = maintainer ? reviewQueue() : null;
+  const queue = maintainer ? reviewQueue(viewer.ownerId) : null;
   const waiting = waitingFor(viewer.ownerId);
   const list = queue ? (reviewListOf(one(query.list)) ?? REVIEW_LISTS.find((l) => queue[l].total > 0) ?? "flagged") : null;
 
@@ -151,8 +151,7 @@ export default async function ReviewPage({ searchParams }: { searchParams?: Prom
             </label>
             <input id={`note-${i.id}`} name="note" maxLength={REVIEW_NOTE_MAX} required className={styles.commentInput} />
             <div className={styles.reactRow}>
-              {/* Nobody confirms their own memory; a maintainer's keep answers a flag on it. */}
-              <button type="submit" name="action" value={i.authorId === viewer.ownerId ? "keep" : "confirm"} className={`${styles.reactBtn} ${styles.reactBtnMain}`}>
+              <button type="submit" name="action" value={rightAction(i, viewer.ownerId)} className={`${styles.reactBtn} ${styles.reactBtnMain}`}>
                 It is right
               </button>
               <button type="submit" name="action" value="retire" className={styles.reactBtn}>

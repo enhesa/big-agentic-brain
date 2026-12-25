@@ -325,7 +325,8 @@ export type ReviewList = (typeof REVIEW_LISTS)[number];
 /**
  * flagged: active memories with a flag no later check answered, newest flag first.
  * due: a tech fact over 90 days old that nobody else checked lately, or a business fact past its window.
- * unchecked: nobody but the author has checked it, and it is in neither list above.
+ * unchecked: nobody but the author has checked it, and it is in neither list above. The viewer's own
+ * are left out: only a colleague's check takes one off this list.
  * The last two start with what agents read on the most days: a wrong one does the most harm there.
  */
 export type ReviewQueue = Record<ReviewList, { items: ReviewItem[]; total: number }>;
@@ -338,13 +339,13 @@ export const REVIEW_QUEUE_LIMIT = 30;
  * buttons call confirm, keep and retire (lib/learnings.ts) like an agent would. BAB works without
  * anyone using it: flags, the sweeps and the labels do not wait for it.
  */
-export function reviewQueue(limit: number = REVIEW_QUEUE_LIMIT, now: number = Date.now()): ReviewQueue {
+export function reviewQueue(viewerId: string | null = null, limit: number = REVIEW_QUEUE_LIMIT, now: number = Date.now()): ReviewQueue {
   const db = getDb();
-  type Row = Pick<LearningRow, "id" | "author_id" | "created_at" | "status"> & { byOthers: number };
+  type Row = Pick<LearningRow, "id" | "author_id" | "created_at" | "status"> & { byOthers: number; byPerson: number };
   // Every active memory, light: the counts say how many wait, also past the limit.
   const rows = db
     .prepare(
-      `SELECT l.id, l.author_id, l.created_at, l.status, EXISTS (
+      `SELECT l.id, l.author_id, l.created_at, l.status, l.check_by = 'person' AS byPerson, EXISTS (
          SELECT 1 FROM votes v WHERE v.learning_id = l.id AND v.kind IN ('confirm', 'keep', 'restore')
            AND lower(v.voter_id) <> lower(l.author_id)) AS byOthers
        FROM learnings l WHERE l.status = 'active' ORDER BY l.access_days DESC, l.created_at DESC, l.id`,
@@ -355,13 +356,14 @@ export function reviewQueue(limit: number = REVIEW_QUEUE_LIMIT, now: number = Da
   const flagTrust = trustFor(rows.filter((r) => withFlag.has(r.id)), now);
   const flagged = [...flagTrust].filter(([, t]) => t.flags > 0).sort(([, a], [, b]) => b.lastFlagAt!.localeCompare(a.lastFlagAt!)).map(([id]) => id);
   const listed = new Set(flagged);
-  const old = rows.filter((r) => parseDbTime(r.created_at).getTime() < now - 90 * DAY_MS && !listed.has(r.id));
-  const verify = verifyDueIds(db, old, now);
-  // A business fact past its window is due a person's check, not a verify (lib/freshness.ts).
-  const fresh = freshnessFor(old.map((r) => r.id), now);
-  const due = old.filter((r) => verify.has(r.id) || fresh.get(r.id)?.checkDue).map((r) => r.id);
+  const rest = rows.filter((r) => !listed.has(r.id));
+  const verify = verifyDueIds(db, rest, now);
+  // A business fact has its own window, from 30 days, and is due a person's check (lib/freshness.ts).
+  const fresh = freshnessFor(rest.filter((r) => r.byPerson).map((r) => r.id), now);
+  const due = rest.filter((r) => verify.has(r.id) || fresh.get(r.id)?.checkDue).map((r) => r.id);
   for (const id of due) listed.add(id);
-  const unchecked = rows.filter((r) => !r.byOthers && !listed.has(r.id)).map((r) => r.id);
+  const own = (r: Row) => viewerId !== null && r.author_id.toLowerCase() === viewerId.toLowerCase();
+  const unchecked = rest.filter((r) => !r.byOthers && !listed.has(r.id) && !own(r)).map((r) => r.id);
 
   const lists = { flagged, due, unchecked };
   const shown = REVIEW_LISTS.flatMap((list) => lists[list].slice(0, limit));
