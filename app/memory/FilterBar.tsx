@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { createFilterController } from "./filter-controller";
 import { memoryHref } from "./memory-url";
@@ -25,6 +26,10 @@ export interface FilterBarProps {
   /** What the URL says right now. The URL stays the source of truth; this just mirrors it. */
   values: FilterValues;
   fields: FilterField[];
+  /** The tag chips, under the selects in the Filters panel. */
+  tags?: ReactNode;
+  /** What the list shows now (the count, the active filters), on one line with the sort. */
+  summary?: ReactNode;
 }
 
 type Router = ReturnType<typeof useRouter>;
@@ -33,7 +38,7 @@ type Router = ReturnType<typeof useRouter>;
  *  the search text after a short pause (Enter skips the pause). The URL is updated, and the
  *  server page re-renders from it. Without JavaScript this is a plain GET form, and the hidden
  *  submit button is what Enter in the search box presses. */
-export default function FilterBar({ values, fields }: FilterBarProps) {
+export default function FilterBar({ values, fields, tags, summary }: FilterBarProps) {
   // useRouter() throws outside a mounted App Router (the page render tests render server
   // components directly). Real requests always have it; without it the form stays a plain GET form.
   let router: Router | null;
@@ -81,15 +86,16 @@ export default function FilterBar({ values, fields }: FilterBarProps) {
     return next;
   }
 
-  // Project stays in view; the other filters fold under one "Filters" button, open when one is set.
+  // Project and Sort stay in view; the other filters fold under one "Filters" button, open when one is set.
   // It opens by itself, and only the person folds it: setting a filter back to its default must not close the panel in use.
-  const anySet = fields.some((f) => f.name !== "project" && draft[f.name] !== firstValue(f));
+  const folded = fields.filter((f) => f.name !== "project" && f.name !== "sort");
+  const anySet = !!draft.tag || folded.some((f) => draft[f.name] !== firstValue(f));
   const [moreOpen, setMoreOpen] = useState(anySet);
   useEffect(() => {
     if (anySet) setMoreOpen(true);
   }, [anySet]);
   const renderField = (f: FilterField) => (
-          <div key={f.name} className={styles.filterField}>
+          <div key={f.name} className={f.name === "sort" ? styles.sortField : styles.filterField}>
             <label htmlFor={f.id} className={styles.filterLabel}>
               {f.label}
             </label>
@@ -121,6 +127,8 @@ export default function FilterBar({ values, fields }: FilterBarProps) {
           </div>
   );
 
+  const shown = (name: FilterField["name"]) => fields.filter((f) => f.name === name).map(renderField);
+
   return (
     <form
       className={styles.filters}
@@ -137,30 +145,40 @@ export default function FilterBar({ values, fields }: FilterBarProps) {
         controller.submitted(draftRef.current);
       }}
     >
-      <div className={styles.searchForm}>
-        <svg className={styles.searchIcon} viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-          <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-        <input
-          type="search"
-          name="q"
-          value={draft.q}
-          onChange={(e) => controller.typed(update("q", e.target.value))}
-          placeholder="Search the memory…"
-          className={styles.search}
-          aria-label="Search memories"
-          autoComplete="off"
-        />
+      <div className={styles.toolbar}>
+        <div className={styles.searchForm}>
+          <svg className={styles.searchIcon} viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M13 13l4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <input
+            type="search"
+            name="q"
+            value={draft.q}
+            onChange={(e) => controller.typed(update("q", e.target.value))}
+            placeholder="Search the memory…"
+            className={styles.search}
+            aria-label="Search memories"
+            autoComplete="off"
+          />
+        </div>
+        {shown("project")}
       </div>
       {values.tag ? <input type="hidden" name="tag" value={values.tag} /> : null}
       {values.repo ? <input type="hidden" name="repo" value={values.repo} /> : null}
 
-      <div className={styles.filterBar}>{fields.filter((f) => f.name === "project").map(renderField)}</div>
+      {/* Its button stands at the end of the toolbar; the panel opens under it. */}
       <details className={styles.moreFilters} open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
         <summary className={styles.filtersSummary}>Filters</summary>
-        <div className={styles.filterBar}>{fields.filter((f) => f.name !== "project").map(renderField)}</div>
+        <div className={styles.filterPanel}>
+          <div className={styles.filterBar}>{folded.map(renderField)}</div>
+          {tags}
+        </div>
       </details>
+      <div className={styles.resultsBar}>
+        {summary}
+        {shown("sort")}
+      </div>
 
       {/* For Enter without JavaScript. Hidden from the eye, not from keyboards or screen readers. */}
       <button type="submit" className={styles.srOnly}>

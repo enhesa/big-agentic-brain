@@ -306,8 +306,9 @@ or stale" without a replacement, and archiving from flags happens automatically 
 distinct flag lands. A flag takes a note (the evidence, at most 300 characters, redacted, stored in
 `votes.note`): required on the agent paths (MCP and REST), optional for the web; a repeat flag by
 the same person keeps its date and replaces the note only when a new one is given. When a later check
-answered it, a new reason or new evidence opens it again, dated now. Dedup at write
-time (FTS similarity first; embeddings later).
+answered it, a new reason or new evidence opens it again, dated now. After a restore, a flag that opens
+again shows on the Review page but does not count toward the two that archive: that takes two people who
+had not flagged it before. Dedup at write time (FTS similarity first; embeddings later).
 
 **Memories are kept by all agents together, and BAB is an honour system**.
 BAB is managed by a fleet of independent Claude agents that honour its guardrails (MCP
@@ -554,7 +555,9 @@ check has a record (`lib/trust.ts`).
   90 days without such a check it is also `verify` (see "Verify old memories"). The label is a line
   of counts and dates, never names or notes: "flagged by 1 (newest 2 days ago); not checked by
   anyone but its author; due a check". Search results carry it as `trust` (with `unchecked` and
-  `verify` when set), and the memory list and page show a chip and a banner. A flagged search result or
+  `verify` when set), and the memory page shows a banner. A row of the memory list has one trust
+  status (flagged, may be out of date, due a check, not checked yet, or confirmed by N; the label and
+  the standing are its hover text), and a flagged row says why. A flagged search result or
   house rule also has `openFlags`: the newest `SEARCH_OPEN_FLAGS` (2) open flags with who, when, the
   reason and the evidence, so an agent can weigh it without opening the page.
 - *Hook.* The unauthenticated hook adds a short tag (`trustTag`: "flagged 2x", "unchecked", "due a
@@ -711,7 +714,7 @@ fades (4, 2, 1, 0). `standingsFor` (`carriedFor`) walks the chain one grouped qu
 computes the carry from the oldest end down and passes it in as `carried`, so `computeStanding`
 stays pure; the reason says "carries N from the entry it replaces". `standingReason` holds counts and dates only (for example "3 confirmations, last 12
 days ago, 2 helpful"), never note text. It counts every reaction, so "no reactions yet" means exactly that. Standing is not the author's `confidence` (`low|medium|high`, typed by the author at creation, never computed): they are two signals and every surface names them the same way, "Standing: weak (no reactions yet)" and "Author's confidence: high" (`standingText`, `confidenceText` in `lib/standing.ts`), in the list, on the detail page and in the API and tool descriptions. Standing is shown on search results (`standing`, `standingReason`), on
-`GET /api/learnings/:id`, in the Memory list (a badge in place of the raw score chip, "Standing: weak", with the reason as its hover text) and on the
+`GET /api/learnings/:id`, in the Memory list (with its reason, as hover text of the row's trust status: most memories are "weak" only because nobody reacted yet) and on the
 detail page (next to the score, with its reason, and the author's confidence beside it). The detail page and `GET /api/learnings/:id` also list the
 latest 5 confirmations and flags (`recentNotes`: `{ kind, voterName, note, at }`, newest first) as
 plain text; this is where confirm and flag note text is returned, never in search results, the

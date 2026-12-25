@@ -37,6 +37,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The Review page shows why a memory was flagged and what it says, one short list at a time.",
       "Your agent sees the reason with a flagged memory, not only that someone flagged it.",
       "A second flag from the same person, with a new reason, opens again after someone answered the first.",
+      "The Memory page starts with the list: one line of filters, sorting in view, one trust status a row.",
+      "A search result on the Memory page previews the text, not the title again.",
     ],
   },
   {
