@@ -90,7 +90,15 @@ export default function CardDrawer({ card }: { card: OpenCard | null }) {
   // The details of the open card are not on the page yet: ask for them.
   const missing = openId !== null && ready === null;
   useEffect(() => {
-    if (missing) routerRef.current?.refresh();
+    if (!missing) return;
+    const load = () => routerRef.current?.refresh();
+    if (navigator.onLine) {
+      load();
+      return;
+    }
+    // Offline, a refresh would leave the board for the browser's error page: wait for the network.
+    window.addEventListener("online", load, { once: true });
+    return () => window.removeEventListener("online", load);
   }, [missing, openId]);
 
   // Open or close the dialog to match the state.

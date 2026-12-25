@@ -406,8 +406,8 @@ with the person, the initiative id and the result, never the text.
 
 `app/tasks/page.tsx` renders for the signed-in viewer only, at the app's standard content
 width like every other page. The header is one quiet line: title, the last push, and the
-data-health chips only when one is not 0 (amber or red). The page has no controls but Open in
-Claude and the drawer: no switch, menu, delete, download or report-app grants.
+data-health chips only when one is not 0 (amber or red). The page has no controls but the
+drawer: no switch, menu, delete, download or report-app grants.
 
 - There is no separate questions section. An open question sits on its own card or upkeep row.
 - Initiatives: a kanban board of four light columns by status, left to right Needs you, Active,
@@ -416,8 +416,7 @@ Claude and the drawer: no switch, menu, delete, download or report-app grants.
   (no inner scroll). Finished shows its 3 newest cards, then "+N more" folds the rest.
 - Needs you shows what is asked now. A card whose open questions were all asked over 3 days ago is
   folded below, under "+N asked over 3 days ago" (`askedLongAgo`). The column's count still has it.
-  An urgent or high priority card is never folded, and neither is anything when only old questions
-  are left.
+  An urgent or high priority card is never folded, and nothing is when every card would be.
 - The status is derived on the server (`ccStatusOf`): state done is Finished, whatever its tasks
   and questions say, and its leftover questions ask nothing. Otherwise Needs you (an open
   question), Finished (every task done), Active (a publish under 2 hours ago), else Idle. Paused and
