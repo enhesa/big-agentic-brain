@@ -5,16 +5,13 @@ import Avatar from "@/app/components/shell/Avatar";
 import { getSessionUser } from "@/lib/session";
 import { auditRequest } from "@/lib/request-audit";
 import { search, searchTotal, list, expiryState, voteCounts, parseKindFilter, parseSort, LEARNING_KINDS, GENERAL_PROJECT_KEY } from "@/lib/learnings";
-import type { ListFilters } from "@/lib/learnings";
+import type { LearningSearchResult, ListFilters } from "@/lib/learnings";
 import { parseAppliesToFilter, STACK_LABELS, platformLabels, EVERYWHERE } from "@/lib/applies-to";
 import { standingText } from "@/lib/standing";
 import type { LearningKind, LearningStatus } from "@/lib/types";
 import { liveNumbers, topTags, topProjects, allAuthors, generalProjectCount } from "@/lib/stats";
 import { formatAge, formatExpiry } from "@/lib/relative-time";
-import { freshnessFor } from "@/lib/freshness";
-import { getDb } from "@/lib/db";
 import { demoMode } from "@/lib/demo";
-import { parseDbTime } from "@/lib/dates";
 import FilterBar from "./FilterBar";
 import type { FilterField } from "./FilterBar";
 import { memoryHref } from "./memory-url";
@@ -23,13 +20,19 @@ import styles from "./memory.module.css";
 
 type MemoryFilters = { q?: string; tag?: string; repo?: string; project?: string; author?: string; status?: string; kind?: string; applies?: string; sort?: string; page?: string };
 
-/** The one warning a list row shows (lib/trust.ts): flagged first, then due a check, then unchecked. */
-function trustChip(l: { trust: string; verify?: true; unchecked?: true }): string | null {
-  if (l.trust.startsWith("flagged")) return "Flagged";
-  if (l.verify) return "Due a check";
-  if (l.unchecked) return "Unchecked";
-  return null;
+/**
+ * The one trust status of a row: what a reader should know before they use the memory. The counts
+ * behind it (standing, checks, flags) are its hover text, and on the memory's own page.
+ */
+function trustStatus(l: LearningSearchResult, confirms: number): { text: string; tone: "flagged" | "due" | "checked" | "open" } {
+  if (l.openFlags) return { text: "Flagged", tone: "flagged" };
+  if (l.freshness === "disputed" || l.freshness === "stale") return { text: "May be out of date", tone: "due" };
+  if (l.verify || l.checkDue) return { text: "Due a check", tone: "due" };
+  if (l.unchecked) return { text: "Not checked yet", tone: "open" };
+  return { text: confirms > 0 ? `Confirmed by ${confirms}` : "Checked", tone: "checked" };
 }
+
+const count = (n: number) => n.toLocaleString("en-US");
 
 /** Rows per page — matches search()'s own historical default, so an unfiltered
  *  first page looks exactly as it always did. */
@@ -78,9 +81,9 @@ function badgeClass(state: string) {
 }
 
 /** The memory list, one sheet of rows: a dot in the team colour, the whole title, two lines
- *  of the text, then who/when/signals. Tag filters stay chips (click to toggle);
- *  the search box and selects are one filter bar (FilterBar) that applies as it changes and
- *  keeps every combination a plain, linkable, no-JS-required URL. */
+ *  of the text, then who and when, with one trust status at the side. A flagged row says why.
+ *  The search box, the selects, the tag chips and the sort are one filter bar (FilterBar) that
+ *  applies as it changes and keeps every combination a plain, linkable, no-JS-required URL. */
 export default async function BoardPage({
   searchParams,
 }: {
@@ -164,7 +167,7 @@ export default async function BoardPage({
   const projects = topProjects(14);
   const generalCount = generalProjectCount();
   const authors = allAuthors();
-  const authorOptions = authors.map((a) => ({ value: a.authorId, label: `${a.name} (${a.n})` }));
+  const authorOptions = authors.map((a) => ({ value: a.authorId, label: `${a.name} (${count(a.n)})` }));
   // Past this many, the long tail moves to an A-Z group so a native select stays easy to scan.
   const MOST_ACTIVE_AUTHORS = 14;
   const authorChoices: FilterField["options"] =
@@ -231,8 +234,8 @@ export default async function BoardPage({
       description: projectDescription,
       options: [
         { value: "", label: "All projects" },
-        { value: GENERAL_PROJECT_KEY, label: `General (${generalCount})` },
-        ...projects.map((p) => ({ value: p.project, label: `${p.project} (${p.n})` })),
+        { value: GENERAL_PROJECT_KEY, label: `General (${count(generalCount)})` },
+        ...projects.map((p) => ({ value: p.project, label: `${p.project} (${count(p.n)})` })),
         ...(project && project !== GENERAL_PROJECT_KEY && !projects.some((p) => p.project === project)
           ? [{ value: project, label: project }]
           : []),
@@ -306,8 +309,6 @@ export default async function BoardPage({
     },
   ];
 
-  const fresh = freshnessFor(results.map((l) => l.id));
-  const replaces = replacingIds(results.map((l) => l.id));
   const suggestions = demoMode() && !q ? DEMO_SUGGESTED_SEARCHES : [];
 
   return (
@@ -316,14 +317,56 @@ export default async function BoardPage({
         <div>
           <h1 className={styles.h1}>Memory</h1>
           <p className={styles.subline}>
-            {numbers.learnings} {numbers.learnings === 1 ? "memory" : "memories"} from {numbers.people}{" "}
+            {count(numbers.learnings)} {numbers.learnings === 1 ? "memory" : "memories"} from {count(numbers.people)}{" "}
             {numbers.people === 1 ? "colleague" : "colleagues"}. Agents read it before they guess.
           </p>
         </div>
         <LiveUpdates topics="learning,vote,kudos,flag" />
       </div>
 
-      <FilterBar values={{ q, tag, repo, project, author, status, kind, applies, sort }} fields={filterFields} />
+      <FilterBar
+        values={{ q, tag, repo, project, author, status, kind, applies, sort }}
+        fields={filterFields}
+        tags={
+          tags.length > 0 ? (
+            <div className={styles.chips} aria-label="Filter by tag">
+              <Link href={href({ tag: "" })} className={`${styles.chip} ${!tag ? styles.chipOn : ""}`}>
+                All tags
+              </Link>
+              {tags.map((t) => (
+                <Link key={t.tag} href={href({ tag: t.tag === tag ? "" : t.tag })} className={`${styles.chip} ${t.tag === tag ? styles.chipOn : ""}`}>
+                  <span className={styles.chipDot} style={{ background: TEAM_COLORS[t.tag] ?? "var(--steel)" }} aria-hidden="true" />
+                  {t.tag}
+                  <span className={styles.chipN}>{count(t.n)}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null
+        }
+        summary={
+          <>
+            <p className={styles.resultsCount} role="status" aria-live="polite" aria-atomic="true">
+              {total === 0
+                ? "0 memories"
+                : `Showing ${count(rangeStart)}-${count(rangeEnd)} of ${count(total)} ${total === 1 ? "memory" : "memories"}`}
+            </p>
+            {activeFilters.length > 0 ? (
+              <div className={styles.activeFilters} aria-label="Active filters">
+                {activeFilters.map((f) => (
+                  <Link key={f.key} href={href(f.clear)} className={styles.pill} aria-label={f.label}>
+                    {f.text} <span aria-hidden="true">×</span>
+                  </Link>
+                ))}
+                {activeFilters.length > 1 ? (
+                  <Link href="/memory" className={styles.clearAll}>
+                    Clear all
+                  </Link>
+                ) : null}
+              </div>
+            ) : null}
+          </>
+        }
+      />
 
       {suggestions.length > 0 ? (
         <p className={styles.suggestions}>
@@ -337,45 +380,6 @@ export default async function BoardPage({
             </span>
           ))}
         </p>
-      ) : null}
-
-      {tags.length > 0 ? (
-        <details className={styles.tagDetails} open={!!tag}>
-        <summary className={styles.filtersSummary}>Tags</summary>
-        <div className={styles.chips} aria-label="Filter by tag">
-          <Link href={href({ tag: "" })} className={`${styles.chip} ${!tag ? styles.chipOn : ""}`}>
-            All
-          </Link>
-          {tags.map((t) => (
-            <Link key={t.tag} href={href({ tag: t.tag === tag ? "" : t.tag })} className={`${styles.chip} ${t.tag === tag ? styles.chipOn : ""}`}>
-              <span className={styles.chipDot} style={{ background: TEAM_COLORS[t.tag] ?? "var(--steel)" }} aria-hidden="true" />
-              {t.tag}
-              <span className={styles.chipN}>{t.n}</span>
-            </Link>
-          ))}
-        </div>
-        </details>
-      ) : null}
-
-      <p className={styles.resultsCount} role="status" aria-live="polite" aria-atomic="true">
-        {total === 0
-          ? "0 memories"
-          : `Showing ${rangeStart}-${rangeEnd} of ${total} ${total === 1 ? "memory" : "memories"}`}
-      </p>
-
-      {activeFilters.length > 0 ? (
-        <div className={styles.activeFilters} aria-label="Active filters">
-          {activeFilters.map((f) => (
-            <Link key={f.key} href={href(f.clear)} className={styles.pill} aria-label={f.label}>
-              {f.text} <span aria-hidden="true">×</span>
-            </Link>
-          ))}
-          {activeFilters.length > 1 ? (
-            <Link href="/memory" className={styles.clearAll}>
-              Clear all
-            </Link>
-          ) : null}
-        </div>
       ) : null}
 
       {results.length === 0 ? (
@@ -397,10 +401,11 @@ export default async function BoardPage({
       ) : (
         <ol className={styles.list}>
           {results.map((l, i) => {
-            const trust = trustLine(confirmCount(l.id), fresh.get(l.id), replaces.has(l.id));
             const state = l.status === "archived" ? "archived" : expiryState(l);
             const tagList: string[] = JSON.parse(l.tags || "[]");
             const votes = voteCounts(l.id);
+            const trust = trustStatus(l, votes.confirm);
+            const flag = l.openFlags?.find((f) => f.note);
             const rowAuthor = l.authorName ?? l.author_id;
             return (
               <li key={l.id} className={styles.row} style={{ animationDelay: `${Math.min(i, 12) * 40}ms` }}>
@@ -421,6 +426,8 @@ export default async function BoardPage({
                       {l.kind !== "learning" ? <span className={styles.kindBadge}>{l.kind}</span> : null}
                       {l.source === "confluence" ? <span className={styles.sourceChip}>Confluence</span> : null}
                     </div>
+                    {/* JSX text only: any agent writes a note. */}
+                    {flag ? <p className={styles.rowFlag}>{`${flag.by}: ${flag.note}`}</p> : null}
                     <p className={styles.snippet} dangerouslySetInnerHTML={{ __html: l.snippet }} />
                     <div className={styles.meta}>
                       <Avatar name={rowAuthor} size={20} />
@@ -454,7 +461,6 @@ export default async function BoardPage({
                         ))}
                       </span>
                     </div>
-                    <p className={styles.trustLine}>{trust}</p>
                   </div>
                   <div className={styles.signals} aria-label="Signals">
                     {votes.helpful > 0 ? (
@@ -474,14 +480,12 @@ export default async function BoardPage({
                       </span>
                     ) : null}
                     {/* title is plain text (React escapes it): counts and dates only, no note text. */}
-                    <span className={`${styles.standing} ${styles[`standing_${l.standing}`]}`} title={standingText(l.standing, l.standingReason)}>
-                      {standingText(l.standing)}
+                    <span
+                      className={`${styles.trust} ${styles[`trust_${trust.tone}`]}`}
+                      title={`${standingText(l.standing, l.standingReason)}. Trust: ${l.trust}`}
+                    >
+                      {trust.text}
                     </span>
-                    {trustChip(l) ? (
-                      <span className={`${styles.trustChip} ${l.trust.startsWith("flagged") ? styles.trustChipFlagged : ""}`} title={`Trust: ${l.trust}`}>
-                        {trustChip(l)}
-                      </span>
-                    ) : null}
                   </div>
                 </div>
               </li>
@@ -501,7 +505,7 @@ export default async function BoardPage({
               Previous
             </span>
           )}
-          <span>{`Page ${page}`}</span>
+          <span>{`Page ${count(page)} of ${count(lastPage)}`}</span>
           {hasNext ? (
             <Link href={pageHref(page + 1)} className={styles.pageLink}>
               Next
@@ -521,36 +525,3 @@ export const dynamic = "force-dynamic";
 
 /** The three searches the demo suggests on an empty search box. */
 export const DEMO_SUGGESTED_SEARCHES = ["test fails at midnight", "200 but declined", "which node version does CI use"];
-
-function confirmCount(id: string): number {
-  return voteCounts(id).confirm;
-}
-
-/** Ids among these that replace an older memory. */
-function replacingIds(ids: string[]): Set<string> {
-  if (ids.length === 0) return new Set();
-  const rows = getDb()
-    .prepare("SELECT id FROM learnings WHERE supersedes_id IS NOT NULL AND id IN (" + ids.map(() => "?").join(",") + ")")
-    .all(...ids) as { id: string }[];
-  return new Set(rows.map((r) => r.id));
-}
-
-/** Trust in plain words: "Confirmed by 3 people. Checked 2 days ago. Replaces an older answer." */
-export function trustLine(
-  confirms: number,
-  f: { freshness: string; checkedAt: string } | undefined,
-  replaces: boolean,
-  now: number = Date.now(),
-): string {
-  const parts: string[] = [];
-  parts.push(confirms > 0 ? "Confirmed by " + confirms + " " + (confirms === 1 ? "person" : "people") + "." : "Not confirmed by anyone yet.");
-  if (f) {
-    const days = Math.max(0, Math.floor((now - parseDbTime(f.checkedAt).getTime()) / 86_400_000));
-    parts.push("Checked " + formatAge(days) + ".");
-    if (f.freshness === "disputed") parts.push("Someone says it may be wrong.");
-    if (f.freshness === "stale") parts.push("Disputed for a long time: may be out of date.");
-    if (f.freshness === "due") parts.push("Due for a check.");
-  }
-  if (replaces) parts.push("Replaces an older answer.");
-  return parts.join(" ");
-}

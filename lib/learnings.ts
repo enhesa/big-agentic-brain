@@ -1227,7 +1227,10 @@ export function search(
     // The order ends on rowid: created_at has one-second steps, so two rows that match equally
     // well and were written in the same second had no defined order, and the order of a result
     // changed with where a second happened to begin. Newest first, like the recency boost.
-    `SELECT learnings.*, snippet(learnings_fts, -1, ?, ?, '…', 24) AS snippet
+    //
+    // The snippet is always of column 1, the body: the title stands above it already, and tags and
+    // aliases are JSON. With no match in the body it is the start of the body.
+    `SELECT learnings.*, snippet(learnings_fts, 1, ?, ?, '…', 24) AS snippet
      FROM learnings_fts
      CROSS JOIN learnings ON learnings.rowid = learnings_fts.rowid
      WHERE ${clauses.join(" AND ")}
@@ -2480,8 +2483,8 @@ export function flag(
     }
 
     // Only flags placed after the latest restore count (by rowid: a flag keeps its rowid when its
-    // owner repeats it, a restore row is inserted fresh). A restore is an answer to the flags
-    // before it, so one more flag must not undo it; the old flags stay on record and in standing.
+    // owner repeats it or opens it again, a restore row is inserted fresh). A restore is an answer to
+    // the flags before it, so one more flag must not undo it; the old flags stay on record and in standing.
     const { n } = db
       .prepare(
         `SELECT COUNT(DISTINCT voter_id) AS n FROM votes

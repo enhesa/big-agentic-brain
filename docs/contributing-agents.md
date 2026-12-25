@@ -108,7 +108,7 @@ Read this on demand, before you change the area a section names. It lists the ru
 ## Security
 
 - Render memory, message and feedback text as React text. Never as HTML (`app/memory/[id]/page.tsx:207`, `app/reminders/ReminderBody.tsx:27`).
-- The one `dangerouslySetInnerHTML` is the search snippet (`app/memory/page.tsx:357`). It is safe only because `renderSnippetHtml` escapes first and then swaps the marker bytes for `<mark>` (`lib/learnings.ts:678-713`). Do not reorder this.
+- The one `dangerouslySetInnerHTML` is the search snippet (`app/memory/page.tsx`). It is safe only because `renderSnippetHtml` escapes first and then swaps the marker bytes for `<mark>` (`lib/learnings.ts:678-713`). Do not reorder this.
 - Render markdown bodies with `lib/markdown.ts` and `app/components/Markdown.tsx`. Every node is a React element.
 - Take the actor from the proxy headers only. Never trust a client-supplied author id, email or name (`lib/user.ts:21-24`).
 - Never log a device secret or its hash. Never write either to an audit row (`lib/devices.ts:21`).

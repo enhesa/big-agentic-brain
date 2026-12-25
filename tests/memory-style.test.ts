@@ -115,19 +115,23 @@ describe("the Memory pages on paper", () => {
     expect(read("app/memory/FilterBar.tsx")).toMatch(/className=\{styles\.select\}\s*title=\{f\.description\}/);
   });
 
-  it("a phone still shows standing and the trust warning on a row", () => {
+  it("a phone still shows the votes and the trust status on a row", () => {
     const phone = media("(max-width: 640px)");
     const signals = phone.match(/\.signals\s*\{[^}]*\}/)?.[0];
     expect(signals, "the phone block styles .signals").toBeTruthy();
     expect(signals).not.toMatch(/display:\s*none/);
-    expect(signals).toContain("flex-direction: row");
+    expect(signals).toContain("flex-direction: row-reverse");
   });
 
-  it("standing is words with a dot, and every literal text colour reads on a sheet", () => {
-    expect(rule(".standing")).not.toMatch(/background/);
-    expect(rule(".standing::before")).toMatch(/border-radius:\s*50%/);
+  it("the trust status is words with a dot, and every literal text colour reads on a sheet", () => {
+    expect(rule(".trust")).not.toMatch(/background/);
+    expect(rule(".trust::before")).toMatch(/border-radius:\s*50%/);
     const sheet = globals.match(/--sheet:\s*(#[0-9a-f]{6})/)![1];
-    for (const selector of [".signalKudos", ".trustChipFlagged", ".trustBanner"]) {
+    for (const token of ["--teal-ink", "--amber-ink", "--alert-ink"]) {
+      const hex = globals.match(new RegExp(`${token}:\\s*(#[0-9a-f]{6})`))![1];
+      expect(ratio(hex, sheet), `${token} on a sheet`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const selector of [".signalKudos", ".trustBanner"]) {
       const hex = rule(selector).match(/(?:^|[\s;{])color:\s*(#[0-9a-f]{6})/)?.[1];
       expect(hex, `${selector} sets a literal colour`).toBeTruthy();
       expect(ratio(hex!, sheet), `${selector} on a sheet`).toBeGreaterThanOrEqual(4.5);

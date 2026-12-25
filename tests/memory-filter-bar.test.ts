@@ -67,4 +67,20 @@ describe("/memory filter bar", () => {
     expect(details(await renderList({ project: "acme" }))).not.toMatch(/\sopen/);
     expect(details(await renderList({ status: "archived" }))).toMatch(/\sopen/);
   });
+
+  it("keeps the project, the count and the sort in view, and the tags under Filters", async () => {
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: "ana@example.com", email: "ana@example.com", name: "Ana", roles: [] });
+    const { create } = await import("../lib/learnings");
+    create({ authorId: "ana@example.com", title: "Kiosk gotcha", body: "Drops sessions.", tags: ["sales"] });
+    const html = await renderList({ sort: "newest" });
+    const panel = html.slice(html.indexOf("<details"), html.indexOf("</details>"));
+    for (const inPanel of ['id="memory-filter-author"', 'id="memory-filter-kind"', 'aria-label="Filter by tag"', "sales"]) expect(panel).toContain(inPanel);
+    for (const inView of ['id="memory-filter-project"', 'id="memory-filter-sort"', "Showing 1-1 of 1 memory"]) {
+      expect(panel).not.toContain(inView);
+      expect(html).toContain(inView);
+    }
+    // A sort hides nothing, so it does not open the panel.
+    expect(html).not.toMatch(/<details[^>]*\sopen/);
+  });
 });

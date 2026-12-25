@@ -77,6 +77,14 @@ describe("learnings.search", () => {
     expect(results[0].snippet).toBeTruthy();
   });
 
+  it("previews the text, not the title again, and never the JSON of the tags or aliases", async () => {
+    await seedUsers();
+    const { create, search } = await import("../lib/learnings");
+    create({ authorId: "author-1", title: "Kiosk drops sessions", body: "Raise the idle limit to an hour.", tags: ["zqtag"], aliases: ["zqalias words"] });
+    for (const q of ["kiosk", "zqtag", "zqalias"]) expect(search(q)[0].snippet, q).toBe("Raise the idle limit to an hour.");
+    expect(search("kiosk idle")[0].snippet).toBe("Raise the <mark>idle</mark> limit to an hour.");
+  });
+
   it("a list row's text ends in an ellipsis when the body was cut, and only then", async () => {
     await seedUsers();
     const { create, search, leadingText } = await import("../lib/learnings");

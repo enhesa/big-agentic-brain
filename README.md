@@ -203,7 +203,7 @@ More: [How BAB compares](docs/comparison.md) for the charts, [the matrix as text
 People follow along in the web UI. These pages come from a local instance with the demo content of `scripts/seed-demo.sh`.
 
 <p align="center">
-  <img src="docs/images/readme/memory.webp" width="900" alt="The Memory page: a search field, filters for project, author, status, kind and stack, team tags, and a list of memories. Each row shows a title, two lines of text, the author, tags, helpful votes and a standing.">
+  <img src="docs/images/readme/memory.webp" width="900" alt="The Memory page: a search field, a project filter, a Filters button, a sort, and a list of memories. Each row shows a title, two lines of text, the author, tags, helpful votes and whether anyone checked it.">
 </p>
 
 <table>

@@ -6,7 +6,6 @@
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 18px;
-  flex-wrap: wrap;
 }
 
 .h1 {
@@ -78,16 +77,36 @@
   white-space: nowrap;
 }
 
+/* The search, the project and the Filters button on one line. The button belongs to the panel that
+   opens under this line, so it is placed over the room kept free for it at the end. */
+.toolbar {
+  --control: 3.25rem;
+  --filters-button: 6.5rem;
+  display: flex;
+  gap: 10px;
+  min-height: var(--control);
+  padding-right: calc(var(--filters-button) + 10px);
+}
+
+.toolbar .filterField {
+  flex: 0 0 15rem;
+}
+
+.toolbar .select {
+  height: 100%;
+}
+
 .searchForm {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
 }
 
 .searchIcon {
   position: absolute;
+  top: calc(50% - 9px);
   left: 17px;
   width: 18px;
   height: 18px;
@@ -134,7 +153,92 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   gap: 8px;
-  margin-bottom: 14px;
+}
+
+.filtersSummary {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 6.5rem;
+  height: 3.25rem;
+  border: 1px solid var(--hairline);
+  border-radius: 0.875rem;
+  background: var(--sheet);
+  color: var(--navy);
+  font-size: 0.88rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.filtersSummary::-webkit-details-marker {
+  display: none;
+}
+
+.filtersSummary:hover {
+  border-color: rgba(26, 51, 96, 0.4);
+}
+
+.filtersSummary:focus-visible {
+  border-radius: 0.875rem;
+}
+
+/* The arrow: down when closed, up when open. */
+.filtersSummary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid var(--steel);
+  border-width: 0 1.8px 1.8px 0;
+  transform: rotate(45deg);
+}
+
+.moreFilters[open] > .filtersSummary::after {
+  margin-top: 3px;
+  transform: rotate(225deg);
+}
+
+.filterPanel {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+/* What the list shows, and in which order: one line right above it. */
+.resultsBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  min-height: 2.25rem;
+  margin: 12px 0 10px;
+}
+
+.sortField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* The sort is part of a line of text: its name stands before it, and it is as low as the line. */
+.sortField .filterLabel {
+  position: static;
+  font-size: 0.82rem;
+  font-family: var(--font-body);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.sortField .select {
+  width: auto;
+  padding: 0.4rem 1.9rem 0.4rem 0.8rem;
 }
 
 .filterField {
@@ -190,8 +294,8 @@
 
 .resultsCount {
   color: var(--steel);
-  font-size: 0.82rem;
-  margin: 0 0 10px;
+  font-size: 0.88rem;
+  margin: 0;
 }
 
 .activeFilters {
@@ -199,7 +303,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  margin-bottom: 16px;
 }
 
 .pill {
@@ -274,7 +377,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 18px;
 }
 
 .chip {
@@ -437,6 +539,18 @@
   z-index: 1;
 }
 
+/* Why a colleague flagged it: one line, before the text it is about. */
+.rowFlag {
+  margin: 4px 0 0;
+  max-width: 86ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--alert-ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 /* Two lines of the text: enough to tell whether to open it. */
 .snippet {
   color: var(--steel);
@@ -597,67 +711,52 @@
   overflow-wrap: anywhere;
 }
 
-/* Standing replaces the raw score chip in the list: a word is clearer than a number.
-   Plain words with a dot: the dot carries the colour, so a page of new memories is not a
-   column of amber badges. */
-.standing {
+/* One trust status a row, in plain words with a dot: the dot carries the colour, so a page of new
+   memories is not a column of amber badges. A ring means nobody checked it yet. */
+.trust {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-family: var(--font-head);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  gap: 7px;
+  font-size: 0.8rem;
+  font-weight: 600;
   color: var(--steel);
   white-space: nowrap;
 }
 
-.standing::before {
+.trust::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--steel);
   border-radius: 50%;
-  background: var(--steel);
 }
 
-.standing_strong {
+.trust_checked {
   color: var(--teal-ink);
 }
 
-.standing_strong::before {
+.trust_checked::before {
+  border-color: var(--teal);
   background: var(--teal);
 }
 
-.standing_fair {
-  color: var(--navy);
+.trust_due {
+  color: var(--amber-ink);
 }
 
-.standing_fair::before {
-  background: var(--navy);
-}
-
-.standing_weak::before {
+.trust_due::before {
+  border-color: var(--amber);
   background: var(--amber);
 }
 
-/* The trust warning next to standing (lib/trust.ts): unchecked or due a check, or flagged. */
-.trustChip {
-  display: inline-block;
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  font-family: var(--font-head);
-  border: 1px solid rgba(63, 81, 117, 0.3);
-  color: var(--steel);
-  white-space: nowrap;
+.trust_flagged {
+  color: var(--alert-ink);
 }
 
-.trustChipFlagged {
-  border-color: rgba(200, 40, 40, 0.45);
-  background: rgba(200, 40, 40, 0.08);
-  color: #a12020;
+.trust_flagged::before {
+  border-color: var(--alert);
+  background: var(--alert);
 }
 
 .history {
@@ -971,15 +1070,47 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  /* The search takes the first line, the project and the Filters button the second. */
+  .toolbar {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+
+  .searchForm {
+    flex-basis: 100%;
+    height: var(--control);
+  }
+
+  .toolbar .filterField {
+    flex: 1 1 0;
+    height: var(--control);
+    margin-right: calc(var(--filters-button) + 10px);
+  }
+
+  .filtersSummary {
+    top: calc(3.25rem + 10px);
+  }
+
   .rowLink {
     grid-template-columns: 10px minmax(0, 1fr);
     padding: 16px;
   }
 
-  /* Standing and the warnings stay on a phone, as one line under the row. */
+  /* One line would hold only a few words of the reason. */
+  .rowFlag {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* The trust status and the votes stay on a phone, as one line under the row. */
   .signals {
     grid-column: 2;
-    flex-direction: row;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
@@ -1574,24 +1705,6 @@
 }
 
 /* One "Filters" button over the less used filters, and the tag chips folded the same way. */
-.moreFilters,
-.tagDetails {
-  margin-top: 10px;
-}
-.filtersSummary {
-  display: inline-block;
-  cursor: pointer;
-  font-size: 0.85rem;
-  font-weight: 600;
-  padding: 6px 12px;
-  border: 1px solid var(--line, #d9d9d9);
-  border-radius: 999px;
-  list-style: none;
-}
-.filtersSummary::-webkit-details-marker {
-  display: none;
-}
-
 /* The demo's suggested searches. */
 .suggestions {
   margin: 10px 0 0;
@@ -1600,11 +1713,4 @@
 }
 .suggestion {
   text-decoration: underline;
-}
-
-/* Trust in plain words, under each row. */
-.trustLine {
-  margin: 6px 0 0;
-  font-size: 0.85rem;
-  color: var(--steel);
 }
