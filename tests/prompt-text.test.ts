@@ -13,6 +13,14 @@ describe("ownWords: the task behind a tool's line", () => {
       "<my-widget> does not render since the update",
       "Fix this:\n<div>\nhello\n</div>",
       "[\n  1,\n  2\n]\nwhy does this not parse?",
+      // A typed title or error line that starts and ends with a bracket.
+      "[Bug] Invoice export fails with code [E1234]\n\nplease fix",
+      "[ERROR] Invoice export failed: region missing [E42]\n    at run",
+      "[build] export failed in [plugin:import-analysis]",
+      // Bare tags are the person's own structure.
+      `<task>\n${TASK}\n</task>\n<constraints>\nDo not push\n</constraints>`,
+      `<instructions>\n${TASK}\n</instructions>\nthanks`,
+      "<error>\nTypeError: total is undefined\n</error>\nfix this",
     ]) {
       expect(ownWords(text), text).toBe(text);
     }
@@ -34,12 +42,12 @@ describe("ownWords: the task behind a tool's line", () => {
   });
 
   it("takes off several lines in a row, and only those", () => {
-    expect(ownWords(`[Board: sent by the agent in "Billing".]\n<page-context>\n{}\n</page-context>\n${TASK}`)).toBe(TASK);
+    expect(ownWords(`[Board: sent by the agent in "Billing".]\n<page-context page="42">\n{}\n</page-context>\n${TASK}`)).toBe(TASK);
   });
 
   it("answers an empty text when nothing else is there", () => {
     expect(ownWords("[The user attached a file without any text of their own.]")).toBe("");
-    expect(ownWords("<page-context>")).toBe("");
+    expect(ownWords('<page-context page="42">')).toBe("");
     expect(ownWords("   ")).toBe("");
   });
 

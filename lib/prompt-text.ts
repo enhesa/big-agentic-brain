@@ -14,10 +14,23 @@ export function isBackgroundNotice(prompt: string): boolean {
 const WRAPPERS_MAX = 4;
 const WRAPPER_LINE_MAX = 600;
 
+/** True when the line is one [note]: its first bracket closes at its very end. "[Bug] It fails [E42]" is a title. */
+function isNote(line: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === "[") depth++;
+    else if (line[i] === "]") depth--;
+    if (depth === 0) return i > 0 && i === line.length - 1;
+  }
+  return false;
+}
+
 /**
- * The prompt's own words. A first line that is only a [note] or only a <tag> is a tool's. When the
- * tag is closed further on, the words after it are the task; with none after it, the ones inside.
- * Cheap on a pasted log of any size: it looks at first lines only and splits nothing.
+ * The prompt's own words. A first line that is only a [note], or only a tag that says more than its
+ * name (`<scheduled-task name="nightly">`, `<note/>`), is a tool's. When the tag is closed further on, the
+ * words after it are the task; with none after it, the ones inside. A bare <task> or <context> is how
+ * people structure a prompt: it stays. Cheap on a pasted log of any size: it looks at first lines
+ * only and splits nothing.
  */
 export function ownWords(prompt: string): string {
   let text = prompt.trim();
@@ -26,12 +39,12 @@ export function ownWords(prompt: string): string {
     if ((end < 0 ? text.length : end) > WRAPPER_LINE_MAX) break;
     const first = (end < 0 ? text : text.slice(0, end)).trim();
     const rest = end < 0 ? "" : text.slice(end + 1).trim();
-    const tag = /^<([a-z][a-z-]*)(?:\s[^<>]*)?\/?>$/.exec(first);
+    const tag = /^<([a-z][a-z-]*)(?:\s[^<>]*|\/)>$/.exec(first);
     if (tag) {
       const close = rest.indexOf(`</${tag[1]}>`);
       const after = close < 0 ? "" : rest.slice(close + tag[1].length + 3).trim();
       text = after || (close < 0 ? rest : rest.slice(0, close).trim());
-    } else if (first.startsWith("[") && first.endsWith("]")) {
+    } else if (isNote(first)) {
       text = rest;
     } else {
       break;

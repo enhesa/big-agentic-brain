@@ -910,9 +910,10 @@ Plugin-delivery endpoints:
   with.
   A prompt of 8 words or more that is not a slash command also gets the titles of up to 3 memories
   that match it, each once per session, or else one line: search first (`promptRetrievalFor`). Only
-  the prompt's own words count. A first line that is only a `[note]` or a `<tag>`, as a scheduler,
-  another agent or the client puts in front, is taken off (`ownWords` in `lib/prompt-text.ts`), and
-  the client's notice that a background command ended gets nothing. `bab_search` reads a query the
+  the prompt's own words count. A first line that is only a `[note]` or a `<tag name="...">`, as a
+  scheduler, another agent or the client puts in front, is taken off (`ownWords` in
+  `lib/prompt-text.ts`); a person's own `[Bug] title` or bare `<task>` stays. The client's notice that
+  a background command ended gets nothing. `bab_search` reads a query the
   same way, so the log of searches without an answer shows questions, not wrappers.
   Titles are fine here because every learning is readable by everyone in the organization; bodies are
   not, because this route is unauthenticated. A project with no memories gets no nudge.
