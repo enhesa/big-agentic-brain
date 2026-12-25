@@ -226,11 +226,17 @@ written only through the agent API. The few pages with input are the feedback fo
 `/me/devices` (link a browser, forget a device), the comment and vote form on `/memory/[id]` and
 the filter forms. The app shell itself has no controls, and browsing needs no identity.
 
-Navigation: the top bar (`NAV_ITEMS` in `app/components/nav-items.ts`, the same on every page) links Memory,
-Inbox, Reminders, News, Usage and Get started. It is sticky and keeps one size at every scroll position (it no
-longer shrinks on scroll). How it works (`/docs`) and Feedback (`/feedback`) are not in the top bar: they sit in
-the footer of every page with Open the memory and News (`app/components/shell/Footer.tsx`).
-`tests/nav-consistency.test.ts` pins all three.
+Navigation: the top bar links Memory, Inbox, Reminders, Tasks, News, Usage, Live and Get started (`NAV_ITEMS` in
+`app/components/nav-items.ts`). Every page, the home page included, draws them with one component
+(`app/components/shell/NavLinks.tsx`). The bar is sticky and keeps one size at every scroll position. Up to 960
+pixels wide, where the words do not fit on one line, it holds the pages marked `narrow` (Memory, Inbox, Tasks) and
+More, a native `<details>` with the others, so it opens without JavaScript. How it works (`/docs`) and Feedback (`/feedback`) are not in the top
+bar: they sit in the footer of every page with Open the memory and News (`app/components/shell/Footer.tsx`).
+`tests/nav-consistency.test.ts` pins all of this.
+
+News (`/changelog`) renders `lib/changelog.ts`: the seven newest days in full, the older ones folded by month, each
+month with its count of days and changes. A day with more than ten changes shows eight and folds the others. Every
+day keeps its anchor (`/changelog#2026-11-05`): a link to a folded day opens its month (`OpenDay.tsx`).
 
 The vote buttons on `/memory/[id]` are Helpful and Not helpful. They sit in one form with a comment box and post to
 `POST /memory/[id]/react` (`sameOrigin` first, then `getViewer`, so only a browser linked to a person acts; an

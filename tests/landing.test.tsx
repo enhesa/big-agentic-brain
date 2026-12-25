@@ -127,7 +127,8 @@ describe("landing page", () => {
 
   it("answers the common how-do-I questions in a FAQ", () => {
     expect(html).toContain('id="faq"');
-    expect(html).not.toContain("<details");
+    // Every answer is in view. The one fold of the page is More, in the bar.
+    expect(html.slice(html.indexOf("<main"))).not.toContain("<details");
     expect(html).toContain("A decision, delete or message needs your yes.");
     expect(html).toContain("How does BAB save memories?");
   });

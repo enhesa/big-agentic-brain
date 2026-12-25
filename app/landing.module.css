@@ -132,47 +132,6 @@
   white-space: nowrap;
 }
 
-.nav {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  /* Each link carries its own 12px of padding, so the words sit 26px apart as before. */
-  gap: 4px 2px;
-  flex-wrap: wrap;
-  margin-right: -12px;
-}
-
-.navLink {
-  font-size: 0.92rem;
-  color: var(--steel);
-  padding: 7px 12px;
-  border-radius: 999px;
-  transition:
-    color 0.18s ease,
-    background 0.18s ease;
-  white-space: nowrap;
-}
-
-/* Reserve the bold width of every label, so marking the current page (font-weight 600)
-   never widens the nav and nudges the other links. The same rule is in both bars. */
-.navLink {
-  display: inline-block;
-}
-
-.navLink::before {
-  content: attr(data-label);
-  display: block;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  font-weight: 600;
-}
-
-.navLink:hover {
-  color: var(--navy);
-  background: color-mix(in srgb, var(--sand) 60%, transparent);
-}
-
 /* ------------------------------------------------------------------- hero */
 
 .hero {
@@ -1012,6 +971,17 @@
 }
 
 @media (max-width: 640px) {
+  /* The same bar as on the inner pages (Shell.module.css). */
+  .brandName,
+  .brandSep {
+    display: none;
+  }
+
+  .topbarInner {
+    gap: 2px 10px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
 
   .rules {
     grid-template-columns: minmax(0, 1fr);
@@ -1030,36 +1000,8 @@
     margin-left: 0;
   }
 
-  .nav {
-    /* The links carry 8px of padding here, so the row starts 8px early to line up with the logo. */
-    margin-left: -8px;
-    margin-right: 0;
-    width: 100%;
-    gap: 4px 2px;
-  }
-
-  .navLink {
-    padding: 6px 8px;
-  }
-
   .graphPanel {
     padding: 22px 12px;
-  }
-}
-
-@media (max-width: 560px) {
-  /* keep the bar one line tall: the links live in the page itself */
-  .navLink {
-    display: none;
-  }
-
-  .nav {
-    margin-left: auto;
-    width: auto;
-  }
-
-  .brandName {
-    font-size: 0.9rem;
   }
 }
 
@@ -1276,7 +1218,6 @@
     background-image: url("/showcase-poster.png");
   }
 
-  .navLink,
   .filmButton,
   .getCard {
     transition: none;

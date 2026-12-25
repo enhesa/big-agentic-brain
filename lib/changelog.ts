@@ -38,6 +38,8 @@ export const CHANGELOG: ChangelogEntry[] = [
       "A memory merged from several keeps the search words of the ones it replaces.",
       "An address in a memory's project or in the folder name of a request is masked too.",
       "The Review page shows why a memory was flagged and what it says, one short list at a time.",
+      "On a phone or tablet the menu is one line: Memory, Inbox, Tasks, and the other pages under More.",
+      "The News page shows the newest days in full and folds older months. Links to a day still work.",
       "Your agent sees the reason with a flagged memory, not only that someone flagged it.",
       "A second flag from the same person, with a new reason, opens again after someone answered the first.",
       "The Memory page starts with the list: one line of filters, sorting in view, one trust status a row.",

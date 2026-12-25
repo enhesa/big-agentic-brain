@@ -121,13 +121,11 @@ describe("one page width", () => {
     expect(read("app/components/shell/Footer.tsx")).toMatch(/className=\{`container /);
   });
 
-  it("both bars reserve the bold width of each link, so the current page does not nudge the nav", () => {
-    for (const file of ["app/components/shell/TopNav.tsx", "app/components/landing/TopBar.tsx"]) {
-      expect(read(file)).toContain("data-label={item.label}");
-    }
-    for (const file of ["app/components/shell/Shell.module.css", "app/landing.module.css"]) {
-      expect(read(file)).toMatch(/\.navLink::before\s*\{[^}]*content:\s*attr\(data-label\)[^}]*font-weight:\s*600/);
-    }
+  it("the bar reserves the bold width of each link, so the current page does not nudge the nav", () => {
+    expect(read("app/components/shell/NavLinks.tsx")).toContain("data-label={item.label}");
+    expect(read("app/components/shell/NavLinks.module.css")).toMatch(
+      /\.navLink::before\s*\{[^}]*content:\s*attr\(data-label\)[^}]*font-weight:\s*600/,
+    );
   });
 
   it("every page stands on the film's paper, and both bars are solid paper", () => {
@@ -216,20 +214,25 @@ describe("one page width", () => {
   });
 
   it("the page you are on is marked by weight and a shape, never by colour alone", () => {
-    const shell = read("app/components/shell/Shell.module.css");
-    expect(shell).toMatch(/\.navLinkOn,\s*\.navLinkOn:hover\s*\{[^}]*font-weight:\s*600[^}]*background:\s*var\(--sand\)/);
-    expect(read("app/components/shell/TopNav.tsx")).toContain('aria-current={current ? "page" : undefined}');
+    const links = read("app/components/shell/NavLinks.module.css");
+    expect(links).toMatch(/\.navLinkOn,\s*\.navLinkOn:hover\s*\{[^}]*font-weight:\s*600[^}]*background:\s*var\(--sand\)/);
+    // Under More: More itself is marked the same way.
+    expect(links).toMatch(/\.moreOn,[^{]*\{[^}]*font-weight:\s*600[^}]*background:\s*var\(--sand\)/);
+    expect(read("app/components/shell/NavLinks.tsx")).toContain('aria-current={isCurrent(item) ? "page" : undefined}');
   });
 
-  it("on a phone the inner bar's links are one row that scrolls, and the current page is brought into view", () => {
-    const shell = read("app/components/shell/Shell.module.css");
-    const phone = shell.slice(shell.indexOf("@media (max-width: 640px)"));
-    expect(phone).toMatch(/\.nav\s*\{[^}]*flex-wrap:\s*nowrap[^}]*overflow-x:\s*auto/);
-    expect(phone).toMatch(/\.navLink\s*\{[^}]*flex:\s*none/);
-    const nav = read("app/components/shell/TopNav.tsx");
-    expect(nav).toContain("row.scrollLeft =");
-    // It must move the row only: scrollIntoView would also scroll the page.
-    expect(nav).not.toContain("scrollIntoView(");
+  it("on a phone both bars are one line, and nothing in it scrolls sideways", () => {
+    for (const file of ["app/components/shell/Shell.module.css", "app/landing.module.css"]) {
+      const css = read(file);
+      expect(css, file).toMatch(/@media \(max-width: 640px\)[\s\S]*?\.brandName,\s*\.brandSep\s*\{\s*display:\s*none/);
+    }
+    const links = read("app/components/shell/NavLinks.module.css");
+    expect(links).not.toContain("overflow-x");
+    const phone = links.slice(links.indexOf("@media (max-width: 640px)"));
+    expect(phone).toMatch(/\.nav\s*\{[^}]*flex-wrap:\s*nowrap/);
+    // A thumb needs 44 pixels: in the bar and in the open menu.
+    expect(phone).toMatch(/\.navLink::after,\s*\.moreLabel::before\s*\{[^}]*inset:\s*-8px 0/);
+    expect(links).toMatch(/\.morePanel \.navLink\s*\{[^}]*min-height:\s*44px/);
   });
 
   it("no stylesheet outside the token hard-codes the old page widths", () => {

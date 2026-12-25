@@ -37,6 +37,16 @@
   gap: 12px;
 }
 
+/* The date links to its own day, so a day can be shared. */
+.dateLink {
+  border-radius: 8px;
+}
+
+.dateLink:hover .month {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .day {
   font-family: var(--font-head);
   font-weight: 800;
@@ -146,6 +156,105 @@
   height: 6px;
   border-radius: 50%;
   background: var(--teal);
+}
+
+/* ------------------------------------------------------------------- folds */
+
+/* What a click opens: a small arrow that turns, like the folds on the other pages. */
+.fold {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.fold::-webkit-details-marker {
+  display: none;
+}
+
+.fold::before {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 0 2px;
+  border-right: 2px solid var(--teal-ink);
+  border-bottom: 2px solid var(--teal-ink);
+  transform: rotate(-45deg);
+  transition: transform 0.15s ease;
+}
+
+details[open] > .fold::before {
+  transform: rotate(45deg);
+}
+
+.fold:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.restOfDay {
+  margin-top: 14px;
+}
+
+.restOfDay[open] > .fold {
+  margin-bottom: 12px;
+}
+
+/* The older months: one sheet with a line per month, and the days of an open one below its line. */
+.months {
+  margin-top: 40px;
+  border-top: 1px solid var(--hairline);
+}
+
+.monthFold {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.monthFold > .fold {
+  width: auto;
+  min-height: 56px;
+  padding: 12px 4px;
+}
+
+.monthFold > .fold:hover {
+  text-decoration: none;
+}
+
+.monthFold > .fold:hover .monthTitle {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.monthTitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+
+.monthCount {
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: var(--steel);
+}
+
+.monthFold > .list {
+  padding: 8px 0 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold::before {
+    transition: none;
+  }
 }
 
 @media (max-width: 820px) {

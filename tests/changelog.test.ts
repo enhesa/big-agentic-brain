@@ -68,6 +68,38 @@ describe("/changelog", () => {
     expect(html).not.toContain('type="checkbox"');
   });
 
+  it("shows the newest days in full and folds the older ones by month", async () => {
+    const { default: ChangelogPage } = await import("../app/changelog/page");
+    const html = renderToStaticMarkup(await ChangelogPage());
+    const [recent, older] = html.split('aria-label="Older news"');
+    for (const entry of CHANGELOG.slice(0, 7)) expect(recent).toContain(`id="${entry.date}"`);
+    expect(recent.match(/ id="\d{4}-\d{2}-\d{2}"/g)).toHaveLength(7);
+    // One closed fold per month, each with what it holds.
+    const folded = CHANGELOG.slice(7);
+    const months = [...new Set(folded.map((e) => e.date.slice(0, 7)))];
+    expect(older.match(/<details class="[^"]*monthFold[^"]*">/g)).toHaveLength(months.length);
+    for (const month of months) {
+      const days = folded.filter((e) => e.date.startsWith(month));
+      const changes = days.reduce((n, e) => n + e.changes.length, 0);
+      expect(older).toContain(`${days.length} ${days.length === 1 ? "day" : "days"}, ${changes} ${changes === 1 ? "change" : "changes"}<`);
+    }
+    // A month whose newest days stand above the folds says that this is the rest of it.
+    const begun = CHANGELOG[6].date.slice(0, 7) === folded[0].date.slice(0, 7);
+    expect(older.match(/>Earlier in /g) ?? []).toHaveLength(begun ? 1 : 0);
+  });
+
+  it("folds the end of a long day, and leaves no line out", async () => {
+    const { default: ChangelogPage } = await import("../app/changelog/page");
+    const html = renderToStaticMarkup(await ChangelogPage());
+    const long = CHANGELOG.find((e) => e.changes.length > 10)!;
+    const day = html.slice(html.indexOf(`id="${long.date}"`)).split(/<li id="|<\/section>/)[0];
+    expect(day.match(/<li>/g)).toHaveLength(long.changes.length);
+    expect(day).toContain(`>${long.changes.length - 8} more changes</summary>`);
+    expect(day.slice(0, day.indexOf("<details")).match(/<li>/g)).toHaveLength(8);
+    const short = CHANGELOG.find((e) => e.changes.length <= 10)!;
+    expect(html.slice(html.indexOf(`id="${short.date}"`)).split(/<li id="|<\/section>/)[0]).not.toContain("more change");
+  });
+
   it("marks the entry dated today with a Today pill, and no other", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
