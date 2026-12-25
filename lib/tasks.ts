@@ -11,6 +11,7 @@
  *   A publish is an upsert by `id`: a replay changes nothing.
  * - Strict: unknown fields, bad values and text that is too long are refused with one sentence
  *   naming the field. Nothing is truncated or masked. Text that redact() would change is refused.
+ *   The MCP path first reads the few other words agents use for our fields (readPlainWords).
  * - The server owns every timestamp except health.checkedAt, so clock skew between machines
  *   never shows.
  * - One store: SQLite (migration v54). Live records in tasks_initiatives, the work log
@@ -49,8 +50,13 @@ export const CC_MAX_OPTIONS = 4;
 export const CC_MAX_LINKS = 20;
 /** Cleared questions kept per initiative (newest first), on top of the open ones. */
 export const CC_MAX_CLEARED_QUESTIONS = 20;
-/** Longest `worked` line. */
-export const CC_MAX_WORKED = 200;
+/**
+ * Longest texts the server takes. The skill asks for less (120, 500 and 200), because an agent does
+ * not count characters: a near miss should not cost a refused call.
+ */
+export const CC_MAX_TASK_TEXT = 160;
+export const CC_MAX_QUESTION_TEXT = 700;
+export const CC_MAX_WORKED = 300;
 /** Log entries the page shows per initiative. */
 export const CC_PAGE_LOG_ENTRIES = 5;
 /** How often one process runs the retention sweep, at most. */
@@ -318,14 +324,14 @@ function httpsUrl(raw: unknown, field: string): string {
 function checkTask(raw: unknown, field: string): RecordInput["tasks"][number] {
   if (!isObject(raw)) throw new ValidationError(`${field} must be an object { id, text, status }`);
   onlyFields(raw, TASK_FIELDS, `${field}.`);
-  return { id: slug(raw.id, `${field}.id`), text: text(raw.text, `${field}.text`, 120)!, status: oneOf(raw.status, CC_TASK_STATUSES, `${field}.status`) };
+  return { id: slug(raw.id, `${field}.id`), text: text(raw.text, `${field}.text`, CC_MAX_TASK_TEXT)!, status: oneOf(raw.status, CC_TASK_STATUSES, `${field}.status`) };
 }
 
 function checkQuestion(raw: unknown, field: string): RecordInput["questions"][number] {
   if (!isObject(raw)) throw new ValidationError(`${field} must be an object { id, text, options }`);
   onlyFields(raw, QUESTION_FIELDS, `${field}.`);
   const options = list(raw.options, `${field}.options`, CC_MAX_OPTIONS, "options").map((o, i) => text(o, `${field}.options[${i}]`, 60)!);
-  return { id: slug(raw.id, `${field}.id`), text: text(raw.text, `${field}.text`, 500)!, options };
+  return { id: slug(raw.id, `${field}.id`), text: text(raw.text, `${field}.text`, CC_MAX_QUESTION_TEXT)!, options };
 }
 
 function checkHealthFields(raw: Record<string, unknown>, field: string): { level: HealthLevel; reason: string; checkedAt: string } {
@@ -1292,7 +1298,8 @@ function mergeItems(field: string, key: string, fields: readonly string[], curre
   if (!Array.isArray(raw)) throw new ValidationError(`${field} must be an array of changes, each with ${key}; add remove: true to drop one`);
   let out = current;
   const seen = new Set<unknown>();
-  for (const [i, item] of list(raw, field, CC_MAX_TASKS, "changes").entries()) {
+  // Room to drop a full list and fill it again in one patch.
+  for (const [i, item] of list(raw, field, 2 * CC_MAX_TASKS, "changes").entries()) {
     const where = `${field}[${i}]`;
     if (!isObject(item)) throw new ValidationError(`${where} must be an object with ${key}`);
     onlyFields(item, [...fields, "remove"], `${where}.`);
@@ -1345,6 +1352,44 @@ function mergePatch(prev: CcRecord, patch: Record<string, unknown>): Record<stri
 }
 
 /**
+ * A patch that adds to a full list. The caller sent only its changes and cannot see what is on the
+ * card, so the refusal names what to drop: finished tasks (the log keeps them), the oldest question
+ * or the oldest links.
+ */
+function assertRoom(prev: CcRecord, patch: Record<string, unknown>, merged: Record<string, unknown>): void {
+  const size = (field: string) => (merged[field] as unknown[]).length;
+  const named = (field: string, key: string) => new Set((Array.isArray(patch[field]) ? patch[field] : []).map((i) => (isObject(i) ? i[key] : undefined)));
+  const some = (keys: string[], over: number, extra: number) => keys.slice(0, over + extra).join(", ");
+  const overTasks = size("tasks") - CC_MAX_TASKS;
+  if (overTasks > 0) {
+    const sent = named("tasks", "id");
+    const done = prev.tasks.filter((t) => t.status === "done" && !sent.has(t.id)).sort((a, b) => (a.finishedAt ?? "").localeCompare(b.finishedAt ?? ""));
+    throw new ValidationError(
+      `tasks: at most ${CC_MAX_TASKS} tasks; this patch makes ${size("tasks")}. Drop ${overTasks} or more in the same patch, each as { "id": "<id>", "remove": true }` +
+        (done.length ? `. Finished longest ago, and kept in the log: ${some(done.map((t) => t.id), overTasks, 5)}` : ""),
+    );
+  }
+  const overQuestions = size("questions") - CC_MAX_OPEN_QUESTIONS;
+  if (overQuestions > 0) {
+    const sent = named("questions", "id");
+    const open = prev.questions.filter((q) => !q.clearedAt && !sent.has(q.id)).sort((a, b) => a.askedAt.localeCompare(b.askedAt));
+    throw new ValidationError(
+      `questions: at most ${CC_MAX_OPEN_QUESTIONS} open; this patch makes ${size("questions")}. Clear an answered one in the same patch: { "id": "<id>", "remove": true }` +
+        (open.length ? `. Open longest: ${some(open.map((q) => q.id), overQuestions, 2)}` : ""),
+    );
+  }
+  const overLinks = size("links") - CC_MAX_LINKS;
+  if (overLinks > 0) {
+    const sent = named("links", "url");
+    const old = [...new Set(prev.links.map((l) => l.url))].filter((url) => !sent.has(url));
+    throw new ValidationError(
+      `links: at most ${CC_MAX_LINKS} links; this patch makes ${size("links")}. Drop ${overLinks} or more in the same patch, each as { "url": "<url>", "remove": true }` +
+        (old.length ? `. Oldest first: ${some(old, overLinks, 2)}` : ""),
+    );
+  }
+}
+
+/**
  * Patch: changes part of an existing record in one transaction, so two sessions changing different
  * fields or items never overwrite each other. The merged record passes the same checks, limits and
  * log as a publish. An unknown id is 404: a patch never creates an initiative.
@@ -1359,7 +1404,9 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
     const prev = loadRecord(owner, id);
     if (!prev) throw new NotFoundError(`No initiative '${id}' in your BAB Tasks. patch changes an existing one; publish the whole record first.`);
     pruneQuestions(prev, now);
-    const input = validateRecord(mergePatch(prev, body));
+    const merged = mergePatch(prev, body);
+    assertRoom(prev, body, merged);
+    const input = validateRecord(merged);
     // A session or machine kept from the stored record is not this call's: only the ones sent count as the writer.
     const sent = isObject(body.source) ? body.source : {};
     const session = sent.session !== undefined ? (input.source?.session ?? null) : null;
@@ -1469,19 +1516,93 @@ export function ccList(owner: string, now: number = Date.now()): { initiatives: 
 
 /**
  * The MCP path only: merges a `record` argument over the other fields, so a client can send the
- * whole record as one declared object. `action` and `id` count only at the top level; the ones
- * inside `record` are ignored.
+ * whole record as one declared object. `action` counts only at the top level. So does `id` when it
+ * is there; an `id` sent only inside `record` is read from there. The actions about the whole log
+ * ignore it, as they always did; delete_all refuses it, because an id means one initiative.
  */
 function mergeRecordArg(args: Record<string, unknown>): Record<string, unknown> {
-  if (!("record" in args) || args.record === undefined) return args;
+  if (!("record" in args) || args.record === undefined) return plainState(args);
   const { record, ...top } = args;
   if (!isObject(record)) {
     throw new ValidationError('record must be a JSON object, such as "record": { "v": 1, "title": "Billing export" }, with action and id beside it; send it as an object, not text or a list');
   }
-  const { action: _action, id: _id, ...fields } = record;
+  const { action: _action, id, ...fields } = record;
   void _action;
-  void _id;
-  return { ...top, ...fields };
+  if (top.id === undefined) {
+    const read = id !== undefined && !["backfill_link", "export"].includes(String(top.action));
+    return { ...top, ...(read ? { id } : {}), ...plainState(fields) };
+  }
+  // A record with another id may be a task: its "status" is then not the initiative's.
+  return { ...top, ...(id === undefined || id === top.id ? plainState(fields) : fields) };
+}
+
+/**
+ * Other words agents use for our values, taken from refused calls. Each has one meaning here.
+ * A word that could mean two things ("blocked", "waiting") is left out and refused by name.
+ */
+const CC_TASK_STATUS_WORDS: Record<string, TaskStatus> = { todo: "pending", open: "pending", doing: "in_progress", active: "in_progress", completed: "done" };
+const CC_STATE_WORDS: Record<string, State> = { in_progress: "active" };
+const CC_HEALTH_WORDS: Record<string, HealthLevel> = { ok: "green", "on-track": "green", yellow: "amber" };
+
+/** `value` as one of our words, or unchanged when it is none. */
+function plainWord(value: unknown, words: Record<string, string>): unknown {
+  return typeof value === "string" && Object.hasOwn(words, value) ? words[value] : value;
+}
+
+/** `o` with field `from` under the name `to`, unless `to` is there too: then `from` is refused by name. */
+function renamed(o: Record<string, unknown>, from: string, to: string): Record<string, unknown> {
+  if (o[from] === undefined || o[to] !== undefined) return o;
+  const { [from]: value, ...rest } = o;
+  return { ...rest, [to]: value };
+}
+
+function without(o: Record<string, unknown>, ...fields: string[]): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(o).filter(([k]) => !fields.includes(k)));
+}
+
+/** An initiative's `status` as its `state`, when the word is one of ours. */
+function plainState(o: Record<string, unknown>): Record<string, unknown> {
+  const state = plainWord(o.status, CC_STATE_WORDS);
+  return CC_STATES.includes(state as State) ? renamed({ ...o, status: state }, "status", "state") : o;
+}
+
+function plainHealth(raw: unknown, now: number): unknown {
+  if (!isObject(raw)) return raw;
+  const o = renamed(renamed(without(raw, "receivedAt"), "status", "level"), "state", "level");
+  return { checkedAt: iso(now), ...o, level: plainWord(o.level, CC_HEALTH_WORDS) };
+}
+
+/** An item to remove needs only its key: a label or text beside it says nothing else. A status might. */
+function plainRemoval(o: Record<string, unknown>): Record<string, unknown> {
+  return o.remove === true ? without(o, "text", "label", "options") : o;
+}
+
+/**
+ * The MCP path only: reads a publish or patch the way it was meant when only the words differ, so it
+ * is not refused and sent again. Tasks and questions copied from an answer of `list` carry times that
+ * only the server sets: they are dropped, and a question already cleared stays cleared. A whole
+ * answer is still refused by name: its `seq` may be old, so taking it could undo another session's work.
+ * Everything else goes to the strict checks unchanged. REST does not pass here.
+ */
+function readPlainWords(args: Record<string, unknown>, now: number): Record<string, unknown> {
+  if (args.action !== "publish" && args.action !== "patch") return args;
+  const out = { ...args };
+  if (args.action === "publish") {
+    if (out.v === undefined) out.v = 1;
+    // Left out is how a publish says cleared.
+    if (Array.isArray(out.questions)) out.questions = out.questions.filter((q) => !(isObject(q) && q.clearedAt));
+  }
+  const items = (field: string, read: (o: Record<string, unknown>) => Record<string, unknown>) => {
+    if (Array.isArray(out[field])) out[field] = (out[field] as unknown[]).map((i) => (isObject(i) ? read(i) : i));
+  };
+  items("tasks", (t) => {
+    const o = plainRemoval(renamed(renamed(without(t, "startedAt", "finishedAt"), "title", "text"), "state", "status"));
+    return o.status === undefined ? o : { ...o, status: plainWord(o.status, CC_TASK_STATUS_WORDS) };
+  });
+  items("questions", (q) => (q.clearedAt ? { id: q.id, remove: true } : plainRemoval(without(q, "askedAt", "clearedAt", "session"))));
+  items("links", plainRemoval);
+  if (out.health != null) out.health = plainHealth(out.health, now);
+  return out;
 }
 
 const CC_MCP_NUMBERS = ["v", "expectSeq"];
@@ -1491,6 +1612,11 @@ const CC_MCP_JSON = ["record", "tasks", "questions", "links", "options", "health
 const CC_MCP_NULLABLE = ["health"];
 
 function parseJsonArg(value: string, field: string): unknown {
+  if (field === "health") {
+    // A bare level is a health too: checked now, with no reason.
+    const level = plainWord(value.trim().toLowerCase(), CC_HEALTH_WORDS);
+    if (CC_HEALTH_LEVELS.includes(level as HealthLevel)) return { level };
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(value);
@@ -1564,7 +1690,9 @@ export function runTasks(
   const args = prepare ? prepare(rawArgs) : rawArgs;
   const pick = (allowed: string[]) => {
     for (const k of Object.keys(args)) {
-      if (k !== "action" && !allowed.includes(k)) throw new ValidationError(`unknown field '${k}' for ${action}; allowed: ${allowed.join(", ")}`);
+      if (k === "action" || allowed.includes(k)) continue;
+      if (action === "export") throw new ValidationError("export takes no fields: it returns your whole log. For one initiative use list with its id");
+      throw new ValidationError(`unknown field '${k}' for ${action}; allowed: ${allowed.join(", ") || "none"}`);
     }
   };
   switch (action as CcAction) {
@@ -1611,12 +1739,14 @@ export function runTasks(
 }
 
 /**
- * The MCP tool: string-typed fields read as in ccMcpArgs, and a 409 that carries the current record
- * in its text, because an MCP error is text only. REST keeps `current` as a field.
+ * The MCP tool: string-typed fields read as in ccMcpArgs, plain words as in readPlainWords, `get` as
+ * `list`, and a 409 that carries the current record in its text, because an MCP error is text only.
+ * REST keeps `current` as a field.
  */
 export function runTasksMcp(actor: CcActor, args: Record<string, unknown>, origin: string): unknown {
   try {
-    return runTasks(actor, args, "mcp", origin, (a) => mergeRecordArg(ccMcpArgs(a)));
+    const call = args.action === "get" ? { ...args, action: "list" } : args;
+    return runTasks(actor, call, "mcp", origin, (a) => readPlainWords(mergeRecordArg(ccMcpArgs(a)), Date.now()));
   } catch (err) {
     if (err instanceof CcConflictError) {
       throw new CcConflictError(`${err.message}\ncurrent: ${JSON.stringify(err.current)}`, err.current);

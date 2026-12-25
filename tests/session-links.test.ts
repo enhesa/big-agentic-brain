@@ -37,17 +37,32 @@ describe("session links", () => {
     expect(sessionOwner("sess-1")).toBe("alice.example@example.com");
   });
 
-  it("refuses the same owner redeeming their own already-used token (clean ConflictError), session stays theirs", async () => {
+  it("answers the same person's second call the same: the plugin and the model may both redeem it", async () => {
     await seedUser("alice.example@example.com");
     const { mintLinkToken, redeemLinkToken, sessionOwner } = await import("../lib/session-links");
-    const { ConflictError } = await import("../lib/errors");
+    const { getDb } = await import("../lib/db");
 
     const token = mintLinkToken("sess-self-replay");
     redeemLinkToken(token, "alice.example@example.com");
+    const used = () => getDb().prepare("SELECT used_at, used_by FROM session_links WHERE token = ?").get(token);
+    const before = used();
 
-    expect(() => redeemLinkToken(token, "alice.example@example.com")).toThrow(ConflictError);
-    expect(() => redeemLinkToken(token, "alice.example@example.com")).toThrow("Link token already used");
+    expect(redeemLinkToken(token, "alice.example@example.com")).toEqual({ sessionId: "sess-self-replay" });
+    expect(used()).toEqual(before);
     expect(sessionOwner("sess-self-replay")).toBe("alice.example@example.com");
+  });
+
+  it("refuses a used token once its session is gone, so it never links a session again", async () => {
+    await seedUser("alice.example@example.com");
+    const { mintLinkToken, redeemLinkToken, sessionOwner } = await import("../lib/session-links");
+    const { getDb } = await import("../lib/db");
+
+    const token = mintLinkToken("sess-gone");
+    redeemLinkToken(token, "alice.example@example.com");
+    getDb().prepare("DELETE FROM sessions WHERE id = ?").run("sess-gone");
+
+    expect(() => redeemLinkToken(token, "alice.example@example.com")).toThrow("Link token already used");
+    expect(sessionOwner("sess-gone")).toBeNull();
   });
 
   it("refuses a replayed token so a session cannot be re-pointed at another user", async () => {

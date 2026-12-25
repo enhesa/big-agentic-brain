@@ -204,13 +204,25 @@ it("bab_link_session binds the session to the calling actor", async () => {
   expect(sessionOwner("sess-9")).toBe("alice.example@example.com");
 });
 
-it("bab_link_session reports a replayed token as an error result, not a crash", async () => {
+it("bab_link_session answers a repeat by the same person as linked", async () => {
   const { mintLinkToken } = await import("../lib/session-links");
   const token = mintLinkToken("sess-9");
   await rpc("tools/call", { name: "bab_link_session", arguments: { token } }, ACTOR);
-  const out = await rpc("tools/call", { name: "bab_link_session", arguments: { token } }, ACTOR);
+  const again = await rpc("tools/call", { name: "bab_link_session", arguments: { token } }, ACTOR);
+  expect(again.result.isError).toBeFalsy();
+  expect(again.result.content[0].text).toBe("Linked.");
+});
+
+it("bab_link_session reports another person's used token as an error result, not a crash", async () => {
+  const { upsertUser } = await import("../lib/users");
+  upsertUser({ id: "alice.example@example.com", email: "alice.example@example.com", name: "Alice Example", roles: [] });
+  const { mintLinkToken, redeemLinkToken, sessionOwner } = await import("../lib/session-links");
+  const token = mintLinkToken("sess-9");
+  redeemLinkToken(token, "alice.example@example.com");
+  const out = await rpc("tools/call", { name: "bab_link_session", arguments: { token } }, OTHER_ACTOR);
   expect(out.result.isError).toBe(true);
   expect(out.result.content[0].text).toMatch(/already used/i);
+  expect(sessionOwner("sess-9")).toBe("alice.example@example.com");
 });
 
 it("bab_link_browser is gone: the code flow was dropped for /me/token", async () => {
@@ -1444,6 +1456,17 @@ it("bab_react refuses a missing learningId", async () => {
   const out = await rpc("tools/call", { name: "bab_react", arguments: { learningId: "", action: "helpful" } }, ACTOR);
   expect(out.result.isError).toBe(true);
   expect(out.result.content[0].text).toMatch(/learningId is required/i);
+});
+
+it("bab_react takes the id field of a search hit, and reaction for the action", async () => {
+  const { upsertUser } = await import("../lib/users");
+  upsertUser({ id: "carol.c@example.com", email: "carol.c@example.com", name: "Carol", roles: [] });
+  const { create } = await import("../lib/learnings");
+  const learning = create({ authorId: "carol.c@example.com", title: "Named by its id", body: "body text" });
+  const call = async (args: Record<string, unknown>) => (await rpc("tools/call", { name: "bab_react", arguments: args }, ACTOR)).result;
+  expect(JSON.parse((await call({ id: learning.id, reaction: "helpful" })).content[0].text)).toMatchObject({ changed: true, learning: { id: learning.id } });
+  expect(JSON.parse((await call({ id: learning.id, kind: "helpful" })).content[0].text).changed).toBe(false);
+  expect((await call({ id: learning.id, kind: "practice" })).content[0].text).toMatch(/action must be one of/);
 });
 
 it("bab_react refuses an unrecognized action", async () => {

@@ -61,6 +61,9 @@ export function redeemLinkToken(token: string, ownerId: string, deviceId: string
     .get(token) as LinkRow | undefined;
 
   if (!row) throw new NotFoundError("Unknown link token");
+  // The plugin and the model may both redeem the token of one session: the second call finds the
+  // session linked to the same person, which is what it asked for. Anyone else is refused.
+  if (row.used_at && sessionOwner(row.session_id) === ownerId) return { sessionId: row.session_id };
   if (row.used_at) throw new ConflictError("Link token already used");
 
   const fresh = db

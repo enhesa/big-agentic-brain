@@ -168,7 +168,9 @@ describe("publish", () => {
     expect(refusal(() => publish({ tasks: [{ id: "a", text: "b", status: "done" }, { id: "a", text: "c", status: "done" }] })).message).toMatch(/used twice/);
     expect(refusal(() => publish({ priority: "soon" })).message).toBe("priority must be urgent, high, low or paused");
     expect(refusal(() => publish({ expectSeq: -1 })).message).toMatch(/expectSeq must be a whole number/);
-    expect(refusal(() => publish({ worked: "w".repeat(201) })).message).toMatch(/worked is 201 characters; at most 200/);
+    expect(refusal(() => publish({ worked: "w".repeat(301) })).message).toMatch(/worked is 301 characters; at most 300/);
+    expect(refusal(() => publish({ tasks: [{ id: "a", text: "t".repeat(161), status: "done" }] })).message).toMatch(/tasks\[0\]\.text is 161 characters; at most 160/);
+    expect(refusal(() => publish({ questions: [{ id: "q", text: "q".repeat(701) }] })).message).toMatch(/questions\[0\]\.text is 701 characters; at most 700/);
     expect(refusal(() => publish({ worked: "line one\nline two" })).message).toMatch(/worked must be one line/);
     expect(refusal(() => publish({ worked: "line one\u2028line two" })).message).toMatch(/worked must be one line/);
     expect(refusal(() => publish({ worked: "bell\u0007" })).message).toMatch(/worked must be one line/);
@@ -376,14 +378,53 @@ describe("patch", () => {
 
   it("respects the limits on the merged record", () => {
     publish({ questions: Array.from({ length: 5 }, (_, i) => ({ id: `q${i}`, text: "Why?" })) });
-    expect(refusal(() => patch({ questions: [{ id: "q-six", text: "One more?" }] })).message).toMatch(/questions: at most 5 open/);
+    expect(refusal(() => patch({ questions: [{ id: "q-six", text: "One more?" }] })).message).toBe(
+      'questions: at most 5 open; this patch makes 6. Clear an answered one in the same patch: { "id": "<id>", "remove": true }. Open longest: q0, q1, q2',
+    );
     expect(patch({ questions: [{ id: "q0", remove: true }, { id: "q-six", text: "One more?" }] })).toMatchObject({ seq: 2 });
     const tasks = Array.from({ length: 49 }, (_, i) => ({ id: `t${i}`, text: "x", status: "pending" }));
-    expect(refusal(() => patch({ tasks })).message).toMatch(/tasks: at most 50 tasks; you sent 51/);
+    expect(refusal(() => patch({ tasks })).message).toBe(
+      'tasks: at most 50 tasks; this patch makes 51. Drop 1 or more in the same patch, each as { "id": "<id>", "remove": true }. Finished longest ago, and kept in the log: design',
+    );
     const big = Array.from({ length: 18 }, (_, i) => ({ label: "z".repeat(60), url: "https://example.com/" + "p".repeat(470) + i }));
     patch({ links: big });
     expect(cc.ccGet(OWNER, "billing-export").links).toHaveLength(19);
-    expect(refusal(() => patch({ links: [{ label: "a", url: "https://example.com/a" }, { label: "b", url: "https://example.com/b" }] })).message).toMatch(/links: at most 20 links/);
+    expect(refusal(() => patch({ links: [{ label: "a", url: "https://example.com/a" }, { label: "b", url: "https://example.com/b" }] })).message).toMatch(
+      /^links: at most 20 links; this patch makes 21\. Drop 1 or more in the same patch, each as \{ "url": "<url>", "remove": true \}\. Oldest first: https:\/\/git\.example\.com\/acme\/x\/pull\/1, /,
+    );
+  });
+
+  it("names the tasks finished longest ago on a full card, never one the patch itself sends", () => {
+    const ids = Array.from({ length: 50 }, (_, i) => `t${i}`);
+    publish({ tasks: ids.map((id) => ({ id, text: "x", status: "pending" })) });
+    for (const [i, id] of ["t7", "t3", "t9"].entries()) {
+      vi.setSystemTime(NOW + (i + 1) * HOUR);
+      patch({ tasks: [{ id, status: "done" }] });
+    }
+    const added = [{ id: "new-one", text: "Next", status: "pending" }];
+    expect(refusal(() => patch({ tasks: added })).message).toMatch(/kept in the log: t7, t3, t9$/);
+    expect(refusal(() => patch({ tasks: [...added, { id: "t7", text: "Again" }] })).message).toMatch(/kept in the log: t3, t9$/);
+    expect(patch({ tasks: [...added, { id: "t7", remove: true }] })).toMatchObject({ id: "billing-export" });
+    expect(cc.ccLogOf(OWNER).filter((e) => e.kind === "task_done")).toHaveLength(3);
+  });
+
+  it("what a full card's refusal says to do works in one more call", () => {
+    publish({ tasks: Array.from({ length: 50 }, (_, i) => ({ id: `t${i}`, text: "x", status: "done" })), links: [] });
+    const added = Array.from({ length: 30 }, (_, i) => ({ id: `n${i}`, text: "Next", status: "pending" }));
+    const { message } = refusal(() => patch({ tasks: added }));
+    expect(message).toContain("Drop 30 or more in the same patch");
+    const named = message.split("kept in the log: ")[1].split(", ").slice(0, 30);
+    patch({ tasks: [...added, ...named.map((id) => ({ id, remove: true }))] });
+    expect(cc.ccGet(OWNER, "billing-export").tasks).toHaveLength(50);
+
+    // A URL listed twice is named once, and one removal drops both.
+    const link = (n: number) => ({ label: `l${n}`, url: `https://example.com/${n}` });
+    publish({ links: [link(0), link(0), ...Array.from({ length: 18 }, (_, i) => link(i + 1))] });
+    const more = [link(100), link(101)];
+    const refused = refusal(() => patch({ links: more })).message;
+    expect(refused).toMatch(/Oldest first: https:\/\/example\.com\/0, https:\/\/example\.com\/1, https:\/\/example\.com\/2, https:\/\/example\.com\/3$/);
+    patch({ links: [...more, ...[0, 1].map((n) => ({ url: link(n).url, remove: true }))] });
+    expect(cc.ccGet(OWNER, "billing-export").links).toHaveLength(19);
   });
 
   it("a replayed patch is unchanged, and logs its worked line once", () => {
@@ -398,6 +439,134 @@ describe("patch", () => {
     const out = cc.runTasksMcp(ME, { action: "patch", id: "billing-export", record: { tasks: JSON.stringify([{ id: "build", status: "done" }]), expectSeq: "1" } }, ORIGIN) as { seq: number };
     expect(out.seq).toBe(2);
     expect(cc.ccGet(OWNER, "billing-export").tasks[1].status).toBe("done");
+  });
+});
+
+/** Calls refused over and over in real use although their meaning was plain. */
+describe("plain words on the MCP path", () => {
+  const mcp = (args: Record<string, unknown>) => cc.runTasksMcp(ME, args, ORIGIN) as Record<string, unknown>;
+  const patch = (changes: Record<string, unknown>) => run({ action: "patch", id: "billing-export", ...changes });
+  const stored = () => cc.ccGet(OWNER, "billing-export");
+
+  it("reads an id sent only inside record, and a publish without v", () => {
+    const { v: _v, ...rec } = record();
+    expect(mcp({ action: "publish", record: rec })).toMatchObject({ id: "billing-export", seq: 1 });
+    expect(mcp({ action: "patch", record: { id: "billing-export", title: "Billing export 2" } })).toMatchObject({ seq: 2 });
+    expect(mcp({ action: "list", record: { id: "billing-export" } })).toMatchObject({ title: "Billing export 2" });
+    expect(mcp({ action: "get", id: "billing-export" })).toMatchObject({ seq: 2 });
+    expect(refusal(() => mcp({ action: "publish", record: { title: "No id" } })).message).toMatch(/^id must be a slug/);
+    expect(refusal(() => mcp({ action: "publish", id: "x", record: { v: 2, title: "Later" } })).message).toMatch(/^v must be 1/);
+  });
+
+  it("reads title for a task's text, state for its status, and the words other task lists use", () => {
+    const tasks = [
+      { id: "a", title: "One", status: "todo" },
+      { id: "b", text: "Two", state: "doing" },
+      { id: "c", text: "Three", status: "completed" },
+      { id: "d", text: "Four", status: "open" },
+      { id: "e", text: "Five", status: "active" },
+    ];
+    mcp({ action: "publish", id: "billing-export", record: { ...record(), tasks } });
+    expect(stored().tasks.map((t) => [t.text, t.status])).toEqual([
+      ["One", "pending"],
+      ["Two", "in_progress"],
+      ["Three", "done"],
+      ["Four", "pending"],
+      ["Five", "in_progress"],
+    ]);
+    mcp({ action: "patch", id: "billing-export", record: { tasks: [{ id: "a", state: "completed" }] } });
+    expect(stored().tasks[0]).toMatchObject({ text: "One", status: "done" });
+  });
+
+  it("still refuses what could mean two things, by name", () => {
+    publish();
+    const patched = (rec: Record<string, unknown>) => refusal(() => mcp({ action: "patch", id: "billing-export", record: rec })).message;
+    expect(patched({ tasks: [{ id: "build", status: "blocked" }] })).toMatch(/^tasks\[1\]\.status must be/);
+    expect(patched({ tasks: [{ id: "build", title: "A", text: "B" }] })).toMatch(/unknown field 'tasks\[0\]\.title'/);
+    expect(patched({ status: "waiting" })).toMatch(/unknown field 'status'/);
+    expect(patched({ status: "done", state: "active" })).toMatch(/unknown field 'status'/);
+    expect(patched({ tasks: [{ id: "build", status: "done", remove: true }] })).toMatch(/send only id and remove: true/);
+    expect(patched({ mood: "glad" })).toMatch(/unknown field 'mood'/);
+    expect(stored().seq).toBe(1);
+  });
+
+  it("reads an initiative's status as its state", () => {
+    publish();
+    mcp({ action: "patch", id: "billing-export", record: { status: "done" } });
+    expect(stored().state).toBe("done");
+    mcp({ action: "patch", id: "billing-export", status: "in_progress" });
+    expect(stored().state).toBe("active");
+  });
+
+  it("takes the items of a list answer back: the server's own times go, a cleared question stays cleared", () => {
+    publish({ questions: [{ id: "q-scope", text: "Which months?" }, { id: "q-old", text: "Answered?" }] });
+    vi.setSystemTime(NOW + HOUR);
+    patch({ questions: [{ id: "q-old", remove: true }], tasks: [{ id: "build", status: "done" }] });
+    const answer = mcp({ action: "list", id: "billing-export" });
+    const { tasks, questions } = answer;
+    vi.setSystemTime(NOW + 2 * HOUR);
+    expect(mcp({ action: "publish", id: "billing-export", record: { ...record(), tasks, questions } })).toMatchObject({ seq: 2, unchanged: true });
+    // The same back as a patch: nothing is asked again either.
+    mcp({ action: "patch", id: "billing-export", record: { tasks, questions } });
+    expect(stored()).toMatchObject({ seq: 2, questions: [{ id: "q-scope", clearedAt: null }, { id: "q-old", clearedAt: new Date(NOW + HOUR).toISOString() }] });
+    expect(stored().tasks[1].finishedAt).toBe(new Date(NOW + HOUR).toISOString());
+    // The whole answer may be older than another session's work, and a sent progress would not be kept: refused by name.
+    expect(refusal(() => mcp({ action: "publish", id: "billing-export", record: answer })).message).toMatch(/^unknown field '(updatedAt|seq)'/);
+    expect(refusal(() => mcp({ action: "patch", id: "billing-export", record: { progress: 80 } })).message).toMatch(/^unknown field 'progress'/);
+    expect(stored().seq).toBe(2);
+  });
+
+  it("refuses an empty item instead of reading it as an empty list, which would clear the card", () => {
+    publish();
+    const empty = { tasks: [null], questions: [null], links: [null] };
+    for (const [field, value] of Object.entries(empty)) {
+      expect(refusal(() => mcp({ action: "publish", id: "billing-export", record: { ...record(), [field]: value } })).message).toMatch(new RegExp(`^${field}\\[0\\] must be an object`));
+      expect(refusal(() => mcp({ action: "patch", id: "billing-export", record: { [field]: value } })).message).toMatch(new RegExp(`^${field}\\[0\\] must be an object`));
+    }
+    expect(stored()).toMatchObject({ seq: 1, tasks: [{ id: "design" }, { id: "build" }], questions: [{ id: "q-scope", clearedAt: null }] });
+    expect(stored().links).toHaveLength(1);
+  });
+
+  it("an id inside record counts only where one initiative is meant", () => {
+    publish();
+    expect(mcp({ action: "backfill_link", record: { id: "billing-export" } })).toMatchObject({ url: expect.any(String) });
+    expect(mcp({ action: "export", record: { id: "billing-export" } })).toMatchObject({ entries: expect.any(Array) });
+    expect(refusal(() => mcp({ action: "delete_all", record: { id: "billing-export", confirm: true } })).message).toMatch(/^unknown field 'id' for delete_all/);
+    expect(stored().seq).toBe(1);
+    expect(mcp({ action: "remove", record: { id: "billing-export" } })).toEqual({ removed: true });
+  });
+
+  it("removes an item sent with its label or text", () => {
+    publish();
+    mcp({ action: "patch", id: "billing-export", record: { links: [{ label: "PR", url: "https://git.example.com/acme/x/pull/1", remove: true }], tasks: [{ id: "build", text: "Build it", remove: true }] } });
+    expect(stored()).toMatchObject({ links: [], tasks: [{ id: "design" }] });
+  });
+
+  it("reads a health that is only a level, or has other names for it, as checked now", () => {
+    publish({ id: "upkeep", kind: "recurring", tasks: [], questions: [] });
+    const health = () => cc.ccGet(OWNER, "upkeep").health;
+    mcp({ action: "patch", id: "upkeep", record: { health: "green" } });
+    expect(health()).toMatchObject({ level: "green", reason: "", checkedAt: new Date(NOW).toISOString() });
+    mcp({ action: "patch", id: "upkeep", record: { health: { status: "yellow", reason: "slow" } } });
+    expect(health()).toMatchObject({ level: "amber", reason: "slow", checkedAt: new Date(NOW).toISOString() });
+    mcp({ action: "patch", id: "upkeep", record: { health: { level: "ok", checkedAt: "2026-03-01T08:00:00Z" } } });
+    expect(health()).toMatchObject({ level: "green", checkedAt: "2026-03-01T08:00:00Z" });
+    expect(refusal(() => mcp({ action: "patch", id: "upkeep", record: { health: "fine I think" } })).message).toMatch(/^health came as text/);
+    expect(refusal(() => mcp({ action: "patch", id: "upkeep", record: { health: { level: "bad" } } })).message).toMatch(/^health\.level must be/);
+    publish();
+    expect(refusal(() => mcp({ action: "patch", id: "billing-export", record: { health: "green" } })).message).toMatch(/health is for kind "recurring" only/);
+  });
+
+  it("tells an export with an id what to use instead", () => {
+    expect(refusal(() => mcp({ action: "export", id: "billing-export" })).message).toBe("export takes no fields: it returns your whole log. For one initiative use list with its id");
+  });
+
+  it("leaves runTasks, the path of the REST routes, strict", () => {
+    publish();
+    expect(refusal(() => patch({ tasks: [{ id: "build", status: "todo" }] })).message).toMatch(/^tasks\[1\]\.status must be/);
+    expect(refusal(() => patch({ tasks: [{ id: "build", title: "Build" }] })).message).toMatch(/unknown field/);
+    expect(refusal(() => patch({ status: "done" })).message).toMatch(/unknown field 'status'/);
+    expect(refusal(() => run({ action: "get", id: "billing-export" })).message).toMatch(/^action must be one of/);
   });
 });
 

@@ -308,6 +308,11 @@ export function babToolOf(name: string, server: string | null): 'bab_learn' | 'b
   return tool === 'bab_learn' || tool === 'bab_react' || tool === 'bab_search' ? tool : null
 }
 
+/** The memory and the reaction of a bab_react call, by any of the names BAB takes for them (lib/mcp.ts runReact). */
+export function reactionOf(args: Record<string, unknown>): { learningId: unknown; action: unknown } {
+  return { learningId: args.learningId ?? args.id, action: args.action ?? args.reaction ?? args.kind }
+}
+
 /** A reaction that says a memory helped the agent that used it: these carry a reuse cost. */
 export function isReuseReaction(action: unknown): boolean {
   return action === 'helpful' || action === 'kudos'
@@ -326,9 +331,9 @@ export function costFollowUp(
 ): { learningId: string; action: 'cost'; for: 'learn' | 'helpful' | 'kudos'; cost: NonNullable<ReturnType<typeof costArg>> } | null {
   if (!cost) return null
   if (tool === 'bab_react') {
-    const action = args.action
-    if ((action !== 'helpful' && action !== 'kudos') || typeof args.learningId !== 'string' || !ID_RE.test(args.learningId)) return null
-    return { learningId: args.learningId, action: 'cost', for: action, cost }
+    const { learningId, action } = reactionOf(args)
+    if ((action !== 'helpful' && action !== 'kudos') || typeof learningId !== 'string' || !ID_RE.test(learningId)) return null
+    return { learningId, action: 'cost', for: action, cost }
   }
   let id: unknown
   try {

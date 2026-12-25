@@ -120,7 +120,7 @@ describe("the person's own export and grants, as tool actions", () => {
     await expect(run(ALICE, { action: "grant_export", id: "nope" })).rejects.toMatchObject({ status: 404 });
     await expect(run(ALICE, { action: "grant_export", id: "reports", level: "everything" })).rejects.toMatchObject({ status: 400 });
     await expect(run(ALICE, { action: "grant_export" })).rejects.toMatchObject({ status: 400 });
-    await expect(run(ALICE, { action: "export", id: "x" })).rejects.toThrow(/unknown field 'id' for export/);
+    await expect(run(ALICE, { action: "export", id: "x" })).rejects.toThrow(/export takes no fields/);
     await expect(run(ALICE, { action: "revoke_export", id: "reports", level: "entries" })).rejects.toThrow(/unknown field 'level' for revoke_export/);
     expect(cc.ccGrantsOf(ALICE)).toEqual([]);
   });
