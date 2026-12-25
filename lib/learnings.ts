@@ -863,13 +863,18 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** "[text](https://...)" with no match marker in the address. "list[0](x)" is code, not a link. */
+const LINK_IN_SNIPPET = new RegExp(`!?\\[([^\\]\\n]*)\\]\\((?=[^)\\s]*[:/#])[^)\\s${SNIPPET_MARK_START}${SNIPPET_MARK_END}]*\\)`, "g");
+
 /**
  * Drops the markdown markers a body's snippet would otherwise show as noise: bold and code
- * markers, and heading or quote markers at a line start. A snippet is a fragment, so it
- * cannot be parsed as markdown; link syntax stays as written.
+ * markers, heading or quote markers at a line start, and the address of a link with a text. A
+ * snippet is a fragment, so it cannot be parsed as markdown. An address with a match in it stays:
+ * it holds match markers, and it shows why the memory was found.
  */
 function stripMarkdownMarkers(raw: string): string {
   return raw
+    .replace(LINK_IN_SNIPPET, "$1")
     .replace(/\*\*|`+/g, "")
     .replace(/(^|\n)[ \t]*(?:#{1,6}|>)[ \t]+/g, "$1")
     .replace(/\s*\n\s*/g, " ");

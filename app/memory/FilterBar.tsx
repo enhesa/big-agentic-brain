@@ -89,7 +89,7 @@ export default function FilterBar({ values, fields, tags, summary }: FilterBarPr
   // Project and Sort stay in view; the other filters fold under one "Filters" button, open when one is set.
   // It opens by itself, and only the person folds it: setting a filter back to its default must not close the panel in use.
   const folded = fields.filter((f) => f.name !== "project" && f.name !== "sort");
-  const anySet = folded.some((f) => draft[f.name] !== firstValue(f));
+  const anySet = !!draft.tag || folded.some((f) => draft[f.name] !== firstValue(f));
   const [moreOpen, setMoreOpen] = useState(anySet);
   useEffect(() => {
     if (anySet) setMoreOpen(true);

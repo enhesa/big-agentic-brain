@@ -541,6 +541,17 @@ describe("learnings.renderSnippetHtml", () => {
   });
 });
 
+describe("learnings.search snippets of a body with links", () => {
+  it("shows a link's text, not its address, unless the match is in the address", async () => {
+    await seedUsers();
+    const { create, search } = await import("../lib/learnings");
+    create({ authorId: "author-1", title: "Kiosk resets", body: "Read [the guide](https://wiki.example.com/pages/12) and set list[0](x) back." });
+    expect(search("kiosk")[0].snippet).toBe("Read the guide and set list[0](x) back.");
+    expect(search("guide")[0].snippet).toContain("Read the <mark>guide</mark> and");
+    expect(search("wiki")[0].snippet).toContain("[the guide](https://<mark>wiki</mark>.example.com/pages/12)");
+  });
+});
+
 describe("learnings.search FTS-special queries never 500", () => {
   const specialQueries = ['"', "AND", "(", "NEAR", "*", "-", "^", '"unterminated', "(()"];
 

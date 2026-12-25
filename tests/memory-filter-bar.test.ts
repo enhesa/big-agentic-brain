@@ -31,6 +31,13 @@ async function renderList(searchParams: Record<string, string>): Promise<string>
 }
 
 describe("/memory filter bar", () => {
+  it("opens the Filters panel when a filter inside it is set, a tag too, and leaves it closed otherwise", async () => {
+    const panel = (html: string) => html.match(/<details[^>]*>(?=<summary[^>]*>Filters)/)![0];
+    expect(panel(await renderList({}))).not.toContain("open");
+    expect(panel(await renderList({ q: "login", project: "web", sort: "new" }))).not.toContain("open");
+    for (const set of [{ kind: "practice" }, { tag: "engineering" }] as Record<string, string>[]) expect(panel(await renderList(set)), JSON.stringify(set)).toContain("open");
+  });
+
   it("renders with no params: one GET form, every field labelled, no Search or Apply button", async () => {
     const html = await renderList({});
     expect(html).toContain("Memory");
