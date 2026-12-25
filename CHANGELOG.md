@@ -1,5 +1,25 @@
 # Changelog
 
+## [2.51.0](https://github.com/enhesa/big-agentic-brain/compare/v2.50.1...v2.51.0) (2026-12-25)
+
+
+### Features
+
+* **SOFTARCH-71:** answer agents with what they can act on ([#284](https://github.com/enhesa/big-agentic-brain/issues/284)) ([da357a2](https://github.com/enhesa/big-agentic-brain/commit/da357a287e9ef9da8753e290c4d9d24c0c245b40))
+* **SOFTARCH-71:** load one card at a time on the tasks page ([#287](https://github.com/enhesa/big-agentic-brain/issues/287)) ([2b0880e](https://github.com/enhesa/big-agentic-brain/commit/2b0880e77ad3bfc010408c3a2699287787a06520))
+* **SOFTARCH-71:** one line of menu on a small screen, news by month ([#289](https://github.com/enhesa/big-agentic-brain/issues/289)) ([9d5f470](https://github.com/enhesa/big-agentic-brain/commit/9d5f4704faafa60aeef071f67ccd9aa1bce5ba55))
+* **SOFTARCH-71:** show why a memory was flagged on the review page ([#285](https://github.com/enhesa/big-agentic-brain/issues/285)) ([b165592](https://github.com/enhesa/big-agentic-brain/commit/b165592128d267a2aee2c0bc28dbf57c9d060fdf))
+* **SOFTARCH-71:** start the inbox with what is unread ([#288](https://github.com/enhesa/big-agentic-brain/issues/288)) ([40508b3](https://github.com/enhesa/big-agentic-brain/commit/40508b3561ed3c0a52ac12ec26ac9788cdced3e3))
+* **SOFTARCH-71:** start the memory page with the list ([#286](https://github.com/enhesa/big-agentic-brain/issues/286)) ([abd3ea8](https://github.com/enhesa/big-agentic-brain/commit/abd3ea8b8bdba0bf4699d1429e3b4ae0d9f0f4ea))
+* **SOFTARCH-71:** trends on the usage page, charts readable on a phone ([#290](https://github.com/enhesa/big-agentic-brain/issues/290)) ([ef18371](https://github.com/enhesa/big-agentic-brain/commit/ef18371500849194ca431c2ea257d99195015541))
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** count refused duplicates and name every reaction ([#282](https://github.com/enhesa/big-agentic-brain/issues/282)) ([f7b2717](https://github.com/enhesa/big-agentic-brain/commit/f7b27174300ea3e5946aa766c8d0846ed857f947))
+* **SOFTARCH-71:** match memory titles to the prompt's own words ([#283](https://github.com/enhesa/big-agentic-brain/issues/283)) ([995c754](https://github.com/enhesa/big-agentic-brain/commit/995c754cc720c137fc40b1857a1131c6f3573098))
+* **SOFTARCH-71:** read the other words agents use in BAB Tasks calls ([#280](https://github.com/enhesa/big-agentic-brain/issues/280)) ([d8fd313](https://github.com/enhesa/big-agentic-brain/commit/d8fd313a3164217572ff4d1fc378995f7fc716ec))
+
 ## [2.50.1](https://github.com/enhesa/big-agentic-brain/compare/v2.50.0...v2.50.1) (2026-12-18)
 
 
