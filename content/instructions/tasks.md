@@ -33,9 +33,9 @@ fields were mapped". When you stop to ask the person something, put the same que
 `questions` with a stable id; the turn the answer arrives, publish without it, which clears it.
 Never put secrets, client names or customer data in any field. Never publish for anyone else.
 
-Your first reply after your first publish includes the full page link {{ORIGIN}}/tasks.
-Always paste the URL itself, never only say that BAB Tasks is tracking the work. Later replies do
-not repeat it.
+Your first reply after your first publish includes the full link {{ORIGIN}}/tasks?card=<id>,
+which opens the page with this card. Always paste the URL itself, never only say that BAB Tasks is
+tracking the work. Later replies do not repeat it.
 
 To see what another session published, call `list` with the `id`: it returns the record and its
 `seq`. `questions` holds the open ones; `clearedQuestionIds` names those that were answered or

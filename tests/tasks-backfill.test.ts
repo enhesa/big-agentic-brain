@@ -475,7 +475,7 @@ describe("current: open initiatives to create if absent", () => {
     expect(cc.ccRecentLog(OWNER, "alpha").map((e) => e.kind)).toEqual(["synced"]);
     const view = cc.ccView(OWNER);
     expect(view.records.map((r) => r.id).sort()).toEqual(["alpha", "beta"]);
-    expect(view.records.find((r) => r.id === "alpha")!.log.map((e) => e.kind)).toEqual(["synced"]);
+    expect(cc.ccCard(OWNER, "alpha")!.log.map((e) => e.kind)).toEqual(["synced"]);
     expect(view.needsYou.map((n) => n.question.id)).toEqual(["q-1"]);
     expect(cc.CC_LOG_KINDS).toContain("synced");
   });

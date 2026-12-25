@@ -273,7 +273,7 @@ describe("skill.md: identifying yourself", () => {
 });
 
 describe("instructions render organisation placeholders", () => {
-  const KEYS = ["BAB_ORG_NAME", "BAB_IDENTITY_HINT", "BAB_PLUGIN_MARKETPLACE", "BAB_PLUGIN_MARKETPLACE_NAME", "BAB_EXTRA_APPLIES_TO"] as const;
+  const KEYS = ["BAB_ORG_NAME", "BAB_IDENTITY_HINT", "BAB_PLUGIN_MARKETPLACE", "BAB_PLUGIN_MARKETPLACE_NAME", "BAB_TASKS_PLUGIN_NAME", "BAB_EXTRA_APPLIES_TO"] as const;
   const saved: Record<string, string | undefined> = {};
 
   function setEnv(env: Record<string, string>) {
@@ -306,7 +306,15 @@ describe("instructions render organisation placeholders", () => {
     }
     expect(install).toContain("/plugin marketplace add zeta/plugins");
     expect(install).toContain("bab@zeta-plugins");
+    expect(install).toContain("/plugin install bab-tasks@zeta-plugins");
     expect(skill).toContain("Zeta");
+  });
+
+  it("names the tasks plugin as the marketplace does, and refuses a name no plugin can have", () => {
+    setEnv({ ...ACME, BAB_TASKS_PLUGIN_NAME: "work-board" });
+    expect(getInstructions(ORIGIN).install).toContain("/plugin install work-board@zeta-plugins");
+    setEnv({ ...ACME, BAB_TASKS_PLUGIN_NAME: "work board" });
+    expect(() => getInstructions(ORIGIN)).toThrow(/BAB_TASKS_PLUGIN_NAME/);
   });
 
   it("names the platform labels in force, so an extra label from BAB_EXTRA_APPLIES_TO reaches the agent text", () => {

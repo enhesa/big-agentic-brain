@@ -977,6 +977,16 @@ export function questionStale(r: CcRecord, q: CcQuestion, now: number): boolean 
   return !!(q.session && r.source?.session && r.source.session !== q.session);
 }
 
+/**
+ * Every open question was asked over 3 days ago. The page folds such a card at the bottom of Needs
+ * you, so what is asked now stays in sight. An urgent or high priority card is never folded.
+ */
+export function askedLongAgo(r: CcRecord, now: number): boolean {
+  if (r.priority === "urgent" || r.priority === "high") return false;
+  const open = r.questions.filter((q) => !q.clearedAt);
+  return open.length > 0 && open.every((q) => now - ms(q.askedAt) > CC_STALE_QUESTION_MS);
+}
+
 export function flagsOf(r: CcRecord, now: number): CcFlags {
   const paused = r.priority === "paused";
   const silent = !paused && r.state === "active" && now - ms(r.updatedAt) >= CC_SILENT_MS;
@@ -2156,9 +2166,12 @@ export interface CcExportGrant {
   grantedAt: string;
 }
 
+/** One record as the page shows it. */
+export type CcCard = CcRecord & CcFlags & { status: CcStatus; questionViews: CcQuestionView[]; askedLongAgo: boolean };
+
 export interface CcView {
   /** On the page (see onPage), in page order: needs you, active, idle, finished, then priority, then newest. */
-  records: (CcRecord & CcFlags & { status: CcStatus; questionViews: CcQuestionView[]; log: CcLogEntry[] })[];
+  records: CcCard[];
   /** Parked, silent and long-done initiatives: off the page, still in the log. */
   offPage: number;
   needsYou: { initiative: CcRecord; question: CcQuestionView }[];
@@ -2175,27 +2188,42 @@ export function ccGrantsOf(ownerId: string): CcExportGrant[] {
   return rows.map((r) => ({ app: r.app, level: r.level, grantedAt: r.grantedAt }));
 }
 
+function cardOf(r: CcRecord, now: number): CcCard {
+  const flags = flagsOf(r, now);
+  return {
+    ...r,
+    ...flags,
+    status: ccStatusOf(r, flags, now),
+    questionViews: r.questions.map((q) => ({ ...q, stale: questionStale(r, q, now) })),
+    askedLongAgo: askedLongAgo(r, now),
+  };
+}
+
+/**
+ * One initiative of this person with its newest log entries, for the drawer (/tasks?card=<id>).
+ * Also one that is off the page (parked, silent, long done), so a link to it still opens it.
+ */
+export function ccCard(ownerId: string, id: string, now: number = Date.now()): { card: CcCard; log: CcLogEntry[] } | null {
+  ready(now);
+  const r = loadRecord(ownerId, id);
+  if (!r) return null;
+  pruneQuestions(r, now);
+  // Paused hides its questions, in the log too.
+  const log = ccRecentLog(ownerId, id).filter((e) => r.priority !== "paused" || !e.kind.startsWith("question"));
+  return { card: cardOf(r, now), log };
+}
+
 export function ccView(ownerId: string, now: number = Date.now()): CcView {
   ready(now);
   const all = sortRecords([...loadRecords(ownerId).values()]);
   for (const r of all) pruneQuestions(r, now);
   const shown = all.filter((r) => onPage(r, now));
   const records = shown
-    .map((r) => {
-      const flags = flagsOf(r, now);
-      return {
-        ...r,
-        ...flags,
-        status: ccStatusOf(r, flags, now),
-        questionViews: r.questions.map((q) => ({ ...q, stale: questionStale(r, q, now) })),
-        // Paused hides its questions, in the log too.
-        log: ccRecentLog(ownerId, r.id).filter((e) => r.priority !== "paused" || !e.kind.startsWith("question")),
-      };
-    })
+    .map((r) => cardOf(r, now))
     // Projects: needs you, active, idle, finished; within each, the sortRecords order (priority,
     // then newest). Stable. Recurring upkeep keeps the sortRecords order, after the projects.
     .sort((a, b) => rank(a) - rank(b));
-  const statusOf = new Map(records.map((r) => [r.id, r.status]));
+  const statusOf = new Map(records.map((r) => [r.id, `${r.status}${r.askedLongAgo ? "-old" : ""}`]));
   const needsYou = records
     // A done initiative asks nothing: its leftover questions show as stale in its drawer only.
     .filter((r) => r.priority !== "paused" && r.state !== "done")
@@ -2207,7 +2235,8 @@ export function ccView(ownerId: string, now: number = Date.now()): CcView {
   const stamp = [
     `log:${logStamp.n}:${logStamp.m ?? ""}`,
     ...exportApps.map((a) => `${a.app}:${a.grant?.level ?? "-"}`),
-    // The status rides along so a card crossing the 2 h active line refreshes the page.
+    // The status rides along so a card crossing the 2 h active line, or the 3 day line of its
+    // questions, refreshes the page.
     ...all.map((r) => `${r.id}:${r.seq}:${r.questions.filter((q) => !q.clearedAt).length}:${onPage(r, now) ? 1 : 0}:${statusOf.get(r.id) ?? "-"}`),
   ].join("|");
   return {

@@ -156,7 +156,7 @@ describe("demo reads", () => {
     expect(inbox).not.toContain("Sign in with your");
 
     const { default: TasksPage } = await import("../app/tasks/page");
-    const tasks = await htmlOf(await TasksPage());
+    const tasks = await htmlOf(await TasksPage({}));
     expect(tasks).toContain("does not sign you in");
     expect(tasks).not.toContain("Sign in to BAB");
 

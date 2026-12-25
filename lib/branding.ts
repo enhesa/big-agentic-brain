@@ -11,7 +11,9 @@ export interface Branding {
   accentSoft: string;
   marketplace: string;
   marketplaceName: string;
-  installCommands: { marketplace: string; install: string };
+  /** What that marketplace calls the optional BAB Tasks plugin. */
+  tasksPluginName: string;
+  installCommands: { marketplace: string; install: string; tasks: string };
   /** Optional landing-page install screenshot (BAB_INSTALL_SCREENSHOT), with its alt text. */
   installScreenshot: { src: string; alt: string } | null;
 }
@@ -24,9 +26,11 @@ export function branding(): Branding {
     accentSoft: `${b.accentColor}1f`,
     marketplace: b.pluginMarketplace,
     marketplaceName: b.pluginMarketplaceName,
+    tasksPluginName: b.tasksPluginName,
     installCommands: {
       marketplace: `/plugin marketplace add ${b.pluginMarketplace}`,
       install: `/plugin install bab@${b.pluginMarketplaceName}`,
+      tasks: `/plugin install ${b.tasksPluginName}@${b.pluginMarketplaceName}`,
     },
     installScreenshot: b.installScreenshot ? { src: b.installScreenshot, alt: b.installScreenshotAlt } : null,
   };
