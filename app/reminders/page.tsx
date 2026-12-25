@@ -61,26 +61,27 @@ export default async function RemindersPage({ searchParams }: { searchParams?: P
 
 function RemindersList({ groups }: { groups: ReminderGroups }) {
   const { overdue, dueSoon, later, done } = groups;
-  const total = overdue.length + dueSoon.length + later.length + done.length;
-
-  if (total === 0) {
-    return (
-      <div className={`card ${styles.empty}`}>
-        <p className={styles.emptyTitle}>No reminders yet</p>
-        <p>
-          Ask your agent: <em>remind me on Friday to renew the VPN certificate</em>. It shows up here, and your
-          agent brings it up when it is due.
-        </p>
-      </div>
-    );
-  }
+  const open = overdue.length + dueSoon.length + later.length;
 
   return (
     <>
+      <p className={styles.subline}>
+        {open === 0 ? "Nothing open" : `${open} open${overdue.length > 0 ? `, ${overdue.length} overdue` : ""}`}
+      </p>
+      {open === 0 ? (
+        <div className={`card ${styles.empty}`}>
+          <p className={styles.emptyTitle}>{done.length === 0 ? "No reminders yet" : "You are up to date"}</p>
+          <p>
+            Ask your agent: <em>remind me on Friday to renew the VPN certificate</em>. It shows up here, and your
+            agent brings it up when it is due.
+          </p>
+        </div>
+      ) : null}
       <ReminderGroup label="Overdue" group="overdue" items={overdue} />
       <ReminderGroup label="Due soon" group="dueSoon" items={dueSoon} />
       <ReminderGroup label="Later" group="later" items={later} />
-      <ReminderGroup label="Done" group="done" items={done} collapsed />
+      {/* Folded while something is open. With nothing open it is all there is to see. */}
+      <ReminderGroup label="Done" group="done" items={done} collapsed={open > 0} />
     </>
   );
 }

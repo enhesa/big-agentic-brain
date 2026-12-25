@@ -91,6 +91,17 @@ export function statusText(status: LiveStatus): string {
   }
 }
 
+/**
+ * What keeps the thread beside the list in place. On a wide window its id goes into the address
+ * ("address"). When the window got narrow while somebody read, the page has to be asked for again
+ * with that thread open ("refresh"), or the phone layout would show the list. `chosen`: the server
+ * drew the page with a thread in the address.
+ */
+export function keepThreadStep(s: { wide: boolean; inAddress: boolean; chosen: boolean }): "address" | "refresh" | null {
+  if (s.wide) return s.inAddress ? null : "address";
+  return s.inAddress && !s.chosen ? "refresh" : null;
+}
+
 /** The nav badge text: nothing for zero, "99+" for a long list. */
 export function badgeLabel(count: number): string {
   const n = typeof count === "number" && Number.isFinite(count) ? Math.floor(count) : 0;

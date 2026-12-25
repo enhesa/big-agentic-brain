@@ -1426,7 +1426,15 @@ the browser from the 503 on `/inbox/unread`, so a statically rendered page canno
   viewers. A signed-in but unlinked alias viewer is pointed at `/me/devices`. A thread is shown only
   to a participant (`threadForParticipant`); "no such thread" and "not yours" read the same.
 - **Read-only.** Opening a thread marks nothing read, and the page has no way to: only the agent
-  marks read (`bab_inbox`). The thread shows how many messages are unread for the viewer.
+  marks read (`bab_inbox`). The thread shows how many messages are unread for the viewer, with a
+  "New" line above the first of them.
+- **List.** Threads with something unread come first, then the others, each newest first, at most 50
+  (`INBOX_LIST_MAX`); a line under them says how many there are in all. A row previews the last message as
+  words: no Markdown marks, and a long link as its site and last part (`messagePreview`). On a wide
+  screen the list scrolls on its own beside the thread, and the first thread opens by itself.
+  `KeepThread` puts that thread in the address, also after a click on Inbox in the top bar, so a
+  refresh after a new message does not swap it for another one. On a phone the page is the list until
+  a tap.
 - **Earlier threads.** A reply sent without a thread id starts a new thread titled "Re: <subject>",
   which would hide the original. Only when the current subject starts with a reply or forward
   prefix, `earlierThreads` finds the viewer's threads with the same subject (prefixes and case
@@ -1434,9 +1442,14 @@ the browser from the 503 on `/inbox/unread`, so a statically rendered page canno
   breaks same-second ties), and the page shows up to three of them above the thread, each linking
   to itself. Threads that only share a plain subject are never linked. Participant-scoped like the
   thread; an empty subject never matches.
-- **Plain text.** Subjects, message text, names and request fields are React text nodes; links come
-  only from `request.links` (http and https, checked at write time and again at render, with
-  `rel="noreferrer"`). The tab title is built from the unread count only.
+- **Text.** A message's text is Markdown, drawn by the same component as a memory's
+  (`app/components/Markdown.tsx`): React elements only, so HTML in it stays text, and a link is http,
+  https, mailto or a page of this site. So a line that starts with `+`, `-` or `*` is a list item and
+  spaces at the start of a line go: a diff, a log or aligned text belongs in a code block. The parser
+  (`lib/markdown.ts`) reads a text in linear time, as anyone's message opens by itself and is drawn
+  again on every refresh. Subjects, names and request fields are React text nodes, and
+  a request's links come only from `request.links` (http and https, checked at write time and again at
+  render, with `rel="noreferrer"`). The tab title is built from the unread count only.
 - **Hand off.** No buttons. The only automatic navigation is `&open=app` for a participant,
   described under "Hand off to Claude".
 - **Live.** `GET /inbox/events` is a viewer-scoped stream: it forwards a bus event only when it

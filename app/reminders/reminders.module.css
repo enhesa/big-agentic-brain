@@ -1,7 +1,13 @@
 .h1 {
   font-size: var(--page-title);
   line-height: 1.08;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
+}
+
+.subline {
+  margin: 0 0 24px;
+  color: var(--steel);
+  font-size: 0.9rem;
 }
 
 /* One reading column: a reminder is a line or two, not a full-width banner. */
@@ -187,6 +193,7 @@ details[open] > .summary::before {
 
 .empty {
   max-width: 760px;
+  margin-bottom: 28px;
   color: var(--steel);
   font-size: 0.95rem;
   line-height: 1.5;
@@ -203,6 +210,7 @@ details[open] > .summary::before {
 
 .privacy {
   max-width: 760px;
+  margin-top: 16px;
   color: var(--steel);
   font-size: 0.95rem;
   line-height: 1.5;
