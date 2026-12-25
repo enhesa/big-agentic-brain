@@ -180,8 +180,8 @@ describe("/inbox the list", () => {
   it("draws no list for someone without messages who opens a link to another person's thread", async () => {
     const threadId = await bobGetsTwo();
     const { upsertUser } = await import("../lib/users");
-    upsertUser({ id: "dana@example.com", email: "dana@example.com", name: "Dana D", roles: [] });
-    asViewer("dana@example.com", "Dana D");
+    upsertUser({ id: "dana.d@example.com", email: "dana.d@example.com", name: "Dana D", roles: [] });
+    asViewer("dana.d@example.com", "Dana D");
     const html = await render(threadId);
     expect(html).toContain("That thread was not found.");
     expect(html).toContain("noList");
