@@ -30,7 +30,7 @@ Browser ──(reverse-proxy SSO, identity headers)── Web UI (Next.js App Ro
                                                                                                  ▼
                                                      bab app (one pod): route handlers + server actions
                                                      ├─ identity: author = proxy user id header, client-supplied author ignored
-                                                     ├─ redaction on write (secrets by shape, external emails, phones, cards and IDs; client and person names are the model's responsibility) and a re-scan of stored rows when the redaction rules change, size caps, per-user rate limit
+                                                     ├─ redaction on write (secrets by shape, external emails, phones, cards and IDs, but not addresses that name nobody such as git@host; client and person names are the model's responsibility) and a re-scan of stored rows when the redaction rules change, size caps, per-user rate limit
                                                      ├─ SQLite /data/bab.db (learnings, todos, messages, users, votes, audit_log)
                                                      ├─ FTS5 full-text index
                                                      └─ in-app hourly maintenance: archive sweeps (valid-until, inactivity), purges; score is recomputed when a vote lands
@@ -702,7 +702,7 @@ carried itself, so standing survives a chain of corrections: with A -> B -> C, B
 fades (4, 2, 1, 0). `standingsFor` (`carriedFor`) walks the chain one grouped query per level,
 computes the carry from the oldest end down and passes it in as `carried`, so `computeStanding`
 stays pure; the reason says "carries N from the entry it replaces". `standingReason` holds counts and dates only (for example "3 confirmations, last 12
-days ago"), never note text. Standing is not the author's `confidence` (`low|medium|high`, typed by the author at creation, never computed): they are two signals and every surface names them the same way, "Standing: weak (no reactions yet)" and "Author's confidence: high" (`standingText`, `confidenceText` in `lib/standing.ts`), in the list, on the detail page and in the API and tool descriptions. Standing is shown on search results (`standing`, `standingReason`), on
+days ago, 2 helpful"), never note text. It counts every reaction, so "no reactions yet" means exactly that. Standing is not the author's `confidence` (`low|medium|high`, typed by the author at creation, never computed): they are two signals and every surface names them the same way, "Standing: weak (no reactions yet)" and "Author's confidence: high" (`standingText`, `confidenceText` in `lib/standing.ts`), in the list, on the detail page and in the API and tool descriptions. Standing is shown on search results (`standing`, `standingReason`), on
 `GET /api/learnings/:id`, in the Memory list (a badge in place of the raw score chip, "Standing: weak", with the reason as its hover text) and on the
 detail page (next to the score, with its reason, and the author's confidence beside it). The detail page and `GET /api/learnings/:id` also list the
 latest 5 confirmations and flags (`recentNotes`: `{ kind, voterName, note, at }`, newest first) as

@@ -60,6 +60,55 @@ describe("redact: personal data", () => {
     );
   });
 
+  // Built at runtime, like the credentials above: none of them is a real address.
+  const at = (local: string, domain: string) => j(local, "@", domain);
+  const CORP = "customer-corp.com";
+
+  it("keeps addresses that name nobody: a Git login, a no-reply sender, documentation domains", () => {
+    for (const text of [
+      `git clone ${at("git", `git.${CORP}`)}:acme/app.git`,
+      `ssh://${at("git", `git.${CORP}`)}:7999/acme/app.git`,
+      `Co-Authored-By: Agent <${at("noreply", CORP)}>`,
+      `from ${at("no-reply", `mail.${CORP}`)}`,
+      `git clone '${at("git", `git.${CORP}`)}:acme/app.git'`,
+      "user@example.com, user@sub.example.net, <user@example.org>",
+    ]) {
+      expect(redact(text), text).toBe(text);
+      expect(containsSensitive(text), text).toBe(false);
+    }
+  });
+
+  it("still masks an address that only looks like one of those", () => {
+    for (const address of [
+      at("digit", CORP),
+      at("jane.git", CORP),
+      at("git+jane", CORP),
+      at("123+jane", `users.noreply.${CORP}`),
+      at("jane.noreply", CORP),
+      at("jane.yml", CORP),
+      at("jane", "notexample.com"),
+      at("jane", `example.com.${CORP}`),
+      at("jane", "example.co"),
+      // A missing space after the full stop: the next word must not turn a real address into a test one.
+      `${at("jane", CORP)}.Test`,
+      `${at("jane", CORP)}.Example`,
+      `${at("jane", CORP)}.Invalid`,
+    ]) {
+      expect(redact(`mail ${address} now`), address).toBe("mail [redacted email] now");
+    }
+  });
+
+  it("masks what only ends like one of those: a cut name, a password, two addresses run together", () => {
+    expect(redact(at("jos\u00e9.git", CORP))).toBe("jos\u00e9.[redacted email]");
+    expect(redact(at("jos\u00e9.jane", "example.net"))).toBe("jos\u00e9.[redacted email]");
+    expect(redact(at("jose\u0301git", CORP))).toBe("jose\u0301[redacted email]");
+    expect(redact(at(at("git", "jane.doe+x"), CORP))).toBe("[redacted email][redacted email]");
+    expect(redact(j("db_admin:", "pw".repeat(4), "@sql.example.net"))).toBe("db_admin:[redacted email]");
+    for (const first of ["git", "noreply"]) expect(redact(at(at(first, "jane.doe"), CORP))).toBe(`[redacted email]@${CORP}`);
+    // A password in the address still goes, whatever the address is.
+    expect(redact(j("ssh://git:", "pw".repeat(4), "@git.", CORP, "/x"))).toBe(`ssh://[redacted]@git.${CORP}/x`);
+  });
+
   it("masks phone numbers in international and national formats", () => {
     expect(redact("call +32 470 12 34 56 today")).toBe("call [redacted phone] today");
     expect(redact("call 0470/12.34.56 today")).toBe("call [redacted phone] today");
@@ -233,9 +282,9 @@ describe("redact: configured domains and PII switch", () => {
   });
 
   it("redact keeps configured domains only", async () => {
-    process.env.BAB_REDACT_DOMAINS = "example.com";
+    process.env.BAB_REDACT_DOMAINS = "acme-corp.com";
     (await import("../lib/config"))._resetConfigForTests();
-    expect(redact("a@other.test b@example.com c@sub.example.com")).toBe("[redacted email] b@example.com c@sub.example.com");
+    expect(redact("a@customer-corp.com b@acme-corp.com c@sub.acme-corp.com")).toBe("[redacted email] b@acme-corp.com c@sub.acme-corp.com");
   });
 
   it("BAB_REDACT_PII=0 keeps emails but still masks secrets", async () => {

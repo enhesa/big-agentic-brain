@@ -165,6 +165,43 @@ describe("learnings.create dedup guard", () => {
     expect(JSON.parse(rows[0].details ?? "{}").candidateIds).toContain(first.id);
   });
 
+  it("keeps the refusal in the audit log on the path agents and the API use, one row per refusal", async () => {
+    await seedUsers();
+    const { createWithSupersedes } = await import("../lib/learnings");
+    const { getDb } = await import("../lib/db");
+    const { ConflictError } = await import("../lib/errors");
+    const text = {
+      title: "Use runTest.sh instead of dotnet test",
+      body: "runTest.sh wires up loggers and coverage for CI, starts dependency containers.",
+      tags: ["engineering", "ci"],
+    };
+    const first = createWithSupersedes({ authorId: "author-1", ...text }, [], "mcp");
+
+    const again = () => createWithSupersedes({ authorId: "author-2", ...text, title: "Always use runTest.sh not dotnet test" }, [], "mcp");
+    expect(again).toThrow(ConflictError);
+
+    const rows = getDb()
+      .prepare("SELECT actor_id, entity, via, details FROM audit_log WHERE action = 'create_rejected_duplicate'")
+      .all() as { actor_id: string; entity: string; via: string; details: string | null }[];
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ actor_id: "author-2", entity: "learning", via: "mcp" });
+    expect(JSON.parse(rows[0].details ?? "{}").candidateIds).toEqual([first.id]);
+    // The refused memory itself is not stored.
+    expect((getDb().prepare("SELECT COUNT(*) AS n FROM learnings").get() as { n: number }).n).toBe(1);
+
+    // The Usage page counts it.
+    const { qualityRows } = await import("../lib/usage");
+    expect(qualityRows("2000-01-01 00:00:00", "9999-01-01 00:00:00").reduce((n, r) => n + r.dup, 0)).toBe(1);
+  });
+
+  it("a refusal for another reason leaves no duplicate row", async () => {
+    await seedUsers();
+    const { createWithSupersedes } = await import("../lib/learnings");
+    const { getDb } = await import("../lib/db");
+    expect(() => createWithSupersedes({ authorId: "author-1", title: "A title", body: "A body." }, ["no-such-id"], "mcp")).toThrow();
+    expect(getDb().prepare("SELECT 1 FROM audit_log WHERE action = 'create_rejected_duplicate'").all()).toHaveLength(0);
+  });
+
   it("ignores archived and expired candidates when checking for duplicates", async () => {
     await seedUsers();
     const { create, supersede } = await import("../lib/learnings");

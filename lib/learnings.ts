@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { DatabaseSync } from "node:sqlite";
 import { getDb, inTransaction } from "./db";
 import { audit } from "./audit";
 import { emit } from "./events";
@@ -451,6 +452,10 @@ export interface InheritedFields {
   aliases?: string[];
 }
 
+function auditDuplicate(db: DatabaseSync, authorId: string, id: string, via: AuditVia, candidates: SimilarLearning[]): void {
+  audit(db, authorId, "create_rejected_duplicate", "learning", id, via, { details: { candidateIds: candidates.map((c) => c.id) } });
+}
+
 export function create(input: CreateLearningInput, via: AuditVia = "ui", inherited?: InheritedFields): LearningRow {
   const db = getDb();
 
@@ -520,9 +525,7 @@ export function create(input: CreateLearningInput, via: AuditVia = "ui", inherit
       if (input.confirmNotDuplicate === true) {
         overriddenCandidateIds = duplicates.map((d) => d.id);
       } else {
-        audit(db, input.authorId, "create_rejected_duplicate", "learning", id, via, {
-          details: { candidateIds: duplicates.map((d) => d.id) },
-        });
+        auditDuplicate(db, input.authorId, id, via, duplicates);
         throw new ConflictError("Looks like a duplicate", duplicates);
       }
     }
@@ -2262,16 +2265,25 @@ export function createWithSupersedes(
     };
   }
   const archived: Array<{ id: string; title: string }> = [];
-  const created = inTransaction(db, () => {
-    assertSupersedeBudget(
-      db,
-      input.authorId,
-      supersedesIds.filter((id) => getById(id)!.author_id.toLowerCase() !== input.authorId.toLowerCase()).length,
-    );
-    const row = create(createInput, via, inherited);
-    for (const oldId of supersedesIds) archived.push(supersedeWithinTransaction(row.id, oldId, input.authorId, via, evidence));
-    return getById(row.id)!;
-  });
+  let created: LearningRow;
+  try {
+    created = inTransaction(db, () => {
+      assertSupersedeBudget(
+        db,
+        input.authorId,
+        supersedesIds.filter((id) => getById(id)!.author_id.toLowerCase() !== input.authorId.toLowerCase()).length,
+      );
+      const row = create(createInput, via, inherited);
+      for (const oldId of supersedesIds) archived.push(supersedeWithinTransaction(row.id, oldId, input.authorId, via, evidence));
+      return getById(row.id)!;
+    });
+  } catch (err) {
+    // The rollback undid the row create() logged, so a refused duplicate is logged again here (the Usage page counts it).
+    if (err instanceof ConflictError && err.candidates.length > 0) {
+      auditDuplicate(db, input.authorId, randomUUID(), via, err.candidates);
+    }
+    throw err;
+  }
   for (const a of archived) emit("learning.updated", a.id, { id: a.id, title: a.title, kind: "archived" });
   return created;
 }

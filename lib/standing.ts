@@ -113,6 +113,9 @@ export function computeStanding(
       `${plural(votes.confirm, "confirmation", "confirmations")}, last ${days === 0 ? "today" : `${plural(days, "day", "days")} ago`}`,
     );
   }
+  if (votes.helpful > 0) parts.push(`${votes.helpful} helpful`);
+  if (votes.kudos > 0) parts.push(`${votes.kudos} kudos`);
+  if (votes.not_helpful > 0) parts.push(`${votes.not_helpful} not helpful`);
   if (votes.flag > 0) parts.push(plural(votes.flag, "flag", "flags"));
   if (verifiedMirror) parts.push("mirrors a Confluence page");
   if (stale) parts.push(`not refreshed in over ${STANDING_STALE_DAYS} days`);

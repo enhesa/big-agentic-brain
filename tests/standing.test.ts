@@ -116,6 +116,16 @@ describe("computeStanding", () => {
       );
     });
 
+    it("counts every kind of reaction, so an entry somebody rated never reads as having none", () => {
+      const reason = (over: Partial<StandingInput>) => computeStanding(v(over), L, NOW).standingReason;
+      expect(reason({ helpful: 1 })).toBe("1 helpful");
+      expect(reason({ kudos: 2 })).toBe("2 kudos");
+      expect(reason({ not_helpful: 1 })).toBe("1 not helpful");
+      expect(reason({ confirm: 1, lastConfirmAt: "2026-09-29 00:00:00", helpful: 3, kudos: 1, not_helpful: 2, flag: 1 })).toBe(
+        "1 confirmation, last 2 days ago, 3 helpful, 1 kudos, 2 not helpful, 1 flag",
+      );
+    });
+
     it("replaces N entries wording", () => {
       expect(computeStanding(v({ replaced: { entries: 2, confirmations: 5 } }), L, NOW).standingReason).toBe("replaces 2 entries with 5 confirmations");
       expect(computeStanding(v({ replaced: { entries: 2, confirmations: 0 } }), L, NOW).standingReason).toBe("no reactions yet");

@@ -157,10 +157,30 @@ const SECRET_PATTERNS: RegExp[] = [
 // The local part is capped at 64 characters (the RFC limit) so a long dotted run is not rescanned from every start.
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]{1,64}@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b/g;
 
+/**
+ * The documentation domains (RFC 2606). Not the bare endings .example, .test and .invalid: with a
+ * missing space after a full stop ("jane@corp.com.Test it") they would keep a real address.
+ */
+const DOCS_DOMAIN_RE = /(?:^|\.)example\.(?:com|net|org)$/i;
+
+/**
+ * Text shaped like an address that names no person: the login of a clone URL (`git@host:org/repo`),
+ * a no-reply sender, or anything at a documentation domain. `before` and `after` are the characters
+ * around it: the tail of something longer (`user:password@host`, a name with an accent) or an
+ * address that runs into the next one is masked as ever.
+ */
+function isNobodysAddress(address: string, domain: string, before: string, after: string): boolean {
+  if (/[@%+]/.test(after) || /[\p{L}\p{M}\p{N}.%+&:-]/u.test(before)) return false;
+  const local = address.slice(0, address.length - domain.length - 1);
+  return /^(?:git|no-?reply)$/i.test(local) || DOCS_DOMAIN_RE.test(domain);
+}
+
 function redactEmails(text: string): string {
   const internal = internalEmailDomains();
-  return text.replace(EMAIL_RE, (whole, domain: string) =>
-    internal.some((d) => d.test(domain)) ? whole : EMAIL,
+  return text.replace(EMAIL_RE, (whole, domain: string, at: number) =>
+    internal.some((d) => d.test(domain)) || isNobodysAddress(whole, domain, text.charAt(at - 1), text.charAt(at + whole.length))
+      ? whole
+      : EMAIL,
   );
 }
 
@@ -303,6 +323,7 @@ export function redactionFingerprint(): string {
     SPLUNK_TOKEN,
     ...SECRET_PATTERNS,
     EMAIL_RE,
+    DOCS_DOMAIN_RE,
     PHONE_CANDIDATE_RE,
     ISO_DATE_LIKE_RE,
     PLAIN_NUMBER_RE,
@@ -316,6 +337,7 @@ export function redactionFingerprint(): string {
     isKeyValueProse,
     isPlaceholder,
     holdsPlaceholder,
+    isNobodysAddress,
     redactEmails,
     looksLikePhone,
     redactPhones,
