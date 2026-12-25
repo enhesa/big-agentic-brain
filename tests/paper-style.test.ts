@@ -243,13 +243,19 @@ describe("one of each shared thing", () => {
     expect(devices).toMatch(/\.table td input\[type="email"\]:focus-visible\s*\{[^}]*border-radius: 12px/);
   });
 
-  it("keeps the hidden texts of a wide table in its scroll box", () => {
+  it("keeps the hidden texts of what scrolls sideways inside its box", () => {
     // They are absolute: from a box that is not positioned they reach past the screen, and the page scrolls sideways on a phone.
-    const boxes = ALL.flatMap((file) =>
-      [...sheet(file).matchAll(/(?:^|\n)\.table(?:Wrap|Sheet)\s*\{([^}]*)\}/g)].filter((m) => m[1].includes("overflow-x: auto")).map((m) => ({ file, body: m[1] })),
-    );
-    expect(boxes.length).toBeGreaterThanOrEqual(3);
-    for (const { file, body } of boxes) expect(body, file).toContain("position: relative");
+    const boxes = ALL.flatMap((file) => [...sheet(file).matchAll(/([^{}]+)\{([^{}]*overflow(?:-x)?: auto[^{}]*)\}/g)].map((m) => ({ name: `${file} ${m[1].trim()}`, body: m[2] })));
+    expect(boxes.length).toBeGreaterThanOrEqual(8);
+    for (const { name, body } of boxes) expect(body, name).toMatch(/position: (relative|sticky)/);
+  });
+
+  it("shows a row of a wide table as a block on a phone, each value with its name and the button beside them", () => {
+    const devices = sheet("app/me/devices/devices.module.css");
+    expect(rule(devices, ".stack tr")).toContain("grid-template-columns: minmax(0, 1fr) auto");
+    expect(rule(devices, ".stack td")).toContain("grid-column: 1");
+    expect(rule(devices, ".stack td[data-label]::before")).toContain('content: attr(data-label) " "');
+    expect(rule(devices, ".stack td:last-child")).toContain("grid-column: 2");
   });
 
   it("draws a heatmap cell as a rounded box with a centred navy number", () => {

@@ -275,22 +275,6 @@
   color: var(--c-muted);
 }
 
-.state_active {
-  background: var(--c-ok-wash);
-  border-color: transparent;
-  color: var(--c-ok-ink);
-}
-
-.state_done {
-  background: var(--c-accent-wash);
-  border-color: transparent;
-  color: var(--c-accent-ink);
-}
-
-.state_parked {
-  color: var(--c-muted);
-}
-
 /* ------------------------------------------------------------------- cards */
 
 .card {

@@ -39,6 +39,19 @@ function ratio(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+describe("a long text on the Review page", () => {
+  it("is cut on a screen only, while its control is shut and no link in it has the focus", () => {
+    const cut = media("screen");
+    expect(cut).toMatch(/\.longText:has\(> \.showAll:not\(\[open\]\)\) > \.reviewBody:not\(:focus-within\) \{[^}]*max-height: 24rem;[^}]*overflow: hidden;/);
+    // From the top down, so the end of a text shorter than the box does not fade.
+    expect(cut).toContain("mask-image: linear-gradient(to bottom, #000 19rem, transparent 24rem)");
+  });
+
+  it("has a control that says what a click does", () => {
+    expect(css).toMatch(/\.showAll\[open\] \.whenShut,\s*\.showAll:not\(\[open\]\) \.whenOpen \{\s*display: none;/);
+  });
+});
+
 describe("the Memory pages on paper", () => {
   it("cards, lists and fields are sheets: one white and one hairline, from tokens", () => {
     const sheet = globals.match(/--sheet:\s*(#[0-9a-f]{6})/)?.[1];

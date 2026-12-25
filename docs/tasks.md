@@ -364,8 +364,9 @@ new initiatives per upload (so a `--max` over 20 needs a second link for the res
 - `priority: paused` hides the initiative's questions and counts nothing as stale or silent. A
   paused record is kept 180 days after its last write, like a parked one.
 - The list answer and the page header carry a data-health summary: stale questions, silent
-  initiatives, upkeep without health, overdue upkeep. Each initiative counts in one of the last three at
-  most: a silent one has left the page, so it is not counted as overdue too.
+  initiatives, upkeep without health, overdue upkeep. A finished initiative asks nothing, so questions
+  left on it are not counted. Each initiative counts in one of the last three at most: a silent one has
+  left the page, so it is not counted as overdue too.
 
 ## Storage
 

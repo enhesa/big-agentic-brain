@@ -1666,7 +1666,8 @@
     max-height: 24rem;
     margin-bottom: 4px;
     overflow: hidden;
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 5rem), transparent);
+    /* Measured from the top: a text that turns out short is not faded at its end. */
+    mask-image: linear-gradient(to bottom, #000 19rem, transparent 24rem);
   }
 }
 
@@ -1687,6 +1688,11 @@
 .showAll > summary:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+.showAll[open] .whenShut,
+.showAll:not([open]) .whenOpen {
+  display: none;
 }
 
 .reviewMore {

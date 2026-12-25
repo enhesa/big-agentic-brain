@@ -66,11 +66,11 @@ export function deviceLabelFrom(h: Headers): string {
 }
 
 /**
- * The two things a person knows a device by, from a label that starts with `uname -s`:
+ * The two things a person knows a device by, from the plugin's label, `uname -s` and the host name:
  * "MINGW64_NT-10.0-26200 LAPTOP-123" is LAPTOP-123 on Windows. Any other label is a name as it is.
  */
 export function deviceName(label: string): { name: string; system: string | null } {
-  const [, kernel, host] = /^(MINGW|MSYS|CYGWIN|Windows|Darwin|Linux)\S* (.+)$/.exec(label) ?? [];
+  const [, kernel, host] = /^((?:MINGW|MSYS|CYGWIN)\S*|Windows_NT|Darwin|Linux) (\S+)$/.exec(label) ?? [];
   if (!host) return { name: label, system: null };
   return { name: host, system: kernel === "Darwin" ? "macOS" : kernel === "Linux" ? "Linux" : "Windows" };
 }

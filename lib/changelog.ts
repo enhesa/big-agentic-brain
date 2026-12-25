@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "The Review page shows the start of a long memory, so the buttons stay near. One click shows it all.",
       "Finished reminders are one line each. A click opens what the reminder said.",
       "BAB Tasks marks upkeep that is overdue, and an old green check no longer looks healthy.",
+      "BAB Tasks counts stale questions without those left on finished cards.",
       "Your devices shows readable names, with the one in use first. On a phone you can reach Forget.",
       "Usage and Browser links no longer scroll sideways on a phone.",
       "Memories and messages show at once instead of fading in one by one.",

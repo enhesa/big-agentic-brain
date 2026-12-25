@@ -131,7 +131,7 @@ describe("lookupDevice", () => {
 });
 
 describe("deviceName", () => {
-  it("reads the host and the system out of a label that starts with uname -s", async () => {
+  it("reads the host and the system out of the plugin's label", async () => {
     const { deviceName } = await import("../lib/devices");
     expect(deviceName("MINGW64_NT-10.0-26200 LAPTOP-123")).toEqual({ name: "LAPTOP-123", system: "Windows" });
     expect(deviceName("Windows_NT LAPTOP-123")).toEqual({ name: "LAPTOP-123", system: "Windows" });
@@ -141,7 +141,7 @@ describe("deviceName", () => {
 
   it("leaves any other label as it is", async () => {
     const { deviceName } = await import("../lib/devices");
-    for (const label of ["Mac mini", "Unknown device", "Linux", "Laptop"]) expect(deviceName(label)).toEqual({ name: label, system: null });
+    for (const label of ["Mac mini", "Unknown device", "Linux", "Laptop", "Windows 11", "Windows 11 PC", "Linux Mint box"]) expect(deviceName(label)).toEqual({ name: label, system: null });
   });
 });
 

@@ -108,7 +108,7 @@ function Board({ view }: { view: CcView }) {
       <header className={`${styles.top} ${styles.topOn}`}>
         <div className={styles.titleLine}>
           <h1 className={styles.h1}>BAB Tasks</h1>
-          <p className={styles.subline}>Kanban board for your agents · {view.lastPush ? <>Last push {formatRelativeTime(view.lastPush)}</> : <>Nothing published yet</>}</p>
+          <p className={styles.subline}>Kanban board for your agents {view.lastPush ? <> · Last push {formatRelativeTime(view.lastPush)}</> : view.hasPublished ? null : <> · Nothing published yet</>}</p>
         </div>
         <DataHealth h={view.dataHealth} />
       </header>
@@ -119,7 +119,7 @@ function Board({ view }: { view: CcView }) {
         <h2 id="cc-initiatives" className={styles.srOnly}>
           Initiatives
         </h2>
-        {projects.length === 0 ? <Empty published={view.lastPush !== null} /> : <Columns records={projects} />}
+        {projects.length === 0 ? <Empty published={view.hasPublished} /> : <Columns records={projects} />}
         {view.offPage ? (
           <p className={styles.offPage}>
             {view.offPage} {view.offPage === 1 ? "initiative is" : "initiatives are"} off this page: parked, silent, done upkeep, or done over 14 days ago. They stay in your log.
@@ -134,7 +134,8 @@ function Board({ view }: { view: CcView }) {
 
 /**
  * No initiatives: installing the tasks plugin (BAB_TASKS_PLUGIN_NAME) is the opt-in, and the first
- * publish of the person's agent fills the board. Who published before has the plugin.
+ * publish of the person's agent fills the board. Who published before has the plugin, also with no
+ * card left.
  */
 function Empty({ published }: { published: boolean }) {
   if (published)
@@ -502,17 +503,19 @@ function Detail({ r, log }: { r: Rec; log: CcLogEntry[] }) {
   const openQs = openQuestionsOf(r);
   const doneTasks = r.tasks.filter((t) => t.status === "done");
   const openTasks = r.tasks.filter((t) => t.status !== "done");
+  const health = healthOf(r);
   return (
     <div className={`${styles.detail} ${r.status === "finished" ? styles.isDone : ""}`} data-detail-body={r.id}>
       <div className={styles.detailTop}>
         <div className={styles.chips}>
           <StatusBadge status={r.status} paused={paused} />
-          <span className={`${styles.tag} ${styles[`state_${r.state}`] ?? ""}`}>{r.state}</span>
+          {/* The badge says active and finished already. */}
+          {r.state === "parked" ? <span className={`${styles.tag} ${styles.tagPaused}`}>parked</span> : null}
           <PriorityTag p={r.priority} />
           {r.key ? <span className={styles.tag}>{r.key}</span> : null}
           {r.kind === "recurring" ? (
             <>
-              <span className={`${styles.tag} ${styles[`ht_${r.health?.level ?? "unknown"}`] ?? ""}`}>{r.health ? HEALTH_LABEL[r.health.level] : "No health yet"}</span>
+              {health.label ? <span className={`${styles.tag} ${styles[`ht_${health.level}`] ?? ""}`}>{health.label}</span> : null}
               {r.cadence ? <span className={styles.tag}>{r.cadence}</span> : null}
               {r.overdue ? <span className={`${styles.tag} ${styles.tagBad}`}>overdue</span> : null}
             </>
@@ -696,10 +699,15 @@ const HEALTH_LABEL: Record<string, string> = { green: "Healthy", amber: "Needs a
 /** How often a check is expected, as CC_OVERDUE_MS counts it. */
 const CADENCE_TEXT: Record<NonNullable<Rec["cadence"]>, string> = { daily: "every day", weekly: "every week", drain: "every 2 hours" };
 
+/** What a check may claim, on its row and in its drawer: a green one that is too old says nothing about today. */
+function healthOf(r: Rec): { level: string; label: string | null } {
+  if (!r.health) return { level: "unknown", label: "No health yet" };
+  if (r.overdue && r.health.level === "green") return { level: "unknown", label: null };
+  return { level: r.health.level, label: HEALTH_LABEL[r.health.level] };
+}
+
 function Upkeep({ r }: { r: Rec }) {
-  const reported = r.health?.level ?? "unknown";
-  // A green check that is too old says nothing about today.
-  const level = r.overdue && reported === "green" ? "unknown" : reported;
+  const { level, label } = healthOf(r);
   const paused = r.priority === "paused";
   const needs = openQuestionsOf(r).length > 0;
   return (
@@ -716,9 +724,9 @@ function Upkeep({ r }: { r: Rec }) {
               <span className={styles.badgeDot} aria-hidden="true" />
               Needs you
             </span>
-          ) : r.overdue && level === "unknown" ? null : (
-            <span className={`${styles.tag} ${styles[`ht_${level}`] ?? ""}`}>{r.health ? HEALTH_LABEL[level] : "No health yet"}</span>
-          )}
+          ) : label ? (
+            <span className={`${styles.tag} ${styles[`ht_${level}`] ?? ""}`}>{label}</span>
+          ) : null}
           {r.overdue ? (
             <span className={`${styles.tag} ${styles.tagBad}`} title={`Expected ${CADENCE_TEXT[r.cadence ?? "daily"]}`}>
               overdue

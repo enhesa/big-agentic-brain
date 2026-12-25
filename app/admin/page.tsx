@@ -65,7 +65,7 @@ export default async function AdminIndexPage() {
             <dd>
               {files.liveFiles}
               <small>
-                {size(files.bytesOnDisk)} on disk, from {files.owners} people
+                {size(files.bytesOnDisk)} on disk, from {files.owners} {files.owners === 1 ? "person" : "people"}
               </small>
             </dd>
           </div>

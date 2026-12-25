@@ -1448,10 +1448,8 @@ a.mini:hover {
     border-radius: 2px;
     color: transparent;
   }
-}
 
-/* No room beside a week: its box stands above it. */
-@media (max-width: 360px) {
+  /* No room beside a week in the middle: its box stands above it. */
   .tip {
     top: auto;
     bottom: calc(100% + 4px);
@@ -1470,7 +1468,9 @@ a.mini:hover {
   .tipLine strong {
     padding-left: 8px;
   }
+}
 
+@media (max-width: 360px) {
   /* Into the padding of the card, away from the name before it. */
   .xLabelEnd {
     right: -12px;

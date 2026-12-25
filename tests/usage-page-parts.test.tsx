@@ -322,6 +322,18 @@ describe("the styles of /usage", () => {
     expect(new Set([...series.matchAll(/styles\.(\w+)/g)].map((m) => m[1]))).toEqual(new Set(["bg1", "bg2", "bg3"]));
   });
 
+  it("on a phone the box of a week stands above it: beside a week in the middle there is no room", () => {
+    const phone = css.slice(css.indexOf("@media (max-width: 640px)"), css.indexOf("@media (max-width: 360px)"));
+    expect(phone).toMatch(/\.tip \{\s*top: auto;\s*bottom: calc\(100% \+ 4px\);/);
+    expect(phone).toMatch(/\.tipRight \{\s*left: -12px;/);
+    expect(phone).toMatch(/\.tipLeft \{\s*right: -12px;/);
+  });
+
+  it("gives the project names up to half of their card, all bars starting on one line", () => {
+    expect(css).toMatch(/\.hbars:not\(\.hbars2\) \{\s*display: grid;\s*grid-template-columns: fit-content\(50%\) minmax\(0, 1fr\);/);
+    expect(css).toMatch(/\.hbars:not\(\.hbars2\) > \.hbar \{\s*grid-column: 1 \/ -1;\s*grid-template-columns: subgrid;/);
+  });
+
   it("prints its bars and keeps them in a high-contrast theme: they are backgrounds", () => {
     expect(css).toMatch(/\.stackBar > i,[^{]*\{\s*print-color-adjust: exact;\s*forced-color-adjust: none;/);
   });

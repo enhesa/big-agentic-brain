@@ -501,6 +501,25 @@ describe("/tasks page", () => {
     // Upkeep and no project: the plugin is there, so nobody is told to install it.
     expect(html).toContain('data-empty="">No initiatives right now.');
     expect(html).not.toContain("Install the");
+    // The drawer says the same as the row.
+    const drawer = await panelOf("late");
+    expect(drawer).toContain(">overdue<");
+    expect(drawer).not.toContain("Healthy");
+    // The badge says Active once; the state is a tag only when parked.
+    expect(drawer).not.toContain(">active<");
+    expect(await panelOf("fresh")).toContain("Healthy");
+  });
+
+  it("says how to start only to who never published, not to who has no card left", async () => {
+    const cc = await import("../lib/tasks");
+    asViewer(ALICE, "Alice A");
+    expect(await render()).toContain("Install the bab-tasks plugin");
+    cc.ccPublish(agent(ALICE), ALICE, { v: 1, id: "once", title: "Once", worked: "Did it once" }, "mcp");
+    cc.ccRemove(ALICE, { id: "once" }, "mcp");
+    const html = await render();
+    expect(html).toContain('data-empty="">No initiatives right now.');
+    expect(html).not.toContain("Install the");
+    expect(html).not.toContain("Nothing published yet");
   });
 
   it("shows no needs-you section, zero chips as neutral, and no forms or settings", async () => {
