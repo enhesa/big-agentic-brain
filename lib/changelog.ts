@@ -51,6 +51,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "A memory merged from several keeps the search words of the ones it replaces.",
       "Addresses that name nobody, such as git@host, noreply@host and example.com, are no longer masked.",
       "An address in a memory's project or in the folder name of a request is masked too.",
+      "The pictures in the README show the new Memory, Inbox and Tasks pages.",
     ],
   },
   {
