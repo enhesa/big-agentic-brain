@@ -32,6 +32,7 @@ export type Block =
   | { t: "pre"; lang: string | null; v: string }
   | { t: "quote"; c: Block[] }
   | { t: "list"; ordered: boolean; start: number; items: Block[][] }
+  /** A row holds the cells its line has, at most as many as the head. */
   | { t: "table"; align: Align[]; head: Inline[][]; rows: Inline[][][] }
   | { t: "hr" };
 
@@ -178,8 +179,7 @@ function parseBlocks(lines: string[], depth: number): Block[] {
       i += 2;
       const rows: Inline[][][] = [];
       while (i < lines.length && !isBlank(lines[i]) && lines[i].includes("|")) {
-        const cells = splitRow(lines[i]);
-        rows.push(head.map((_, k) => parseInline(cells[k] ?? "")));
+        rows.push(splitRow(lines[i]).slice(0, head.length).map((c) => parseInline(c)));
         i++;
       }
       out.push({ t: "table", align, head: head.map((c) => parseInline(c)), rows });
@@ -278,37 +278,58 @@ function isSpace(ch: string | undefined): boolean {
   return ch === undefined || /\s/.test(ch);
 }
 
-/** Index just past the code span opening at i, or -1 when its backtick run has no match. */
-function codeSpanEnd(s: string, i: number): number {
+/** How many backticks stand in a row from i on. */
+function ticksAt(s: string, i: number): number {
   let n = 0;
   while (s[i + n] === "`") n++;
-  const run = "`".repeat(n);
-  let j = i + n;
+  return n;
+}
+
+/** Where the last run of exactly n backticks starts, by n: a span of n closes there or before. */
+type LastTicks = Map<number, number>;
+
+function lastTicks(s: string): LastTicks {
+  const last: LastTicks = new Map();
+  for (let i = s.indexOf("`"); i >= 0; ) {
+    const n = ticksAt(s, i);
+    last.set(n, i);
+    i = s.indexOf("`", i + n);
+  }
+  return last;
+}
+
+/** Index just past the code span opening at i, or -1 when its backtick run has no match. */
+function codeSpanEnd(s: string, i: number, last: LastTicks): number {
+  const n = ticksAt(s, i);
+  let k = i + n;
+  if ((last.get(n) ?? -1) < k) return -1;
   while (true) {
-    const k = s.indexOf(run, j);
-    if (k < 0) return -1;
-    let m = 0;
-    while (s[k + m] === "`") m++;
+    k = s.indexOf("`", k);
+    const m = ticksAt(s, k);
     if (m === n) return k + n;
-    j = k + m;
+    k += m;
   }
 }
 
+/**
+ * Where a search for a mark goes on when the text at k can hold none: past an escape, a code span or
+ * backticks without a partner. k itself otherwise. As for parseInline, a backtick right after a
+ * backslash is a plain letter, also after two of them.
+ */
+function pastLiteral(s: string, k: number, last: LastTicks): number {
+  if (s[k] === "\\") return k + 2;
+  if (s[k] !== "`") return k;
+  if (s[k - 1] === "\\") return k + 1;
+  const end = codeSpanEnd(s, k, last);
+  return end < 0 ? k + ticksAt(s, k) : end;
+}
+
 /** Finds the closing delimiter for emphasis opened before `from`, skipping code spans and escapes. */
-function findCloser(s: string, from: number, delim: string): number {
+function findCloser(s: string, from: number, delim: string, last: LastTicks): number {
   for (let k = from; k < s.length; k++) {
-    const ch = s[k];
-    if (ch === "\\") {
-      k++;
-      continue;
-    }
-    if (ch === "`") {
-      const end = codeSpanEnd(s, k);
-      if (end > 0) {
-        k = end - 1;
-        continue;
-      }
-      while (s[k + 1] === "`") k++;
+    const past = pastLiteral(s, k, last);
+    if (past > k) {
+      k = past - 1;
       continue;
     }
     if (s.startsWith(delim, k) && k > from && !isSpace(s[k - 1])) {
@@ -325,16 +346,13 @@ function findCloser(s: string, from: number, delim: string): number {
 }
 
 /** Every `[` from `from` on with the index of its `]`. Code spans and escapes are skipped. */
-function bracketPairs(s: string, from: number): Map<number, number> {
+function bracketPairs(s: string, from: number, last: LastTicks): Map<number, number> {
   const pairs = new Map<number, number>();
   const open: number[] = [];
   for (let k = from; k < s.length; k++) {
-    if (s[k] === "\\") {
-      k++;
-    } else if (s[k] === "`") {
-      const end = codeSpanEnd(s, k);
-      if (end > 0) k = end - 1;
-      else while (s[k + 1] === "`") k++;
+    const past = pastLiteral(s, k, last);
+    if (past > k) {
+      k = past - 1;
     } else if (s[k] === "[") {
       open.push(k);
     } else if (s[k] === "]" && open.length > 0) {
@@ -397,13 +415,16 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     text = "";
   };
   const deeper = depth + 1 < MAX_DEPTH;
+  const last = lastTicks(s);
   let brackets: Map<number, number> | null = null;
   let parens: Map<number, number> | null = null;
+  // Where the run of emphasis marks at i ends. Counted once: thousands of * open one pair after another.
+  let runEnd = 0;
   // A mark with no closing one after this point has none after a later point either.
   const unclosed = new Set<string>();
   const closerOf = (from: number, delim: string): number => {
     if (unclosed.has(delim)) return -1;
-    const at = findCloser(s, from, delim);
+    const at = findCloser(s, from, delim, last);
     if (at < 0) unclosed.add(delim);
     return at;
   };
@@ -424,14 +445,13 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     }
 
     if (ch === "`") {
-      const end = codeSpanEnd(s, i);
+      const n = ticksAt(s, i);
+      const end = codeSpanEnd(s, i, last);
       if (end < 0) {
-        while (s[i + 1] === "`") text += s[i++];
-        text += "`";
+        text += s.slice(i, i + n);
+        i += n - 1;
         continue;
       }
-      let n = 0;
-      while (s[i + n] === "`") n++;
       let code = s.slice(i + n, end - n).replace(/\n/g, " ");
       if (code.length > 2 && code.startsWith(" ") && code.endsWith(" ") && code.trim()) code = code.slice(1, -1);
       flush();
@@ -442,7 +462,7 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
 
     if (!inLink && (ch === "[" || (ch === "!" && s[i + 1] === "["))) {
       const open = ch === "!" ? i + 1 : i;
-      brackets ??= bracketPairs(s, open);
+      brackets ??= bracketPairs(s, open, last);
       const close = brackets.get(open);
       if (close !== undefined && s[close + 1] === "(") {
         parens ??= parenPairs(s, open);
@@ -482,9 +502,9 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
     }
 
     if (deeper && (ch === "*" || ch === "_" || ch === "~")) {
-      let run = 0;
-      while (s[i + run] === ch) run++;
-      const canOpen = !isSpace(s[i + run]) && !(ch === "_" && isWordChar(s[i - 1]));
+      if (runEnd <= i) for (runEnd = i + 1; s[runEnd] === ch; ) runEnd++;
+      const run = runEnd - i;
+      const canOpen = !isSpace(s[runEnd]) && !(ch === "_" && isWordChar(s[i - 1]));
       if (canOpen && ch === "~" && run === 2) {
         const close = closerOf(i + 2, "~~");
         if (close > 0) {
@@ -522,8 +542,8 @@ export function parseInline(s: string, depth = 0, inLink = false): Inline[] {
           continue;
         }
       }
-      text += s.slice(i, i + run);
-      i += run - 1;
+      text += s.slice(i, runEnd);
+      i = runEnd - 1;
       continue;
     }
 

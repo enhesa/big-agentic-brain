@@ -61,6 +61,12 @@ describe("markdown: blocks", () => {
     );
   });
 
+  it("fills a short table row with one cell, so a wide head over many rows stays small", () => {
+    expect(html("|a|b|c|\n|-|-|-|\n|1|\n|1|2|3|4|")).toContain('<tr><td>1</td><td colSpan="2"></td></tr><tr><td>1</td><td>2</td><td>3</td></tr>');
+    const wide = html("|a".repeat(1300) + "\n" + "|-".repeat(1300) + "\n" + "|\n".repeat(1400));
+    expect(wide.length).toBeLessThan(120_000);
+  });
+
   it("does not take a line with a pipe for a table without a separator row", () => {
     expect(html("a | b\nc")).toBe("<div><p>a | b<br/>c</p></div>");
   });
@@ -197,7 +203,9 @@ describe("markdown: review edge cases", () => {
     const N = 100_000;
     const fill = (s: string) => s.repeat(Math.ceil(N / s.length));
     const start = performance.now();
-    for (const s of ["_a ", " *a", "**a ", "***a ", "~~a ", "[", "[_a ", "[a](", "[a]((", "`a``b```c "]) html(fill(s));
+    for (const s of ["_a ", " *a", "**a ", "***a ", "~~a ", "[", "[_a ", "[a](", "[a]((", "`a``b```c ", "\\``", "a\\``b "]) html(fill(s));
+    html("[*a _b " + fill("\\``") + " b_ a*](/x)");
+    for (const s of ["*", "_", "~"]) html(s.repeat(N) + "a");
     html("[".repeat(N / 2) + "]".repeat(N / 2));
     html("# a" + "\t".repeat(N) + "x");
     html("a|b\n-" + "\t".repeat(N) + "x");
@@ -212,6 +220,14 @@ describe("markdown: review edge cases", () => {
     );
     // The outer pair is no link, the one inside it is.
     expect(html("![x [a](https://a.example/) y](")).toContain('<a href="https://a.example/"');
+  });
+
+  it("reads a backtick after a backslash as a letter when it looks for a closing mark too", () => {
+    // Two backslashes, as in text escaped twice: the second one still takes the backtick.
+    const twice = "\\\\`";
+    const link = '<a href="https://a.example/" target="_blank" rel="noopener noreferrer nofollow">b</a>';
+    expect(html(`[a](/a) ${twice}x [b](https://a.example/) \`c\``)).toBe(`<div><p><a href="/a">a</a> \\\`x ${link} <code>c</code></p></div>`);
+    expect(html(`**a ${twice}b** \`c\``)).toBe("<div><p><strong>a \\`b</strong> <code>c</code></p></div>");
   });
 
   it("reads a closing run of # as part of the heading's marks only after a space", () => {
