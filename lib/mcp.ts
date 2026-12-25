@@ -17,6 +17,7 @@ import type { SessionUser } from "./session";
 import { identityDomain, identityHint } from "./identity";
 import { redeemLinkToken } from "./session-links";
 import { recordSearchOutcome } from "./request-audit";
+import { ownWords } from "./prompt-text";
 import { VERIFY_HINT } from "./swarm-gc";
 import { CHECK_DUE_HINT } from "./freshness";
 import { changeCheckBy, markChecksDelivered, recheck, recordServed, waitingFor } from "./checks";
@@ -266,7 +267,8 @@ export const SEARCH_REACT_HINT =
   "flag (note: the evidence) if it is wrong. Not on results marked own (yours), and not on ones you did not use.";
 
 function runSearch(actor: SessionUser, args: Record<string, unknown>, ctx?: ToolContext): string {
-  const query = str(args.query);
+  // Some clients send the whole prompt, a tool's first line included.
+  const query = ownWords(str(args.query)) || str(args.query);
   // Extra phrasings of the same question: one search each, fused by rank. Blank and repeated ones drop out.
   const extra = parseQueries(args.queries) ?? [];
   // At most QUERIES_MAX phrasings in all (query counts), so the cost of one call stays bounded.

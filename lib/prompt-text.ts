@@ -1,0 +1,41 @@
+/**
+ * What a prompt asks, without what a tool put in front of it. Not every prompt is typed by a
+ * person: a scheduler, another agent or the client itself sends some, with a first line of its own
+ * (`[Scheduler: job "nightly" sent this prompt, not the user.]`, `<scheduled-task name="nightly">`).
+ * Searched as sent, every such prompt finds the same memories about schedulers.
+ */
+
+/** Claude Code's notice that a background command or agent ended: nobody asked for anything. */
+export function isBackgroundNotice(prompt: string): boolean {
+  return /^\s*(?:<task-notification\b|\[SYSTEM NOTIFICATION\b)/.test(prompt);
+}
+
+/** The most lines taken off the front, and the longest one that counts as a tool's line. */
+const WRAPPERS_MAX = 4;
+const WRAPPER_LINE_MAX = 600;
+
+/**
+ * The prompt's own words. A first line that is only a [note] or only a <tag> is a tool's. When the
+ * tag is closed further on, the words after it are the task; with none after it, the ones inside.
+ * Cheap on a pasted log of any size: it looks at first lines only and splits nothing.
+ */
+export function ownWords(prompt: string): string {
+  let text = prompt.trim();
+  for (let i = 0; i < WRAPPERS_MAX; i++) {
+    const end = text.indexOf("\n");
+    if ((end < 0 ? text.length : end) > WRAPPER_LINE_MAX) break;
+    const first = (end < 0 ? text : text.slice(0, end)).trim();
+    const rest = end < 0 ? "" : text.slice(end + 1).trim();
+    const tag = /^<([a-z][a-z-]*)(?:\s[^<>]*)?\/?>$/.exec(first);
+    if (tag) {
+      const close = rest.indexOf(`</${tag[1]}>`);
+      const after = close < 0 ? "" : rest.slice(close + tag[1].length + 3).trim();
+      text = after || (close < 0 ? rest : rest.slice(0, close).trim());
+    } else if (first.startsWith("[") && first.endsWith("]")) {
+      text = rest;
+    } else {
+      break;
+    }
+  }
+  return text;
+}

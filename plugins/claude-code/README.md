@@ -64,6 +64,8 @@ The hooks:
   5 project house rules (within about 1,200 characters) and up to 8 recent titles for the project.
   When a prompt looks like a new task (8 words or more, not a slash command), it adds the titles of
   up to 3 memories that match it best (each once per session), or else one line: search BAB first.
+  A line that a scheduler, another agent or the client puts in front of the task is neither counted
+  nor searched, and the notice that a background command ended gets nothing.
 - `SessionStart` (after a compaction only): reminds the agent to save what the summary lost.
 - `Stop`: after a finished task, nudges the agent to record a reusable learning, at most once an
   hour and only after six or more prompts since its last save.

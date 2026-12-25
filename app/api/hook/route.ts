@@ -27,6 +27,7 @@ import { publicOrigin } from "@/lib/origin";
 import { commentedOwnMemories } from "@/lib/memory-comments";
 import { recentDeviceNotices } from "@/lib/devices";
 import { takeHookChecks } from "@/lib/checks";
+import { isBackgroundNotice, ownWords } from "@/lib/prompt-text";
 
 export const dynamic = "force-dynamic";
 
@@ -173,11 +174,14 @@ export const SEARCH_FIRST_MIN_WORDS = 8;
 export const SEARCH_FIRST_NUDGE =
   "Big Agentic Brain: if this prompt starts a new task, bab_search it first: a colleague may already have solved it.";
 
-/** The prompt text when it looks like a new task: 8+ words and not a slash command; null otherwise. */
+/**
+ * The prompt's own words when it looks like a new task: 8+ words, not a slash command and not the
+ * client's notice that a background command ended; null otherwise.
+ */
 function taskPrompt(event: string, record: Record<string, unknown>): string | null {
-  if (event !== "UserPromptSubmit" || typeof record.prompt !== "string") return null;
+  if (event !== "UserPromptSubmit" || typeof record.prompt !== "string" || isBackgroundNotice(record.prompt)) return null;
   // Only the start counts: a pasted 900 KB log must not be split into words on every prompt.
-  const prompt = record.prompt.slice(0, 2000).trim();
+  const prompt = ownWords(record.prompt).slice(0, 2000).trim();
   if (prompt.startsWith("/")) return null;
   return prompt.split(/\s+/).length >= SEARCH_FIRST_MIN_WORDS ? prompt : null;
 }
