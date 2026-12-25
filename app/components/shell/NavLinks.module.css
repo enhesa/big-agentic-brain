@@ -159,6 +159,35 @@
   }
 }
 
+/* A smaller phone: the words move closer, so the bar keeps one line with "99+" on Inbox. */
+@media (max-width: 400px) {
+  .nav {
+    margin-right: -4px;
+  }
+
+  .navLink,
+  .moreLabel {
+    padding: 6px 4px;
+  }
+}
+
+@media (max-width: 350px) {
+  .nav {
+    margin-right: -3px;
+  }
+
+  .navLink,
+  .moreLabel {
+    font-size: 0.77rem;
+    padding: 6px 3px;
+  }
+
+  /* The unread count. */
+  .navLink > span {
+    margin-left: 3px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .navLink {
     transition: none;

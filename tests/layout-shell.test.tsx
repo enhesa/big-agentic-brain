@@ -230,6 +230,8 @@ describe("one page width", () => {
     expect(links).not.toContain("overflow-x");
     const phone = links.slice(links.indexOf("@media (max-width: 640px)"));
     expect(phone).toMatch(/\.nav\s*\{[^}]*flex-wrap:\s*nowrap/);
+    // Room for the unread count on a small phone (measured in a browser: one line from 320 pixels up).
+    expect(links).toMatch(/@media \(max-width: 400px\)[\s\S]*?\.navLink,\s*\.moreLabel\s*\{\s*padding:\s*6px 4px/);
     // A thumb needs 44 pixels: in the bar and in the open menu.
     expect(phone).toMatch(/\.navLink::after,\s*\.moreLabel::before\s*\{[^}]*inset:\s*-8px 0/);
     expect(links).toMatch(/\.morePanel \.navLink\s*\{[^}]*min-height:\s*44px/);

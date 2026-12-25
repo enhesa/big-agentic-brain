@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import styles from "./NavLinks.module.css";
 import { NAV_ITEMS, type NavItem } from "../nav-items";
+import { closesMenu } from "./closes-menu";
 import InboxBadge from "./InboxBadge";
 import { useInboxUnread } from "./useInboxUnread";
 
@@ -21,21 +22,19 @@ export default function NavLinks() {
   const inbox = useInboxUnread();
   const more = useRef<HTMLDetailsElement>(null);
 
-  // More closes like a menu: on Escape, with the focus back on it, and on a press beside it.
+  // More closes like a menu (closes-menu.ts); a choice in it closes it too, below.
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || !more.current?.open) return;
-      more.current.open = false;
-      more.current.querySelector("summary")?.focus();
+    const on = (e: Event) => {
+      const menu = more.current;
+      const how = menu && closesMenu(e, menu);
+      if (!menu || !how) return;
+      menu.open = false;
+      if (how === "refocus") menu.querySelector("summary")?.focus();
     };
-    const onPress = (e: PointerEvent) => {
-      if (more.current?.open && !more.current.contains(e.target as Node)) more.current.open = false;
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onPress);
+    const events = ["keydown", "pointerdown", "focusin"];
+    for (const type of events) document.addEventListener(type, on);
     return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onPress);
+      for (const type of events) document.removeEventListener(type, on);
     };
   }, []);
 

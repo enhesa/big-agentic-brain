@@ -100,6 +100,26 @@ describe("/changelog", () => {
     expect(html.slice(html.indexOf(`id="${short.date}"`)).split(/<li id="|<\/section>/)[0]).not.toContain("more change");
   });
 
+  it("opens the month a linked day is folded in, and leaves everything else as it is", async () => {
+    const { openDay } = await import("../app/changelog/OpenDay");
+    const page = (month: { open: boolean } | null) => {
+      const day = { closest: () => month, scrollIntoView: vi.fn() };
+      return { day, doc: { getElementById: (id: string) => (id === "2026-11-05" ? day : null) } as unknown as Document };
+    };
+    const folded = { open: false };
+    const a = page(folded);
+    openDay(a.doc, "#2026-11-05");
+    expect(folded.open).toBe(true);
+    expect(a.day.scrollIntoView).toHaveBeenCalledTimes(1);
+    // A day in an open month or among the newest ones: the browser is there already.
+    for (const month of [{ open: true }, null]) {
+      const b = page(month);
+      openDay(b.doc, "#2026-11-05");
+      expect(b.day.scrollIntoView).not.toHaveBeenCalled();
+    }
+    for (const hash of ["", "#", "#nothing"]) expect(() => openDay(page(folded).doc, hash)).not.toThrow();
+  });
+
   it("marks the entry dated today with a Today pill, and no other", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     try {

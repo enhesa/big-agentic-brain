@@ -4,6 +4,7 @@ import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import NavLinks from "../app/components/shell/NavLinks";
+import { closesMenu } from "../app/components/shell/closes-menu";
 import { NAV_ITEMS } from "../app/components/nav-items";
 
 /**
@@ -59,6 +60,19 @@ describe("the navbar is the same everywhere", () => {
     expect(desk).toMatch(/\.more\s*\{\s*display:\s*none/);
     expect(narrow).toMatch(/\.wide\s*\{\s*display:\s*none/);
     expect(narrow).toMatch(/\.more\s*\{\s*display:\s*block/);
+  });
+
+  it("More closes on Escape, on a press beside it and when the focus leaves it, never while it is in use", () => {
+    const inside = {} as EventTarget;
+    const beside = {} as EventTarget;
+    const menu = (open: boolean) => ({ open, contains: (node: Node | null) => (node as unknown) === inside });
+    expect(closesMenu({ type: "keydown", key: "Escape", target: beside }, menu(true))).toBe("refocus");
+    expect(closesMenu({ type: "keydown", key: "Tab", target: inside }, menu(true))).toBeNull();
+    for (const type of ["pointerdown", "focusin"]) {
+      expect(closesMenu({ type, target: beside }, menu(true)), type).toBe("close");
+      expect(closesMenu({ type, target: inside }, menu(true)), type).toBeNull();
+    }
+    for (const type of ["keydown", "pointerdown", "focusin"]) expect(closesMenu({ type, key: "Escape", target: beside }, menu(false)), type).toBeNull();
   });
 
   it("the Chats list is gone: no nav item, /conversations sends you to /inbox, thread pages stay", async () => {
