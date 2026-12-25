@@ -114,12 +114,13 @@ In short:
 - The MCP tool answers shorter than REST, because an agent pays for every character on each later
   turn (`lib/mcp-answers.ts`). A publish or patch answers `id`, `seq`, `openQuestionIds`, `dismissed`,
   `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
-  the kind of a project. It counts finished initiatives (`done`) instead of listing them: they are most of
+  the kind of a project. It counts finished projects (`done`) instead of listing them: they are most of
   a long list and seldom what an agent looks for. It lists them when asked, with
-  `"record": {"state": "done"}`, and when nothing else is left, so an agent never takes the list of someone
-  who finished everything for a first use. With `id` it gives what a publish takes, plus `seq`, `updatedAt`,
-  `progress`, `clearedQuestionIds` and what needs attention. The text of cleared questions, task times and
-  the list of writers are on REST only.
+  `"record": {"state": "done"}`, and when all are finished, so an agent does not take the list of someone
+  who finished everything for a first use. An empty list of one state says that there are others (`hint`).
+  Finished upkeep stays in the list, where a scheduled run looks for its card. With `id` it gives what a
+  publish takes, plus `seq`, `updatedAt`, `progress`, `clearedQuestionIds` and what needs attention. The
+  text of cleared questions, task times and the list of writers are on REST only.
 - A 409 answer includes the current record: merge it and send the publish or patch again. REST returns it as
   `current`; the MCP tool puts it in the error text after `current: `, because an MCP error is text only.
 - Publishing the same record again changes nothing (`unchanged: true`): no new `seq` or audit row.

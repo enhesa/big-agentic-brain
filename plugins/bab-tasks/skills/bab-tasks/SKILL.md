@@ -126,10 +126,10 @@ short. The server sets every time itself, so send none except `health.checkedAt`
 
 ## The other actions
 
-- `list`: your initiatives that are not done, with `seq`, open questions and a data-health summary.
-  `done` counts the finished ones; `"record": { "state": "done" }` lists them. With `id`: that
-  initiative's record, with its `seq`. A field that is empty or false is left out; no `kind` means a
-  project.
+- `list`: your initiatives with `seq`, open questions and a data-health summary. Finished projects
+  are only counted, in `done`, unless all are finished; `"record": { "state": "done" }` lists them.
+  With `id`: that initiative's record, with its `seq`. A field that is empty or false is left out; no
+  `kind` means a project.
 - `remove` with `id`: when an initiative should not be shown any more. Its log stays.
 - `backfill_link`: only when the person asks to backfill their log from old sessions. It returns
   a link for one upload within 15 minutes. Give it to the person for the backfill tool's upload
@@ -137,8 +137,8 @@ short. The server sets every time itself, so send none except `health.checkedAt`
 
 ## First use: sync current sessions
 
-On first use, if `list` returns no initiatives, offer the person once (never again in the same
-session, and not if they decline) to sync their active sessions to the page: the BAB Tasks
+On first use, if `list` without a `state` returns no initiatives, offer the person once (never again in
+the same session, and not if they decline) to sync their active sessions to the page: the BAB Tasks
 sync tool reads their recent local sessions, writes a draft of current initiatives with tasks and
 open questions, and uploads it only after they have read the draft and said yes. When they accept,
 call `backfill_link` for the upload link and hand it over; never upload yourself and never read
