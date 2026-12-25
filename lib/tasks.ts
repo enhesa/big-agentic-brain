@@ -1577,28 +1577,16 @@ function plainRemoval(o: Record<string, unknown>): Record<string, unknown> {
   return o.remove === true ? without(o, "text", "label", "options") : o;
 }
 
-/** What `list` adds to a record. Only the server sets these, so they say nothing in a publish. */
-const CC_SERVER_FIELDS: Record<Exclude<keyof (CcRecord & CcFlags), keyof RecordInput | "v">, true> = {
-  updatedAt: true,
-  seq: true,
-  publishedBy: true,
-  writers: true,
-  silent: true,
-  overdue: true,
-  twoWriters: true,
-  openQuestions: true,
-  progress: true,
-};
-
 /**
  * The MCP path only: reads a publish or patch the way it was meant when only the words differ, so it
- * is not refused and sent again. Fields that only the server sets come back when an agent sends an
- * answer of `list` as its publish: they are dropped, and a question already cleared stays cleared.
+ * is not refused and sent again. Tasks and questions copied from an answer of `list` carry times that
+ * only the server sets: they are dropped, and a question already cleared stays cleared. A whole
+ * answer is still refused by name: its `seq` may be old, so taking it could undo another session's work.
  * Everything else goes to the strict checks unchanged. REST does not pass here.
  */
 function readPlainWords(args: Record<string, unknown>, now: number): Record<string, unknown> {
   if (args.action !== "publish" && args.action !== "patch") return args;
-  const out = without(args, ...Object.keys(CC_SERVER_FIELDS));
+  const out = { ...args };
   if (args.action === "publish") {
     if (out.v === undefined) out.v = 1;
     // Left out is how a publish says cleared.

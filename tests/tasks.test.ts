@@ -498,18 +498,22 @@ describe("plain words on the MCP path", () => {
     expect(stored().state).toBe("active");
   });
 
-  it("takes an answer of list back as a publish: the server's own times go, a cleared question stays cleared", () => {
+  it("takes the items of a list answer back: the server's own times go, a cleared question stays cleared", () => {
     publish({ questions: [{ id: "q-scope", text: "Which months?" }, { id: "q-old", text: "Answered?" }] });
     vi.setSystemTime(NOW + HOUR);
     patch({ questions: [{ id: "q-old", remove: true }], tasks: [{ id: "build", status: "done" }] });
     const answer = mcp({ action: "list", id: "billing-export" });
     const { tasks, questions } = answer;
     vi.setSystemTime(NOW + 2 * HOUR);
-    expect(mcp({ action: "publish", id: "billing-export", record: answer })).toMatchObject({ seq: 2, unchanged: true });
+    expect(mcp({ action: "publish", id: "billing-export", record: { ...record(), tasks, questions } })).toMatchObject({ seq: 2, unchanged: true });
     // The same back as a patch: nothing is asked again either.
     mcp({ action: "patch", id: "billing-export", record: { tasks, questions } });
     expect(stored()).toMatchObject({ seq: 2, questions: [{ id: "q-scope", clearedAt: null }, { id: "q-old", clearedAt: new Date(NOW + HOUR).toISOString() }] });
     expect(stored().tasks[1].finishedAt).toBe(new Date(NOW + HOUR).toISOString());
+    // The whole answer may be older than another session's work, and a sent progress would not be kept: refused by name.
+    expect(refusal(() => mcp({ action: "publish", id: "billing-export", record: answer })).message).toMatch(/^unknown field '(updatedAt|seq)'/);
+    expect(refusal(() => mcp({ action: "patch", id: "billing-export", record: { progress: 80 } })).message).toMatch(/^unknown field 'progress'/);
+    expect(stored().seq).toBe(2);
   });
 
   it("refuses an empty item instead of reading it as an empty list, which would clear the card", () => {

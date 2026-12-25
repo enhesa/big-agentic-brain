@@ -100,9 +100,10 @@ In short:
   version 1, and `get` is `list`. An initiative's `status` is its `state`; a task's `title` is its
   `text` and its `state` its `status`; `todo` and `open` are `pending`, `doing` and `active` are
   `in_progress`, `completed` is `done`. A health may be a bare level, checked now (so sending it
-  again is a new check, not a replay). Fields only the server sets are ignored, and a cleared
-  question stays cleared, so a record as `list` returns it can go back as a publish. A word that could mean two things, such as `blocked`, is refused by name. REST takes
-  the exact names only.
+  again is a new check, not a replay). Tasks and questions copied from a `list` answer can go back:
+  the times on them are ignored and a cleared question stays cleared. The answer as a whole cannot:
+  its `seq` may be old. A word that could mean two things, such as `blocked`, is refused by name. REST
+  takes the exact names only.
 - At most 1000 initiatives and 20 MB per person, 32 KB per record (413), 256 KB per request.
 - The server owns every time except `health.checkedAt`: `updatedAt`, `seq`, a question's
   `askedAt` and `clearedAt`, a task's `startedAt` and `finishedAt`, health `receivedAt`, and the
