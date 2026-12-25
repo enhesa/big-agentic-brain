@@ -408,6 +408,25 @@ describe("patch", () => {
     expect(cc.ccLogOf(OWNER).filter((e) => e.kind === "task_done")).toHaveLength(3);
   });
 
+  it("what a full card's refusal says to do works in one more call", () => {
+    publish({ tasks: Array.from({ length: 50 }, (_, i) => ({ id: `t${i}`, text: "x", status: "done" })), links: [] });
+    const added = Array.from({ length: 30 }, (_, i) => ({ id: `n${i}`, text: "Next", status: "pending" }));
+    const { message } = refusal(() => patch({ tasks: added }));
+    expect(message).toContain("Drop 30 or more in the same patch");
+    const named = message.split("kept in the log: ")[1].split(", ").slice(0, 30);
+    patch({ tasks: [...added, ...named.map((id) => ({ id, remove: true }))] });
+    expect(cc.ccGet(OWNER, "billing-export").tasks).toHaveLength(50);
+
+    // A URL listed twice is named once, and one removal drops both.
+    const link = (n: number) => ({ label: `l${n}`, url: `https://example.com/${n}` });
+    publish({ links: [link(0), link(0), ...Array.from({ length: 18 }, (_, i) => link(i + 1))] });
+    const more = [link(100), link(101)];
+    const refused = refusal(() => patch({ links: more })).message;
+    expect(refused).toMatch(/Oldest first: https:\/\/example\.com\/0, https:\/\/example\.com\/1, https:\/\/example\.com\/2, https:\/\/example\.com\/3$/);
+    patch({ links: [...more, ...[0, 1].map((n) => ({ url: link(n).url, remove: true }))] });
+    expect(cc.ccGet(OWNER, "billing-export").links).toHaveLength(19);
+  });
+
   it("a replayed patch is unchanged, and logs its worked line once", () => {
     publish();
     expect(patch({ tasks: [{ id: "build", status: "done" }], worked: "Built it" })).toMatchObject({ seq: 2 });
@@ -483,13 +502,34 @@ describe("plain words on the MCP path", () => {
     publish({ questions: [{ id: "q-scope", text: "Which months?" }, { id: "q-old", text: "Answered?" }] });
     vi.setSystemTime(NOW + HOUR);
     patch({ questions: [{ id: "q-old", remove: true }], tasks: [{ id: "build", status: "done" }] });
-    const { title, tasks, questions, links } = mcp({ action: "list", id: "billing-export" });
+    const answer = mcp({ action: "list", id: "billing-export" });
+    const { tasks, questions } = answer;
     vi.setSystemTime(NOW + 2 * HOUR);
-    expect(mcp({ action: "publish", id: "billing-export", record: { title, area: "finance", tasks, questions, links, source: { machine: "laptop-1", session: "s-1" } } })).toMatchObject({ seq: 2, unchanged: true });
+    expect(mcp({ action: "publish", id: "billing-export", record: answer })).toMatchObject({ seq: 2, unchanged: true });
     // The same back as a patch: nothing is asked again either.
     mcp({ action: "patch", id: "billing-export", record: { tasks, questions } });
     expect(stored()).toMatchObject({ seq: 2, questions: [{ id: "q-scope", clearedAt: null }, { id: "q-old", clearedAt: new Date(NOW + HOUR).toISOString() }] });
     expect(stored().tasks[1].finishedAt).toBe(new Date(NOW + HOUR).toISOString());
+  });
+
+  it("refuses an empty item instead of reading it as an empty list, which would clear the card", () => {
+    publish();
+    const empty = { tasks: [null], questions: [null], links: [null] };
+    for (const [field, value] of Object.entries(empty)) {
+      expect(refusal(() => mcp({ action: "publish", id: "billing-export", record: { ...record(), [field]: value } })).message).toMatch(new RegExp(`^${field}\\[0\\] must be an object`));
+      expect(refusal(() => mcp({ action: "patch", id: "billing-export", record: { [field]: value } })).message).toMatch(new RegExp(`^${field}\\[0\\] must be an object`));
+    }
+    expect(stored()).toMatchObject({ seq: 1, tasks: [{ id: "design" }, { id: "build" }], questions: [{ id: "q-scope", clearedAt: null }] });
+    expect(stored().links).toHaveLength(1);
+  });
+
+  it("an id inside record counts only where one initiative is meant", () => {
+    publish();
+    expect(mcp({ action: "backfill_link", record: { id: "billing-export" } })).toMatchObject({ url: expect.any(String) });
+    expect(mcp({ action: "export", record: { id: "billing-export" } })).toMatchObject({ entries: expect.any(Array) });
+    expect(refusal(() => mcp({ action: "delete_all", record: { id: "billing-export", confirm: true } })).message).toMatch(/^unknown field 'id' for delete_all/);
+    expect(stored().seq).toBe(1);
+    expect(mcp({ action: "remove", record: { id: "billing-export" } })).toEqual({ removed: true });
   });
 
   it("removes an item sent with its label or text", () => {

@@ -289,6 +289,9 @@ describe("cost follow-up", () => {
   it("attaches a helpful or kudos reaction's cost to its memory", () => {
     expect(costFollowUp("bab_react", { learningId: ID, action: "helpful" }, "{}", COST)).toEqual({ learningId: ID, action: "cost", for: "helpful", cost: COST });
     expect(costFollowUp("bab_react", { learningId: ID, action: "kudos", note: "n" }, "{}", COST)).toEqual({ learningId: ID, action: "cost", for: "kudos", cost: COST });
+    // BAB takes these names too, so their cost must not get lost.
+    expect(costFollowUp("bab_react", { id: ID, reaction: "helpful" }, "{}", COST)).toEqual({ learningId: ID, action: "cost", for: "helpful", cost: COST });
+    expect(costFollowUp("bab_react", { id: ID, kind: "kudos" }, "{}", COST)).toEqual({ learningId: ID, action: "cost", for: "kudos", cost: COST });
   });
 
   it("sends nothing without a cost, an id, or for any other reaction", () => {

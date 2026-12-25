@@ -1298,7 +1298,8 @@ function mergeItems(field: string, key: string, fields: readonly string[], curre
   if (!Array.isArray(raw)) throw new ValidationError(`${field} must be an array of changes, each with ${key}; add remove: true to drop one`);
   let out = current;
   const seen = new Set<unknown>();
-  for (const [i, item] of list(raw, field, CC_MAX_TASKS, "changes").entries()) {
+  // Room to drop a full list and fill it again in one patch.
+  for (const [i, item] of list(raw, field, 2 * CC_MAX_TASKS, "changes").entries()) {
     const where = `${field}[${i}]`;
     if (!isObject(item)) throw new ValidationError(`${where} must be an object with ${key}`);
     onlyFields(item, [...fields, "remove"], `${where}.`);
@@ -1380,10 +1381,10 @@ function assertRoom(prev: CcRecord, patch: Record<string, unknown>, merged: Reco
   const overLinks = size("links") - CC_MAX_LINKS;
   if (overLinks > 0) {
     const sent = named("links", "url");
-    const old = prev.links.filter((l) => !sent.has(l.url));
+    const old = [...new Set(prev.links.map((l) => l.url))].filter((url) => !sent.has(url));
     throw new ValidationError(
       `links: at most ${CC_MAX_LINKS} links; this patch makes ${size("links")}. Drop ${overLinks} or more in the same patch, each as { "url": "<url>", "remove": true }` +
-        (old.length ? `. Oldest first: ${some(old.map((l) => l.url), overLinks, 2)}` : ""),
+        (old.length ? `. Oldest first: ${some(old, overLinks, 2)}` : ""),
     );
   }
 }
@@ -1516,7 +1517,8 @@ export function ccList(owner: string, now: number = Date.now()): { initiatives: 
 /**
  * The MCP path only: merges a `record` argument over the other fields, so a client can send the
  * whole record as one declared object. `action` counts only at the top level. So does `id` when it
- * is there; an `id` sent only inside `record` is read from there.
+ * is there; an `id` sent only inside `record` is read from there. The actions about the whole log
+ * ignore it, as they always did; delete_all refuses it, because an id means one initiative.
  */
 function mergeRecordArg(args: Record<string, unknown>): Record<string, unknown> {
   if (!("record" in args) || args.record === undefined) return plainState(args);
@@ -1526,7 +1528,10 @@ function mergeRecordArg(args: Record<string, unknown>): Record<string, unknown> 
   }
   const { action: _action, id, ...fields } = record;
   void _action;
-  if (top.id === undefined) return { ...top, ...(id === undefined ? {} : { id }), ...plainState(fields) };
+  if (top.id === undefined) {
+    const read = id !== undefined && !["backfill_link", "export"].includes(String(top.action));
+    return { ...top, ...(read ? { id } : {}), ...plainState(fields) };
+  }
   // A record with another id may be a task: its "status" is then not the initiative's.
   return { ...top, ...(id === undefined || id === top.id ? plainState(fields) : fields) };
 }
@@ -1572,6 +1577,19 @@ function plainRemoval(o: Record<string, unknown>): Record<string, unknown> {
   return o.remove === true ? without(o, "text", "label", "options") : o;
 }
 
+/** What `list` adds to a record. Only the server sets these, so they say nothing in a publish. */
+const CC_SERVER_FIELDS: Record<Exclude<keyof (CcRecord & CcFlags), keyof RecordInput | "v">, true> = {
+  updatedAt: true,
+  seq: true,
+  publishedBy: true,
+  writers: true,
+  silent: true,
+  overdue: true,
+  twoWriters: true,
+  openQuestions: true,
+  progress: true,
+};
+
 /**
  * The MCP path only: reads a publish or patch the way it was meant when only the words differ, so it
  * is not refused and sent again. Fields that only the server sets come back when an agent sends an
@@ -1580,19 +1598,20 @@ function plainRemoval(o: Record<string, unknown>): Record<string, unknown> {
  */
 function readPlainWords(args: Record<string, unknown>, now: number): Record<string, unknown> {
   if (args.action !== "publish" && args.action !== "patch") return args;
-  const out = { ...args };
-  if (args.action === "publish" && out.v === undefined) out.v = 1;
-  const items = (field: string, read: (o: Record<string, unknown>) => Record<string, unknown> | null) => {
-    if (Array.isArray(out[field])) out[field] = (out[field] as unknown[]).map((i) => (isObject(i) ? read(i) : i)).filter((i) => i !== null);
+  const out = without(args, ...Object.keys(CC_SERVER_FIELDS));
+  if (args.action === "publish") {
+    if (out.v === undefined) out.v = 1;
+    // Left out is how a publish says cleared.
+    if (Array.isArray(out.questions)) out.questions = out.questions.filter((q) => !(isObject(q) && q.clearedAt));
+  }
+  const items = (field: string, read: (o: Record<string, unknown>) => Record<string, unknown>) => {
+    if (Array.isArray(out[field])) out[field] = (out[field] as unknown[]).map((i) => (isObject(i) ? read(i) : i));
   };
   items("tasks", (t) => {
     const o = plainRemoval(renamed(renamed(without(t, "startedAt", "finishedAt"), "title", "text"), "state", "status"));
     return o.status === undefined ? o : { ...o, status: plainWord(o.status, CC_TASK_STATUS_WORDS) };
   });
-  items("questions", (q) => {
-    if (q.clearedAt) return args.action === "patch" ? { id: q.id, remove: true } : null;
-    return plainRemoval(without(q, "askedAt", "clearedAt", "session"));
-  });
+  items("questions", (q) => (q.clearedAt ? { id: q.id, remove: true } : plainRemoval(without(q, "askedAt", "clearedAt", "session"))));
   items("links", plainRemoval);
   if (out.health != null) out.health = plainHealth(out.health, now);
   return out;

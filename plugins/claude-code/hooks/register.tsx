@@ -16,6 +16,7 @@ import {
   idsFromNotice,
   idsFromSearchResult,
   isReuseReaction,
+  reactionOf,
   MAIN_LOOP,
   markSurfaced,
   newLedger,
@@ -1082,7 +1083,8 @@ export const register: Register = (on, options) => {
       }
       return ran
     }
-    const isReuse = tool === 'bab_react' && isReuseReaction(args.action)
+    const { learningId, action } = reactionOf(args)
+    const isReuse = tool === 'bab_react' && isReuseReaction(action)
     if (tool !== 'bab_learn' && !isReuse) return next(e)
     let cost: ReturnType<typeof costArg> = null
     let undo: (() => void) | null = null
@@ -1091,8 +1093,8 @@ export const register: Register = (on, options) => {
       const usd = await sessionUsd($)
       // Measured and cut with no await in between: a second save in the same step starts from here.
       if (tool === 'bab_learn') cost = costArg(segment(ledger, now, usd))
-      else if (typeof args.learningId === 'string') {
-        const spent = reuseSince(ledger, args.learningId, position(ledger, now, usd))
+      else if (typeof learningId === 'string') {
+        const spent = reuseSince(ledger, learningId, position(ledger, now, usd))
         cost = spent ? costArg(spent) : null
       }
       undo = cut(ledger, now, usd)

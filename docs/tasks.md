@@ -74,9 +74,9 @@ that names the fix: `worked` on the next publish, `health` as a field of the rec
 leaving an answered question out of the next publish.
 
 The MCP tool declares only `action`, `id` and `record`. Agents send the record, with `worked`, as
-one object in `record`. `action` and `id` go beside `record`, not inside it; the ones inside are
-ignored, and a publish or patch without a top-level `id` is a 400. A `record` that is not an object is a
-400. Some clients send undeclared fields as strings, so on the MCP path only a numeric string `v`
+one object in `record`. `action` and `id` go beside `record`, not inside it. An `action` inside is
+ignored, and so is an `id` when there is one beside `record`; without one, the `id` inside counts, and a
+publish or patch without any is a 400. A `record` that is not an object is a 400. Some clients send undeclared fields as strings, so on the MCP path only a numeric string `v`
 or `expectSeq` and JSON text for `tasks`, `questions`, `options`, `links`, `health` and `source`
 are read (`null` clears `health`); text that does not parse is a 400 naming the field. REST stays
 strict and refuses a `record` field.
@@ -99,9 +99,9 @@ In short:
   written again in full. An `id` sent only inside `record` counts, a publish without `v` is
   version 1, and `get` is `list`. An initiative's `status` is its `state`; a task's `title` is its
   `text` and its `state` its `status`; `todo` and `open` are `pending`, `doing` and `active` are
-  `in_progress`, `completed` is `done`. A health may be a bare level, checked now. Times only the
-  server sets are ignored, and a cleared question stays cleared, so an answer of `list` can go back
-  as a publish. A word that could mean two things, such as `blocked`, is refused by name. REST takes
+  `in_progress`, `completed` is `done`. A health may be a bare level, checked now (so sending it
+  again is a new check, not a replay). Fields only the server sets are ignored, and a cleared
+  question stays cleared, so a record as `list` returns it can go back as a publish. A word that could mean two things, such as `blocked`, is refused by name. REST takes
   the exact names only.
 - At most 1000 initiatives and 20 MB per person, 32 KB per record (413), 256 KB per request.
 - The server owns every time except `health.checkedAt`: `updatedAt`, `seq`, a question's
@@ -144,7 +144,8 @@ the change and writes it in one transaction.
   work the same way. A patch is audited as `cc_patch`.
 - A patch that adds to a full list (50 tasks, 5 open questions, 20 links) is refused, and the answer
   names what to drop in the same patch: the tasks finished longest ago, the questions open longest,
-  the oldest links. The agent sends it again once, without reading the record first.
+  the oldest links. The agent sends it again once, without reading the record first. One patch takes
+  at most 100 changes per list, so a full list can be dropped and filled again.
 - An unknown `id` is 404: a patch never creates an initiative. Publish the whole record first.
 - `expectSeq` is optional. Without it, a patch applies to whatever is stored now. With it, a
   mismatch is 409 with the current record, as on publish. The answer carries the new `seq`.
