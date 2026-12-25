@@ -56,6 +56,7 @@ describe("config", () => {
       accentColor: "#1a3360",
       pluginMarketplace: "enhesa/big-agentic-brain",
       pluginMarketplaceName: "big-agentic-brain",
+      tasksPluginName: "bab-tasks",
       installScreenshot: "/install/claude-app-plugins.png",
       installScreenshotAlt: expect.stringContaining("Customize"),
       locale: "en",

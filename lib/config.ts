@@ -48,6 +48,8 @@ export interface BabConfig {
     accentColor: string;
     pluginMarketplace: string;
     pluginMarketplaceName: string;
+    /** What that marketplace calls the optional BAB Tasks plugin (BAB_TASKS_PLUGIN_NAME). */
+    tasksPluginName: string;
     /** Optional landing-page install screenshot (site path or https URL), and its alt text. */
     installScreenshot: string | null;
     installScreenshotAlt: string;
@@ -389,6 +391,10 @@ function parse(env: Env): BabConfig {
   } catch {
     throw new ConfigError('BAB_TIMEZONE is not a valid time zone, got "' + timeZone + '"');
   }
+  const tasksPluginName = str(env, "BAB_TASKS_PLUGIN_NAME", "bab-tasks");
+  if (!/^[a-z0-9][a-z0-9._-]{0,63}$/.test(tasksPluginName)) {
+    throw new ConfigError('BAB_TASKS_PLUGIN_NAME must be a plugin name (a-z, 0-9, ".", "-" and "_", at most 64), got "' + tasksPluginName + '"');
+  }
   const accent = str(env, "BAB_ACCENT_COLOR", "#1a3360").toLowerCase();
   if (!/^#[0-9a-f]{6}$/.test(accent)) {
     throw new ConfigError('BAB_ACCENT_COLOR must match #rrggbb (lowercase hex), got "' + accent + '"');
@@ -451,6 +457,7 @@ function parse(env: Env): BabConfig {
       accentColor: accent,
       pluginMarketplace: str(env, "BAB_PLUGIN_MARKETPLACE", "enhesa/big-agentic-brain"),
       pluginMarketplaceName: str(env, "BAB_PLUGIN_MARKETPLACE_NAME", "big-agentic-brain"),
+      tasksPluginName,
       installScreenshot: installScreenshotOf(str(env, "BAB_INSTALL_SCREENSHOT", DEFAULT_INSTALL_SCREENSHOT)),
       installScreenshotAlt: str(env, "BAB_INSTALL_SCREENSHOT_ALT", DEFAULT_INSTALL_SCREENSHOT_ALT),
       locale,

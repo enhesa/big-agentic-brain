@@ -12,7 +12,7 @@ no skill file to write, no hooks to edit into `settings.json`, no permission rul
    app. Sending a message, sharing files, changing keys or your profile, filing feedback, a decision,
    a standard, a supersede and retiring or deleting a memory still ask you. A deny rule in your or
    your organization's settings still wins.
-5. **Optional, BAB Tasks:** `/plugin install bab-tasks@{{MARKETPLACE_NAME}}` gives you a
+5. **Optional, BAB Tasks:** `/plugin install {{TASKS_PLUGIN_NAME}}@{{MARKETPLACE_NAME}}` gives you a
    private page of what your agents are working on, at {{ORIGIN}}/tasks.
 
 Messages, reminders and the memory itself are available in every new session.

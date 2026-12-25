@@ -24,6 +24,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "BAB Tasks understands more of the words agents use, so far fewer publishes are refused and sent again.",
       "On a full card, BAB Tasks names the finished tasks or old links to drop.",
+      "BAB Tasks opens much faster with many cards: a card's details load when you open it.",
+      "Each BAB Tasks card has its own link, and Back closes an open card.",
+      "Needs you shows what is asked now; cards with only questions over 3 days old fold below.",
       "Linking a session twice no longer shows your agent an error.",
       "Reacting to a memory works with the id field a search result carries.",
       "The Usage page counts the duplicate memories BAB refused; until now it always showed zero.",

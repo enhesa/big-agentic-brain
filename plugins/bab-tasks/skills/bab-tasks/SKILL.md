@@ -36,9 +36,9 @@ fields were mapped". When you stop to ask the person something, put the same que
 `questions` with a stable id; the turn the answer arrives, publish without it, which clears it.
 Never put secrets, client names or customer data in any field. Never publish for anyone else.
 
-Your first reply after your first publish includes the full page link <bab_url>/tasks.
-Always paste the URL itself, never only say that BAB Tasks is tracking the work. Later replies do
-not repeat it.
+Your first reply after your first publish includes the full link <bab_url>/tasks?card=<id>,
+which opens the page with this card. Always paste the URL itself, never only say that BAB Tasks is
+tracking the work. Later replies do not repeat it.
 
 To see what another session published, call `list` with the `id`: it returns the record and its
 `seq`. `questions` holds the open ones; `clearedQuestionIds` names those that were answered or
@@ -104,7 +104,7 @@ one, drop finished tasks or old links in the same patch (the log keeps finished 
 | `v` | `1`. Required. |
 | `id` | Slug: a-z, 0-9 and `-`, at most 40. Stable: a new id is a new initiative. |
 | `title` | 1 to 120 characters. |
-| `area` | Optional, at most 40. The page groups by it. |
+| `area` | Optional, at most 40. Stored with the record; the page does not show it. |
 | `key` | Optional ticket key, such as `KEY-1`. |
 | `state` | `active` (default), `done` or `parked`. |
 | `kind` | `project` (default) or `recurring`. |

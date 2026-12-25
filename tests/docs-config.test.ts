@@ -78,6 +78,7 @@ describe("CONFIG_SPEC defaults", () => {
     expect(def("BAB_ORG_NAME")).toBe(c.branding.orgName);
     expect(def("BAB_PLUGIN_MARKETPLACE")).toBe(c.branding.pluginMarketplace);
     expect(def("BAB_PLUGIN_MARKETPLACE_NAME")).toBe(c.branding.pluginMarketplaceName);
+    expect(def("BAB_TASKS_PLUGIN_NAME")).toBe(c.branding.tasksPluginName);
     expect(def("BAB_IDENTITY_EMAIL_PATTERN")).toBe(c.identity.emailPattern.source);
     _resetConfigForTests();
   });

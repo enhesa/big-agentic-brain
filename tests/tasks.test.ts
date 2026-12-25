@@ -908,7 +908,7 @@ describe("derived flags and the live view", () => {
       ["old-done", "finished"],
     ]);
     expect(v.offPage).toBe(1);
-    expect(v.records[0].log.map((e) => e.kind)).toContain("worked");
+    expect(cc.ccCard(OWNER, v.records[0].id)!.log.map((e) => e.kind)).toContain("worked");
     vi.setSystemTime(NOW + 14 * DAY - 1000);
     expect(cc.ccView(OWNER).records.map((r) => r.id)).toEqual(["billing-export", "old-done"]);
     vi.setSystemTime(NOW + 15 * DAY);

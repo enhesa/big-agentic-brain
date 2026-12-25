@@ -17,7 +17,7 @@ const rawBoard = readFileSync(path.join(contentDir, "board.md"), "utf8");
 const rawHarvest = readFileSync(path.join(contentDir, "harvest.md"), "utf8");
 
 const PLACEHOLDER_RE =
-  /\{\{(ORIGIN|ORG_NAME|IDENTITY_HINT|IDENTITY_DOMAIN|MARKETPLACE|MARKETPLACE_NAME|ALLOWED_SENDERS|PLIST_ID|PLATFORM_LABELS|TEAM_TAGS|FILES_LIMITS)\}\}|<origin>|__BAB_ORIGIN__/g;
+  /\{\{(ORIGIN|ORG_NAME|IDENTITY_HINT|IDENTITY_DOMAIN|MARKETPLACE|MARKETPLACE_NAME|TASKS_PLUGIN_NAME|ALLOWED_SENDERS|PLIST_ID|PLATFORM_LABELS|TEAM_TAGS|FILES_LIMITS)\}\}|<origin>|__BAB_ORIGIN__/g;
 
 /** Replaces every placeholder with the current configuration. `origin` null leaves the origin placeholders in place. */
 export function renderInstructionText(text: string, origin: string | null): string {
@@ -29,6 +29,7 @@ export function renderInstructionText(text: string, origin: string | null): stri
     "{{IDENTITY_DOMAIN}}": domain || "work",
     "{{MARKETPLACE}}": b.marketplace,
     "{{MARKETPLACE_NAME}}": b.marketplaceName,
+    "{{TASKS_PLUGIN_NAME}}": b.tasksPluginName,
     "{{ALLOWED_SENDERS}}": domain ? `*@${domain}` : "*",
     "{{PLIST_ID}}": `com.${b.orgName.toLowerCase().replace(/[^a-z0-9]/g, "")}.bab-listener`,
     "{{PLATFORM_LABELS}}": platformLabels().join(", "),
