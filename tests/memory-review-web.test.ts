@@ -66,6 +66,18 @@ async function review(id: string, fields: Record<string, string>, headers: Recor
   );
 }
 
+const steps = (lines: number) => Array.from({ length: lines }, (_, i) => `- Step ${i + 1} of the runbook`).join("\n");
+
+/** A memory flagged by a colleague, so it is the open one on the Review page. */
+async function seedFlagged(body: string) {
+  const { create, flag } = await import("../lib/learnings");
+  const { upsertUser } = await import("../lib/users");
+  upsertUser({ id: MAINT, email: MAINT, name: "Mia M", roles: [] });
+  upsertUser({ id: BOB, email: BOB, name: "Bob B", roles: [] });
+  const l = create({ authorId: BOB, title: "A runbook", body, confirmNotDuplicate: true });
+  flag(l.id, MAINT, "mcp", "Step 2 is gone");
+}
+
 async function renderReview(query: { review?: string; list?: string } = {}) {
   const { renderToReadableStream } = await import("react-dom/server.edge");
   const { default: ReviewPage } = await import("../app/memory/review/page");
@@ -77,6 +89,36 @@ async function history(id: string) {
   const { trustHistory } = await import("../lib/trust");
   return trustHistory(id);
 }
+
+describe("the text of a memory on the Review page", () => {
+  it("a long one shows its start, with the rest one click away and in the page", async () => {
+    signedIn("maint");
+    await seedFlagged(steps(30));
+    await link("maint");
+    const html = await renderReview();
+    expect(html).toContain("Step 30 of the runbook");
+    // The control comes after the text and before the form.
+    expect(html).toMatch(/Step 30 of the runbook[\s\S]*<summary><span[^>]*>Show the whole text<\/span><span[^>]*>Show less<\/span><\/summary><\/details>[\s\S]*name="note"/);
+  });
+
+  it("a short one has nothing to open", async () => {
+    signedIn("maint");
+    await seedFlagged(steps(12));
+    await link("maint");
+    const html = await renderReview();
+    expect(html).toContain("Step 12 of the runbook");
+    expect(html).not.toContain("Show the whole text");
+  });
+
+  it("counts what a reader sees: a long line of code is one line, and a link does not show its address", async () => {
+    signedIn("maint");
+    await seedFlagged(["Run this:", "```", "x".repeat(1700), "```", `See [the runbook](https://example.com/${"a".repeat(1700)}).`].join("\n"));
+    await link("maint");
+    const html = await renderReview();
+    expect(html).toContain("the runbook</a>");
+    expect(html).not.toContain("Show the whole text");
+  });
+});
 
 describe("POST /memory/[id]/review", () => {
   it("confirms with the note, as the maintainer, and records it in the history", async () => {

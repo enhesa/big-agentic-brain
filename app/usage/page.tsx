@@ -458,7 +458,7 @@ export default async function UsagePage({
         />
       ),
       testId: "tile-enrolled",
-      how: "Everyone who has ever reached BAB as themselves, through a linked device, the sign-in or their agent, each counted once.",
+      how: "Everyone in the Users directory: people BAB got to know through a linked device, the sign-in or their agent, each counted once. Weekly active people can count more, because the activity log also has people who are no longer in the directory.",
       note: { text: "All time", title: "Counted from the Users directory, not from the last 12 months of activity.", testId: "tile-enrolled-note" },
     },
   ];

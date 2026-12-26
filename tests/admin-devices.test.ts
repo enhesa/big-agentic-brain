@@ -129,6 +129,13 @@ describe("/admin/links page devices list", () => {
     expect(html).toContain("Revoke");
   });
 
+  it("names a device by its host and system", async () => {
+    const { d } = await seed();
+    d.bindDevice(d.hashSecret(secret("b"))!, ALICE, "Darwin alices-mac", null);
+    asViewer(MAINT);
+    expect(await render()).toMatch(/<td title="Darwin alices-mac" data-label="Device">alices-mac<span[^>]*>macOS<\/span>/);
+  });
+
   it("shows the address each device identified from", async () => {
     const { upsertUser } = await import("../lib/users");
     upsertUser({ id: MAINT, email: MAINT, name: "Mia Maint", roles: [] });

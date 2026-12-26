@@ -1005,10 +1005,12 @@ export function dataHealthOf(records: Iterable<CcRecord>, now: number): CcDataHe
   for (const r of records) {
     if (r.priority === "paused") continue;
     const f = flagsOf(r, now);
-    h.staleQuestions += r.questions.filter((q) => questionStale(r, q, now)).length;
+    // A finished one asks nothing.
+    if (r.state !== "done") h.staleQuestions += r.questions.filter((q) => questionStale(r, q, now)).length;
+    // One count each: a silent one has left the page, so nothing there would explain a second count.
     if (f.silent) h.silentInitiatives += 1;
-    if (r.kind === "recurring" && r.state === "active" && !r.health) h.recurringWithoutHealth += 1;
-    if (f.overdue) h.overdueRecurring += 1;
+    else if (r.kind === "recurring" && r.state === "active" && !r.health) h.recurringWithoutHealth += 1;
+    else if (f.overdue) h.overdueRecurring += 1;
   }
   return h;
 }
@@ -2180,6 +2182,8 @@ export interface CcView {
   needsYou: { initiative: CcRecord; question: CcQuestionView }[];
   dataHealth: CcDataHealth;
   lastPush: string | null;
+  /** False without a card and without a log: who never published, or deleted everything. The page then says how to start. */
+  hasPublished: boolean;
   /** The configured export apps and what this person granted each. */
   exportApps: { app: string; grant: CcExportGrant | null }[];
   /** Changes whenever anything the page shows changes; the page polls it. */
@@ -2248,6 +2252,7 @@ export function ccView(ownerId: string, now: number = Date.now()): CcView {
     needsYou,
     dataHealth: dataHealthOf(all, now),
     lastPush,
+    hasPublished: all.length > 0 || logStamp.n > 0,
     exportApps,
     stamp,
   };

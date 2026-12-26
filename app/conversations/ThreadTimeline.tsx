@@ -29,10 +29,7 @@ export default function ThreadTimeline({ thread, messages, newFrom }: { thread: 
                 New
               </li>
             ) : null}
-            <li
-              className={`${styles.msg} ${fromCreator ? styles.msgLeft : styles.msgRight} ${grouped ? styles.msgGrouped : ""}`}
-              style={{ animationDelay: `${Math.min(i, 12) * 50}ms` }}
-            >
+            <li className={`${styles.msg} ${fromCreator ? styles.msgLeft : styles.msgRight} ${grouped ? styles.msgGrouped : ""}`}>
               {!grouped ? (
                 <div className={styles.msgWho}>
                   <Avatar name={name} size={20} />

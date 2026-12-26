@@ -149,8 +149,8 @@ function Plot({
                     {d.label}
                   </span>
                 )}
-                {/* The box opens toward the middle, beside the week it is about. */}
-                <span className={`${styles.tip} ${i < n / 2 ? styles.tipRight : styles.tipLeft}`}>
+                {/* The box opens toward the middle, beside the week it is about. One week fills the plot: its box is inside. */}
+                <span className={`${styles.tip} ${n === 1 ? styles.tipIn : i < n / 2 ? styles.tipRight : styles.tipLeft}`}>
                   <b>{d.tip.title}</b>
                   {d.tip.lines.map((l) => (
                     <span key={l.name} className={styles.tipLine}>

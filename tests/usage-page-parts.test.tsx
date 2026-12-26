@@ -123,6 +123,9 @@ describe("a chart per week", () => {
   it("opens the box of a week toward the middle", () => {
     const out = html(createElement(AreaLine, { data: [week("a", 1), week("b", 2), week("c", 3), week("d", 4)], label: "x", testId: "c" }));
     expect([...out.matchAll(/_tip(Right|Left)_/g)].map((m) => m[1])).toEqual(["Right", "Right", "Left", "Left"]);
+    // One week fills the plot: beside it the box would be off the page.
+    const one = html(createElement(GroupedColumns, { data: [week("1 Jan", 3, 10)], series: SERIES, label: "x", testId: "c" }));
+    expect([...one.matchAll(/_tip(Right|Left|In)_/g)].map((m) => m[1])).toEqual(["In"]);
   });
 
   it("stacks the parts of a week and writes the total on the newest one only", () => {
@@ -317,6 +320,18 @@ describe("the styles of /usage", () => {
     expect(css.match(/var\(--coral\)/g)).toHaveLength(1);
     const series = source.match(/const SERIES = \{[\s\S]*?\} satisfies/)![0];
     expect(new Set([...series.matchAll(/styles\.(\w+)/g)].map((m) => m[1]))).toEqual(new Set(["bg1", "bg2", "bg3"]));
+  });
+
+  it("on a phone the box of a week stands above it: beside a week in the middle there is no room", () => {
+    const phone = css.slice(css.indexOf("@media (max-width: 640px)"), css.indexOf("@media (max-width: 360px)"));
+    expect(phone).toMatch(/\.tip \{\s*top: auto;\s*bottom: calc\(100% \+ 4px\);/);
+    expect(phone).toMatch(/\.tipRight \{\s*left: -12px;/);
+    expect(phone).toMatch(/\.tipLeft \{\s*right: -12px;/);
+  });
+
+  it("gives the project names up to half of their card, all bars starting on one line", () => {
+    expect(css).toMatch(/\.hbars:not\(\.hbars2\) \{\s*display: grid;\s*grid-template-columns: fit-content\(50%\) minmax\(0, 1fr\);/);
+    expect(css).toMatch(/\.hbars:not\(\.hbars2\) > \.hbar \{\s*grid-column: 1 \/ -1;\s*grid-template-columns: subgrid;/);
   });
 
   it("prints its bars and keeps them in a high-contrast theme: they are backgrounds", () => {

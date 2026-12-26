@@ -480,6 +480,48 @@ describe("/tasks page", () => {
     expect(html).toMatch(/chipBad[^"]*" data-count="1"/);
   });
 
+  it("an overdue row says so, and an old green check no longer reads as healthy", async () => {
+    const cc = await import("../lib/tasks");
+    const a = agent(ALICE);
+    const green = (ago: number) => ({ level: "green", reason: "All good", checkedAt: new Date(NOW - ago).toISOString() });
+    cc.ccPublish(a, ALICE, { v: 1, id: "late", title: "Late check", kind: "recurring", cadence: "daily", health: green(2 * DAY) }, "mcp", NOW - 2 * DAY);
+    cc.ccPublish(a, ALICE, { v: 1, id: "fresh", title: "Fresh check", kind: "recurring", cadence: "daily", health: green(0) }, "mcp");
+    // Silent for 14 days: off the page and counted as silent, so not a second time as overdue.
+    cc.ccPublish(a, ALICE, { v: 1, id: "gone", title: "Gone check", kind: "recurring", cadence: "daily", health: green(20 * DAY) }, "mcp", NOW - 20 * DAY);
+    asViewer(ALICE, "Alice A");
+    const html = await render();
+    const late = html.slice(html.indexOf('data-card="late"')).split("</li>")[0];
+    expect(late).toMatch(/title="Expected every day">overdue</);
+    expect(late).not.toContain("Healthy");
+    expect(late).not.toContain("h_green");
+    expect(html.slice(html.indexOf('data-card="fresh"'))).toContain("Healthy");
+    expect(html).not.toContain('data-card="gone"');
+    expect(html).toContain('data-count="1"><strong>1</strong> silent initiative<');
+    expect(html).toContain('data-count="1"><strong>1</strong> overdue upkeep<');
+    // Upkeep and no project: the plugin is there, so nobody is told to install it.
+    expect(html).toContain('data-empty="">No initiatives right now.');
+    expect(html).not.toContain("Install the");
+    // The drawer says the same as the row.
+    const drawer = await panelOf("late");
+    expect(drawer).toContain(">overdue<");
+    expect(drawer).not.toContain("Healthy");
+    // The badge says Active once; the state is a tag only when parked.
+    expect(drawer).not.toContain(">active<");
+    expect(await panelOf("fresh")).toContain("Healthy");
+  });
+
+  it("says how to start only to who never published, not to who has no card left", async () => {
+    const cc = await import("../lib/tasks");
+    asViewer(ALICE, "Alice A");
+    expect(await render()).toContain("Install the bab-tasks plugin");
+    cc.ccPublish(agent(ALICE), ALICE, { v: 1, id: "once", title: "Once", worked: "Did it once" }, "mcp");
+    cc.ccRemove(ALICE, { id: "once" }, "mcp");
+    const html = await render();
+    expect(html).toContain('data-empty="">No initiatives right now.');
+    expect(html).not.toContain("Install the");
+    expect(html).not.toContain("Nothing published yet");
+  });
+
   it("shows no needs-you section, zero chips as neutral, and no forms or settings", async () => {
     asViewer(ALICE, "Alice A");
     const html = await render();

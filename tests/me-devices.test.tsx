@@ -137,7 +137,8 @@ describe("/me/devices page", () => {
     asAliasViewer();
     const html = await render();
     expect(html).toContain("Your devices");
-    expect(html).toContain("MINGW64_NT-10.0 LAPTOP-123");
+    expect(html).toMatch(/<td title="MINGW64_NT-10\.0 LAPTOP-123">LAPTOP-123<span[^>]*>Windows<\/span>/);
+    expect(html).toContain('aria-label="Forget LAPTOP-123"');
     expect(html).toContain("Mac mini");
     expect(html).not.toContain("Maries laptop");
     expect(html.match(/action="\/me\/devices\/revoke"/g)).toHaveLength(3); // two rows + forget all
@@ -153,10 +154,28 @@ describe("/me/devices page", () => {
     d.lookupDevice(d.hashSecret(secret("a"))!); // marks it seen
     asAliasViewer();
     const html = await render();
-    expect(html).toContain(new Date().toISOString().slice(0, 10));
-    expect(html).toContain("just now");
+    // The same date format as every other page, not one of its own.
+    const { formatDate } = await import("../lib/branding");
+    expect(html).toContain(`data-label="Identified">${formatDate(new Date())}<`);
+    expect(html).toContain('data-label="Last seen">just now<');
     expect(html).not.toContain(secret("a"));
     expect(html).not.toContain(d.hashSecret(secret("a"))!);
+  });
+
+  it("puts the device in use on top, whenever it was connected", async () => {
+    await linkForTests("proxy-oid-1", ALICE);
+    const d = await import("../lib/devices");
+    let now = Date.now() - 86_400_000;
+    d._setDeviceClockForTests(() => now);
+    await connect("a", ALICE, "In use");
+    now += 1000;
+    await connect("b", ALICE, "Set aside");
+    now += 3_600_000;
+    d.lookupDevice(d.hashSecret(secret("a"))!); // marks it seen
+    asAliasViewer();
+    const html = await render();
+    expect(html.indexOf(">In use")).toBeGreaterThan(-1);
+    expect(html.indexOf(">In use")).toBeLessThan(html.indexOf(">Set aside"));
   });
 
   it("an empty list says Claude identifies the device by itself", async () => {

@@ -78,6 +78,23 @@ describe("/feedback", () => {
     expect(html).toContain('href="/feedback/new"');
   });
 
+  it("says why a list is empty: nothing open, or nothing that matches", async () => {
+    asViewer(null);
+    const item = await seedItem();
+    process.env.BAB_MAINTAINERS = BOB;
+    const { setStatus } = await import("../lib/feedback");
+    setStatus(item.id, { id: BOB }, "done");
+    const open = await render("../app/feedback/page", { searchParams: Promise.resolve({}) });
+    expect(open).toContain("Nothing is open.");
+    expect(open).toMatch(/<a href="\/feedback\?status=all">See the 1 answered<\/a>/);
+    expect(open).not.toContain("No feedback yet");
+
+    const none = await render("../app/feedback/page", { searchParams: Promise.resolve({ q: "zebra", status: "all" }) });
+    expect(none).toContain("Nothing matches.");
+    const past = await render("../app/feedback/page", { searchParams: Promise.resolve({ status: "done", offset: "40" }) });
+    expect(past).toContain("Nothing matches.");
+  });
+
   it("lists open items with votes, comment counts and status, and filters by query params", async () => {
     asViewer(null);
     const a = await seedItem("Stop hook nudges twice in one turn");
