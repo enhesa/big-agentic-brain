@@ -283,6 +283,33 @@ describe("BAB Tasks", () => {
     });
   });
 
+  it("list: counts the finished projects, and lists them only when all are finished", () => {
+    const AT = "2026-01-02T08:00:00.000Z";
+    const listed = (...cards: string[]) => {
+      const initiatives = cards.map((c, i) => ({ id: `i${i}`, title: "A", state: c.split(" ")[0], kind: c.endsWith(" upkeep") ? "recurring" : "project" }));
+      return A.tasksAnswer("list", { initiatives, lastPush: AT }) as { initiatives: { id: string }[]; done?: number; doneHint?: string; hint?: string };
+    };
+    const ids = (...cards: string[]) => listed(...cards).initiatives.map((i) => i.id);
+    expect(listed("active", "done", "parked", "done")).toEqual({
+      initiatives: [
+        { id: "i0", title: "A", state: "active" },
+        { id: "i2", title: "A", state: "parked" },
+      ],
+      done: 2,
+      doneHint: A.DONE_HINT,
+      lastPush: AT,
+    });
+    expect(listed("active")).toEqual({ initiatives: [{ id: "i0", title: "A", state: "active" }], lastPush: AT });
+    // A scheduled run finds its card here, also a finished one.
+    expect(listed("active", "done upkeep", "done")).toMatchObject({ initiatives: [{ id: "i0" }, { id: "i1", state: "done", kind: "recurring" }], done: 1 });
+    // All finished: that is no first use, so they are listed.
+    expect(ids("done")).toEqual(["i0"]);
+    expect(ids("done", "done upkeep")).toEqual(["i0", "i1"]);
+    // An empty list is a first use only when there is no initiative in any state.
+    expect(listed()).toEqual({ initiatives: [], hint: A.NONE_HINT, lastPush: AT });
+    expect(A.tasksAnswer("list", { initiatives: [], lastPush: null })).toEqual({ initiatives: [], lastPush: null });
+  });
+
   it("publish and patch: the new seq and the questions still open", () => {
     const questions = RECORD.questions.map(({ id, askedAt, clearedAt }) => ({ id, askedAt, clearedAt }));
     expect(A.tasksAnswer("patch", { id: "billing-export", seq: 5, questions, logged: "e1" })).toEqual({ id: "billing-export", seq: 5, openQuestionIds: ["q1"], logged: true });

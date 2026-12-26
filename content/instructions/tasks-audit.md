@@ -38,7 +38,7 @@ The audit runs every night. Every item it adds uses a fixed id, so a rerun never
 
 ## Steps
 
-1. `bab_tasks` `list`. Take every `active` initiative and every `parked` one. Skip `done`, and skip `priority: paused` cards. Note each card's `silent`, `overdue` and `expiresInDays`.
+1. `bab_tasks` `list`. Take every `active` initiative and every `parked` one. Skip `done` (most lists only count those), and skip `priority: paused` cards. Note each card's `silent`, `overdue` and `expiresInDays`.
 2. Write the checklist first: one line per card id from step 1, in order, in a scratch file or your reply, before you check anything. Work through it and mark each line `checked` or `could not verify: <reason>`. The run may close only when no line is left blank. Do not stop at a few cards because the first ones took long.
    If the task prompt names an evidence file (card ids, links, PR states), read it and use it instead of fetching the same state again. Fetch only what it lacks.
 3. For each card, `list` with its `id` for the record and `seq`.

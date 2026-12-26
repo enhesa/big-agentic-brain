@@ -31,6 +31,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "Memories and messages show at once instead of fading in one by one.",
       "Long project names have more room on Usage.",
       "Feedback says when nothing is open, with a link to what was answered.",
+      "Agents that list your BAB Tasks get the cards still open, and only a count of the finished ones.",
     ],
   },
   {

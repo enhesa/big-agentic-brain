@@ -355,6 +355,25 @@ describe("bab_tasks", () => {
     expect((await mcp({ action: "list" })).initiatives).toHaveLength(1);
   });
 
+  it("counts finished initiatives in a list, and lists those of one state when asked", async () => {
+    const ids = async (args: object = {}) => ((await mcp({ action: "list", ...args })).initiatives as { id: string }[]).map((i) => i.id);
+    for (const [id, state] of [["billing", "active"], ["mail", "done"], ["search", "parked"], ["login", "done"]]) await mcp({ action: "publish", id, record: { ...RECORD, state } });
+    const all = await mcp({ action: "list" });
+    expect(all).toMatchObject({ done: 2, doneHint: expect.stringContaining('"state": "done"'), usage: { initiatives: 4 } });
+    expect((await ids()).sort()).toEqual(["billing", "search"]);
+    expect((await ids({ record: { state: "done" } })).sort()).toEqual(["login", "mail"]);
+    // The totals count every initiative, whichever state was asked for.
+    const active = await mcp({ action: "list", record: { state: "active" } });
+    expect(active).toEqual({ initiatives: [expect.objectContaining({ id: "billing" })], dataHealth: all.dataHealth, usage: all.usage, lastPush: all.lastPush });
+    expect(await ids({ record: { status: "parked" } })).toEqual(["search"]);
+    expect((await mcpRefusal({ action: "list", record: { state: "finished" } })).message).toBe("state must be active, done or parked");
+    // None in that state, and still no first use.
+    await mcp({ action: "remove", id: "search" });
+    expect(await mcp({ action: "list", record: { state: "parked" } })).toMatchObject({ initiatives: [], hint: expect.stringContaining("You do have others") });
+    headers = asDevice();
+    expect((await (await list()).json()).initiatives).toHaveLength(3);
+  });
+
   it("answers list with an unknown id, or another person's id, with a 404", async () => {
     const missing = await mcpRefusal({ action: "list", id: "missing" });
     expect(missing.status).toBe(404);

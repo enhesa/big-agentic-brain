@@ -123,9 +123,10 @@ short. The server sets every time itself, so send none except `health.checkedAt`
 
 ## The other actions
 
-- `list`: your initiatives with `seq`, open questions and a data-health summary. With `id`: that
-  initiative's record, with its `seq`. A field that is empty or false is left out; no `kind` means a
-  project.
+- `list`: your initiatives with `seq`, open questions and a data-health summary. Finished projects
+  are only counted, in `done`, unless all are finished; `"record": { "state": "done" }` lists them.
+  With `id`: that initiative's record, with its `seq`. A field that is empty or false is left out; no
+  `kind` means a project.
 - `remove` with `id`: when an initiative should not be shown any more. Its log stays.
 - `backfill_link`: only when the person asks to backfill their log from old sessions. It returns
   a link for one upload within 15 minutes. Give it to the person for the backfill tool's upload
@@ -133,8 +134,8 @@ short. The server sets every time itself, so send none except `health.checkedAt`
 
 ## First use: sync current sessions
 
-On first use, if `list` returns no initiatives, offer the person once (never again in the same
-session, and not if they decline) to sync their active sessions to the page: the BAB Tasks
+On first use, if `list` without a `state` returns no initiatives, offer the person once (never again in
+the same session, and not if they decline) to sync their active sessions to the page: the BAB Tasks
 sync tool reads their recent local sessions, writes a draft of current initiatives with tasks and
 open questions, and uploads it only after they have read the draft and said yes. When they accept,
 call `backfill_link` for the upload link and hand it over; never upload yourself and never read
@@ -154,7 +155,7 @@ Run the BAB Tasks sync tool from the BAB repository, as its documentation descri
   shown as possibly stale. Leave answered ones out of the next publish.
 - The page shows active initiatives, and a done one under Finished for 14 days after its last
   publish. Parked and silent ones (no publish for 14 days) leave the page. Whatever leaves the
-  page stays in `list` and in the log. A record goes 30 days after its last publish, a
+  page can still be listed and stays in the log. A record goes 30 days after its last publish, a
   parked or paused one after 180 days. `list` gives each record's `expiresInDays`.
 - Recurring upkeep is overdue when its health is older than 26 hours (daily), 8 days (weekly) or
   2 hours (drain).

@@ -1501,10 +1501,12 @@ export interface CcListItem {
   overdue: boolean;
 }
 
-export function ccList(owner: string, now: number = Date.now()): { initiatives: CcListItem[]; dataHealth: CcDataHealth; usage: ReturnType<typeof usageAnswer>; lastPush: string | null } {
+/** Every initiative as one line, or only those in `state`. The totals beside them always count all. */
+export function ccList(owner: string, now: number = Date.now(), state?: State): { initiatives: CcListItem[]; dataHealth: CcDataHealth; usage: ReturnType<typeof usageAnswer>; lastPush: string | null } {
   ready(now);
   const all = sortRecords([...loadRecords(owner).values()]);
-  const initiatives = all.map((r) => {
+  const asked = state ? all.filter((r) => r.state === state) : all;
+  const initiatives = asked.map((r) => {
     pruneQuestions(r, now);
     const f = flagsOf(r, now);
     return {
@@ -1721,8 +1723,9 @@ export function runTasks(
     }
     case "list":
       // With an id: that one initiative, whole (the same answer as GET /api/tasks/<id>).
-      pick(["id"]);
-      return args.id === undefined ? ccList(owner) : ccGet(owner, args.id);
+      pick(["id", "state"]);
+      if (args.id !== undefined) return ccGet(owner, args.id);
+      return ccList(owner, Date.now(), args.state == null ? undefined : oneOf(args.state, CC_STATES, "state"));
     case "remove":
       pick(["id"]);
       return ccRemove(owner, { id: args.id }, via);

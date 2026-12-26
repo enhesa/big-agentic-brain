@@ -58,6 +58,7 @@ One lib (`lib/tasks.ts`) behind one MCP tool and the REST routes.
 | `publish` (the whole record, optional `worked`, `size` and `expectSeq`) | `PUT /api/tasks/<id>` |
 | `patch` (only what changes in an existing record, optional `worked`, `size` and `expectSeq`; see Patch) | `PATCH /api/tasks/<id>` |
 | `list` | `GET /api/tasks` |
+| `list` with `state` in `record` (`active`, `parked` or `done`: only those) | `GET /api/tasks` has them all |
 | `list` with `id` (one record, owner only; 404 for an unknown id) | `GET /api/tasks/<id>` |
 | `remove` (`id`) | `POST /api/tasks/<id>/actions` |
 | `backfill_link` (a single-use upload link, see Backfill) | `POST /api/tasks/backfill/<token>` takes the upload |
@@ -113,9 +114,13 @@ In short:
 - The MCP tool answers shorter than REST, because an agent pays for every character on each later
   turn (`lib/mcp-answers.ts`). A publish or patch answers `id`, `seq`, `openQuestionIds`, `dismissed`,
   `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
-  the kind of a project; with `id` it gives what a publish takes, plus `seq`, `updatedAt`, `progress`,
-  `clearedQuestionIds` and what needs attention. The text of cleared questions, task times and the
-  list of writers are on REST only.
+  the kind of a project. It counts finished projects (`done`) instead of listing them: they are most of
+  a long list and seldom what an agent looks for. It lists them when asked, with
+  `"record": {"state": "done"}`, and when all are finished, so an agent does not take the list of someone
+  who finished everything for a first use. An empty list of one state says that there are others (`hint`).
+  Finished upkeep stays in the list, where a scheduled run looks for its card. With `id` it gives what a
+  publish takes, plus `seq`, `updatedAt`, `progress`, `clearedQuestionIds` and what needs attention. The
+  text of cleared questions, task times and the list of writers are on REST only.
 - A 409 answer includes the current record: merge it and send the publish or patch again. REST returns it as
   `current`; the MCP tool puts it in the error text after `current: `, because an MCP error is text only.
 - Publishing the same record again changes nothing (`unchanged: true`): no new `seq` or audit row.
@@ -396,7 +401,7 @@ The old opt-in switch is two columns on `users`, kept and no longer read.
 
 Retention, one rule each: the page shows active initiatives that are not silent, and a done
 project for 14 days after its last write (in the Finished column). Parked, silent, long-done and
-done recurring ones are off the page and stay in `list` and in the log. Any other record goes
+done recurring ones are off the page. An agent can still list them, and they stay in the log. Any other record goes
 30 days after its last write. A parked or paused one goes after 180 days: it was set aside on purpose, but a backfill also
 creates parked records nobody chose, so it is not kept forever. Each `list` item carries
 `expiresInDays`, the whole days left before the sweep deletes it. The log
