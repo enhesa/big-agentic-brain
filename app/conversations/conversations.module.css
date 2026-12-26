@@ -80,19 +80,6 @@
   display: flex;
   flex-direction: column;
   max-width: 76%;
-  opacity: 0;
-  animation: msgIn 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-
-@keyframes msgIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 .msgLeft {
@@ -251,13 +238,6 @@
   .started {
     margin-left: 0;
     width: 100%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .msg {
-    animation: none;
-    opacity: 1;
   }
 }
 

@@ -7,6 +7,7 @@
 }
 
 .diagramCard {
+  position: relative;
   padding: 24px;
   overflow-x: auto;
 }
@@ -61,6 +62,7 @@
    The soft edge is CSS only: covers in the sheet's own colour ride on the content and hide the
    shadows once the end is reached, so a shadow shows only on the side that still has more. */
 .scroller {
+  position: relative;
   overflow-x: auto;
   overflow-y: hidden;
   /* The covers are solid for longer (16px) than the shadows are wide (14px), or a faint line

@@ -10,6 +10,7 @@ import {
   formatDueDate,
   dueState,
   type DueState,
+  type OpenGroup,
   type ReminderGroups,
 } from "@/lib/reminders-view";
 import { formatRelativeTime } from "@/lib/relative-time";
@@ -80,7 +81,7 @@ function RemindersList({ groups }: { groups: ReminderGroups }) {
       <ReminderGroup label="Overdue" group="overdue" items={overdue} />
       <ReminderGroup label="Due soon" group="dueSoon" items={dueSoon} />
       <ReminderGroup label="Later" group="later" items={later} />
-      {/* Folded while something is open. With nothing open it is all there is to see. */}
+      {/* Folded while something is open. With nothing open its lines are all there is to see. */}
       <ReminderGroup label="Done" group="done" items={done} collapsed={open > 0} />
     </>
   );
@@ -101,13 +102,16 @@ function ReminderGroup({
 
   // A template string keeps this one text node; JSX would split it with comment markers.
   const heading = `${label} · ${items.length}`;
-  const list = (
-    <ul className={styles.list}>
-      {items.map((t) => (
-        <ReminderCard key={t.id} t={t} group={group} />
-      ))}
-    </ul>
-  );
+  const list =
+    group === "done" ? (
+      <DoneList items={items} />
+    ) : (
+      <ul className={styles.list}>
+        {items.map((t) => (
+          <ReminderCard key={t.id} t={t} group={group} />
+        ))}
+      </ul>
+    );
 
   if (collapsed) {
     // Native disclosure: no JS, and the heading stays a real h2 for screen readers.
@@ -129,27 +133,51 @@ function ReminderGroup({
   );
 }
 
+/** Finished reminders, one line each. What one said opens under its line. */
+function DoneList({ items }: { items: TodoRow[] }) {
+  const line = (t: TodoRow) => (
+    <>
+      <span className={styles.doneTitle}>{t.title}</span>
+      <span className={styles.doneWhen}>{`done ${formatRelativeTime(t.updated_at)}`}</span>
+    </>
+  );
+  return (
+    <ul className={`card ${styles.doneList}`}>
+      {items.map((t) => (
+        <li key={t.id} data-state="done">
+          {t.body ? (
+            <details>
+              <summary className={styles.doneRow}>{line(t)}</summary>
+              <ReminderBody text={t.body} />
+            </details>
+          ) : (
+            <div className={styles.doneRow}>{line(t)}</div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const CHIP_CLASS: Record<DueState, string> = {
   overdue: styles.chipOverdue,
   today: styles.chipToday,
   soon: styles.chipSoon,
   later: styles.chipLater,
-  done: styles.chipDone,
 };
 
-function ReminderCard({ t, group }: { t: TodoRow; group: keyof ReminderGroups }) {
+function ReminderCard({ t, group }: { t: TodoRow; group: OpenGroup }) {
   const state = dueState(group, t.due_at);
-  const chipText = state === "done" ? "Done" : (formatDueDate(t.due_at, undefined, t.due_has_time === 1) ?? "No due date");
   const updated = t.updated_at !== t.created_at;
 
   return (
-    <li className={`card ${styles.card} ${state === "done" ? styles.done : ""}`}>
+    <li className={`card ${styles.card}`}>
       <h3 className={styles.title}>{t.title}</h3>
       <div className={styles.meta}>
         <span className={`${styles.chip} ${CHIP_CLASS[state]}`} data-state={state}>
-          {chipText}
+          {formatDueDate(t.due_at, undefined, t.due_has_time === 1) ?? "No due date"}
         </span>
-        {t.due_at && state !== "done" ? (
+        {t.due_at ? (
           t.due_has_time === 1 ? (
             <LocalTime iso={t.due_at} />
           ) : (
@@ -157,11 +185,7 @@ function ReminderCard({ t, group }: { t: TodoRow; group: keyof ReminderGroups })
           )
         ) : null}
         <span>Created {formatRelativeTime(t.created_at)}</span>
-        {state === "done" ? (
-          <span>Completed {formatRelativeTime(t.updated_at)}</span>
-        ) : updated ? (
-          <span>Updated {formatRelativeTime(t.updated_at)}</span>
-        ) : null}
+        {updated ? <span>Updated {formatRelativeTime(t.updated_at)}</span> : null}
       </div>
       {t.body ? <ReminderBody text={t.body} /> : null}
     </li>

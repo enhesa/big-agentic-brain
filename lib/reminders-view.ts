@@ -36,6 +36,9 @@ export interface ReminderGroups {
   done: TodoRow[];
 }
 
+/** The groups whose reminders are still to do. */
+export type OpenGroup = Exclude<keyof ReminderGroups, "done">;
+
 /** Cap on how many recently-done reminders the page shows; it's a glance-back, not an archive. */
 const DONE_LIMIT = 20;
 
@@ -87,7 +90,7 @@ export function formatDueDate(
   return `${-diffDays} days overdue`;
 }
 
-export type DueState = "overdue" | "today" | "soon" | "later" | "done";
+export type DueState = "overdue" | "today" | "soon" | "later";
 
 /**
  * Drives the due chip's colour. `soon` versus `later` is decided by the group the
@@ -95,11 +98,10 @@ export type DueState = "overdue" | "today" | "soon" | "later" | "done";
  * never disagree with the heading above it.
  */
 export function dueState(
-  group: keyof ReminderGroups,
+  group: OpenGroup,
   dueAt: string | null,
   today: string = todayUtc(),
 ): DueState {
-  if (group === "done") return "done";
   if (group === "overdue") return "overdue";
   if (dueAt && toCalendarDate(dueAt) === today) return "today";
   return group === "dueSoon" ? "soon" : "later";

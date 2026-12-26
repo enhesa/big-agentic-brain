@@ -17,6 +17,20 @@ type Query = { review?: string | string[]; check?: string | string[]; list?: str
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const count = (n: number) => n.toLocaleString("en-US");
 const days = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
+const reads = (n: number) => (n === 0 ? "No agent read it yet." : `Agents read it on ${days(n)}.`);
+
+/** About how many lines a text takes on a wide screen. A line of code scrolls instead of wrapping, and a link does not show its address. */
+function linesOf(body: string): number {
+  let code = false;
+  let lines = 0;
+  for (const line of body.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) code = !code;
+    else lines += code ? 1 : Math.max(1, Math.ceil(line.replace(/\]\([^)]*\)/g, "]").length / 80));
+  }
+  return lines;
+}
+/** Such a text shows its start, with the rest one click away. */
+const isLong = (body: string) => linesOf(body) > 20;
 
 /** Each maintainer list: its tab, what is in it, and what an empty one means. */
 const LISTS: Record<ReviewList, { tab: string; hint: string; empty: string }> = {
@@ -77,7 +91,7 @@ export default async function ReviewPage({ searchParams }: { searchParams?: Prom
       <p className={styles.commentMeta}>
         {i.reason === "followUp"
           ? `You answered ${i.lastAnswer === "no" ? "No" : "Not sure"}. It waits for a fix: your agent can find the new version, or retire it from its page.`
-          : `${i.own ? "You wrote this. " : ""}Last checked ${i.checkedDaysAgo} days ago. Agents read it on ${days(i.readDays)}.`}
+          : `${i.own ? "You wrote this. " : ""}Last checked ${i.checkedDaysAgo} days ago. ${reads(i.readDays)}`}
       </p>
       {i.reason === "due" ? (
         <form method="post" action={`/memory/${encodeURIComponent(i.id)}/recheck`} className={styles.reviewForm}>
@@ -126,7 +140,7 @@ export default async function ReviewPage({ searchParams }: { searchParams?: Prom
           </span>
           {i.flags[0]?.note ? <span className={styles.reviewReason}>{i.flags[0].note}</span> : null}
           <span className={styles.reviewMeta}>
-            {`By ${i.authorName}, saved ${formatAge(ageInfo({ created_at: i.createdAt, expires_at: null }).ageDays)}. Agents read it on ${days(i.readDays)}.`}
+            {`By ${i.authorName}, saved ${formatAge(ageInfo({ created_at: i.createdAt, expires_at: null }).ageDays)}. ${reads(i.readDays)}`}
           </span>
         </summary>
         <div className={styles.reviewOpen}>
@@ -137,7 +151,18 @@ export default async function ReviewPage({ searchParams }: { searchParams?: Prom
             </>
           ) : null}
           <h3>What the memory says</h3>
-          <Markdown source={i.body} className={styles.reviewBody} />
+          <div className={styles.longText}>
+            <Markdown source={i.body} className={styles.reviewBody} />
+            {/* Holds only its summary: the stylesheet shows the whole text while it is open. */}
+            {isLong(i.body) ? (
+              <details className={styles.showAll}>
+                <summary>
+                  <span className={styles.whenShut}>Show the whole text</span>
+                  <span className={styles.whenOpen}>Show less</span>
+                </summary>
+              </details>
+            ) : null}
+          </div>
           <p className={styles.commentMeta}>
             {`Trust: ${i.trust.label}. `}
             <Link href={`/memory/${i.id}`} className={styles.link}>

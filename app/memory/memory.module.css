@@ -442,22 +442,6 @@
   border-top: 1px solid var(--hairline);
 }
 
-.row {
-  opacity: 0;
-  animation: rowIn 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
-}
-
-@keyframes rowIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .rowLink {
   /* Positioning context for .title::after's stretched overlay below — the
      row itself is a plain div now, not a link (see app/memory/page.tsx),
@@ -1127,11 +1111,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .row {
-    animation: none;
-    opacity: 1;
-  }
-
   .rowLink,
   .chip,
   .search,
@@ -1678,6 +1657,42 @@
   font-size: 0.98rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
+}
+
+/* A long memory shows its first lines, so the note and the two buttons stay near the reason. The
+   rest opens below, also when the keyboard reaches a link in it. Paper gets all of it. */
+@media screen {
+  .longText:has(> .showAll:not([open])) > .reviewBody:not(:focus-within) {
+    max-height: 24rem;
+    margin-bottom: 4px;
+    overflow: hidden;
+    /* Measured from the top: a text that turns out short is not faded at its end. */
+    mask-image: linear-gradient(to bottom, #000 19rem, transparent 24rem);
+  }
+}
+
+.showAll {
+  margin: 0 0 14px;
+}
+
+.showAll > summary {
+  width: fit-content;
+  padding: 6px 0;
+  border-radius: 6px;
+  color: var(--teal-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.showAll > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.showAll[open] .whenShut,
+.showAll:not([open]) .whenOpen {
+  display: none;
 }
 
 .reviewMore {

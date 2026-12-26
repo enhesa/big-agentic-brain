@@ -147,8 +147,12 @@ describe("Inbox, a thread and Reminders on paper", () => {
 
   it("nothing moves for a reader who asked for less motion", () => {
     expect(media(inbox, "(prefers-reduced-motion: reduce)")).toMatch(/\.row\s*\{\s*transition:\s*none/);
-    const still = media(thread, "(prefers-reduced-motion: reduce)");
-    expect(still).toMatch(/animation:\s*none/);
-    expect(still).toMatch(/opacity:\s*1/);
+    expect(media(reminders, "(prefers-reduced-motion: reduce)")).toMatch(/\.summary::before,\s*\.doneRow::before\s*\{\s*transition:\s*none/);
+  });
+
+  it("messages and memories are there at once: no row waits for its turn to appear", () => {
+    expect(rule(thread, ".msg")).not.toMatch(/opacity|animation/);
+    expect(sheet("app/memory/memory.module.css")).not.toMatch(/\n\s*\.row\s*\{[^}]*(opacity|animation)/);
+    for (const file of ["app/conversations/ThreadTimeline.tsx", "app/memory/page.tsx"]) expect(read(file)).not.toContain("animationDelay");
   });
 });

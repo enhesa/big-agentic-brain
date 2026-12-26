@@ -4,13 +4,13 @@ import { getViewer } from "@/lib/notify-auth";
 import { trustProxyHeaders } from "@/lib/session";
 import { currentUser, type ProxyUser } from "@/lib/user";
 import { getLinkedUserId } from "@/lib/proxy-links";
-import { listDevices, recentDeviceNotices } from "@/lib/devices";
+import { deviceName, listDevices, recentDeviceNotices, type DeviceSummary } from "@/lib/devices";
 import { areasOf, AREAS_PER_PERSON_MAX, AREA_MAX, AREA_NOTE_MAX, CONTACTS_PER_AREA_MAX } from "@/lib/area-contacts";
 import { getUser } from "@/lib/users";
 import { teamLabel, teamTags } from "@/lib/teams";
 import { listRecentConnections, CONNECTION_TTL_DAYS } from "@/lib/mcp-connections";
 import { describeIp } from "@/lib/client-ip";
-import { formatDate } from "@/lib/me-web";
+import { formatDate } from "@/lib/branding";
 import { formatRelativeTime } from "@/lib/relative-time";
 import LinkBrowserNotice from "@/app/components/LinkBrowserNotice";
 import { auditRequest } from "@/lib/request-audit";
@@ -62,8 +62,11 @@ export default async function DevicesPage({ searchParams }: { searchParams?: Pro
   );
 }
 
+const lastUsed = (d: DeviceSummary) => d.lastSeenAt ?? d.createdAt;
+
 function LinkedView({ email, showUnlink, profileError }: { email: string; showUnlink: boolean; profileError: boolean }) {
-  const devices = listDevices(email);
+  // The one in use on top: the old ones to forget are at the end.
+  const devices = listDevices(email).sort((a, b) => lastUsed(b) - lastUsed(a));
   const connections = listRecentConnections(email);
   // Devices the person's sessions still mention as new (lib/devices.ts recentDeviceNotices).
   const notices = recentDeviceNotices(email);
@@ -100,7 +103,7 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
             </form>
           ) : null}
           <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Your devices">
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.stack}`}>
             <caption>Your devices</caption>
             <thead>
               <tr>
@@ -114,25 +117,29 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
               </tr>
             </thead>
             <tbody>
-              {devices.map((d) => (
-                <tr key={d.id}>
-                  <td>
-                    {d.label}
-                    {fresh.has(d.id) ? <span className={styles.freshTag}>New</span> : null}
-                  </td>
-                  <td>{describeIp(d.connectedIp)}</td>
-                  <td>{formatDate(d.createdAt)}</td>
-                  <td>{d.lastSeenAt ? formatRelativeTime(new Date(d.lastSeenAt).toISOString()) : "never"}</td>
-                  <td>
-                    <form method="post" action="/me/devices/revoke">
-                      <input type="hidden" name="id" value={d.id} />
-                      <button type="submit" className={buttons.btn}>
-                        Forget
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-              ))}
+              {devices.map((d) => {
+                const { name, system } = deviceName(d.label);
+                return (
+                  <tr key={d.id}>
+                    <td title={d.label}>
+                      {name}
+                      {system ? <span className={styles.system}>{system}</span> : null}
+                      {fresh.has(d.id) ? <span className={styles.freshTag}>New</span> : null}
+                    </td>
+                    <td data-label="From">{describeIp(d.connectedIp)}</td>
+                    <td data-label="Identified">{formatDate(new Date(d.createdAt))}</td>
+                    <td data-label="Last seen">{d.lastSeenAt ? formatRelativeTime(new Date(d.lastSeenAt).toISOString()) : "never"}</td>
+                    <td>
+                      <form method="post" action="/me/devices/revoke">
+                        <input type="hidden" name="id" value={d.id} />
+                        <button type="submit" className={buttons.btn} aria-label={`Forget ${name}`}>
+                          Forget
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
           </div>
@@ -166,7 +173,7 @@ function LinkedView({ email, showUnlink, profileError }: { email: string; showUn
               {connections.map((c, i) => (
                 <tr key={i}>
                   <td>MCP session</td>
-                  <td>{formatDate(c.createdAt)}</td>
+                  <td>{formatDate(new Date(c.createdAt))}</td>
                   <td>{formatRelativeTime(new Date(c.lastSeenAt).toISOString())}</td>
                 </tr>
               ))}
@@ -249,9 +256,9 @@ function Profile({ email, error }: { email: string; error: boolean }) {
       <form method="post" action="/me/devices/profile" className={`${styles.form} ${styles.split}`}>
         <input type="hidden" name="action" value="add" />
         <label htmlFor="area">Area</label>
-        <input id="area" name="area" type="text" maxLength={AREA_MAX} placeholder="toxicology" required />
+        <input id="area" name="area" type="text" maxLength={AREA_MAX} placeholder="for example toxicology" required />
         <label htmlFor="note">Ask me about</label>
-        <input id="note" name="note" type="text" maxLength={AREA_NOTE_MAX} placeholder="regulatory lists, certifications" />
+        <input id="note" name="note" type="text" maxLength={AREA_NOTE_MAX} placeholder="for example regulatory lists" />
         <button type="submit" className={buttons.primary}>
           Add
         </button>

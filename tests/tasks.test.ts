@@ -885,8 +885,16 @@ describe("derived flags and the live view", () => {
     publish({ source: { machine: "vm-1", session: "s-2" } });
     expect(cc.ccView(OWNER).needsYou[0].question.stale).toBe(true);
     expect(cc.ccView(OWNER).records[0].twoWriters).toBe(true);
-    publish({ state: "done", source: { machine: "laptop-1", session: "s-1" } });
+    publish({ state: "parked", source: { machine: "laptop-1", session: "s-1" } });
     expect(cc.ccView(OWNER).dataHealth.staleQuestions).toBe(1);
+  });
+
+  it("tags a question left on a finished initiative and does not count it: that one asks nothing", () => {
+    publish({ state: "done" });
+    const v = cc.ccView(OWNER);
+    expect(v.records[0].questionViews.map((q) => q.stale)).toEqual([true]);
+    expect(v.dataHealth.staleQuestions).toBe(0);
+    expect(run({ action: "list" }).dataHealth).toMatchObject({ staleQuestions: 0 });
   });
 
   it("paused hides questions and counts nothing as stale or silent, and stays on the page", () => {

@@ -306,3 +306,21 @@ describe("/admin/links page", () => {
     await expect(render()).rejects.toThrow();
   });
 });
+
+describe("/admin page", () => {
+  it("names people, and gives each size the unit that fits it", async () => {
+    const { upsertUser } = await import("../lib/users");
+    upsertUser({ id: TARGET, email: TARGET, name: "Alice Example", roles: [] });
+    upsertUser({ id: MAINT, email: MAINT, name: "Mia Maint", roles: [] });
+    const { putFile } = await import("../lib/files");
+    const text = new TextEncoder().encode("a".repeat(1500));
+    await putFile({ ownerId: TARGET, name: "notes.txt", body: new Blob([text]).stream(), declaredSize: text.length }, "mcp", "https://bab.example.com");
+    asViewer(MAINT);
+    const { renderToReadableStream } = await import("react-dom/server.edge");
+    const { default: Page } = await import("../app/admin/page");
+    const html = (await new Response(await renderToReadableStream((await Page()) as never)).text()).replaceAll("<!-- -->", "");
+    expect(html).toContain(`<td title="${TARGET}">Alice Example</td><td>2 KB</td><td>1</td>`);
+    expect(html).toContain("2 KB on disk, from 1 person");
+    expect(html).not.toContain("0.0 MB");
+  });
+});

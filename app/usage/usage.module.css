@@ -660,6 +660,10 @@
   right: calc(100% + 6px);
 }
 
+.tipIn {
+  right: 0;
+}
+
 .tipLine {
   display: flex;
   align-items: center;
@@ -784,6 +788,19 @@
   gap: 14px;
   padding: 6px 0;
   font-size: 0.88rem;
+}
+
+/* One column of names, as wide as the longest and at most half: the bars still start on one line. */
+@supports (grid-template-columns: subgrid) {
+  .hbars:not(.hbars2) {
+    display: grid;
+    grid-template-columns: fit-content(50%) minmax(0, 1fr);
+  }
+
+  .hbars:not(.hbars2) > .hbar {
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
 }
 
 .hbarLabel {
@@ -1168,6 +1185,7 @@ a.mini:hover {
 }
 
 .tableWrap {
+  position: relative;
   overflow-x: auto;
   background: var(--u-surface);
   border: 1px solid var(--u-line);
@@ -1430,10 +1448,8 @@ a.mini:hover {
     border-radius: 2px;
     color: transparent;
   }
-}
 
-/* No room beside a week: its box stands above it. */
-@media (max-width: 360px) {
+  /* No room beside a week in the middle: its box stands above it. */
   .tip {
     top: auto;
     bottom: calc(100% + 4px);
@@ -1452,7 +1468,9 @@ a.mini:hover {
   .tipLine strong {
     padding-left: 8px;
   }
+}
 
+@media (max-width: 360px) {
   /* Into the padding of the card, away from the name before it. */
   .xLabelEnd {
     right: -12px;

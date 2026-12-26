@@ -34,6 +34,9 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
   const offset = Math.max(Number.parseInt(params.offset ?? "0", 10) || 0, 0);
 
   const page = list({ status, kind, area, q: q || undefined, sort, limit: PAGE_SIZE, offset });
+  const filtered = Boolean(status || kind || area || q);
+  // How much there is in all, asked only when this list has nothing to show.
+  const everything = page.items.length === 0 ? list({ status: "all", limit: 1 }).total : 0;
 
   const next = new URLSearchParams();
   if (status) next.set("status", status);
@@ -97,7 +100,20 @@ export default async function FeedbackPage({ searchParams }: { searchParams: Pro
 
       {page.items.length === 0 ? (
         <p className={`card ${styles.empty}`}>
-          No feedback here yet. <Link href="/feedback/new">Post the first one</Link>, or ask your agent to use bab_feedback.
+          {everything === 0 ? (
+            <>
+              No feedback yet. <Link href="/feedback/new">Post the first one</Link>, or ask your agent to use bab_feedback.
+            </>
+          ) : filtered || page.total > 0 ? (
+            <>
+              Nothing matches. Try other filters, or <Link href="/feedback">see what is open</Link>.
+            </>
+          ) : (
+            <>
+              Nothing is open. <Link href="/feedback?status=all">{`See the ${everything} answered`}</Link>, or{" "}
+              <Link href="/feedback/new">post something new</Link>.
+            </>
+          )}
         </p>
       ) : (
         <ul className={styles.list}>
