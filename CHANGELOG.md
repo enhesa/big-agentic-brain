@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.52.0](https://github.com/enhesa/big-agentic-brain/compare/v2.51.0...v2.52.0) (2026-12-26)
+
+
+### Features
+
+* **SOFTARCH-71:** count finished initiatives in an agent's task list ([#292](https://github.com/enhesa/big-agentic-brain/issues/292)) ([8259f0a](https://github.com/enhesa/big-agentic-brain/commit/8259f0a5d3a3adeca90ababbc168247b5a7b3717))
+* **SOFTARCH-71:** keep long memories, old reminders and devices short ([#291](https://github.com/enhesa/big-agentic-brain/issues/291)) ([6e64076](https://github.com/enhesa/big-agentic-brain/commit/6e640769cb9e1b6eecda4f9e5dfc85a7a78ada11))
+
 ## [2.51.0](https://github.com/enhesa/big-agentic-brain/compare/v2.50.1...v2.51.0) (2026-12-25)
 
 
