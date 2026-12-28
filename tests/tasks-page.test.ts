@@ -804,10 +804,12 @@ describe("the tasks audit skill", () => {
     expect(text).toContain("Never message anyone");
     // A question or patch on a quiet card keeps it on the page, so the audit only names it in its own line.
     expect(text).toContain("Never ask on a card whether it is still active");
+    // Any patch brings a card that left the page back to it.
+    expect(text).toContain("A `silent` card has left the page, and any patch brings it back for 14 days. Patch it only to mark a task `done`");
     // The only two flags it leaves on a card.
     expect([...new Set(text.match(/`audit-[^`]+`/g))].sort()).toEqual(["`audit-closed-pr-<taskid>`", "`audit-confirm-<questionid>`"]);
     // It closes nothing with work, a question, an open PR or a recent write on it.
-    expect(text).toMatch(/Finished: an `active` project that has tasks, all of them `done` before this run, no open question, no linked PR known to be open, and an `updatedAt` 7 or more days old\./);
+    expect(text).toMatch(/Finished: an `active` project that is not `silent` and has tasks, all of them `done` before this run, no open question, no linked PR known to be open, and an `updatedAt` 7 or more days old\./);
   });
 
   it("the plugin skill is the served text with the placeholder swapped", () => {
