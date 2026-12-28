@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.52.2](https://github.com/enhesa/big-agentic-brain/compare/v2.52.1...v2.52.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** keep the tasks audit off cards that left the page ([#299](https://github.com/enhesa/big-agentic-brain/issues/299)) ([9fce7ab](https://github.com/enhesa/big-agentic-brain/commit/9fce7ab6dc1da75bf27e6ef6fe05d27a3da66d59))
+
 ## [2.52.1](https://github.com/enhesa/big-agentic-brain/compare/v2.52.0...v2.52.1) (2026-12-28)
 
 
