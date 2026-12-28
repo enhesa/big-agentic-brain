@@ -20,6 +20,7 @@ its evidence and correct the status. You change status only. The person decides 
 - Allowed on an audited card: set a task `done` or `in_progress`, close a finished project (step 5), add a question, add a task with an `audit-` id. Set `health` only on the audit's own recurring card.
 - Never `remove` a task, question, initiative or link. The one exception is your own `audit-` item that no longer holds, or whose id is not under Stable ids (an older version of this skill added it). Never set `state` to `parked`. Set it to `done` only for a finished project (step 5).
 - Never ask on a card whether it is still active or can be closed. An open question moves a card to Needs you, and any patch restarts its 14 days on the page, so asking keeps dead cards in sight. Quiet and overdue cards go in the report line (step 7).
+- A `silent` card has left the page, and any patch brings it back for 14 days. Patch it only to mark a task `done`: add no flag, remove nothing and do not close it.
 - Never message anyone, comment on a PR or ticket, merge, approve or deploy. Read only outside BAB Tasks.
 - Evidence you cannot check (no access, tool missing, a login needed) stays as it is. Never guess done. Count it as unverified.
 - No secrets, client names or customer data in any field.
@@ -39,7 +40,7 @@ The audit runs every night. Every item it adds uses a fixed id, so a rerun never
 
 ## Steps
 
-1. `bab_tasks` `list`. Take every `active` initiative and every `parked` one. Skip `done` (most lists only count those), and skip `priority: paused` cards. Note each card's `updatedAt`, `overdue` and `expiresInDays`.
+1. `bab_tasks` `list`. Take every `active` initiative and every `parked` one. Skip `done` (most lists only count those), and skip `priority: paused` cards. Note each card's `updatedAt`, `silent`, `overdue` and `expiresInDays`.
 2. Write the checklist first: one line per card id from step 1, in order, in a scratch file or your reply, before you check anything. Work through it and mark each line `checked` or `could not verify: <reason>`. The run may close only when no line is left blank. Do not stop at a few cards because the first ones took long.
    If the task prompt names an evidence file (card ids, links, PR states), read it and use it instead of fetching the same state again. Fetch only what it lacks.
 3. For each card, `list` with its `id` for the record and `seq`.
@@ -49,7 +50,7 @@ The audit runs every night. Every item it adds uses a fixed id, so a rerun never
    - A ticket is closed or done: mark the task it covers `done` only when the task names that ticket. Otherwise leave it.
    - A file or doc the task says to write exists and has content: `done`. An empty or missing one stays.
 5. Then look at the card as a whole. Tasks and questions with an `audit-` id do not count here.
-   - Finished: an `active` project that has tasks, all of them `done` before this run, no open question, no linked PR known to be open, and an `updatedAt` 7 or more days old. Read the card once more, then close it: patch `state` to `done`. Leave a newer one alone, the page already shows it under Finished.
+   - Finished: an `active` project that is not `silent` and has tasks, all of them `done` before this run, no open question, no linked PR known to be open, and an `updatedAt` 7 or more days old. Read the card once more, then close it: patch `state` to `done`. Leave a newer one alone, the page already shows it under Finished.
    - Quiet: any other `active` project with an `updatedAt` 7 or more days old. Do not patch it for that. Note its id for the report line.
    - Overdue: a recurring card that `list` reports as `overdue`, or that has no `health` and an `updatedAt` 7 or more days old. Do not patch it for that, and never write its `health`. Note its id for the report line.
    - Answered: a question older than 3 days that evidence answers (a merged PR, a closed ticket). Add task `audit-confirm-<questionid>` with a short text, such as "Confirm: PR merged, close the question?". Keep the question until the person answers. A recurring card takes no tasks: note its id for the report line instead.

@@ -17,7 +17,8 @@ every active or parked card against its evidence (PR, ticket, file, doc), marks 
 evidence in `worked`, and flags questions that events already answered. It closes a project when every task is
 done, no question or linked PR is open and nobody wrote to it for 7 days. It never asks whether a card is still
 active: an open question moves a card to Needs you, and any patch restarts its 14 days on the page. Quiet and
-overdue cards are named in one line on the audit's own card instead. It uses `patch` and changes status only: it
+overdue cards are named in one line on the audit's own card instead. A card that already left the page is
+patched only to mark a task done, so it does not come back for a flag. It uses `patch` and changes status only: it
 removes nothing but its own outdated flags, parks nothing and never messages anyone. It writes a checklist of every card first and may close only when each card is checked or marked "could not verify" with a reason. Health is green when all cards are checked, amber when some evidence is unverifiable, red when cards are left unchecked. It reads an evidence file named in the task prompt when one is given. A scheduled run ends by patching its own recurring card.
 
 ## Opt-in is the plugin
