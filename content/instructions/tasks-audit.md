@@ -20,7 +20,7 @@ its evidence and correct the status. You change status only. The person decides 
 - Allowed on an audited card: set a task `done` or `in_progress`, close a finished project (step 5), add a question, add a task with an `audit-` id. Set `health` only on the audit's own recurring card.
 - Never `remove` a task, question, initiative or link. The one exception is your own `audit-` item that no longer holds, or whose id is not under Stable ids (an older version of this skill added it). Never set `state` to `parked`. Set it to `done` only for a finished project (step 5).
 - Never ask on a card whether it is still active or can be closed. An open question moves a card to Needs you, and any patch restarts its 14 days on the page, so asking keeps dead cards in sight. Quiet and overdue cards go in the report line (step 7).
-- A `silent` card has left the page, and any patch brings it back for 14 days. Patch it only to mark a task `done`: add no flag, remove nothing and do not close it.
+- A `silent` card has left the page, and any patch brings it back for 14 days. Patch it only to mark a task `done`: add no flag and do not close it. In that same patch, also remove your own `audit-` items that no longer hold, so that it does not come back with an old question.
 - Never message anyone, comment on a PR or ticket, merge, approve or deploy. Read only outside BAB Tasks.
 - Evidence you cannot check (no access, tool missing, a login needed) stays as it is. Never guess done. Count it as unverified.
 - No secrets, client names or customer data in any field.
