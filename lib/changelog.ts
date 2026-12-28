@@ -20,8 +20,9 @@ export type ChangelogEntry = {
 export const CHANGELOG: ChangelogEntry[] = [
   {
     date: "2026-12-28",
-    title: "Safer test tools",
+    title: "A quieter BAB Tasks audit",
     changes: [
+      "The BAB Tasks audit stops asking \"Still active?\". It closes finished cards and lists quiet ones in one line.",
       "The tool that runs BAB's own tests is updated for security fixes. The BAB you use was not affected.",
     ],
   },

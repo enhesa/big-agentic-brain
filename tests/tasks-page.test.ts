@@ -802,6 +802,9 @@ describe("the tasks audit skill", () => {
     expect(text).not.toContain("{{ORIGIN}}");
     expect(text).toContain("Never `remove` a task, question, initiative or link.");
     expect(text).toContain("Never message anyone");
+    // A question or patch on a quiet card keeps it on the page, so the audit only names it in its own line.
+    expect(text).toContain("Never ask on a card whether it is still active");
+    expect(text).not.toMatch(/audit-(still-active|overdue|owner-gone|quiet)/);
   });
 
   it("the plugin skill is the served text with the placeholder swapped", () => {
