@@ -15,10 +15,10 @@ its evidence and correct the status. You change status only. The person decides 
 
 ## Rules
 
-- Edit audited cards with `patch`, never `publish`: another session may write the same card. Send `expectSeq` from `list`. On a 409, merge from `current` and retry once with its `seq`, then skip the card.
+- Edit audited cards with `patch`, never `publish`: another session may write the same card. Send `expectSeq` from `list`. On a 409, merge from `current` and retry once with its `seq`, then skip the card. A 409 on a card you are closing means that somebody works on it: leave it.
 - Send no `source` on an audited card. This overrides the bab-tasks rule: `source` would make you the card's owner and hide the real owner's questions behind "possibly stale".
 - Allowed on an audited card: set a task `done` or `in_progress`, close a finished project (step 5), add a question, add a task with an `audit-` id. Set `health` only on the audit's own recurring card.
-- Never `remove` a task, question, initiative or link. Never set `state` to `parked`. Set it to `done` only for a finished project (step 5).
+- Never `remove` a task, question, initiative or link. The one exception is your own `audit-` item that no longer holds, or whose id is not under Stable ids (an older version of this skill added it). Never set `state` to `parked`. Set it to `done` only for a finished project (step 5).
 - Never ask on a card whether it is still active or can be closed. An open question moves a card to Needs you, and any patch restarts its 14 days on the page, so asking keeps dead cards in sight. Quiet and overdue cards go in the report line (step 7).
 - Never message anyone, comment on a PR or ticket, merge, approve or deploy. Read only outside BAB Tasks.
 - Evidence you cannot check (no access, tool missing, a login needed) stays as it is. Never guess done. Count it as unverified.
@@ -49,13 +49,13 @@ The audit runs every night. Every item it adds uses a fixed id, so a rerun never
    - A ticket is closed or done: mark the task it covers `done` only when the task names that ticket. Otherwise leave it.
    - A file or doc the task says to write exists and has content: `done`. An empty or missing one stays.
 5. Then look at the card as a whole. Tasks and questions with an `audit-` id do not count here.
-   - Finished: an `active` project that has tasks, all of them `done`, no open question, and an `updatedAt` 7 or more days old. Close it: patch `state` to `done`. Leave a newer one alone, the page already shows it under Finished.
-   - Quiet: any other `active` project with an `updatedAt` 7 or more days old. Do not patch it. Note its id for the report line.
-   - Overdue: a recurring card that `list` reports as `overdue`. Do not patch it and never write its `health`. Note its id for the report line.
-   - Answered: a question older than 3 days that evidence answers (a merged PR, a closed ticket). Add task `audit-confirm-<questionid>` with a short text, such as "Confirm: PR merged, close the question?". Keep the question until the person answers.
+   - Finished: an `active` project that has tasks, all of them `done` before this run, no open question, no linked PR known to be open, and an `updatedAt` 7 or more days old. Read the card once more, then close it: patch `state` to `done`. Leave a newer one alone, the page already shows it under Finished.
+   - Quiet: any other `active` project with an `updatedAt` 7 or more days old. Do not patch it for that. Note its id for the report line.
+   - Overdue: a recurring card that `list` reports as `overdue`, or that has no `health` and an `updatedAt` 7 or more days old. Do not patch it for that, and never write its `health`. Note its id for the report line.
+   - Answered: a question older than 3 days that evidence answers (a merged PR, a closed ticket). Add task `audit-confirm-<questionid>` with a short text, such as "Confirm: PR merged, close the question?". Keep the question until the person answers. A recurring card takes no tasks: note its id for the report line instead.
 6. Patch one card at a time with its changed tasks, new questions, a new `state` and a `worked` line of at most 200 characters, such as "Audit: 2 tasks done by merged PRs, 1 flag" or "Audit: closed, all 5 tasks done". Put the evidence for each closed task in that line (PR title or number, checked date), shortened to fit. Skip a card with no change.
-7. Count what you did: cards checked of the step 1 total (a `could not verify` card counts as checked), tasks and cards closed, flags added, and the ids of cards that are unchecked or could not be verified, each with its reason. The report always lists them.
-   Then write the report line, at most 200 characters: these counts, the overdue ids, and how many cards are quiet with the ids that fit. Name the quiet cards with the lowest `expiresInDays` first, because a record is deleted at 0.
+7. Count what you did: cards checked of the step 1 total (a `could not verify` card counts as checked), tasks and cards closed, flags added. Give the reason for every card that is unchecked or could not be verified, in your reply or in the checklist file.
+   Then write the report line, at most 200 characters, in this order: these counts, the unchecked ids, how many could not be verified, the overdue ids, how many cards are quiet and their ids. Quiet cards with the lowest `expiresInDays` come first, because a record is deleted at 0. When the line is too long, drop quiet ids first.
 
 ## Scheduled run
 

@@ -23,6 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "A quieter BAB Tasks audit",
     changes: [
       "The BAB Tasks audit stops asking \"Still active?\". It closes finished cards and lists quiet ones in one line.",
+      "A finished card on BAB Tasks opens again when an agent adds a step or a question to it.",
       "The tool that runs BAB's own tests is updated for security fixes. The BAB you use was not affected.",
     ],
   },

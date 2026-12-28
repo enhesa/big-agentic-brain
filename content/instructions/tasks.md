@@ -88,7 +88,8 @@ Put `action`, `id` and `record` at the top level of the call. Never nest them in
 `patch` is optional. Publish stays the default; use `patch` to change a few items of an initiative
 that already exists (an unknown `id` is refused: publish it first), or when another session also
 writes it, so neither overwrites the other. Send only what changed: a field you leave out keeps its
-value, and `null` clears an optional one (never `title`, `state` or `kind`). In `tasks`,
+value, and `null` clears an optional one (never `title`, `state` or `kind`). New work or a question
+on a `done` one makes it `active` again. In `tasks`,
 `questions` and `links`, each item is a change, found by its `id` (links by `url`): a known one is
 updated with the fields you send, a new one is added, and `"remove": true` drops it (a removed
 question is cleared). Items you do not name stay as they are. `source` merges field by field; send

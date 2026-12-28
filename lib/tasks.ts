@@ -1402,6 +1402,14 @@ function assertRoom(prev: CcRecord, patch: Record<string, unknown>, merged: Reco
   }
 }
 
+/** True when the patched record holds an unfinished task or an open question that was not open before. */
+function addsWork(prev: CcRecord, input: RecordInput): boolean {
+  const wasOpen = (id: string) => prev.tasks.some((t) => t.id === id && t.status !== "done");
+  // A cleared question sent again with the same text stays cleared (see commitRecord).
+  const asked = (q: { id: string; text: string }) => prev.questions.some((p) => p.id === q.id && (!p.clearedAt || p.text === q.text));
+  return input.tasks.some((t) => t.status !== "done" && !wasOpen(t.id)) || input.questions.some((q) => !asked(q));
+}
+
 /**
  * Patch: changes part of an existing record in one transaction, so two sessions changing different
  * fields or items never overwrite each other. The merged record passes the same checks, limits and
@@ -1420,6 +1428,8 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
     const merged = mergePatch(prev, body);
     assertRoom(prev, body, merged);
     const input = validateRecord(merged);
+    // Another session may have closed the card (the audit does), and a done card hides its questions.
+    if (prev.state === "done" && body.state === undefined && addsWork(prev, input)) input.state = "active";
     // A session or machine kept from the stored record is not this call's: only the ones sent count as the writer.
     const sent = isObject(body.source) ? body.source : {};
     const session = sent.session !== undefined ? (input.source?.session ?? null) : null;
