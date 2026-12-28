@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-28",
+    title: "Safer test tools",
+    changes: [
+      "The tool that runs BAB's own tests is updated for security fixes. The BAB you use was not affected.",
+    ],
+  },
+  {
     date: "2026-12-26",
     title: "Long texts and lists stay short",
     changes: [
