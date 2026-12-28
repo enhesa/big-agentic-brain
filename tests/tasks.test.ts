@@ -290,6 +290,34 @@ describe("patch", () => {
     expect(kinds).toEqual(expect.arrayContaining(["task_done", "question_cleared", "question_asked"]));
   });
 
+  it("opens a done card again when it adds a step or a question, and only then", () => {
+    const done = [{ id: "design", text: "Design it", status: "done" }];
+    const close = (extra: Record<string, unknown> = {}) => publish({ state: "done", tasks: done, questions: [], ...extra });
+    const after = (change: Record<string, unknown>) => {
+      patch(change);
+      return cc.ccGet(OWNER, "billing-export").state;
+    };
+    close();
+    expect(after({ worked: "Read it again" })).toBe("done");
+    expect(after({ tasks: [{ id: "build", text: "Build it", status: "done" }], links: [] })).toBe("done");
+    expect(after({ tasks: [{ id: "build", status: "in_progress" }] })).toBe("active");
+    close();
+    expect(after({ questions: [{ id: "q-format", text: "CSV or JSON?" }] })).toBe("active");
+    expect(cc.ccView(OWNER).needsYou.map((n) => n.question.id)).toEqual(["q-format"]);
+    // Closing cleared that question. The same one again stays cleared, so it asks nothing.
+    close();
+    expect(after({ questions: [{ id: "q-format", text: "CSV or JSON?" }] })).toBe("done");
+    // The patch says so itself, and work that was already open when the card was closed is not new.
+    expect(after({ state: "done", tasks: [{ id: "later", text: "Drop the flag", status: "pending" }] })).toBe("done");
+    expect(after({ tasks: [{ id: "later", text: "Drop the old flag" }] })).toBe("done");
+    expect(after({ tasks: [{ id: "later", status: "in_progress" }] })).toBe("active");
+    // A question left open at close asks nothing, until it is reworded.
+    close({ questions: [{ id: "q-day", text: "Ship on Friday?" }] });
+    expect(after({ questions: [{ id: "q-day", options: ["Yes", "No"] }] })).toBe("done");
+    expect(after({ questions: [{ id: "q-day", text: "Ship on Monday?" }] })).toBe("active");
+    expect(cc.ccView(OWNER).needsYou.map((n) => n.question.text)).toEqual(["Ship on Monday?"]);
+  });
+
   it("keeps health on a recurring record unless the patch sends it", () => {
     const health = { level: "green", reason: "", checkedAt: "2026-03-02T09:00:00Z" };
     publish({ id: "billing-export", kind: "recurring", cadence: "daily", tasks: [], health });
