@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.52.1](https://github.com/enhesa/big-agentic-brain/compare/v2.52.0...v2.52.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **SOFTARCH-71:** stop the tasks audit from asking on quiet cards ([#297](https://github.com/enhesa/big-agentic-brain/issues/297)) ([c90e676](https://github.com/enhesa/big-agentic-brain/commit/c90e6766f0c0a1296a39833ba39e6a8255ba0414))
+
 ## [2.52.0](https://github.com/enhesa/big-agentic-brain/compare/v2.51.0...v2.52.0) (2026-12-26)
 
 
