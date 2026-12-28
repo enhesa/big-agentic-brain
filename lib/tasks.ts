@@ -1402,12 +1402,12 @@ function assertRoom(prev: CcRecord, patch: Record<string, unknown>, merged: Reco
   }
 }
 
-/** True when the patched record holds an unfinished task or an open question that was not open before. */
+/** True when a patch adds or restarts a task, or asks something new. What a card was closed with is not new. */
 function addsWork(prev: CcRecord, input: RecordInput): boolean {
-  const wasOpen = (id: string) => prev.tasks.some((t) => t.id === id && t.status !== "done");
-  // A cleared question sent again with the same text stays cleared (see commitRecord).
-  const asked = (q: { id: string; text: string }) => prev.questions.some((p) => p.id === q.id && (!p.clearedAt || p.text === q.text));
-  return input.tasks.some((t) => t.status !== "done" && !wasOpen(t.id)) || input.questions.some((q) => !asked(q));
+  const before = new Map(prev.tasks.map((t) => [t.id, t.status]));
+  // The same text again is no new question: it was left open, or it was cleared and stays cleared.
+  const asked = (q: { id: string; text: string }) => prev.questions.some((p) => p.id === q.id && p.text === q.text);
+  return input.tasks.some((t) => t.status !== "done" && t.status !== before.get(t.id)) || input.questions.some((q) => !asked(q));
 }
 
 /**

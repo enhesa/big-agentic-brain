@@ -149,9 +149,9 @@ the change and writes it in one transaction.
   `deadline`, `priority`, `health`, `source`). `v`, `title`, `state` and `kind` cannot be null:
   `null` there is a 400.
 - `source` merges field by field: `{ "session": "s-2" }` keeps the stored `machine`.
-- A patch that adds an unfinished task or a question to a `done` initiative makes it `active` again,
-  unless the patch sends `state`. Another session may have closed it, such as the audit, and a done
-  initiative asks nothing on the page.
+- A patch that adds an unfinished task, restarts one, or asks a new or reworded question on a `done`
+  initiative makes it `active` again, unless the patch sends `state`. Another session may have closed
+  it, such as the audit, and a done initiative asks nothing on the page.
 - `tasks`, `questions` and `links` are lists of changes. Tasks and questions are matched by `id`,
   links by `url`. A known item is updated with the fields sent, a new one is added at the end (it
   needs every required field), and `{ "id": "x", "remove": true }` (links: `url`) drops one. A

@@ -310,6 +310,12 @@ describe("patch", () => {
     // The patch says so itself, and work that was already open when the card was closed is not new.
     expect(after({ state: "done", tasks: [{ id: "later", text: "Drop the flag", status: "pending" }] })).toBe("done");
     expect(after({ tasks: [{ id: "later", text: "Drop the old flag" }] })).toBe("done");
+    expect(after({ tasks: [{ id: "later", status: "in_progress" }] })).toBe("active");
+    // A question left open at close asks nothing, until it is reworded.
+    close({ questions: [{ id: "q-day", text: "Ship on Friday?" }] });
+    expect(after({ questions: [{ id: "q-day", options: ["Yes", "No"] }] })).toBe("done");
+    expect(after({ questions: [{ id: "q-day", text: "Ship on Monday?" }] })).toBe("active");
+    expect(cc.ccView(OWNER).needsYou.map((n) => n.question.text)).toEqual(["Ship on Monday?"]);
   });
 
   it("keeps health on a recurring record unless the patch sends it", () => {

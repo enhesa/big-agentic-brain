@@ -15,7 +15,7 @@ its evidence and correct the status. You change status only. The person decides 
 
 ## Rules
 
-- Edit audited cards with `patch`, never `publish`: another session may write the same card. Send `expectSeq` from `list`. On a 409, merge from `current` and retry once with its `seq`, then skip the card. A 409 on a card you are closing means that somebody works on it: leave it.
+- Edit audited cards with `patch`, never `publish`: another session may write the same card. Send `expectSeq` from `list`. On a 409, merge from `current` and retry once with its `seq`, then skip the card. Do not retry when you were closing the card, or when `current` is `done`: its own session was there first.
 - Send no `source` on an audited card. This overrides the bab-tasks rule: `source` would make you the card's owner and hide the real owner's questions behind "possibly stale".
 - Allowed on an audited card: set a task `done` or `in_progress`, close a finished project (step 5), add a question, add a task with an `audit-` id. Set `health` only on the audit's own recurring card.
 - Never `remove` a task, question, initiative or link. The one exception is your own `audit-` item that no longer holds, or whose id is not under Stable ids (an older version of this skill added it). Never set `state` to `parked`. Set it to `done` only for a finished project (step 5).
