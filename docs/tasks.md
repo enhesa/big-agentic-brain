@@ -81,13 +81,14 @@ The MCP tool declares only `action`, `id` and `record`. Agents send the record, 
 one object in `record`. `action` and `id` go beside `record`, not inside it. An `action` inside is
 ignored, and so is an `id` when there is one beside `record`; without one, the `id` inside counts, and a
 publish or patch without any is a 400. A `record` that is not an object is a 400. Some clients send undeclared fields as strings, so on the MCP path only a numeric string `v`
-or `expectSeq` and JSON text for `tasks`, `questions`, `options`, `links`, `health` and `source`
+or `expectSeq` and JSON text for `tasks`, `questions`, `options`, `links`, `answers`, `health` and `source`
 are read (`null` clears `health`); text that does not parse is a 400 naming the field. REST stays
 strict and refuses a `record` field.
 
 Only a bound identity is served: the BAB plugin's device, the sign-in proxy, or an API token bound
 to the person. An identity sent only in headers is refused. The owner of every record is the
-resolved identity, never a body field. Nobody can read another person's records or log.
+resolved identity, never a body field. Nobody can read another person's records or log. Only an answer
+sent as a `decision` leaves the page, as a memory (see `answers` below).
 
 ## The record
 
@@ -116,7 +117,7 @@ In short:
   already exactly the current one (a retried request): that is `unchanged: true`, not a 409.
 - The MCP tool answers shorter than REST, because an agent pays for every character on each later
   turn (`lib/mcp-answers.ts`). A publish or patch answers `id`, `seq`, `openQuestionIds`, `dismissed`,
-  `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
+  `savedAnswers`, `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
   the kind of a project. It counts finished projects (`done`) instead of listing them: they are most of
   a long list and seldom what an agent looks for. It lists them when asked, with
   `"record": {"state": "done"}`, and when all are finished, so an agent does not take the list of someone
@@ -133,6 +134,16 @@ In short:
 - A question left out of a publish is cleared. The page has no Dismiss any more; a question
   dismissed there earlier stays cleared while the agent sends the same id and text (the answer
   lists it in `dismissed`).
+- `answers` keeps what the person said to a question that this call clears, or that is already cleared
+  (`lib/task-decisions.ts`, at most 10 per call). It is not part of the stored record.
+  - `strength: "decision"` saves a company-wide `decision` memory: the exact words, the question and the
+    options. The card is not named in it. The body ends with a hash of the person, the card and the
+    question, so a newer decision on the same question replaces the person's own older one and never a
+    colleague's. `supersedes` may name only a decision of the same person.
+  - `lean`, `one_time` or no `strength` saves no memory. It adds one `note` line to the person's own log.
+    A report app that the person gave `entries` can read that line, like the rest of the log.
+  - `savedAnswers` in the reply says `company` (with `memoryId`, `url` and what it `supersedes`) or
+    `private` per answer. The same answer again saves nothing twice.
 - `source.link` is deprecated. Any value is accepted, so older agents keep working, and none is
   stored or shown. Links people can open go in `links`. Older records may still hold one; the
   page never renders it.

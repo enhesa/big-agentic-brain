@@ -2356,8 +2356,11 @@ function assertSupersedeBudget(db: ReturnType<typeof getDb>, actorId: string, ad
   }
 }
 
-/** supersede() for a caller that already holds the connection's transaction. Does not emit. */
-function supersedeWithinTransaction(
+/**
+ * supersede() for a caller that already holds the connection's transaction. Does not emit, and does
+ * not count the daily cap: a caller that can reach another person's memory checks that itself.
+ */
+export function supersedeWithinTransaction(
   newId: string,
   oldId: string,
   actorId: string,

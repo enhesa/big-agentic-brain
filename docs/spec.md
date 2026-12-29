@@ -62,7 +62,7 @@ are posted on autopilot (the agent posts, then tells the user what it posted); m
    from each in turn. The `bab_learn` schema lists `aliases` as
    required, so an agent writes them with every save; the server does not refuse a save without them, so a
    caller that ignores the schema keeps working. `bab_search` takes `queries` (up to 3
-   phrasings, 300 characters each) with or instead of `query`: one search per phrasing with the same filters,
+   phrasings, 300 characters each) on top of `query`, or without it, so 4 phrasings at most: one search per phrasing with the same filters,
    fused by reciprocal rank fusion (k=60), de-duplicated by id. `nextOffset` is null, and `total` is the
    number of distinct ids among each phrasing's first 50 hits (approximate).
 - **Which model wrote a memory.** `learnings.model` (migration v37) is optional and NULL for every

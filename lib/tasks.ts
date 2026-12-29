@@ -35,6 +35,7 @@ import { ApiError, NotFoundError, TooManyRequestsError, ValidationError } from "
 import { ownerIdFor } from "./reminders-view";
 import { taskRecord, tasksAnswer } from "./mcp-answers";
 import type { AuditVia } from "./types";
+import { emit } from "./events";
 import { parseTaskAnswers, saveTaskAnswers, type SavedTaskAnswer, type TaskAnswer } from "./task-decisions";
 
 // ---------------------------------------------------------------------------
@@ -1123,7 +1124,7 @@ export interface PublishResult {
   questions: { id: string; askedAt: string; clearedAt: string | null }[];
   /** Open questions you sent that the person already dismissed on the page: they stay cleared. */
   dismissed?: string[];
-  /** Answers saved as memories by this call: the question id, the memory id and what it replaced. */
+  /** Where each answer of this call was kept: company-wide as a decision, or in the person's own log. */
   savedAnswers?: SavedTaskAnswer[];
   /** True when the record was already exactly this: nothing in it changed. */
   unchanged?: true;
@@ -1164,12 +1165,20 @@ export function ccPublish(actor: CcActor, owner: string, body: Record<string, un
   const { worked, size } = validateWorked(body);
   const answers = parseTaskAnswers(body.answers);
   ready(now);
-  return inTransaction(getDb(), () => {
+  const replaced: CommitWrite["replaced"] = [];
+  const result = inTransaction(getDb(), () => {
     const prev = loadRecord(owner, input.id);
     if (prev) pruneQuestions(prev, now);
-    const write = { op: "publish" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session: input.source?.session ?? null, machine: input.source?.machine ?? null, answers };
+    const write = { op: "publish" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session: input.source?.session ?? null, machine: input.source?.machine ?? null, answers, replaced };
     return commitRecord(actor, owner, input, prev, write, via, now);
   });
+  emitReplaced(replaced);
+  return result;
+}
+
+/** The live event of each decision a newer answer replaced, sent once the write is committed. */
+function emitReplaced(replaced: CommitWrite["replaced"]): void {
+  for (const m of replaced) emit("learning.updated", m.id, { id: m.id, title: m.title, kind: "archived" });
 }
 
 /** What a publish or patch writes besides the record, and which session wrote it. */
@@ -1184,8 +1193,10 @@ interface CommitWrite {
   /** The writing session, for the writers list, new questions and log entries. */
   session: string | null;
   machine: string | null;
-  /** Answers to questions this call clears, saved as memories (lib/task-decisions.ts). */
+  /** Answers to questions this call clears (lib/task-decisions.ts). */
   answers?: TaskAnswer[];
+  /** Filled by the write: the decisions those answers replaced, for the events after the commit. */
+  replaced: { id: string; title: string }[];
 }
 
 /**
@@ -1248,6 +1259,14 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
     writers: writers.slice(-5),
   };
   const base = { initiative: input.id, title: input.title, key: input.key, session, machine: write.machine, source: "live" as const };
+  // A binding answer becomes a memory; any other one stays in the person's own log.
+  const keepAnswers = (stored: CcQuestion[]): Pick<PublishResult, "savedAnswers"> => {
+    if (!write.answers?.length) return {};
+    const kept = saveTaskAnswers(owner, input.id, write.answers, stored, via);
+    write.replaced.push(...kept.replaced);
+    writeLog(owner, kept.notes.map((n) => ({ ...base, id: ccEntryId("note", input.id, ...n.idParts), kind: "note" as const, text: n.text, size: null, at })));
+    return { savedAnswers: kept.saved };
+  };
   const answer = (r: CcRecord, logged: string | null): PublishResult => ({
     id: r.id,
     seq: r.seq,
@@ -1274,8 +1293,7 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
         auditCc(owner, write.op, input.id, "worked", via);
       }
     }
-    const savedAnswers = write.answers?.length ? saveTaskAnswers(owner, input.id, write.answers, prev.questions, via) : [];
-    return { ...answer(prev, logged), unchanged: true, ...(savedAnswers.length ? { savedAnswers } : {}) };
+    return { ...answer(prev, logged), unchanged: true, ...keepAnswers(prev.questions) };
   }
   if (conflict) {
     throw new CcConflictError(
@@ -1294,8 +1312,7 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
     entries.push({ ...base, id: logged, kind: "worked", text: worked, size, at });
   }
   writeLog(owner, entries);
-  const savedAnswers = write.answers?.length ? saveTaskAnswers(owner, input.id, write.answers, next.questions, via) : [];
-  return { ...answer(next, logged), ...(savedAnswers.length ? { savedAnswers } : {}) };
+  return { ...answer(next, logged), ...keepAnswers(next.questions) };
 }
 
 /** The list fields a patch merges, each by its key. Links have no id: their url names them. */
@@ -1428,8 +1445,10 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
   const id = slug(body.id, "id");
   const expectSeq = parseExpectSeq(body.expectSeq);
   const { worked, size } = validateWorked(body);
+  const answers = parseTaskAnswers(body.answers);
   ready(now);
-  return inTransaction(getDb(), () => {
+  const replaced: CommitWrite["replaced"] = [];
+  const result = inTransaction(getDb(), () => {
     const prev = loadRecord(owner, id);
     if (!prev) throw new NotFoundError(`No initiative '${id}' in your BAB Tasks. patch changes an existing one; publish the whole record first.`);
     pruneQuestions(prev, now);
@@ -1442,9 +1461,11 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
     const sent = isObject(body.source) ? body.source : {};
     const session = sent.session !== undefined ? (input.source?.session ?? null) : null;
     const machine = sent.machine !== undefined ? (input.source?.machine ?? null) : null;
-    const write = { op: "patch" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session, machine, answers: parseTaskAnswers(body.answers) };
+    const write = { op: "patch" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session, machine, answers, replaced };
     return commitRecord(actor, owner, input, prev, write, via, now);
   });
+  emitReplaced(replaced);
+  return result;
 }
 
 export function ccClearQuestion(owner: string, input: { id: unknown; questionId: unknown }, via: AuditVia, now: number = Date.now()): { cleared: boolean; reason?: string } {
@@ -1639,7 +1660,7 @@ function readPlainWords(args: Record<string, unknown>, now: number): Record<stri
 }
 
 const CC_MCP_NUMBERS = ["v", "expectSeq"];
-const CC_MCP_JSON = ["record", "tasks", "questions", "links", "options", "health", "source"];
+const CC_MCP_JSON = ["record", "tasks", "questions", "links", "options", "health", "source", "answers"];
 
 /** Fields where JSON null is a real value: it clears them. */
 const CC_MCP_NULLABLE = ["health"];
@@ -1701,6 +1722,12 @@ function passGates(actor: CcActor, origin: string): string {
   return owner;
 }
 
+/** Adds the page of each shared decision, so the agent can show the person what colleagues now see. */
+function withAnswerUrls(result: PublishResult, origin: string): PublishResult {
+  if (!result.savedAnswers) return result;
+  return { ...result, savedAnswers: result.savedAnswers.map((s) => (s.memoryId ? { ...s, url: `${origin}/memory/${s.memoryId}` } : s)) };
+}
+
 /**
  * The one entry point for the REST routes and the MCP tool: switch, identity, pace, then the
  * action. The owner is always the caller's resolved identity, so every action, delete_all and the
@@ -1732,12 +1759,12 @@ export function runTasks(
     case "publish": {
       const { action: _drop, ...record } = args;
       void _drop;
-      return ccPublish(actor, owner, record, via);
+      return withAnswerUrls(ccPublish(actor, owner, record, via), origin);
     }
     case "patch": {
       const { action: _drop, ...changes } = args;
       void _drop;
-      return ccPatch(actor, owner, changes, via);
+      return withAnswerUrls(ccPatch(actor, owner, changes, via), origin);
     }
     case "list":
       // With an id: that one initiative, whole (the same answer as GET /api/tasks/<id>).

@@ -23,9 +23,9 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Routine updates",
     changes: [
       "Dependency updates: the 3D library behind the Live replay, and a newer release step in the build.",
-      "An answered BAB Tasks question can be saved as a decision, in the person's exact words.",
-      "A newer answer to the same question replaces the older decision, which stays as history.",
-      "Before a choice or a question, agents search the literal topic plus 3 broader rephrasings.",
+      "A lasting answer to a BAB Tasks question becomes a decision colleagues can find, in your exact words.",
+      "One-time and undecided answers stay private, in the activity list of your card.",
+      "Before a choice or a question, agents search with up to 3 other wordings and follow an earlier decision.",
     ],
   },
   {
