@@ -1060,7 +1060,7 @@ export const TOOLS: Tool[] = [
     title: "Search BAB",
     annotations: { title: "Search BAB", readOnlyHint: true, openWorldHint: false },
     description:
-      "Ranked matches from shared memory. Pass the literal error or wording as query plus queries: one or two rephrasings (synonyms, system plus symptom). Pass stack (your repo's) so other stacks rank last. " +
+      "Ranked matches from shared memory. Pass the literal error or wording as query plus queries: one to three rephrasings (synonyms, system plus symptom). Pass stack (your repo's) so other stacks rank last. " +
       "Results carry standing (strong, fair or weak, from colleagues' reactions), confidence (the author's own, self-declared), appliesTo, ageDays (mention it when citing an old memory), expiresInDays (only set on a time-bound fact with its own valid-until date), own: true on yours (no votes), and lastRetire (kind retire or restore, voterName, note, at): read why before you restore or retire it again. " +
       "verify: true means over 90 days old and unconfirmed, and the result carries stale: read it before acting on that memory, check it against code or docs in this task, then confirm it (note: where), correct it with bab_learn supersedes, or flag or retire it with evidence; the response's verifyHint repeats this. " +
       "freshness: fresh, due, disputed or stale; checkBy: agent (testable) or person. checkDue: true is a business fact due a person's check: use it, say it may be dated. " +
@@ -1071,7 +1071,7 @@ export const TOOLS: Tool[] = [
       type: "object",
       properties: {
         query: { type: "string", description: "A question, error, system or tool name. Empty lists active learnings by vote score." },
-        queries: { type: "array", items: { type: "string" }, description: "Up to 3 rephrasings, on top of `query`." },
+        queries: { type: "array", items: { type: "string" }, description: "Up to 3 rephrasings, on top of query." },
         tag: { type: "string", description: "Exact tag." },
         repo: { type: "string", description: "Repo slug." },
         project: {

@@ -36,7 +36,7 @@ import { ownerIdFor } from "./reminders-view";
 import { taskRecord, tasksAnswer } from "./mcp-answers";
 import type { AuditVia } from "./types";
 import { emit } from "./events";
-import { parseTaskAnswers, saveTaskAnswers, type SavedTaskAnswer, type TaskAnswer } from "./task-decisions";
+import { parseTaskAnswers, saveTaskAnswers, type MemoryEvent, type SavedTaskAnswer, type TaskAnswer } from "./task-decisions";
 
 // ---------------------------------------------------------------------------
 // Limits and vocabularies
@@ -1165,20 +1165,20 @@ export function ccPublish(actor: CcActor, owner: string, body: Record<string, un
   const { worked, size } = validateWorked(body);
   const answers = parseTaskAnswers(body.answers);
   ready(now);
-  const replaced: CommitWrite["replaced"] = [];
+  const events: CommitWrite["events"] = [];
   const result = inTransaction(getDb(), () => {
     const prev = loadRecord(owner, input.id);
     if (prev) pruneQuestions(prev, now);
-    const write = { op: "publish" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session: input.source?.session ?? null, machine: input.source?.machine ?? null, answers, replaced };
+    const write = { op: "publish" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session: input.source?.session ?? null, machine: input.source?.machine ?? null, answers, events };
     return commitRecord(actor, owner, input, prev, write, via, now);
   });
-  emitReplaced(replaced);
+  emitAfterCommit(events);
   return result;
 }
 
-/** The live event of each decision a newer answer replaced, sent once the write is committed. */
-function emitReplaced(replaced: CommitWrite["replaced"]): void {
-  for (const m of replaced) emit("learning.updated", m.id, { id: m.id, title: m.title, kind: "archived" });
+/** The live events of the decisions a call saved or replaced, sent once the write is committed. */
+function emitAfterCommit(events: CommitWrite["events"]): void {
+  for (const { type, ...m } of events) emit(type, m.id, m);
 }
 
 /** What a publish or patch writes besides the record, and which session wrote it. */
@@ -1195,8 +1195,8 @@ interface CommitWrite {
   machine: string | null;
   /** Answers to questions this call clears (lib/task-decisions.ts). */
   answers?: TaskAnswer[];
-  /** Filled by the write: the decisions those answers replaced, for the events after the commit. */
-  replaced: { id: string; title: string }[];
+  /** Filled by the write: the live events of its memories, sent after the commit. */
+  events: MemoryEvent[];
 }
 
 /**
@@ -1263,7 +1263,7 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
   const keepAnswers = (stored: CcQuestion[]): Pick<PublishResult, "savedAnswers"> => {
     if (!write.answers?.length) return {};
     const kept = saveTaskAnswers(owner, input.id, write.answers, stored, via);
-    write.replaced.push(...kept.replaced);
+    write.events.push(...kept.events);
     writeLog(owner, kept.notes.map((n) => ({ ...base, id: ccEntryId("note", input.id, ...n.idParts), kind: "note" as const, text: n.text, size: null, at })));
     return { savedAnswers: kept.saved };
   };
@@ -1447,7 +1447,7 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
   const { worked, size } = validateWorked(body);
   const answers = parseTaskAnswers(body.answers);
   ready(now);
-  const replaced: CommitWrite["replaced"] = [];
+  const events: CommitWrite["events"] = [];
   const result = inTransaction(getDb(), () => {
     const prev = loadRecord(owner, id);
     if (!prev) throw new NotFoundError(`No initiative '${id}' in your BAB Tasks. patch changes an existing one; publish the whole record first.`);
@@ -1461,10 +1461,10 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
     const sent = isObject(body.source) ? body.source : {};
     const session = sent.session !== undefined ? (input.source?.session ?? null) : null;
     const machine = sent.machine !== undefined ? (input.source?.machine ?? null) : null;
-    const write = { op: "patch" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session, machine, answers, replaced };
+    const write = { op: "patch" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session, machine, answers, events };
     return commitRecord(actor, owner, input, prev, write, via, now);
   });
-  emitReplaced(replaced);
+  emitAfterCommit(events);
   return result;
 }
 
@@ -1725,7 +1725,7 @@ function passGates(actor: CcActor, origin: string): string {
 /** Adds the page of each shared decision, so the agent can show the person what colleagues now see. */
 function withAnswerUrls(result: PublishResult, origin: string): PublishResult {
   if (!result.savedAnswers) return result;
-  return { ...result, savedAnswers: result.savedAnswers.map((s) => (s.memoryId ? { ...s, url: `${origin}/memory/${s.memoryId}` } : s)) };
+  return { ...result, savedAnswers: result.savedAnswers.map((s) => (s.saved === "company" ? { ...s, url: `${origin}/memory/${s.memoryId}` } : s)) };
 }
 
 /**

@@ -93,8 +93,8 @@ the question. `strength` says who may see the answer:
 
 - **`decision`: every colleague can read it.** Use it only when all of this holds: the person clearly
   decided, the choice lasts beyond this task, colleagues could reuse it, and the question, its
-  options and the answer hold nothing private or confidential. The person's answer is the yes that a
-  decision needs, so do not ask again. In your reply, say that you shared it, with its title and the
+  options and the answer hold nothing private or confidential. The person's answer is then the yes that
+  a decision needs. In your reply, say that you shared it, with its title and the
   `url` from `savedAnswers`.
 - **`one_time` or `lean`: only the person sees it.** `one_time` is for this case only, such as "yes,
   delete it" or "merge it". `lean` means they are not sure yet. BAB writes one line in the card's
@@ -110,10 +110,11 @@ the question. `strength` says who may see the answer:
 | `answer` | The person's exact words, at most 4000 characters. Do not summarize. |
 | `strength` | `decision`, `one_time` or `lean`, see above. Left out, the answer stays private. |
 | `aliases` | For a `decision`: 2 to 5 other wordings someone would search for, such as broader categories, synonyms and product names. |
-| `supersedes` | For a `decision`: the id of an older decision of this person that it replaces. Their earlier decision on the same question is replaced without it. A colleague's decision cannot be replaced: flag it with `bab_react`. |
+| `supersedes` | For a `decision`: the id of an older decision of this person that it replaces. Their earlier decision on the same question (same card, `id` and text) is replaced without it; if you reworded the question, name it here. A colleague's decision cannot be replaced: flag it with `bab_react`. |
 
 `savedAnswers` in the reply says for each answer whether it was saved for the `company` or stays
-`private`. Sending the same answer again saves nothing twice.
+`private`. Sending the same answer again saves nothing twice; `skipped` means that it was saved
+before and the person has since replaced or deleted it.
 
 ## The record
 

@@ -138,12 +138,15 @@ In short:
   (`lib/task-decisions.ts`, at most 10 per call). It is not part of the stored record.
   - `strength: "decision"` saves a company-wide `decision` memory: the exact words, the question and the
     options. The card is not named in it. The body ends with a hash of the person, the card and the
-    question, so a newer decision on the same question replaces the person's own older one and never a
-    colleague's. `supersedes` may name only a decision of the same person.
+    question with its text, so a newer decision on the same question replaces the person's own older one,
+    never a colleague's and never one on another question that reused the id. `supersedes` may name only a
+    decision of the same person. The project of a replaced decision carries over; otherwise the decision
+    is company-wide.
   - `lean`, `one_time` or no `strength` saves no memory. It adds one `note` line to the person's own log.
     A report app that the person gave `entries` can read that line, like the rest of the log.
   - `savedAnswers` in the reply says `company` (with `memoryId`, `url` and what it `supersedes`) or
-    `private` per answer. The same answer again saves nothing twice.
+    `private` per answer. The same answer again saves nothing twice. `skipped` means that this
+    answer was saved before and has since been replaced or deleted: a late retry does not bring it back.
 - `source.link` is deprecated. Any value is accepted, so older agents keep working, and none is
   stored or shown. Links people can open go in `links`. Older records may still hold one; the
   page never renders it.

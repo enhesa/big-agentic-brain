@@ -106,7 +106,6 @@ describe("an answer sent as a decision", () => {
     const patch = (words: string) =>
       (run({ action: "patch", id: "search-store", questions: [{ id: "store", remove: true }], answers: [{ id: "store", answer: words, strength: "decision" }] }).savedAnswers as Saved[])[0];
     const first = patch("Postgres only.");
-    run({ action: "patch", id: "search-store", questions: [{ id: "store", text: "Should we add Pinecone after all?", options: [] }] });
     const { subscribe } = await import("../lib/events");
     const seen: string[] = [];
     const stop = subscribe((e) => seen.push(`${e.type} ${JSON.stringify(e)}`));
@@ -115,6 +114,7 @@ describe("an answer sent as a decision", () => {
     expect(second.supersedes).toEqual([first.memoryId]);
     expect((await memory(first.memoryId!)).status).toBe("archived");
     expect(await memory(second.memoryId!)).toMatchObject({ status: "active", supersedes_id: first.memoryId });
+    expect(seen.some((e) => e.startsWith("learning.created") && e.includes(second.memoryId!))).toBe(true);
     expect(seen.some((e) => e.startsWith("learning.updated") && e.includes(first.memoryId!))).toBe(true);
   });
 
@@ -128,17 +128,59 @@ describe("an answer sent as a decision", () => {
     const old = create({ authorId: OWNER, title: "Use Pinecone", body: "We use Pinecone.", kind: "decision", aliases: ["pinecone"] });
     const named = { strength: "decision", supersedes: old.id };
     const saved = answer("No, Postgres only.", named);
-    expect(saved.supersedes).toEqual([ids[0], old.id]);
+    expect(saved.supersedes).toEqual([old.id, ids[0]]);
     expect((await memory(old.id)).status).toBe("archived");
     expect(resend("No, Postgres only.", named)).toEqual({ questionId: "store", saved: "company", memoryId: saved.memoryId, url: saved.url });
   });
 
-  it("saves the same words again when the question changed", async () => {
+  it("keeps the older decision when an agent reuses the id for another question, unless supersedes names it", async () => {
     const first = answer("Yes.");
-    run({ action: "publish", ...base, questions: [{ id: "store", text: "Should we drop Postgres?", options: [] }] });
+    const other = { ...base, questions: [{ id: "store", text: "Do we ship the docs in French?", options: [] }] };
+    run({ action: "publish", ...other });
     const second = resend("Yes.");
     expect(second.memoryId).not.toBe(first.memoryId);
-    expect(second.supersedes).toEqual([first.memoryId]);
+    expect(second.supersedes).toBeUndefined();
+    expect((await memory(first.memoryId!)).status).toBe("active");
+    run({ action: "publish", ...other, questions: [{ id: "store", text: "Pinecone or Postgres, asked in other words?", options: [] }] });
+    expect(resend("Pinecone.", { strength: "decision", supersedes: first.memoryId }).supersedes).toEqual([first.memoryId]);
+    expect((await memory(second.memoryId!)).status).toBe("active");
+  });
+
+  it("does not bring back a decision the person deleted, corrected or replaced when a late retry arrives", async () => {
+    const { deleteOwn, createWithSupersedes } = await import("../lib/learnings");
+    const active = async () => (await memories()).filter((m) => m.status === "active").map((m) => m.body.split("\n")[1] ?? m.body);
+
+    const gone = answer("Postgres only, the CFO said so.");
+    deleteOwn(gone.memoryId!, OWNER);
+    expect(resend("Postgres only, the CFO said so.")).toMatchObject({ saved: "skipped", memoryId: gone.memoryId, reason: expect.stringContaining("bab_learn") });
+    expect(await active()).toEqual([]);
+
+    const wordy = answer("Postgres only, for now and with regret.");
+    createWithSupersedes({ authorId: OWNER, title: "Datastore", body: "In short:\nPostgres only." }, [wordy.memoryId!]);
+    expect(resend("Postgres only, for now and with regret.").saved).toBe("skipped");
+    expect(await active()).toEqual(["Postgres only."]);
+
+    answer("First.");
+    answer("Second.");
+    expect(resend("First.").saved).toBe("skipped");
+    expect(await active()).toEqual(["Postgres only.", "Second."]);
+  });
+
+  it("keeps a project decision in its project when it is replaced", async () => {
+    const { create } = await import("../lib/learnings");
+    const old = create({ authorId: OWNER, title: "Use Pinecone", body: "Here we use Pinecone.", kind: "decision", project: "svc-a" });
+    const saved = answer("Postgres here too.", { strength: "decision", supersedes: old.id });
+    expect((await memory(saved.memoryId!)).project).toBe("svc-a");
+    expect((await memory(answer("Pinecone again.").memoryId!)).project).toBe("svc-a");
+  });
+
+  it("ties a decision to its question with a line that redaction leaves alone", async () => {
+    const { taskQuestionRef } = await import("../lib/task-decisions");
+    const { redact } = await import("../lib/redact");
+    for (let i = 0; i < 20_000; i++) {
+      const ref = taskQuestionRef(OWNER, "card", { id: `q${i}`, text: "Go?" });
+      if (redact(ref) !== ref) throw new Error(`masked: ${ref}`);
+    }
   });
 });
 
@@ -163,6 +205,21 @@ describe("an answer that is not a decision stays private", () => {
   });
 });
 
+describe("a refused call", () => {
+  it("saves nothing and sends no live event when a later answer is wrong", async () => {
+    run({ action: "publish", ...base });
+    const { subscribe } = await import("../lib/events");
+    const seen: string[] = [];
+    const stop = subscribe((e) => seen.push(e.type));
+    const good = { id: "store", answer: "Postgres only.", strength: "decision" };
+    expect(refusal(() => run({ action: "publish", ...base, questions: [], answers: [good, { ...good, id: "nope" }] })).status).toBe(404);
+    stop();
+    expect(await memories()).toEqual([]);
+    expect(seen).toEqual([]);
+    expect(cc.ccGet(OWNER, "search-store").questions[0].clearedAt).toBeNull();
+  });
+});
+
 describe("a colleague's memories", () => {
   it("are not touched by the same card and question ids", async () => {
     const mine = answer("Postgres only.");
@@ -173,6 +230,14 @@ describe("a colleague's memories", () => {
     const same = answer("Postgres only.", undefined, COLLEAGUE);
     expect(same.memoryId).not.toBe(mine.memoryId);
     expect((await memory(same.memoryId!)).author_id).toBe(OTHER);
+  });
+
+  it("are not touched when they copy the whole text of your decision", async () => {
+    const mine = await memory(answer("Postgres only.").memoryId!);
+    const { create } = await import("../lib/learnings");
+    const copy = create({ authorId: OTHER, title: "Copied", body: mine.body, kind: "decision", confirmNotDuplicate: true });
+    expect(answer("Use Pinecone.").supersedes).toEqual([mine.id]);
+    expect((await memory(copy.id)).status).toBe("active");
   });
 
   it("cannot be named in supersedes, and the refused publish changes nothing", async () => {

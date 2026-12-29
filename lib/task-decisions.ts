@@ -19,6 +19,8 @@ import type { CcQuestion } from "./tasks";
  * - anything else (a lean, a one-time answer, or no strength given) stays in the person's own
  *   BAB Tasks log. Leaving the field out never shares anything.
  * A newer decision on the same question replaces the person's own older one, never a colleague's.
+ * The same question means the same card, id and text: agents reuse ids such as q1, and an answer to
+ * something else must not archive a decision that still holds.
  */
 
 export const ANSWER_STRENGTHS = ["decision", "lean", "one_time"] as const;
@@ -35,13 +37,19 @@ export interface TaskAnswer {
 
 export interface SavedTaskAnswer {
   questionId: string;
-  /** `company`: a decision every colleague can find. `private`: only in the person's own log. */
-  saved: "company" | "private";
+  /**
+   * `company`: a decision every colleague can find. `private`: only in the person's own log.
+   * `skipped`: this same answer was saved before and has since been replaced or deleted, so a late
+   * retry does not bring it back.
+   */
+  saved: "company" | "private" | "skipped";
   memoryId?: string;
   /** Page of the memory, added by runTasks, which knows the origin. */
   url?: string;
   /** The person's own older decisions this one replaced. */
   supersedes?: string[];
+  /** With `skipped`: why, and what to do if the person did decide it again. */
+  reason?: string;
 }
 
 /** What the caller still has to do: write the private notes, and send the events after its commit. */
@@ -49,8 +57,18 @@ export interface KeptAnswers {
   saved: SavedTaskAnswer[];
   /** One log line per private answer. The id parts are the same on a retry, so it is logged once. */
   notes: { idParts: string[]; text: string }[];
-  replaced: { id: string; title: string }[];
+  events: MemoryEvent[];
 }
+
+/** A live event of a memory this call wrote or replaced. */
+export interface MemoryEvent {
+  type: "learning.created" | "learning.updated";
+  id: string;
+  title: string;
+  kind: string;
+}
+
+const SKIPPED = "This answer was saved before, and that memory has since been replaced or deleted. If the person decided it again, save it with bab_learn.";
 
 const ANSWER_FIELDS = ["id", "answer", "aliases", "supersedes", "strength"];
 const ANSWER_MAX = 4000;
@@ -114,14 +132,27 @@ function fallbackAliases(q: CcQuestion): string[] {
   return [...new Set(out)].slice(0, 4);
 }
 
+const sha = (...parts: string[]): string => createHash("sha256").update(parts.join("\0")).digest("hex");
+
 /**
  * The line that ties a decision to the question it answers. A hash of the person, the card and the
- * question: two people who use the same ids never share one, and the memory, which colleagues read,
- * does not show the names of a private card.
+ * question with its text: two people who use the same ids never share one, and the memory, which
+ * colleagues read, does not show the names of a private card. Letters only, because redact() takes
+ * some runs of digits for a payment card.
  */
-export function taskQuestionRef(owner: string, initiative: string, questionId: string): string {
-  const hash = createHash("sha256").update([owner.toLowerCase(), initiative, questionId].join("\0")).digest("hex");
-  return `BAB Tasks question ref: ${hash.slice(0, 16)}`;
+export function taskQuestionRef(owner: string, initiative: string, q: Pick<CcQuestion, "id" | "text">): string {
+  const text = q.text.replace(/\s+/g, " ").trim().toLowerCase();
+  const letters = sha(owner.toLowerCase(), initiative, q.id, text).slice(0, 16).replace(/[0-9a-f]/g, (c) => "abcdefghijklmnop"[parseInt(c, 16)]);
+  return `BAB Tasks question ref: ${letters}`;
+}
+
+/**
+ * The id of the memory for one answer to one asking of a question. A retry gives the same id, so it
+ * finds that memory even after the person replaced or deleted it.
+ */
+function memoryIdFor(owner: string, initiative: string, q: CcQuestion, a: TaskAnswer): string {
+  const h = sha("task-answer", owner.toLowerCase(), initiative, q.id, q.askedAt, q.clearedAt ?? "", a.answer.trim());
+  return [h.slice(0, 8), h.slice(8, 12), `8${h.slice(13, 16)}`, `a${h.slice(17, 20)}`, h.slice(20, 32)].join("-");
 }
 
 /** The body of a decision as create() stores it, up to and with the ref line. */
@@ -179,7 +210,7 @@ function noteFor(q: CcQuestion, a: TaskAnswer): string {
  * `questions` is the stored question list after the write (open and cleared).
  */
 export function saveTaskAnswers(owner: string, initiative: string, answers: TaskAnswer[], questions: CcQuestion[], via: AuditVia): KeptAnswers {
-  const out: KeptAnswers = { saved: [], notes: [], replaced: [] };
+  const out: KeptAnswers = { saved: [], notes: [], events: [] };
   for (const a of answers) {
     const q = questions.find((x) => x.id === a.id);
     if (!q) throw new NotFoundError(`answers: no question '${a.id}' on '${initiative}'. Use the id the question was published with.`);
@@ -192,7 +223,7 @@ export function saveTaskAnswers(owner: string, initiative: string, answers: Task
       out.saved.push({ questionId: a.id, saved: "private" });
       continue;
     }
-    const ref = taskQuestionRef(owner, initiative, a.id);
+    const ref = taskQuestionRef(owner, initiative, q);
     const body = bodyFor(q, a, ref);
     const older = earlierForQuestion(owner, ref);
     // The same answer sent again (a retry) saves nothing twice, also when it named what it replaced.
@@ -201,11 +232,19 @@ export function saveTaskAnswers(owner: string, initiative: string, answers: Task
       out.saved.push({ questionId: a.id, saved: "company", memoryId: same.id });
       continue;
     }
+    const id = memoryIdFor(owner, initiative, q, a);
+    const before = getById(id);
+    if (before && !same) {
+      out.saved.push({ questionId: a.id, saved: "skipped", memoryId: id, reason: SKIPPED });
+      continue;
+    }
     const toSupersede = older.map((m) => m.id);
     if (a.supersedes && !toSupersede.includes(a.supersedes)) {
       assertOwnDecision(owner, a.supersedes);
-      toSupersede.push(a.supersedes);
+      toSupersede.unshift(a.supersedes);
     }
+    // A decision about one project stays about that project when it is replaced.
+    const base = toSupersede.length ? getById(toSupersede[0]) : undefined;
     // The owner is a user row in normal use; make sure the foreign key holds for older identities.
     getDb().prepare("INSERT OR IGNORE INTO users (id, email, name, roles) VALUES (?, ?, NULL, '')").run(owner, owner.includes("@") ? owner : null);
     const row = create(
@@ -219,11 +258,16 @@ export function saveTaskAnswers(owner: string, initiative: string, answers: Task
         // These are the person's new words, not a copy of the page an older decision mirrored.
         source: "native",
         confirmNotDuplicate: true,
-        project: null,
+        project: base?.project ?? null,
+        repo: base?.repo ?? null,
       },
       via,
+      undefined,
+      // The person may answer the same again and name one more decision to replace: a new memory then.
+      { id: before ? undefined : id, quiet: true },
     );
-    for (const oldId of toSupersede) out.replaced.push(supersedeWithinTransaction(row.id, oldId, owner, via));
+    out.events.push({ type: "learning.created", id: row.id, title: row.title, kind: row.confidence });
+    for (const oldId of toSupersede) out.events.push({ type: "learning.updated", ...supersedeWithinTransaction(row.id, oldId, owner, via), kind: "archived" });
     out.saved.push({ questionId: a.id, saved: "company", memoryId: row.id, ...(toSupersede.length ? { supersedes: toSupersede } : {}) });
   }
   return out;
