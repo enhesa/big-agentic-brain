@@ -19,6 +19,13 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-29",
+    title: "Routine updates",
+    changes: [
+      "Dependency updates: the 3D library behind the Live replay, and a newer release step in the build.",
+    ],
+  },
+  {
     date: "2026-12-28",
     title: "A quieter BAB Tasks audit",
     changes: [
