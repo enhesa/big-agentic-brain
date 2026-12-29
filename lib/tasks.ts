@@ -35,6 +35,7 @@ import { ApiError, NotFoundError, TooManyRequestsError, ValidationError } from "
 import { ownerIdFor } from "./reminders-view";
 import { taskRecord, tasksAnswer } from "./mcp-answers";
 import type { AuditVia } from "./types";
+import { parseTaskAnswers, saveTaskAnswers, type SavedTaskAnswer, type TaskAnswer } from "./task-decisions";
 
 // ---------------------------------------------------------------------------
 // Limits and vocabularies
@@ -236,7 +237,7 @@ export interface CcLogEntry {
   at: string;
 }
 
-const RECORD_FIELDS = ["v", "id", "title", "area", "key", "state", "kind", "cadence", "deadline", "priority", "tasks", "questions", "health", "links", "source", "expectSeq", "worked", "size"];
+const RECORD_FIELDS = ["v", "id", "title", "area", "key", "state", "kind", "cadence", "deadline", "priority", "tasks", "questions", "health", "links", "source", "expectSeq", "worked", "size", "answers"];
 const TASK_FIELDS = ["id", "text", "status"];
 const QUESTION_FIELDS = ["id", "text", "options"];
 const HEALTH_FIELDS = ["level", "reason", "checkedAt"];
@@ -1122,6 +1123,8 @@ export interface PublishResult {
   questions: { id: string; askedAt: string; clearedAt: string | null }[];
   /** Open questions you sent that the person already dismissed on the page: they stay cleared. */
   dismissed?: string[];
+  /** Answers saved as memories by this call: the question id, the memory id and what it replaced. */
+  savedAnswers?: SavedTaskAnswer[];
   /** True when the record was already exactly this: nothing in it changed. */
   unchanged?: true;
   /** The id of the `worked` entry, when one was sent. A retry answers the same id. */
@@ -1159,11 +1162,12 @@ export function ccPublish(actor: CcActor, owner: string, body: Record<string, un
   const expectSeq = parseExpectSeq(body.expectSeq);
   const input = validateRecord(body);
   const { worked, size } = validateWorked(body);
+  const answers = parseTaskAnswers(body.answers);
   ready(now);
   return inTransaction(getDb(), () => {
     const prev = loadRecord(owner, input.id);
     if (prev) pruneQuestions(prev, now);
-    const write = { op: "publish" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session: input.source?.session ?? null, machine: input.source?.machine ?? null };
+    const write = { op: "publish" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session: input.source?.session ?? null, machine: input.source?.machine ?? null, answers };
     return commitRecord(actor, owner, input, prev, write, via, now);
   });
 }
@@ -1180,6 +1184,8 @@ interface CommitWrite {
   /** The writing session, for the writers list, new questions and log entries. */
   session: string | null;
   machine: string | null;
+  /** Answers to questions this call clears, saved as memories (lib/task-decisions.ts). */
+  answers?: TaskAnswer[];
 }
 
 /**
@@ -1268,7 +1274,8 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
         auditCc(owner, write.op, input.id, "worked", via);
       }
     }
-    return { ...answer(prev, logged), unchanged: true };
+    const savedAnswers = write.answers?.length ? saveTaskAnswers(owner, input.id, write.answers, prev.questions, via) : [];
+    return { ...answer(prev, logged), unchanged: true, ...(savedAnswers.length ? { savedAnswers } : {}) };
   }
   if (conflict) {
     throw new CcConflictError(
@@ -1287,7 +1294,8 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
     entries.push({ ...base, id: logged, kind: "worked", text: worked, size, at });
   }
   writeLog(owner, entries);
-  return answer(next, logged);
+  const savedAnswers = write.answers?.length ? saveTaskAnswers(owner, input.id, write.answers, next.questions, via) : [];
+  return { ...answer(next, logged), ...(savedAnswers.length ? { savedAnswers } : {}) };
 }
 
 /** The list fields a patch merges, each by its key. Links have no id: their url names them. */
@@ -1434,7 +1442,7 @@ export function ccPatch(actor: CcActor, owner: string, body: Record<string, unkn
     const sent = isObject(body.source) ? body.source : {};
     const session = sent.session !== undefined ? (input.source?.session ?? null) : null;
     const machine = sent.machine !== undefined ? (input.source?.machine ?? null) : null;
-    const write = { op: "patch" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session, machine };
+    const write = { op: "patch" as const, expectSeq, worked, size, healthSent: body.health !== undefined, session, machine, answers: parseTaskAnswers(body.answers) };
     return commitRecord(actor, owner, input, prev, write, via, now);
   });
 }

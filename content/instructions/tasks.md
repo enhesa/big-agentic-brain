@@ -30,7 +30,7 @@ of your first turn, with that step `in_progress`. Publish again (or `patch`, see
 every task status change, and publish as the last call of every turn, after the work has returned.
 `worked` is one line on what this turn did, such as "Wrote the exporter" or "Answered how many
 fields were mapped". When you stop to ask the person something, put the same question in
-`questions` with a stable id; the turn the answer arrives, publish without it, which clears it.
+`questions` with a stable id; the turn the answer arrives, publish without it, which clears it, and send the answer in `answers` so BAB saves it as a decision (see Search before you ask, and keep the answer).
 Never put secrets, client names or customer data in any field. Never publish for anyone else.
 
 Your first reply after your first publish includes the full link {{ORIGIN}}/tasks?card=<id>,
@@ -75,6 +75,43 @@ Only when the person asks, and only for their own data (the page has no settings
 - `grant_export` with `id` the app and `record: { "level": "aggregate" }` (or `"entries"`) lets a
   report app read their log; `revoke_export` with `id` withdraws it.
 
+## Search before you ask, and keep the answer
+
+Before any product, design, vendor, pricing or workflow choice, and before you add a question to
+`questions`, search BAB first. Call `bab_search` with the literal topic as `query` and about 3 broader
+rephrasings as `queries` in the same call. For "Pinecone", also search "second datastore",
+"vector store" and "new database". Read the exact words of every result.
+
+Follow a memory only when it is an active `decision` that clearly answers the same question in the
+same situation. Cite its id. Keep its exact numbers, limits and exceptions.
+
+Ask the person in every other case, and say that you need their decision:
+
+- no active decision matches;
+- only a non-binding lean or tentative preference (a title starting with `[NON-BINDING LEAN]`);
+- only a one-time exception (a title starting with `[ONE-TIME]`);
+- the decision leaves this case open or excludes it;
+- two active decisions conflict. Cite both ids in your question.
+
+When the person answers a question, do not just clear it. In the same `publish` or `patch` that clears
+it, send the answer in `answers`, so BAB saves it as a memory:
+
+`{ "action": "patch", "id": "billing-export", "record": { "questions": [{ "id": "store", "remove": true }], "answers": [{ "id": "store", "answer": "Use Postgres only. No second datastore.", "aliases": ["second datastore", "vector store", "Pinecone"], "supersedes": "<id of the decision this replaces, if any>" }] } }`
+
+| `answers` field | Rules |
+| --- | --- |
+| `id` | The id of the question that was answered. The question must be cleared in the same call, or already cleared. |
+| `answer` | The person's exact words, copied as written. Do not summarize. |
+| `aliases` | 2 to 5 other wordings you write yourself: broader categories, synonyms, product names someone would search for. |
+| `supersedes` | Optional. The id of the earlier decision this answer replaces. An earlier answer to the same question is replaced on its own. |
+| `strength` | Optional. `decision` (default), `lean` (a non-binding preference) or `one_time` (a one-time exception). A lean or a one-time exception is saved as a learning, marked in its title, not as a decision. |
+
+The saved memory holds the exact words, the question and the options. The publish answer lists what
+was saved in `savedAnswers`, with each memory id. Sending the same answer again saves nothing twice.
+
+When you save a decision yourself with `bab_learn`, write the person's exact words, the question and
+the options in the body, not your summary, and pass aliases you write for it.
+
 ## The record
 
 `publish` takes the whole record. Leave out a field and it is gone; send what is true now. One
@@ -114,6 +151,7 @@ one, drop finished tasks or old links in the same patch (the log keeps finished 
 | `health` | Recurring only: `{ level, reason (200), checkedAt }`, level `green`, `amber`, `red` or `unknown`, checkedAt an ISO time. Send it after every run, clean or failing. |
 | `links` | At most 20 `{ label (60), url }`. `https://` only. |
 | `source` | Optional `{ machine (20), session (60) }`; they show as "last pushed by". A `link` is still accepted but ignored. |
+| `answers` | Optional, on publish and patch. At most 10 `{ id, answer, aliases, supersedes, strength }`: answers to questions this call clears, saved as memories. See Search before you ask, and keep the answer. |
 | `worked` | One line, at most 200: what this turn did. Logged with the server's time, not stored in the record. |
 | `size` | Optional with `worked`: `small`, `medium` or `large`. No time estimates. |
 | `expectSeq` | Optional, on publish and patch. The `seq` you last saw; a mismatch is 409 with the current record to merge. Every answer gives the new `seq`. |

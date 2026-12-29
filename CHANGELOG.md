@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.53.0](https://github.com/inevolin/big-agentic-brain/compare/v2.52.2...v2.53.0) (2026-12-29)
+
+
+### Features
+
+* answers to BAB Tasks questions are saved as decisions, with the person's exact words, the question and the options
+* search before a choice or a question: the literal topic plus 3 broader rephrasings, and bab_search now searches the query plus up to 3 rephrasings
+* decision rules in the MCP instructions and skills: follow only a clear active decision on the same question, otherwise ask; save decisions in the person's exact words with aliases
+
 ## [2.52.2](https://github.com/enhesa/big-agentic-brain/compare/v2.52.1...v2.52.2) (2026-12-28)
 
 

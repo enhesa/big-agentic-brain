@@ -425,13 +425,13 @@ describe("review fixes", () => {
     expect((await postRest({ title: "Rest odd", body: "Body odd.", aliases: "nope" })).status).toBe(400);
   });
 
-  it("uses at most 3 phrasings, query included", async () => {
+  it("searches the query plus up to 3 rephrasings, and refuses a 4th rephrasing", async () => {
     const fourth = await make("Zanzibar quokka tracking", "Quokka notes.");
     const out = await search({ query: "alpha one", queries: ["beta two", "gamma three", "zanzibar quokka"] });
     expect(out.isError).toBe(false);
-    expect(out.json.results.map((r: { id: string }) => r.id)).not.toContain(fourth.id);
-    const three = await search({ query: "alpha one", queries: ["beta two", "zanzibar quokka"] });
-    expect(three.json.results.map((r: { id: string }) => r.id)).toContain(fourth.id);
+    expect(out.json.results.map((r: { id: string }) => r.id)).toContain(fourth.id);
+    const tooMany = await search({ query: "alpha one", queries: ["beta two", "gamma three", "delta four", "zanzibar quokka"] });
+    expect(tooMany.isError).toBe(true);
   });
 
   it("bab_search finds a memory by its aliases and leaves them out of the answer", async () => {

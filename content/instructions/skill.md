@@ -45,6 +45,24 @@ that person the question with `bab_send`. When the answer comes back and others 
 save it with `bab_learn`.
 Search matches words, not meaning. Pass the literal error or wording as `query` and one or two
 rephrasings (synonyms, or system plus symptom) as `queries` in the same call.
+
+**Search before you choose or ask.** Before any product, design, vendor, pricing or workflow choice,
+and before you ask the person or add a question to `bab_tasks`, search BAB. Pass the literal topic as
+`query` and about 3 broader rephrasings as `queries` in the same call: for "Pinecone", also
+"second datastore", "vector store" and "new database". `bab_search` searches the query plus up to
+3 rephrasings. Read the exact words of every result.
+
+Follow a memory only when it is an active `decision` that clearly answers the same question in the
+same situation. Cite its id and keep its exact numbers, limits and exceptions. In every other case,
+ask the person and say you need their decision: no active decision matches, only a non-binding lean
+(`[NON-BINDING LEAN]`), only a one-time exception (`[ONE-TIME]`), the decision leaves this case open,
+or two active decisions conflict (cite both ids).
+
+**Decisions keep the person's exact words.** When you save a decision with `bab_learn`, put the
+person's exact words, the question and the options in the body, not your summary. Add `aliases` you
+write yourself: broader categories, synonyms and product names someone would search for. When the
+person answers a `bab_tasks` question, send the answer in `answers` on the publish or patch that
+clears it; BAB saves it as a decision (see the BAB Tasks skill).
 Each result's `matchedTerms` (`"3/7"`) says how many of your terms it holds. `weak: true` means no
 result holds half of them: rephrase once, or treat BAB as having nothing on this. When you record a
 learning, pass 2 to 4 `aliases`: other wordings, symptoms and error strings someone would search for.

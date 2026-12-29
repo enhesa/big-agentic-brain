@@ -61,6 +61,8 @@ export const ALIASES_MAX = 5;
 export const ALIAS_MAX = 120;
 /** bab_search `queries`: up to this many extra phrasings of one question, each this long at most. */
 export const QUERIES_MAX = 3;
+/** bab_search: the literal query plus up to QUERIES_MAX rephrasings, so 4 phrasings in all. */
+export const PHRASINGS_MAX = QUERIES_MAX + 1;
 export const QUERY_MAX = 300;
 /** How deep into each phrasing's results a multi-phrasing search reads before it fuses them. */
 export const MULTI_QUERY_DEPTH = 50;
