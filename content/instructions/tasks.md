@@ -114,7 +114,8 @@ the question. `strength` says who may see the answer:
 
 `savedAnswers` in the reply says for each answer whether it was saved for the `company` or stays
 `private`. Sending the same answer again saves nothing twice; `skipped` means that it was saved
-before and the person has since replaced or deleted it.
+before and the person has since replaced or deleted it. `clearedWithoutAnswer` names a question you
+cleared without its answer: if the person answered it, send their words now; if you withdrew it, do nothing.
 
 ## The record
 

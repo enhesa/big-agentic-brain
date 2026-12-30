@@ -92,7 +92,11 @@ describe("an answer sent as a decision", () => {
     expect(JSON.parse(m.aliases)).toEqual(["second datastore", "vector store", "Pinecone"]);
     const { search } = await import("../lib/learnings");
     expect(JSON.stringify(search("vector store"))).toContain(saved.memoryId);
-    expect(notes()).toEqual([]);
+    // The person's own card says that colleagues can read it, whatever the agent tells them.
+    expect(notes()).toEqual([
+      "Decided, shared with colleagues: No second datastore. Postgres only, even for vectors. Ask me again next year. (question: Should we add Pinecone as a second datastore?)",
+    ]);
+    expect(notes(OTHER)).toEqual([]);
   });
 
   it("does not name the private card or question in the memory", async () => {
@@ -123,6 +127,7 @@ describe("an answer sent as a decision", () => {
     const ids = [answer(words), resend(words), resend(words)].map((s) => s.memoryId);
     expect(new Set(ids).size).toBe(1);
     expect(await memories()).toHaveLength(1);
+    expect(notes()).toHaveLength(1);
 
     const { create } = await import("../lib/learnings");
     const old = create({ authorId: OWNER, title: "Use Pinecone", body: "We use Pinecone.", kind: "decision", aliases: ["pinecone"] });
@@ -215,6 +220,7 @@ describe("a refused call", () => {
     expect(refusal(() => run({ action: "publish", ...base, questions: [], answers: [good, { ...good, id: "nope" }] })).status).toBe(404);
     stop();
     expect(await memories()).toEqual([]);
+    expect(notes()).toEqual([]);
     expect(seen).toEqual([]);
     expect(cc.ccGet(OWNER, "search-store").questions[0].clearedAt).toBeNull();
   });
@@ -277,6 +283,37 @@ describe("refused answers", () => {
     const { create } = await import("../lib/learnings");
     const note = create({ authorId: OWNER, title: "A gotcha", body: "Something learned.", kind: "learning" });
     expect(send({ id: "store", answer: "x", strength: "decision", supersedes: note.id }).message).toMatch(/not a decision/);
+  });
+});
+
+describe("a question cleared without an answer", () => {
+  const two = { ...base, questions: [...base.questions, { id: "docs", text: "Do we ship the docs in French?", options: [] }] };
+
+  it("is named in the reply until its answer comes, which may be a later call", async () => {
+    run({ action: "publish", ...two });
+    expect(run({ action: "publish", ...two, tasks: [] }).clearedWithoutAnswer).toBeUndefined();
+    const out = run({ action: "publish", ...base, questions: [], answers: [{ id: "store", answer: "Postgres only." }] });
+    expect(out.clearedWithoutAnswer).toEqual(["docs"]);
+    // Named once, by the call that cleared it.
+    expect(run({ action: "publish", ...base, title: "Store", questions: [] }).clearedWithoutAnswer).toBeUndefined();
+    const late = run({ action: "patch", id: "search-store", answers: [{ id: "docs", answer: "No, English only." }] });
+    expect(late.savedAnswers).toEqual([{ questionId: "docs", saved: "private" }]);
+    expect(late.clearedWithoutAnswer).toBeUndefined();
+    expect(notes()).toContain("Answered: No, English only. (question: Do we ship the docs in French?)");
+    expect(await memories()).toEqual([]);
+  });
+
+  it("over MCP comes with the way to keep it, for an agent that does not know answers yet", async () => {
+    const { ANSWER_HINT } = await import("../lib/mcp-answers");
+    cc.runTasksMcp(ME, { action: "publish", id: "search-store", record: base }, ORIGIN);
+    const cleared = cc.runTasksMcp(ME, { action: "patch", id: "search-store", record: { questions: [{ id: "store", remove: true }] } }, ORIGIN);
+    expect(cleared).toEqual({ id: "search-store", seq: 2, clearedWithoutAnswer: ["store"], answerHint: ANSWER_HINT });
+    // What the hint says works as written, and shares nothing.
+    const record = JSON.parse(ANSWER_HINT.slice(ANSWER_HINT.indexOf("{"), ANSWER_HINT.lastIndexOf("}") + 1).replace("<question>", "store"));
+    const kept = cc.runTasksMcp(ME, { action: "patch", id: "search-store", record }, ORIGIN) as { savedAnswers: Saved[]; answerHint?: string };
+    expect(kept.savedAnswers).toEqual([{ questionId: "store", saved: "private" }]);
+    expect(kept.answerHint).toBeUndefined();
+    expect(await memories()).toEqual([]);
   });
 });
 

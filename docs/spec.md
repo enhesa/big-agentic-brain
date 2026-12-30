@@ -323,7 +323,8 @@ those texts, and the server adds no check whose only job is to stop an agent bre
 guardrails, said the same way in every agent text: every change to someone else's memory carries a
 one-line evidence note; standards are posted, corrected and retired by BAB maintainers only (an
 agent posts a practice and asks one to promote it; `bab_people` lists the maintainers); a decision
-is posted by anyone with the user's yes and corrected or retired only by its author (with the
+is posted by anyone with the user's yes (their answer to a BAB Tasks question, sent as a `decision`, is
+that yes) and corrected or retired only by its author (with the
 user's yes) or a maintainer; everyone else flags a standard or decision with the evidence
 (autopilot), and a maintainer decides, which is why a maintainer's session hears how many flagged
 ones wait; learnings and practices are the fleet's (autopilot `supersedes`, `retire`, `flag`).

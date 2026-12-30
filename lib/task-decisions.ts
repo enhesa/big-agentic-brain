@@ -18,6 +18,7 @@ import type { CcQuestion } from "./tasks";
  *   with the exact words, the question and the options;
  * - anything else (a lean, a one-time answer, or no strength given) stays in the person's own
  *   BAB Tasks log. Leaving the field out never shares anything.
+ * Both leave a line in the person's own log, so their card shows what colleagues can read.
  * A newer decision on the same question replaces the person's own older one, never a colleague's.
  * The same question means the same card, id and text: agents reuse ids such as q1, and an answer to
  * something else must not archive a decision that still holds.
@@ -52,10 +53,10 @@ export interface SavedTaskAnswer {
   reason?: string;
 }
 
-/** What the caller still has to do: write the private notes, and send the events after its commit. */
+/** What the caller still has to do: write the notes, and send the events after its commit. */
 export interface KeptAnswers {
   saved: SavedTaskAnswer[];
-  /** One log line per private answer. The id parts are the same on a retry, so it is logged once. */
+  /** One line per answer for the person's own log. The id parts are the same on a retry, so it is logged once. */
   notes: { idParts: string[]; text: string }[];
   events: MemoryEvent[];
 }
@@ -197,12 +198,13 @@ function assertOwnDecision(owner: string, id: string): void {
   if (link || target.status !== "active") throw new ConflictError(`answers: decision ${id} is already superseded${link ? " by " + link : ""}`);
 }
 
-const NOTE_START: Record<AnswerStrength, string> = { decision: "Decided", lean: "Leaning, not decided", one_time: "Answered, this time only" };
+const NOTE_START: Record<AnswerStrength, string> = { decision: "Decided, shared with colleagues", lean: "Leaning, not decided", one_time: "Answered, this time only" };
 
-/** The person's own log line for an answer that is not shared. One line, like every log entry. */
-function noteFor(q: CcQuestion, a: TaskAnswer): string {
+/** The line in the person's own log: who can read the answer, and the answer. One line, like every log entry. */
+function noteFor(q: CcQuestion & { clearedAt: string }, a: TaskAnswer): KeptAnswers["notes"][number] {
   const words = redact(a.answer).replace(/\s+/g, " ").trim();
-  return `${a.strength ? NOTE_START[a.strength] : "Answered"}: ${words} (question: ${clip(q.text, 200)})`;
+  const text = `${a.strength ? NOTE_START[a.strength] : "Answered"}: ${words} (question: ${clip(q.text, 200)})`;
+  return { idParts: ["answer", q.id, q.clearedAt, text], text };
 }
 
 /**
@@ -214,12 +216,13 @@ export function saveTaskAnswers(owner: string, initiative: string, answers: Task
   for (const a of answers) {
     const q = questions.find((x) => x.id === a.id);
     if (!q) throw new NotFoundError(`answers: no question '${a.id}' on '${initiative}'. Use the id the question was published with.`);
-    if (!q.clearedAt) {
+    const { clearedAt } = q;
+    if (!clearedAt) {
       throw new ValidationError(`answers: question '${a.id}' is still open. Leave it out of questions in the same publish (or remove it in the patch) so it is cleared.`);
     }
+    const note = noteFor({ ...q, clearedAt }, a);
     if (a.strength !== "decision") {
-      const text = noteFor(q, a);
-      out.notes.push({ idParts: ["answer", q.id, q.clearedAt, text], text });
+      out.notes.push(note);
       out.saved.push({ questionId: a.id, saved: "private" });
       continue;
     }
@@ -266,6 +269,7 @@ export function saveTaskAnswers(owner: string, initiative: string, answers: Task
       // The person may answer the same again and name one more decision to replace: a new memory then.
       { id: before ? undefined : id, quiet: true },
     );
+    out.notes.push(note);
     out.events.push({ type: "learning.created", id: row.id, title: row.title, kind: row.confidence });
     for (const oldId of toSupersede) out.events.push({ type: "learning.updated", ...supersedeWithinTransaction(row.id, oldId, owner, via), kind: "archived" });
     out.saved.push({ questionId: a.id, saved: "company", memoryId: row.id, ...(toSupersede.length ? { supersedes: toSupersede } : {}) });

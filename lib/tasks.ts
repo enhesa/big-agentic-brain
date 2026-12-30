@@ -1126,6 +1126,8 @@ export interface PublishResult {
   dismissed?: string[];
   /** Where each answer of this call was kept: company-wide as a decision, or in the person's own log. */
   savedAnswers?: SavedTaskAnswer[];
+  /** Questions this call cleared without their answer: a forgotten one can still be sent. */
+  clearedWithoutAnswer?: string[];
   /** True when the record was already exactly this: nothing in it changed. */
   unchanged?: true;
   /** The id of the `worked` entry, when one was sent. A retry answers the same id. */
@@ -1224,8 +1226,10 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
     questions.push({ ...q, askedAt: open?.askedAt ?? at, clearedAt: null, session: open ? open.session : session });
   }
   const cleared: CcQuestion[] = [];
+  const unanswered: string[] = [];
   for (const p of prev?.questions ?? []) {
     if (sent.has(p.id)) continue;
+    if (!p.clearedAt && !write.answers?.some((a) => a.id === p.id)) unanswered.push(p.id);
     cleared.push(p.clearedAt ? p : { ...p, clearedAt: at });
   }
   // Keep the newest cleared ones only, so they cannot fill the record.
@@ -1259,7 +1263,7 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
     writers: writers.slice(-5),
   };
   const base = { initiative: input.id, title: input.title, key: input.key, session, machine: write.machine, source: "live" as const };
-  // A binding answer becomes a memory; any other one stays in the person's own log.
+  // A binding answer becomes a memory; any other one stays in the person's own log, which also notes what was shared.
   const keepAnswers = (stored: CcQuestion[]): Pick<PublishResult, "savedAnswers"> => {
     if (!write.answers?.length) return {};
     const kept = saveTaskAnswers(owner, input.id, write.answers, stored, via);
@@ -1272,6 +1276,7 @@ function commitRecord(actor: CcActor, owner: string, input: RecordInput, prev: C
     seq: r.seq,
     questions: r.questions.map((q) => ({ id: q.id, askedAt: q.askedAt, clearedAt: q.clearedAt })),
     ...(dismissed.length ? { dismissed } : {}),
+    ...(unanswered.length ? { clearedWithoutAnswer: unanswered } : {}),
     ...(logged ? { logged } : {}),
   });
   // A replay of the same record changes nothing: no new seq, no audit row. That holds for a

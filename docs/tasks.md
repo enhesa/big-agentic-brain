@@ -117,7 +117,7 @@ In short:
   already exactly the current one (a retried request): that is `unchanged: true`, not a 409.
 - The MCP tool answers shorter than REST, because an agent pays for every character on each later
   turn (`lib/mcp-answers.ts`). A publish or patch answers `id`, `seq`, `openQuestionIds`, `dismissed`,
-  `savedAnswers`, `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
+  `savedAnswers`, `clearedWithoutAnswer` (with `answerHint`), `unchanged` and `logged: true`. `list` leaves out what is empty or false, a count of no questions, and
   the kind of a project. It counts finished projects (`done`) instead of listing them: they are most of
   a long list and seldom what an agent looks for. It lists them when asked, with
   `"record": {"state": "done"}`, and when all are finished, so an agent does not take the list of someone
@@ -141,12 +141,16 @@ In short:
     question with its text, so a newer decision on the same question replaces the person's own older one,
     never a colleague's and never one on another question that reused the id. `supersedes` may name only a
     decision of the same person. The project of a replaced decision carries over; otherwise the decision
-    is company-wide.
+    is company-wide. The person's own log gets the line "Decided, shared with colleagues: ...", so their
+    card shows what was shared even if the agent does not say so.
   - `lean`, `one_time` or no `strength` saves no memory. It adds one `note` line to the person's own log.
     A report app that the person gave `entries` can read that line, like the rest of the log.
   - `savedAnswers` in the reply says `company` (with `memoryId`, `url` and what it `supersedes`) or
     `private` per answer. The same answer again saves nothing twice. `skipped` means that this
     answer was saved before and has since been replaced or deleted: a late retry does not bring it back.
+  - `clearedWithoutAnswer` in the reply names the questions this call cleared without an answer. Over MCP,
+    `answerHint` says how to send it after all, so an agent whose skill is older than `answers` can do it
+    too. An answer sent as the hint says stays private.
 - `source.link` is deprecated. Any value is accepted, so older agents keep working, and none is
   stored or shown. Links people can open go in `links`. Older records may still hold one; the
   page never renders it.
