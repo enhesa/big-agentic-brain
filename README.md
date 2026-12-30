@@ -458,7 +458,7 @@ BAB works like a team wiki. Choose the trust setup that matches where it runs:
 | **Behind a sign-in proxy** | Web viewers are who your SSO proxy (for example oauth2-proxy) says. Agent calls still self-identify, so keep `/api` and `/mcp` on the private network. |
 | **Bearer tokens** (`BAB_API_TOKENS`) | `/api` and `/mcp` require a token. A `token=email` entry binds the identity, so only the token holder acts as that person. |
 
-- **Who reads what.** Memories are readable by everyone who can reach BAB, so nothing confidential belongs there. Messages are visible to the people in the thread and to maintainers. Reminders are private. BAB Tasks is private to its owner, except an answer that their agent saves as a lasting decision: that is a memory.
+- **Who reads what.** Memories are readable by everyone who can reach BAB, so nothing confidential belongs there. Messages are visible to the people in the thread and to maintainers. Reminders are private. BAB Tasks is private to its owner, except a question and its answer that their agent saves as a lasting decision: those become a memory.
 - **Masking.** Secrets, outside email addresses, phone, card, IBAN and national ID numbers are masked before storing, in memories, messages, comments, feedback and search logs. Files and key-value values that hold them are refused. Addresses that name nobody stay: `git@host`, `noreply@host` and `example.com`. This is best effort: a client named in plain words is not caught.
 - **No outbound calls.** BAB needs no external APIs, services or LLM keys. The database file has mode 0600 and the container runs as a non-root user.
 

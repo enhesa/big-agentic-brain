@@ -141,8 +141,8 @@ In short:
     question with its text, so a newer decision on the same question replaces the person's own older one,
     never a colleague's and never one on another question that reused the id. `supersedes` may name only a
     decision of the same person. The project of a replaced decision carries over; otherwise the decision
-    is company-wide. The person's own log gets the line "Decided, shared with colleagues: ...", so their
-    card shows what was shared even if the agent does not say so.
+    is company-wide. The person's own log gets the line "Decided, shared with colleagues: ...". Their
+    card shows that line for 7 days, however much is logged after it, even if the agent does not say so.
   - `lean`, `one_time` or no `strength` saves no memory. It adds one `note` line to the person's own log.
     A report app that the person gave `entries` can read that line, like the rest of the log.
   - `savedAnswers` in the reply says `company` (with `memoryId`, `url` and what it `supersedes`) or

@@ -8,8 +8,8 @@ description: "ALWAYS use, unasked, in every session and on every turn. The perso
 BAB Tasks is a private page, {{ORIGIN}}/tasks, where the person sees what their own
 agent sessions are doing: initiatives with progress, open questions with their age, the health of
 recurring upkeep, links, and a short log of what was worked on. You publish; the page only shows.
-Nobody else sees it. The one exception is an answer you send as a `decision`: it becomes a memory every
-colleague can read.
+Nobody else sees it. The one exception is an answer you send as a `decision`: the question, its options
+and the answer become a memory every colleague can read.
 
 ## The rule
 
@@ -152,7 +152,7 @@ one, drop finished tasks or old links in the same patch (the log keeps finished 
 | `deadline` | `YYYY-MM-DD` or null. |
 | `priority` | `urgent`, `high`, `low`, `paused` or null. Paused hides its questions. |
 | `tasks` | At most 50 `{ id, text (120), status }`, status `pending`, `in_progress` or `done`. None for recurring. |
-| `questions` | At most 5 open `{ id, text (500), options }`, at most 4 options of 60. An id you leave out is cleared. |
+| `questions` | At most 5 open `{ id, text (500), options }`, at most 4 options of 60. An id you leave out is cleared. Give a new question a new id. |
 | `health` | Recurring only: `{ level, reason (200), checkedAt }`, level `green`, `amber`, `red` or `unknown`, checkedAt an ISO time. Send it after every run, clean or failing. |
 | `links` | At most 20 `{ label (60), url }`. `https://` only. |
 | `source` | Optional `{ machine (20), session (60) }`; they show as "last pushed by". A `link` is still accepted but ignored. |

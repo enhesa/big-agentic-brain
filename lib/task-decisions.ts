@@ -18,7 +18,7 @@ import type { CcQuestion } from "./tasks";
  *   with the exact words, the question and the options;
  * - anything else (a lean, a one-time answer, or no strength given) stays in the person's own
  *   BAB Tasks log. Leaving the field out never shares anything.
- * Both leave a line in the person's own log, so their card shows what colleagues can read.
+ * Both leave a line in the person's own log. The line of a shared one stays on the card for a week.
  * A newer decision on the same question replaces the person's own older one, never a colleague's.
  * The same question means the same card, id and text: agents reuse ids such as q1, and an answer to
  * something else must not archive a decision that still holds.
@@ -198,7 +198,9 @@ function assertOwnDecision(owner: string, id: string): void {
   if (link || target.status !== "active") throw new ConflictError(`answers: decision ${id} is already superseded${link ? " by " + link : ""}`);
 }
 
-const NOTE_START: Record<AnswerStrength, string> = { decision: "Decided, shared with colleagues", lean: "Leaning, not decided", one_time: "Answered, this time only" };
+/** How the log line of a shared answer starts. ccRecentLog (lib/tasks.ts) finds these lines by it. */
+export const SHARED_NOTE = "Decided, shared with colleagues";
+const NOTE_START: Record<AnswerStrength, string> = { decision: SHARED_NOTE, lean: "Leaning, not decided", one_time: "Answered, this time only" };
 
 /** The line in the person's own log: who can read the answer, and the answer. One line, like every log entry. */
 function noteFor(q: CcQuestion & { clearedAt: string }, a: TaskAnswer): KeptAnswers["notes"][number] {
@@ -218,7 +220,7 @@ export function saveTaskAnswers(owner: string, initiative: string, answers: Task
     if (!q) throw new NotFoundError(`answers: no question '${a.id}' on '${initiative}'. Use the id the question was published with.`);
     const { clearedAt } = q;
     if (!clearedAt) {
-      throw new ValidationError(`answers: question '${a.id}' is still open. Leave it out of questions in the same publish (or remove it in the patch) so it is cleared.`);
+      throw new ValidationError(`answers: question '${a.id}' is still open. Leave it out of questions in the same publish (or remove it in the patch) so it is cleared. A new question needs an id of its own.`);
     }
     const note = noteFor({ ...q, clearedAt }, a);
     if (a.strength !== "decision") {

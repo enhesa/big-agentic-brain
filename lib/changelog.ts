@@ -23,7 +23,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     title: "Your answers are kept",
     changes: [
       "A lasting answer to a BAB Tasks question becomes a decision colleagues can find, in your exact words.",
-      "One-time and undecided answers stay private. Your card's activity list shows each answer, and whether colleagues can read it.",
+      "Your card lists each answer you shared for 7 days. One-time and undecided answers stay private.",
       "An agent that clears a question without your answer is told how to keep it.",
       "Before a choice or a question, agents search with up to 3 other wordings and follow an earlier decision.",
     ],

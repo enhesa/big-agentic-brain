@@ -36,7 +36,7 @@ import { ownerIdFor } from "./reminders-view";
 import { taskRecord, tasksAnswer } from "./mcp-answers";
 import type { AuditVia } from "./types";
 import { emit } from "./events";
-import { parseTaskAnswers, saveTaskAnswers, type MemoryEvent, type SavedTaskAnswer, type TaskAnswer } from "./task-decisions";
+import { parseTaskAnswers, saveTaskAnswers, SHARED_NOTE, type MemoryEvent, type SavedTaskAnswer, type TaskAnswer } from "./task-decisions";
 
 // ---------------------------------------------------------------------------
 // Limits and vocabularies
@@ -588,12 +588,19 @@ export function ccLogOf(owner: string, range: { from?: string; to?: string } = {
   return rows.map(entryOf);
 }
 
-/** The newest entries of one initiative, newest first. */
-export function ccRecentLog(owner: string, initiative: string, limit: number = CC_PAGE_LOG_ENTRIES): CcLogEntry[] {
-  const rows = getDb()
-    .prepare(`SELECT ${LOG_COLUMNS} FROM tasks_log WHERE owner_id = ? AND initiative_id = ? ORDER BY at DESC, entry_id DESC LIMIT ?`)
-    .all(owner, initiative, limit) as unknown as LogRow[];
-  return rows.map(entryOf);
+/**
+ * The newest entries of one initiative, newest first. An answer that colleagues can read stays among
+ * them for CC_CLEARED_KEEP_MS, however much is logged after it: this is where the person sees that.
+ */
+export function ccRecentLog(owner: string, initiative: string, now: number = Date.now()): CcLogEntry[] {
+  const select = `SELECT ${LOG_COLUMNS} FROM tasks_log WHERE owner_id = ? AND initiative_id = ?`;
+  const order = "ORDER BY at DESC, entry_id DESC LIMIT ?";
+  const newest = getDb().prepare(`${select} ${order}`).all(owner, initiative, CC_PAGE_LOG_ENTRIES) as unknown as LogRow[];
+  const shared = getDb()
+    .prepare(`${select} AND kind = 'note' AND text LIKE ? AND at >= ? ${order}`)
+    .all(owner, initiative, `${SHARED_NOTE}: %`, iso(now - CC_CLEARED_KEEP_MS), CC_MAX_CLEARED_QUESTIONS) as unknown as LogRow[];
+  const listed = new Set(newest.map((r) => r.entry_id));
+  return [...newest, ...shared.filter((r) => !listed.has(r.entry_id))].map(entryOf);
 }
 
 /** Deletes every BAB Tasks row of one person: records, log and grants. */
@@ -2266,7 +2273,7 @@ export function ccCard(ownerId: string, id: string, now: number = Date.now()): {
   if (!r) return null;
   pruneQuestions(r, now);
   // Paused hides its questions, in the log too.
-  const log = ccRecentLog(ownerId, id).filter((e) => r.priority !== "paused" || !e.kind.startsWith("question"));
+  const log = ccRecentLog(ownerId, id, now).filter((e) => r.priority !== "paused" || !e.kind.startsWith("question"));
   return { card: cardOf(r, now), log };
 }
 

@@ -99,6 +99,19 @@ describe("an answer sent as a decision", () => {
     expect(notes(OTHER)).toEqual([]);
   });
 
+  it("stays on the person's card for a week, however much is logged after it", () => {
+    answer("Yes, this once.", { strength: "one_time" });
+    answer("Postgres only.");
+    for (let i = 0; i < 6; i++) run({ action: "publish", ...base, questions: [], worked: `Step ${i}` });
+    const lines = (days: number) => cc.ccCard(OWNER, "search-store", Date.now() + days * 86_400_000)!.log.map((e) => e.text ?? "");
+    expect(lines(0).slice(0, 5).every((t) => t.startsWith("Step"))).toBe(true);
+    expect(lines(0).slice(5)).toEqual(["Decided, shared with colleagues: Postgres only. (question: Should we add Pinecone as a second datastore?)"]);
+    expect(lines(8)).toHaveLength(5);
+    // Listed once while it is also among the newest.
+    answer("Postgres, and only Postgres.");
+    expect(lines(0).filter((t) => t.includes("and only Postgres"))).toHaveLength(1);
+  });
+
   it("does not name the private card or question in the memory", async () => {
     const m = await memory(answer("Postgres only.").memoryId!);
     expect(`${m.title}\n${m.body}`).not.toContain("search-store");
@@ -283,6 +296,17 @@ describe("refused answers", () => {
     const { create } = await import("../lib/learnings");
     const note = create({ authorId: OWNER, title: "A gotcha", body: "Something learned.", kind: "learning" });
     expect(send({ id: "store", answer: "x", strength: "decision", supersedes: note.id }).message).toMatch(/not a decision/);
+  });
+});
+
+describe("a new question under the id of an open one", () => {
+  it("does not take the answer to the old one: the refusal says to give it its own id", () => {
+    run({ action: "publish", ...base });
+    const next = { id: "store", text: "Delete the old table?", options: [] };
+    const answers = [{ id: "store", answer: "Postgres only." }];
+    expect(refusal(() => run({ action: "publish", ...base, questions: [next], answers })).message).toMatch(/still open.* an id of its own/);
+    run({ action: "publish", ...base, questions: [{ ...next, id: "table" }], answers });
+    expect(notes()).toEqual(["Answered: Postgres only. (question: Should we add Pinecone as a second datastore?)"]);
   });
 });
 
