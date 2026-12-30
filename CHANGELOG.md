@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.53.0](https://github.com/enhesa/big-agentic-brain/compare/v2.52.2...v2.53.0) (2026-12-30)
+
+
+### Features
+
+* **SOFTARCH-71:** keep answers to BAB Tasks questions, and search before asking ([#302](https://github.com/enhesa/big-agentic-brain/issues/302)) ([0179faf](https://github.com/enhesa/big-agentic-brain/commit/0179faf43091b6442e6fc9cf4c66f02906b1d5cd))
+
 ## [2.52.2](https://github.com/enhesa/big-agentic-brain/compare/v2.52.1...v2.52.2) (2026-12-28)
 
 
