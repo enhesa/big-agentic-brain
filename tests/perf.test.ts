@@ -415,7 +415,7 @@ describe("query plans use indexes, not full table scans", () => {
   });
 });
 
-// retry: a load peak on a shared machine fails one try, a slower query fails all three.
+// retry: absorbs a short load peak on a shared machine. A slowdown close to a budget can still pass.
 describe("latency at seeded scale (40ms nominal, scaled by machine speed)", { retry: 2 }, () => {
   it("FTS search top 20", async () => {
     const { search } = await import("../lib/learnings");
@@ -429,6 +429,8 @@ describe("latency at seeded scale (40ms nominal, scaled by machine speed)", { re
   // rows each ("case" is in every row): each lookup is then restricted to the page, not the term's
   // whole posting list. A fused call runs that for three such phrasings, each MULTI_QUERY_DEPTH deep;
   // most of its time is the three widened searches themselves (about 90 ms here without any counting).
+  // The medians in this block use the plain budget: dbFactor does not follow these queries under load,
+  // so scaling by it could hide a 2x slowdown.
   const COMMON = [
     "case", "widget", "kafka", "postgres", "kubernetes", "azure", "dotnet", "configure",
     "deploy", "integrate", "provision", "cluster", "pipeline", "service", "dashboard", "secret",
@@ -443,7 +445,7 @@ describe("latency at seeded scale (40ms nominal, scaled by machine speed)", { re
     expect(first[0].matchedTerms).toMatch(new RegExp(`^[1-9]\\d*/${MATCH_TERMS_MAX}$`));
     const t = p50(() => search(query, {}, 20));
     TIMINGS["FTS search top 20 with many common terms (median)"] = t;
-    expectWithinBudget(t, 40, "FTS search top 20 with many common terms (median)", await dbFactor());
+    expectWithinBudget(t, 40, "FTS search top 20 with many common terms (median)");
   });
 
   // A save with no close match searches on the new memory's own text (relatedOnSave): a long
@@ -462,7 +464,7 @@ describe("latency at seeded scale (40ms nominal, scaled by machine speed)", { re
     nearMatches(row);
     const t = p50(() => nearMatches(row));
     TIMINGS["related memories for a saved memory (median)"] = t;
-    expectWithinBudget(t, 60, "related memories for a saved memory (median)", await dbFactor());
+    expectWithinBudget(t, 60, "related memories for a saved memory (median)");
   });
 
   it("fused search, three phrasings of many common terms (matchedTerms)", async () => {
@@ -473,14 +475,14 @@ describe("latency at seeded scale (40ms nominal, scaled by machine speed)", { re
     expect(first.results.every((r) => new RegExp(`/${MATCH_TERMS_MAX}$`).test(r.matchedTerms ?? ""))).toBe(true);
     const t = p50(() => searchFused(phrasings, {}, 20));
     TIMINGS["fused search, three phrasings of many common terms (median)"] = t;
-    expectWithinBudget(t, 160, "fused search, three phrasings of many common terms (median)", await dbFactor());
+    expectWithinBudget(t, 160, "fused search, three phrasings of many common terms (median)");
   });
 
   it("list by status", async () => {
     const { list } = await import("../lib/learnings");
-    const t = p95(() => list({ status: "active" }));
-    TIMINGS["list by status"] = t;
-    expectWithinBudget(t, 40, "list by status", await dbFactor());
+    const t = p50(() => list({ status: "active" }));
+    TIMINGS["list by status (median)"] = t;
+    expectWithinBudget(t, 40, "list by status (median)");
   });
 
   // inboxFor is measured on the MEDIAN, not p95: it is by far the heaviest query here,
