@@ -61,6 +61,8 @@ export const ALIASES_MAX = 5;
 export const ALIAS_MAX = 120;
 /** bab_search `queries`: up to this many extra phrasings of one question, each this long at most. */
 export const QUERIES_MAX = 3;
+/** bab_search: the literal query plus up to QUERIES_MAX rephrasings, so 4 phrasings in all. */
+export const PHRASINGS_MAX = QUERIES_MAX + 1;
 export const QUERY_MAX = 300;
 /** How deep into each phrasing's results a multi-phrasing search reads before it fuses them. */
 export const MULTI_QUERY_DEPTH = 50;
@@ -465,11 +467,21 @@ export interface InheritedFields {
   aliases?: string[];
 }
 
+/**
+ * For a caller that writes inside a larger transaction (lib/task-decisions.ts). `id` makes a retry find
+ * the row the first try wrote, whatever became of it. `quiet` leaves the learning.created event to the
+ * caller, which sends it after its own commit: a rolled-back write must not show up in the live feed.
+ */
+export interface CreateOptions {
+  id?: string;
+  quiet?: boolean;
+}
+
 function auditDuplicate(db: DatabaseSync, authorId: string, id: string, via: AuditVia, candidates: SimilarLearning[]): void {
   audit(db, authorId, "create_rejected_duplicate", "learning", id, via, { details: { candidateIds: candidates.map((c) => c.id) } });
 }
 
-export function create(input: CreateLearningInput, via: AuditVia = "ui", inherited?: InheritedFields): LearningRow {
+export function create(input: CreateLearningInput, via: AuditVia = "ui", inherited?: InheritedFields, options: CreateOptions = {}): LearningRow {
   const db = getDb();
 
   assertRawLength("title", input.title, TITLE_MAX);
@@ -491,7 +503,7 @@ export function create(input: CreateLearningInput, via: AuditVia = "ui", inherit
     input.project === null || input.project === GENERAL_PROJECT_KEY
       ? null
       : normalizeProjectKey(input.project && redact(input.project)) ?? (repo ? deriveProjectFromRepo(repo) : null);
-  const id = randomUUID();
+  const id = options.id ?? randomUUID();
   // A bogus supersedes id must not silently skip the dedup guard below: validate
   // it exists (and isn't deleted) before anything else, whether the route already
   // checked or not.
@@ -608,7 +620,7 @@ export function create(input: CreateLearningInput, via: AuditVia = "ui", inherit
   }
 
   const created = getById(id)!;
-  emit("learning.created", id, { id, title, kind: created.confidence });
+  if (!options.quiet) emit("learning.created", id, { id, title, kind: created.confidence });
   return created;
 }
 
@@ -2354,8 +2366,11 @@ function assertSupersedeBudget(db: ReturnType<typeof getDb>, actorId: string, ad
   }
 }
 
-/** supersede() for a caller that already holds the connection's transaction. Does not emit. */
-function supersedeWithinTransaction(
+/**
+ * supersede() for a caller that already holds the connection's transaction. Does not emit, and does
+ * not count the daily cap: a caller that can reach another person's memory checks that itself.
+ */
+export function supersedeWithinTransaction(
   newId: string,
   oldId: string,
   actorId: string,

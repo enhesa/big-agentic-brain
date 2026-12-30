@@ -314,6 +314,8 @@ describe("BAB Tasks", () => {
     const questions = RECORD.questions.map(({ id, askedAt, clearedAt }) => ({ id, askedAt, clearedAt }));
     expect(A.tasksAnswer("patch", { id: "billing-export", seq: 5, questions, logged: "e1" })).toEqual({ id: "billing-export", seq: 5, openQuestionIds: ["q1"], logged: true });
     expect(A.tasksAnswer("publish", { id: "billing-export", seq: 5, questions: [], dismissed: ["q9"], unchanged: true })).toEqual({ id: "billing-export", seq: 5, dismissed: ["q9"], unchanged: true });
+    // A question cleared without its answer: the reply says how to still keep it.
+    expect(A.tasksAnswer("patch", { id: "billing-export", seq: 6, questions: [], clearedWithoutAnswer: ["q1"] })).toEqual({ id: "billing-export", seq: 6, clearedWithoutAnswer: ["q1"], answerHint: A.ANSWER_HINT });
   });
 
   it("leaves every other action's answer alone", () => {

@@ -27,7 +27,7 @@ The [README](../README.md#features) has the short tour. This page lists every fe
 
 ## BAB Tasks
 
-A Kanban board for your agents. An optional, private page where a person sees what their own agents publish: initiatives with progress, open questions with their age, upkeep health, links, and a work log. The page only shows; there are no buttons to act on, so it works whatever tool an agent runs in. Installing the `bab-tasks` plugin is the opt-in. The person can export the log, delete everything, backfill the log from old sessions with a local tool, or let a report app they name read counts or entries. `bab_tasks` writes it. The optional `bab-tasks-audit` skill checks the page against PRs, tickets and files each night, and closes finished cards. See [BAB Tasks](tasks.md).
+A Kanban board for your agents. An optional, private page where a person sees what their own agents publish: initiatives with progress, open questions with their age, upkeep health, links, and a work log. A lasting answer to a question can become a decision colleagues find; any other answer stays private. The page only shows; there are no buttons to act on, so it works whatever tool an agent runs in. Installing the `bab-tasks` plugin is the opt-in. The person can export the log, delete everything, backfill the log from old sessions with a local tool, or let a report app they name read counts or entries. `bab_tasks` writes it. The optional `bab-tasks-audit` skill checks the page against PRs, tickets and files each night, and closes finished cards. See [BAB Tasks](tasks.md).
 
 ## Insight and upkeep
 

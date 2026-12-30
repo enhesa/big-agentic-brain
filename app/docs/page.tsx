@@ -70,7 +70,7 @@ const ANSWERING: Flow = {
   lanes: [YOU, AGENT, BRAIN],
   steps: [
     { from: "you", to: "agent", label: "how do we do X?" },
-    { from: "agent", to: "brain", label: "search, 3 phrasings" },
+    { from: "agent", to: "brain", label: "search, 4 phrasings" },
     { from: "brain", to: "agent", label: "what we know, who wrote it", back: true },
     { at: "agent", note: "stale warning: check first" },
     { from: "agent", to: "you", label: "the answer, or nothing found", back: true },
@@ -388,7 +388,7 @@ export default async function DocsPage() {
             { chip: "words", text: "title and tags count more" },
             { chip: "stems", text: "restarts finds restart" },
             { chip: "boost", text: "votes and age lift it" },
-            { chip: "phrasings", text: "up to 3, merged" },
+            { chip: "phrasings", text: "up to 4, merged" },
           ]}
           footer={{ tone: "plain", text: "No vector database" }}
         />

@@ -55,7 +55,8 @@ export const AUTO_ALLOWED_TOOLS: ReadonlySet<string> = new Set([
 /**
  * Tools approved only for some actions. bab_react: votes and checks the agent makes on autopilot, not
  * retire, delete, pin or unpin, which hide a memory or change house rules. bab_tasks: publish, patch
- * and list, which the BAB Tasks skill calls on every turn on the person's own private page; removing,
+ * and list, which the BAB Tasks skill calls on every turn on the person's own private page (an answer
+ * sent as a decision is shared, and the person's answer is the yes for that); removing,
  * erasing and export grants keep the ask. bab_feedback: reading; posts, votes and comments ask.
  */
 export const AUTO_ALLOWED_ACTIONS: Readonly<Record<string, ReadonlySet<string>>> = {

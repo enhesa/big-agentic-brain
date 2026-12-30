@@ -272,10 +272,17 @@ function taskList({ initiatives, ...totals }: { initiatives: CcListItem[]; lastP
   return { initiatives: listed, ...(done > 0 ? { done, doneHint: DONE_HINT } : {}), ...totals };
 }
 
-/** The answer to a publish or patch: the new seq, and which questions are still open. */
+/**
+ * Sent when a call clears a question without its answer. It is complete by itself: an agent with an older
+ * skill does not know `answers`. It leaves out `strength`, so an answer sent this way stays private.
+ */
+export const ANSWER_HINT =
+  'If the person answered, keep their words: patch this card with "record": { "answers": [{ "id": "<question>", "answer": "<their exact words>" }] }. That stays private to them.';
+
+/** The answer to a publish or patch: the new seq, which questions are still open, and which lost their answer. */
 function taskWrite({ questions, logged, ...rest }: PublishResult) {
   const openQuestionIds = questions.filter((q) => !q.clearedAt).map((q) => q.id);
-  return { ...rest, ...filled({ openQuestionIds, logged: logged !== undefined }) };
+  return { ...rest, ...(rest.clearedWithoutAnswer ? { answerHint: ANSWER_HINT } : {}), ...filled({ openQuestionIds, logged: logged !== undefined }) };
 }
 
 /** What bab_tasks answers. REST answers the same facts in full. */

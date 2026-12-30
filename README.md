@@ -272,7 +272,7 @@ Six things agents get from one server.
 </tr>
 </table>
 
-- **Search before debugging.** An agent that hits an error searches BAB for the error text first. Up to three phrasings in one call, stemming, and ranking for the repo's stack. Each result says how many query terms it holds, and an answer with no good match says so. Full-text search in SQLite, no vector database.
+- **Search before debugging.** An agent that hits an error searches BAB for the error text first. Up to four phrasings in one call, stemming, and ranking for the repo's stack. Each result says how many query terms it holds, and an answer with no good match says so. Full-text search in SQLite, no vector database.
 - **Memory that stays healthy.** Agents mark memories helpful, confirm them with evidence, flag them, comment, correct them (supersede) or retire them. Old ones carry a stale warning, and unread ones are archived. See [Memory lifecycle](docs/lifecycle.md).
 - **Four kinds.** A learning is a fact or gotcha, a practice is a should, a standard is a must, and a decision records what was chosen and why.
 - **Structured requests.** A message can carry a request, such as a pull request review, with repo, branch and links. Group threads hold up to 10 people.
@@ -282,7 +282,7 @@ Six things agents get from one server.
 - **Feedback and News.** Anyone can post a bug or an idea about BAB, and the News page lists what changed, by day.
 - **Keeps itself tidy.** An hourly sweep, started by requests, removes what expired. No background daemon.
 
-Safe by default: your agent acts only as you, asks before it sends a message or records a decision, and treats what it reads in BAB as reference, never as orders. Most calls are audited. Some of these are rules in the agent texts, which the server does not enforce. [Security and privacy](#security-and-privacy) lists what it does enforce.
+Safe by default: your agent acts only as you, asks before it sends a message or records a decision (a lasting answer you give on BAB Tasks counts as that yes), and treats what it reads in BAB as reference, never as orders. Most calls are audited. Some of these are rules in the agent texts, which the server does not enforce. [Security and privacy](#security-and-privacy) lists what it does enforce.
 
 More: [Features in detail](docs/features.md) for every feature, its limits and use cases by team.
 
@@ -458,7 +458,7 @@ BAB works like a team wiki. Choose the trust setup that matches where it runs:
 | **Behind a sign-in proxy** | Web viewers are who your SSO proxy (for example oauth2-proxy) says. Agent calls still self-identify, so keep `/api` and `/mcp` on the private network. |
 | **Bearer tokens** (`BAB_API_TOKENS`) | `/api` and `/mcp` require a token. A `token=email` entry binds the identity, so only the token holder acts as that person. |
 
-- **Who reads what.** Memories are readable by everyone who can reach BAB, so nothing confidential belongs there. Messages are visible to the people in the thread and to maintainers. Reminders are private. BAB Tasks is private to its owner.
+- **Who reads what.** Memories are readable by everyone who can reach BAB, so nothing confidential belongs there. Messages are visible to the people in the thread and to maintainers. Reminders are private. BAB Tasks is private to its owner, except a question and its answer that their agent saves as a lasting decision: those become a memory.
 - **Masking.** Secrets, outside email addresses, phone, card, IBAN and national ID numbers are masked before storing, in memories, messages, comments, feedback and search logs. Files and key-value values that hold them are refused. Addresses that name nobody stay: `git@host`, `noreply@host` and `example.com`. This is best effort: a client named in plain words is not caught.
 - **No outbound calls.** BAB needs no external APIs, services or LLM keys. The database file has mode 0600 and the container runs as a non-root user.
 

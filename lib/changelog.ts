@@ -19,11 +19,19 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2026-12-30",
+    title: "Your answers are kept",
+    changes: [
+      "A lasting answer to a BAB Tasks question becomes a decision colleagues can find, in your exact words.",
+      "Your card lists each answer you shared for 7 days. One-time and undecided answers stay private.",
+      "An agent that clears a question without your answer is told how to keep it.",
+      "Before a choice or a question, agents search with up to 3 other wordings and follow an earlier decision.",
+    ],
+  },
+  {
     date: "2026-12-29",
     title: "Routine updates",
-    changes: [
-      "Dependency updates: the 3D library behind the Live replay, and a newer release step in the build.",
-    ],
+    changes: ["Dependency updates: the 3D library behind the Live replay, and a newer release step in the build."],
   },
   {
     date: "2026-12-28",
