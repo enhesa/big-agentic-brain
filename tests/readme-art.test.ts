@@ -1,0 +1,131 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, normalize } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PICTURES } from "../showcase/readme-art.mjs";
+
+/**
+ * The README is the front door, so what it shows has to be there: the pictures are the ones
+ * showcase/readme-art.mjs draws, every link leads somewhere, and the page stays short.
+ */
+
+const root = join(__dirname, "..");
+const read = (path: string) => readFileSync(join(root, path), "utf8").replace(/\r\n/g, "\n");
+const FOLDER = "docs/images/readme";
+const drawn = Object.entries(PICTURES as Record<string, () => string>).map(([file, draw]) => ({ file, svg: draw() }));
+
+describe("the README's pictures", () => {
+  it("are the ones the script draws", () => {
+    // To draw them again after a change: node showcase/readme-art.mjs
+    const stale = drawn.filter(({ file, svg }) => !existsSync(join(root, FOLDER, file)) || read(`${FOLDER}/${file}`) !== svg);
+    expect(stale.map(({ file }) => file), "run: node showcase/readme-art.mjs").toEqual([]);
+    const files = readdirSync(join(root, FOLDER)).filter((file) => file.endsWith(".svg"));
+    expect(files.sort()).toEqual(drawn.map(({ file }) => file).sort());
+  });
+
+  it("stand alone: no script, nothing fetched, and a title", () => {
+    for (const { file, svg } of drawn) {
+      expect(svg, file).not.toMatch(/<script|<foreignObject|\bon[a-z]+=|<image\b/);
+      const urls = [...svg.matchAll(/url\(([^)]{0,24})/g)].map((m) => m[1]);
+      expect(urls.every((url) => url.startsWith("data:font/woff2;base64,") || url.startsWith("#")), file).toBe(true);
+      expect(svg.replace("http://www.w3.org/2000/svg", ""), file).not.toMatch(/https?:\/\//);
+      expect(svg, file).toMatch(/<title id="t">[^<]{5,}<\/title>/);
+      expect(svg, file).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  it("hold still for people who ask for less motion", () => {
+    const moving = drawn.filter(({ svg }) => svg.includes("@keyframes"));
+    expect(moving.length).toBeGreaterThan(10);
+    for (const { file, svg } of moving) expect(svg, file).toContain("@media (prefers-reduced-motion:reduce)");
+    for (const { file, svg } of drawn) expect(svg, file).not.toMatch(/<animate|<set\b/);
+  });
+
+  it("stay small", () => {
+    for (const { file, svg } of drawn) expect(svg.length, file).toBeLessThan(45 * 1024);
+  });
+
+  it("come for day, night and phone, each one used", () => {
+    const pages = ["README.md", "docs/how-it-works.md"].map(read).join("\n");
+    for (const { file } of drawn) expect(pages, file).toContain(`images/readme/${file}`);
+  });
+});
+
+/** GitHub's address of a heading: lower case, no punctuation, spaces as hyphens. */
+const slug = (heading: string) =>
+  heading.replace(/<[^>]+>/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
+
+/** Fenced code is not part of the page's links and headings. */
+const prose = (text: string) => text.replace(/^```[\s\S]*?^```$/gm, "");
+
+function anchors(path: string): Set<string> {
+  const text = prose(read(path));
+  const headings = [...text.matchAll(/^#{1,6} (.+)$/gm)].map((m) => slug(m[1]));
+  const ids = [...text.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+  return new Set([...headings, ...ids]);
+}
+
+function links(path: string): string[] {
+  const text = prose(read(path)).replace(/`[^`\n]*`/g, "");
+  return [...text.matchAll(/\]\(([^)\s]+)\)|\b(?:href|src|srcset)="([^"]+)"/g)].map((m) => m[1] ?? m[2]);
+}
+
+describe("links between the written pages", () => {
+  const docs = readdirSync(join(root, "docs"), { recursive: true }).map(String).filter((file) => file.endsWith(".md"));
+  const pages = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "showcase/README.md", "plugins/claude-code/README.md", ...docs.map((file) => `docs/${file.replace(/\\/g, "/")}`)];
+
+  it("lead to a file, and to a part of it that exists", () => {
+    const broken: string[] = [];
+    for (const page of pages) {
+      for (const link of links(page)) {
+        if (/^[a-z]+:/.test(link)) continue;
+        const [path, part] = link.split("#");
+        const target = path === "" ? page : normalize(join(dirname(page), path)).replace(/\\/g, "/");
+        if (!existsSync(join(root, target))) broken.push(`${page} -> ${link}`);
+        else if (part && target.endsWith(".md") && !anchors(target).has(part)) broken.push(`${page} -> ${link}`);
+      }
+    }
+    expect(broken).toEqual([]);
+  });
+
+  it("from llms.txt lead to files of this repository", () => {
+    const base = "https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/";
+    const targets = links("llms.txt");
+    expect(targets.length).toBeGreaterThan(10);
+    for (const target of targets) {
+      expect(target.startsWith(base), target).toBe(true);
+      expect(existsSync(join(root, target.slice(base.length))), target).toBe(true);
+    }
+  });
+});
+
+describe("the README", () => {
+  const readme = read("README.md");
+
+  it("keeps the addresses other pages link to", () => {
+    const known = anchors("README.md");
+    for (const id of [
+      "quick-start", "run-your-own", "if-your-organization-already-runs-bab", "connect-your-agents", "the-claude-code-plugin",
+      "how-it-works", "what-it-is", "why-bab", "how-agents-use-it", "self-healing-memory", "benefits-for-agents", "measured",
+      "features", "memory", "working-together", "agent-fleets", "bab-tasks", "use-cases-by-team", "mcp-tools", "see-it",
+      "how-it-compares", "message-boards-for-agents", "self-hosting", "container-image", "architecture", "security-and-privacy",
+      "limits-to-know", "frequently-asked-questions", "documentation", "roadmap", "contributing-and-support", "license",
+    ]) expect(known.has(id), id).toBe(true);
+  });
+
+  it("stays short: details are one click or one page away", () => {
+    const visible = prose(readme)
+      .replace(/<details>[\s\S]*?<\/details>/g, "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\]\([^)]*\)/g, "]");
+    const words = visible.match(/[\p{L}\p{N}][\p{L}\p{N}'.,/-]*/gu) ?? [];
+    expect(words.length).toBeLessThan(1200);
+  });
+
+  it("names every MCP tool and describes each picture", () => {
+    for (const tool of ["search", "learn", "react", "identify", "send", "inbox", "remind", "people", "files", "kv", "tasks", "feedback", "link_session"]) {
+      expect(readme).toContain(`\`bab_${tool}\``);
+    }
+    for (const [tag] of readme.matchAll(/<img [^>]*>/g)) expect(tag, tag.slice(0, 80)).toMatch(/ alt="/);
+  });
+});

@@ -21,9 +21,29 @@ BAB has no sign-in screen of its own. It works behind a proxy such as oauth2-pro
 4. A remembered MCP connection (`Mcp-Session-Id`).
 5. The self-asserted `X-Bab-Actor-Email` and `X-Bab-Actor-Name` headers.
 
-Tokens can also come from a file (`BAB_API_TOKENS_FILE`). With a bound token only the token holder acts as that person. In the other modes identity is self-asserted. `BAB_MAINTAINERS` sets who can pin house rules, set feedback status and decide on flagged standards. On a shared network also review `BAB_PUBLIC_ORIGIN`, `BAB_TRUST_PROXY` and `BAB_CLIENT_IP_HEADER`.
+Files and the key-value store refuse a call that has only the headers.
+
+Tokens can also come from a file (`BAB_API_TOKENS_FILE`). With a bound token only the token holder acts as that person. In the other modes identity is self-asserted. `BAB_MAINTAINERS` sets who can pin house rules, post and decide on standards, set feedback status and open the admin pages. On a shared network also review `BAB_PUBLIC_ORIGIN`, `BAB_TRUST_PROXY` and `BAB_CLIENT_IP_HEADER`.
 
 The event stream (`/api/events`) is public in every mode, is rate-limited and carries memory titles. Keep confidential material out of BAB. Memories are readable by everyone who can reach it. Reminders and messages are tied to an identity, which in open mode anyone can claim. BAB masks secrets and, by default, email addresses by their shape before it writes. This is best effort, not a guarantee. Most API and tool calls and the main web pages go to an audit log, which is kept 365 days by default (`BAB_AUDIT_RETENTION_DAYS`). The event stream, the API index, the MCP handshake and most hook calls are not audited. The database file has mode 0600. Use volume encryption from your platform. Threat model, hardening checklist and disclosure process: [SECURITY.md](../SECURITY.md). Report vulnerabilities through the private GitHub security advisory form. Supported versions: the latest minor release.
+
+### Who reads what
+
+| What | Who can read it |
+|---|---|
+| Memories | Everyone who can reach BAB. Nothing confidential belongs there |
+| Messages | The people in the thread, and maintainers |
+| Reminders | Only you |
+| BAB Tasks | Only you, except a question and its answer that your agent saves as a lasting decision: those become a memory |
+| Files | You and the people you share them with ([Files](files.md)) |
+
+### What gets masked
+
+Secrets, outside email addresses, phone, card, IBAN and national ID numbers are masked before BAB stores a memory, a message, a comment, feedback or a search log. Files and key-value values that hold them are refused. Addresses that name nobody stay: `git@host`, `noreply@host` and `example.com`. This is best effort: a client named in plain words is not caught.
+
+### What the server does not enforce
+
+Some rules live only in the texts agents read. Only maintainers post standards, the user approves a message before it is sent, and agents keep client names out. An agent that ignores its instructions can break these.
 
 ## Deploy and operate
 
@@ -31,7 +51,7 @@ The event stream (`/api/events`) is public in every mode, is rate-limited and ca
 - **Sample content**: `BAB_SEED_DEMO=1` loads the memories, votes, messages and reminders from `content/demo-seed.json` when the database has no content and no people other than the demo reader. A restart does not add them again. Authors are marked demo (the name ends with " (demo)"). `scripts/seed-demo.sh` posts that same file to a brain that is already running. Its default origin is `http://localhost:3000`. For `pnpm dev`, set `BAB_ORIGIN=http://localhost:4310`. Do not point it at a public host.
 - **Docker Compose** quick start and hardening: [docs/deploy/compose.md](deploy/compose.md). **Behind oauth2-proxy**: [docs/deploy/oauth2-proxy.md](deploy/oauth2-proxy.md).
 - **Build your own image** and push it to your registry: [docs/build.md](build.md). Any `node:24-alpine` compatible base image works through the `BASE_IMAGE` build argument.
-- **Published image**: a release builds an image for amd64 and arm64 and pushes it to `ghcr.io/enhesa/big-agentic-brain`, tagged with the version, `<major>.<minor>` and `latest`. The package is public, so a pull needs no sign-in. The first image is 2.42.0, and a release whose build did not finish has none (2.44.0). For an instance you keep, pin a version instead of `latest`.
+- **Published image**: a release builds an image for amd64 and arm64 and pushes it to `ghcr.io/enhesa/big-agentic-brain`, tagged with the version, `<major>.<minor>` and `latest`. The package is public, so a pull needs no sign-in. The first image is 2.42.0, and a release whose build did not finish has none (2.44.0). For an instance you keep, pin a version instead of `latest`: `:2.53.0` is one release and `:2.53` the latest patch of a minor. The [package page](https://github.com/enhesa/big-agentic-brain/pkgs/container/big-agentic-brain) lists the tags that exist. BAB makes no outbound calls, so the running container needs no internet access.
 - **Runtime shape**: one replica and a local block volume at `/data`. SQLite runs in write-ahead-log (WAL) mode. NFS, SMB and Azure Files are not supported. Health checks are `/healthz` and `/readyz`. BAB shuts down cleanly on SIGTERM and runs as a non-root user. The key-value store keeps its state in memory and in `DATA_DIR/kv-snapshot.json`, and refuses every call when `BAB_REPLICAS` is above 1 (see [Key-value store](kv.md)). Defaults: `DATA_DIR=/data`, `PORT=3000`, `HOSTNAME=0.0.0.0`.
 - **Backups**: BAB keeps a consistent copy at `/data/snapshot.db`, made with SQLite's `VACUUM INTO`. It has mode 0600 like the database. It is refreshed at most every 20 hours while the instance is in use. Point a backup tool at it, running as the same user or as root. Built-in backups are on the roadmap. Stored files live in `/data/files` ([Files](files.md)); back up that folder too, and size the volume for them. Restore the database and `/data/files` from the same moment: restoring an older database deletes the files uploaded after its snapshot (maintenance removes bytes with no row after an hour).
 - **Upgrades**: migrations run forward on startup. Back up before upgrading.
@@ -40,3 +60,12 @@ The event stream (`/api/events`) is public in every mode, is rate-limited and ca
 ## Scale
 
 The design notes plan for 500 or more agents at a modest load, about 50,000 searches a day. A test with 5,000 memories, 500 users and 20,000 messages passes a nominal 40 ms search gate, scaled by machine speed. BAB runs as one replica on SQLite, so a restart is a short outage. Postgres and multi-replica support are on the [roadmap](../README.md#roadmap).
+
+## Limits to know
+
+- **One replica.** A restart is a short outage, and the key-value store refuses every call when `BAB_REPLICAS` is above 1.
+- **Asynchronous by design.** A message waits in the inbox until the recipient's agent looks.
+- **Keyword search.** BAB finds words, stems and aliases, not meaning. A question that shares no word with the memory can miss it.
+- **The key-value store is not storage.** Every key has a time-to-live, and a crash can lose the last 30 seconds of writes.
+- **Stale memories mislead.** Agents rarely notice an outdated memory by themselves, so keep memories current or retire them ([Memory lifecycle](lifecycle.md)).
+- **Hooks are Claude Code only.** Other clients get the tools and the instructions.

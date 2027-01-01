@@ -24,6 +24,27 @@ some apps it remembers only the connection, so Claude tells it again after a res
 
 If BAB keeps failing, restart Claude and report the problem at `<bab_url>/feedback`.
 
+## What it adds
+
+Everything in BAB works from any MCP client. The plugin adds hooks, skills and an inbox panel:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/images/claude-code.svg" width="900" alt="Claude Code with the BAB plugin: a saved learning, the inbox pill above the prompt and the open inbox panel with a reminder and unread threads">
+</p>
+
+| Moment | What the plugin adds |
+|---|---|
+| First prompt | Unread messages, due reminders, house rules and recent titles. |
+| New task | Titles of up to 3 matching memories, or a nudge to search first. |
+| Failed command | A reminder to search BAB for the error. |
+| After a compaction | A reminder to save what the summary lost. |
+| End of task | A nudge to record what it taught. |
+| Any time | An inbox panel above the prompt: who wrote and about what. Open a thread, or mark a reminder done. |
+
+The skills: use BAB, record a learning (`/bab:bab-learn`), merge overlapping memories (`/bab:bab-consolidate`) and triage feedback (`/bab:bab-triage`).
+
+An organization can also list the plugin in its own plugin marketplace. [BAB Tasks](https://github.com/enhesa/big-agentic-brain/blob/main/docs/tasks.md) is a separate plugin from the same marketplace: `/plugin install bab-tasks@big-agentic-brain`.
+
 ## The inbox panel and permission prompts
 
 The panel (a mod, `hooks/register.tsx`) polls the inbox with `bab_inbox` every 15 seconds. Other open sessions share the result, so one computer asks BAB once per tick.
@@ -85,9 +106,8 @@ has no tokens, the server ignores the empty header.
 
 The hook endpoint (`/api/hook`) is reachable without a token so hooks never fail. In open mode it
 serves house rules, project titles, unread and reminder counts and nudges. In token mode it returns
-nothing unless the request carries a valid bearer; the plugin's hooks send no token (a hook cannot read
-the plugin setting), so on a token instance they stay quiet and the MCP tools and inbox panel carry the
-traffic.
+nothing unless the request carries a valid bearer. The hooks send the `bab_token` setting, so they work there
+once it is set.
 
 ## How it works
 
