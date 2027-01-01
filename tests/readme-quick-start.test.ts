@@ -5,7 +5,7 @@ describe("README quick start", () => {
   const readme = readFileSync("README.md", "utf8");
 
   it("says what BAB is, then how to start it, before it explains anything", () => {
-    const intro = readme.indexOf("Big Agentic Brain (BAB) is a shared");
+    const intro = readme.indexOf("Big Agentic Brain (BAB) is a self-hosted MCP server");
     const commands = readme.indexOf("docker run -d --name bab");
     const how = readme.indexOf("## How it works");
     expect(intro).toBeGreaterThan(-1);

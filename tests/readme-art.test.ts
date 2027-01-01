@@ -50,6 +50,42 @@ describe("the README's pictures", () => {
   });
 });
 
+type Theme = "light" | "dark";
+
+/** The file a visitor gets from a <picture>, by the rules of a browser and of GitHub's themed-picture element. */
+function shown(picture: string, width: number, system: Theme, forced?: Theme): string {
+  for (const [, media, file] of picture.matchAll(/<source media="([^"]+)" srcset="([^"]+)">/g)) {
+    const theme = media.match(/prefers-color-scheme: (light|dark)/)?.[1];
+    // With a theme forced in GitHub's settings, a source of that theme matches at any width and the other theme never does.
+    if (forced && theme) {
+      if (theme === forced) return file;
+      continue;
+    }
+    const min = Number(media.match(/min-width: (\d+)px/)?.[1] ?? 0);
+    const max = Number(media.match(/max-width: (\d+)px/)?.[1] ?? Infinity);
+    if ((!theme || theme === system) && width >= min && width <= max) return file;
+  }
+  return picture.match(/<img [^>]*?src="([^"]+)"/)![1];
+}
+
+describe("each <picture>", () => {
+  const pictures = ["README.md", "docs/how-it-works.md"].flatMap((page) => read(page).match(/<picture>[\s\S]*?<\/picture>/g) ?? []);
+
+  it("fits the theme and the screen, also when GitHub's theme differs from the system's", () => {
+    expect(pictures.length).toBeGreaterThan(10);
+    for (const picture of pictures) {
+      for (const system of ["light", "dark"] as const) {
+        for (const forced of [undefined, "light", "dark"] as const) {
+          const say = `${system} system, ${forced ?? "no"} theme forced`;
+          for (const width of [390, 1440]) expect(shown(picture, width, system, forced).endsWith("-dark.svg"), say).toBe((forced ?? system) === "dark");
+          expect(shown(picture, 1440, system, forced), say).not.toContain("-phone");
+        }
+        if (picture.includes("-phone")) expect(shown(picture, 390, system)).toContain("-phone");
+      }
+    }
+  });
+});
+
 /** GitHub's address of a heading: lower case, no punctuation, spaces as hyphens. */
 const slug = (heading: string) =>
   heading.replace(/<[^>]+>/g, "").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");

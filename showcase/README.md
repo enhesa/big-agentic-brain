@@ -17,6 +17,8 @@ Commit the files with the source change. `tests/readme-art.test.ts` fails when t
 - **Say it in the text too.** Search engines and agents read the README, not the picture, so every fact in a picture also stands next to it.
 - **The figures** in the results picture repeat `docs/benefits.md`. Change both together.
 - **The demo** is a recorded answer, shortened. Record it again when the sample data changes.
+- **The wide dark source comes first** in every `<picture>`. People who force GitHub's dark theme get the first dark source at any width, so a phone picture there would fill a desktop.
+- **The screenshots** (`*.webp`) are not drawn. They show a local instance with `BAB_SEED_DEMO=1` and made-up people, in a window of 800 by 630 at double size. Never take them from a real one.
 - **Fonts.** `fonts/` holds Urbanist and Inter cut down to the letters the pictures need. A new sign needs a new cut.
 
 ## The film
