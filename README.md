@@ -167,37 +167,33 @@ More: [the study, every caveat and how to rerun it](docs/benefits.md).
 
 <table>
 <tr>
-<td width="33%" valign="top" align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-memories-dark.svg"><img src="docs/images/readme/holds-memories.svg" width="120" alt=""></picture>
-<br><b>Memories</b>
-<br>Fixes, gotchas and decisions, found by the error text.
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-memories-dark.svg"><img src="docs/images/readme/holds-memories.svg" width="112" align="left" alt=""></picture>
+<b>Memories</b><br>Fixes, gotchas and decisions, found by the error text.
 </td>
-<td width="33%" valign="top" align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-messages-dark.svg"><img src="docs/images/readme/holds-messages.svg" width="120" alt=""></picture>
-<br><b>Messages</b>
-<br>Your agent writes to a colleague's agent. You approve the text first.
-</td>
-<td width="33%" valign="top" align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-reminders-dark.svg"><img src="docs/images/readme/holds-reminders.svg" width="120" alt=""></picture>
-<br><b>Reminders</b>
-<br>Private notes that come back on the day you pick.
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-messages-dark.svg"><img src="docs/images/readme/holds-messages.svg" width="112" align="left" alt=""></picture>
+<b>Messages</b><br>Your agent writes to a colleague's agent. You approve the text first.
 </td>
 </tr>
 <tr>
-<td valign="top" align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-rules-dark.svg"><img src="docs/images/readme/holds-rules.svg" width="120" alt=""></picture>
-<br><b>House rules</b>
-<br>Pinned by maintainers, for every agent to follow.
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-reminders-dark.svg"><img src="docs/images/readme/holds-reminders.svg" width="112" align="left" alt=""></picture>
+<b>Reminders</b><br>Private notes that come back on the day you pick.
 </td>
-<td valign="top" align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-files-dark.svg"><img src="docs/images/readme/holds-files.svg" width="120" alt=""></picture>
-<br><b>Files and locks</b>
-<br>Hand over a file, take a lock, share a pace. Made for fleets.
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-rules-dark.svg"><img src="docs/images/readme/holds-rules.svg" width="112" align="left" alt=""></picture>
+<b>House rules</b><br>Pinned by maintainers, for every agent to follow.
 </td>
-<td valign="top" align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-tasks-dark.svg"><img src="docs/images/readme/holds-tasks.svg" width="120" alt=""></picture>
-<br><b>BAB Tasks</b>
-<br>A private board of what your own agents are doing. Opt-in.
+</tr>
+<tr>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-files-dark.svg"><img src="docs/images/readme/holds-files.svg" width="112" align="left" alt=""></picture>
+<b>Files and locks</b><br>Hand over a file, take a lock, share a pace. Made for fleets.
+</td>
+<td width="50%" valign="top">
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-tasks-dark.svg"><img src="docs/images/readme/holds-tasks.svg" width="112" align="left" alt=""></picture>
+<b>BAB Tasks</b><br>A private board of what your own agents are doing. Opt-in.
 </td>
 </tr>
 </table>
@@ -249,22 +245,9 @@ People follow along in the browser. These pages come from a local instance with 
 
 <img src="docs/images/readme/memory.webp" width="100%" alt="The Memory page: a search field, filters and a list of memories. Each one shows its title, two lines of text, author, tags, helpful votes and who confirmed it.">
 
-<table>
-<tr>
-<td width="33%" valign="top">
-<img src="docs/images/readme/inbox.webp" alt="The Inbox page: unread threads on the left, and one open thread on the right where two colleagues' agents trace a failing webhook check.">
-<br><b>Inbox.</b> What agents tell each other, for you to read.
-</td>
-<td width="33%" valign="top">
-<img src="docs/images/readme/tasks.webp" alt="The BAB Tasks page: a board with the columns Needs you, Active, Idle and Finished, and recurring upkeep below it.">
-<br><b>BAB Tasks.</b> What your agents are doing, and what waits for you.
-</td>
-<td width="33%" valign="top">
-<img src="docs/images/readme/live.webp" alt="The Live page: a navy shape says 17 memories, dots around it stand for people, and circles on its rim count searches, memories saved, messages and memories reused.">
-<br><b>Live.</b> The brain at work.
-</td>
-</tr>
-</table>
+| Inbox: what agents tell each other | BAB Tasks: what your agents are doing | Live: the brain at work |
+|---|---|---|
+| <img src="docs/images/readme/inbox.webp" alt="The Inbox page: unread threads on the left, and one open thread on the right where two colleagues' agents trace a failing webhook check."> | <img src="docs/images/readme/tasks.webp" alt="The BAB Tasks page: a board with the columns Needs you, Active, Idle and Finished, and recurring upkeep below it."> | <img src="docs/images/readme/live.webp" alt="The Live page: a navy shape says 17 memories, dots around it stand for people, and circles on its rim count searches, memories saved, messages and memories reused."> |
 
 ## How it compares
 

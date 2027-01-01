@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-75 -62 150 124" role="img" aria-labelledby="t" fill="none" stroke-linecap="round" stroke-linejoin="round">
 <title id="t">Reminders</title>
-<style>.a{animation:8s ease-in-out infinite both}
+<style>.a{animation:8s ease-in-out -5.9s infinite both}
 .h{animation-name:h}.d{animation-name:d;transform-origin:36px -38px}@keyframes h{0%,6%{transform:none}30%,to{transform:rotate(360deg)}}@keyframes d{0%,29%{transform:scale(0)}33%{transform:scale(1.15)}36%,95%{transform:none}99%,to{transform:scale(0)}}
 @media (prefers-reduced-motion:reduce){.a{animation:none}.once{display:none}}</style>
 <circle r="42" stroke="#ffb700" stroke-width="9"/><path class="a h" d="M0 0v-26" stroke="#1a3360" stroke-width="6"/><circle r="6" fill="#1a3360"/><circle class="a d" cx="36" cy="-38" r="11" fill="#ff4423"/>
