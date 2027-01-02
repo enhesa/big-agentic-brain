@@ -117,20 +117,92 @@ ${dots.join("\n")}`;
   const words = `${say(x, top, 32, c.ink, "BAB")}<circle cx="${x + 69}" cy="${top - 4}" r="5" fill="${c.teal}"/><path d="M${x + 92} ${top - 28}v36" stroke="${c.line}" stroke-width="2"/>${say(x + 112, top - 1, 26, c.ink, "Big Agentic Brain", 'class="b"')}
 ${say(x - 4, y, n(118 * k), c.ink, "One brain.", `letter-spacing="${n(-3.5 * k)}"`)}${swoosh}
 ${say(x - 4, y + 118 * k, n(118 * k), c.ink, "Every agent.", `letter-spacing="${n(-3.5 * k)}"`)}
-${plain(x, y + (phone ? 160 : 190), phone ? 30 : 32, c.steel, "Shared memory for AI coding agents.")}`;
+${plain(x, y + (phone ? 160 : 190), phone ? 28 : 32, c.steel, "Shared memory for distributed AI agents.")}`;
   const css = `.go{stroke-dasharray:0 200;animation:go 5s linear infinite}.glow{opacity:0;animation:glow 18s ease-in-out infinite both}.draw{stroke-dasharray:1 2;animation:draw 18s ease-out infinite both}
 @keyframes go{0%{stroke-dashoffset:0;opacity:.2}50%{opacity:1}to{stroke-dashoffset:-100;opacity:.2}}@keyframes glow{0%,11%,to{opacity:0}4%,7%{opacity:.2}}@keyframes draw{0%,90%{stroke-dashoffset:0;opacity:1}93%{stroke-dashoffset:0;opacity:0}93.1%{stroke-dashoffset:1;opacity:0}94%{stroke-dashoffset:1;opacity:1}to{stroke-dashoffset:0;opacity:1}}
 @media (prefers-reduced-motion:reduce){.go{display:none}.glow,.draw{animation:none}}`;
   return picture(c, {
     w, h, css, corners: false, body: `${graph}\n${words}`,
     title: "Big Agentic Brain. One brain. Every agent.",
-    desc: "The words One brain. Every agent. Shared memory for AI coding agents. Next to them, coloured dots joined by thin lines draw the outline of a brain: agents, colleagues, memories, messages and reminders. Small dots travel along the lines.",
+    desc: "The words One brain. Every agent. Shared memory for distributed AI agents. Next to them, coloured dots joined by thin lines draw the outline of a brain: agents, colleagues, memories, messages and reminders. Small dots travel along the lines.",
+  });
+}
+
+// ---------------------------------------------------------------- one memory for a whole company
+
+/** Where the agents run: a name, then the middle and the number of agents on a wide picture and on a phone. The name stands below, unless a line runs there. */
+const PLACES = [
+  ["Engineering", [206, 336, 130], [166, 398, 92, "above"]],
+  ["Build servers", [440, 236, 36], [478, 382, 42, "above"]],
+  ["Support", [420, 478, 46], [126, 664, 44]],
+  ["Sales", [846, 214, 32], [214, 880, 32]],
+  ["Night jobs", [862, 474, 44], [436, 894, 42]],
+  ["Cloud agents", [1074, 336, 122], [506, 650, 78]],
+];
+/** Who finds something first: the place and the seed. */
+const FINDER = [2, 31];
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+/** A group of agents, packed like the seeds of a sunflower. */
+const seeds = (cx, cy, count, gap) => Array.from({ length: count }, (_, i) => [cx + Math.cos(i * GOLDEN) * gap * Math.sqrt(i + 0.5), cy + Math.sin(i * GOLDEN) * gap * Math.sqrt(i + 0.5)]);
+/** Many dots as one path: a stroke with round ends and next to no length. */
+const specks = (points) => points.map(([x, y]) => `M${n(x)} ${n(y)}h.1`).join("");
+
+function company(c, phone) {
+  const [w, h] = phone ? [640, 1010] : [1280, 600];
+  const [hx, hy, size] = phone ? [322, 592, 66] : [640, 348, 78];
+  const gap = phone ? 9 : 9.2;
+  const places = PLACES.map(([name, wide, narrow]) => {
+    const [cx, cy, count, side] = phone ? narrow : wide;
+    const agents = seeds(cx, cy, count, gap);
+    const near = [...agents].sort((a, b) => Math.hypot(a[0] - hx, a[1] - hy) - Math.hypot(b[0] - hx, b[1] - hy));
+    const part = Math.ceil(count / 4);
+    const r = gap * Math.sqrt(count);
+    return { name, cx, cy, r, nameY: side === "above" ? cy - r - 32 : cy + r + 36, agents, waves: [0, 1, 2, 3].map((k) => near.slice(k * part, (k + 1) * part)) };
+  });
+  const rays = places.map(({ cx, cy, r }) => {
+    const a = Math.atan2(cy - hy, cx - hx);
+    const far = Math.hypot(cx - hx, cy - hy) - r - 14;
+    return `M${n(hx + Math.cos(a) * (size + 16))} ${n(hy + Math.sin(a) * (size + 16))}L${n(hx + Math.cos(a) * far)} ${n(hy + Math.sin(a) * far)}`;
+  });
+  const first = places[FINDER[0]].agents[FINDER[1]];
+  const ground = places.map(({ cx, cy, r }, i) => blob(cx, cy, r + 26, r + 23, 31 + i * 7, 0.09, 9)).join("");
+  const late = (k) => `style="animation-delay:${n(k * 0.2 - 7)}s"`;
+  const words = phone
+    ? `${say(42, 88, 43, c.ink, "One memory for", 'letter-spacing="-.8"')}${say(42, 138, 43, c.ink, "the whole company.", 'letter-spacing="-.8"')}${plain(44, 186, 24, c.steel, "Each dot is an agent. What one of them")}${plain(44, 220, 24, c.steel, "saves, all of them can find.")}`
+    : `${say(62, 92, 46, c.ink, "One memory for the whole company.", 'letter-spacing="-.9"')}${plain(64, 134, 25, c.steel, "Each dot is an agent. What one of them saves, all of them can find.")}`;
+  const waves = places.flatMap((place, i) => place.waves.map((wave, k) => ({ id: `p${i}${k}`, k, wave })));
+  const body = `<defs>${waves.map(({ id, wave }) => `<path id="${id}" d="${specks(wave)}"/>`).join("")}</defs>
+<path d="${ground}" fill="${c.sand}"/>
+<g stroke="${c.ink}" stroke-width="9.6">${waves.map(({ id }) => `<use href="#${id}"/>`).join("")}</g>
+${rays.map((d, i) => `<path d="${d}" stroke="${c.line}" stroke-width="2"/><path class="ray" pathLength="1" d="${d}" stroke="${c.teal}" stroke-width="3.5"/>`).join("")}
+<g stroke="${c.teal}" stroke-width="10">${waves.map(({ id, k }) => `<use class="lit" ${late(k)} href="#${id}"/>`).join("")}</g>
+<circle class="first" cx="${n(first[0])}" cy="${n(first[1])}" r="9" fill="${c.coral}" stroke="${c.paper}" stroke-width="3"/>
+<path class="in" pathLength="1" d="M${first.map(n).join(" ")}L${hx} ${hy}" stroke="${c.coral}" stroke-width="13"/>
+<path class="hub" d="${blob(hx, hy, size, size, 11)}" fill="${c.teal}"/>
+${[0.94, 0.72, 0.44].map((long, i) => `<path class="note n${i}" pathLength="1" d="M${n(hx - size * 0.47)} ${n(hy + size * 0.28 * (i - 1))}h${n(long * size)}" stroke="#fafaf7" stroke-width="${n(size * 0.1)}"/>`).join("")}
+${places.map(({ name, cx, nameY }) => plain(cx, nameY, 23, c.ink, name, 'text-anchor="middle"')).join("")}
+${words}`;
+  // A loop of 16 seconds: found at 1.2, saved by 3.3, known everywhere by 5, then a rest to look at it.
+  const at = moment(16);
+  const css = `.ray,.lit,.first,.in,.hub,.note{animation:16s ease-in-out -7s infinite both}.ray,.note{stroke-dasharray:1 2}.in{stroke-dasharray:0 2;opacity:0}
+.first{transform-origin:${n(first[0])}px ${n(first[1])}px;animation-name:first}.in{animation-name:in}.hub{transform-origin:${hx}px ${hy}px;animation-name:hub}.note{animation-name:note}.n1{animation-delay:-6.8s}.n2{animation-delay:-6.6s}.ray{animation-name:ray}.lit{animation-name:lit}
+@keyframes first{0%,${at(0.7)}{transform:scale(0)}${at(1)}{transform:scale(1.5)}${at(1.3)},${at(15.2)}{transform:none}${at(15.7)},to{transform:scale(0)}}
+@keyframes in{0%,${at(1.5)}{stroke-dashoffset:0;opacity:0}${at(1.55)}{stroke-dashoffset:0;opacity:1}${at(2.4)}{stroke-dashoffset:-1;opacity:1}${at(2.45)},to{stroke-dashoffset:-1;opacity:0}}
+@keyframes hub{0%,${at(2.4)},${at(3.4)},to{transform:none}${at(2.8)}{transform:scale(1.08)}}
+@keyframes note{0%,${at(2.5)}{stroke-dashoffset:1;opacity:0}${at(2.52)}{stroke-dashoffset:1;opacity:1}${at(3.1)},${at(15.2)}{stroke-dashoffset:0;opacity:1}${at(15.7)},to{stroke-dashoffset:0;opacity:0}}
+@keyframes ray{0%,${at(3.4)}{stroke-dashoffset:1;opacity:0}${at(3.42)}{stroke-dashoffset:1;opacity:1}${at(4.1)},${at(15.2)}{stroke-dashoffset:0;opacity:1}${at(15.7)},to{stroke-dashoffset:0;opacity:0}}
+@keyframes lit{0%,${at(4)}{opacity:0}${at(4.4)},${at(15)}{opacity:1}${at(15.5)},to{opacity:0}}
+${still(".ray,.lit,.first,.in,.hub,.note")}`;
+  return picture(c, {
+    w, h, css, body, corners: false,
+    title: "One memory for the whole company",
+    desc: "Six groups of dots stand around one shared memory: engineering, build servers, support, sales, night jobs and cloud agents. Each dot is an agent. One agent in support saves what it learned. After that, every agent in every group can find it.",
   });
 }
 
 // ---------------------------------------------------------------- how it works
 
-const STEPS = [["One agent", "learns"], ["BAB", "keeps it"], ["The whole", "swarm knows"]];
+const STEPS = [["One agent", "learns"], ["BAB", "keeps it"], ["Every agent", "can use it"]];
 const STORY = ["Monday: 40 tries.", "One short note.", "Tuesday: one search each."];
 
 function howItWorks(c, phone) {
@@ -175,7 +247,7 @@ ${still(".way,.dot,.end,.hub,.note,.ray,.lit")}`;
   return picture(c, {
     w, h, css, body,
     title: "How BAB works",
-    desc: "1. One agent learns. Monday, 40 tries: a coral dot finds its way through a long tangle. 2. BAB keeps it: what the agent learned becomes one short note in the shared brain. 3. The whole swarm knows. Tuesday, one search each: every other agent reaches the same answer by a short, straight line.",
+    desc: "1. One agent learns. Monday, 40 tries: a coral dot finds its way through a long tangle. 2. BAB keeps it: what the agent learned becomes one short note in the shared brain. 3. Every agent can use it. Tuesday, one search each: every other agent reaches the same answer by a short, straight line.",
   });
 }
 
@@ -290,7 +362,7 @@ function architecture(c, phone) {
   const box = `<rect x="${sx}" y="${sy}" width="${sheet[0]}" height="${sheet[1]}" rx="26" fill="${c.sheet}" stroke="${c.edge}" stroke-width="2"/>
 ${mark}${say(sx + 136, sy + 82, 44, c.ink, "BAB")}${plain(sx + 136, sy + 116, 24, c.steel, "one container")}
 <path d="M${sx + 34} ${sy + 158}h${sheet[0] - 68}" stroke="${c.edge}" stroke-width="2"/>
-${disk}${say(sx + 136, sy + 218, 30, c.ink, "bab.db", 'letter-spacing="-.5"')}${plain(sx + 136, sy + 250, 24, c.steel, "one SQLite file")}`;
+${disk}${say(sx + 136, sy + 218, 30, c.ink, "your data", 'letter-spacing="-.5"')}${plain(sx + 136, sy + 250, 24, c.steel, "on your own disk")}`;
   const people = `<circle cx="${team[0]}" cy="${team[1]}" r="17" fill="${c.teal}"/>${phone ? `${say(team[0], team[1] + 58, 30, c.ink, "your team", 'text-anchor="middle"')}${plain(team[0], team[1] + 92, 24, c.steel, "in a browser", 'text-anchor="middle"')}` : `${say(team[0] + 36, team[1] - 2, 30, c.ink, "your team")}${plain(team[0] + 36, team[1] + 30, 24, c.steel, "in a browser")}`}`;
   const trip = (d, color, seconds, ahead) => `<path class="go" pathLength="100" style="animation-duration:${seconds}s;animation-delay:-${ahead}s" d="${d}" stroke="${c[color]}" stroke-width="10"/>`;
   const body = `<path d="${lines.join("")}${view}" stroke="${c.steel}" stroke-opacity=".45" stroke-width="2"/>
@@ -303,7 +375,7 @@ ${people}`;
   return picture(c, {
     w, h, css, body,
     title: "What runs where",
-    desc: "Claude Code, Cursor, Codex, Gemini CLI and your scripts connect to BAB: one container that keeps its memory in one SQLite file, bab.db. Your team looks in with a browser.",
+    desc: "Claude Code, Cursor, Codex, Gemini CLI and your scripts connect to BAB: one container, with your data on your own disk. Your team looks in with a browser.",
   });
 }
 
@@ -357,6 +429,7 @@ const withPhone = (name, draw) => [...both(name, (c) => draw(c, false)), ...both
 export const PICTURES = Object.fromEntries([
   ...withPhone("hero", hero),
   ...withPhone("demo", demo),
+  ...withPhone("company", company),
   ...withPhone("how-it-works", howItWorks),
   ...withPhone("results", results),
   ...withPhone("architecture", architecture),

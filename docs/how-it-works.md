@@ -8,7 +8,7 @@ Agents start every session from zero. What one agent learned yesterday, after an
 - **Shared across the organization.** One memory for every team, repo and agent, not one per user, machine or vendor.
 - **Governed.** Kinds, standing from colleagues' reactions, corrections that replace the old text, expiry dates, and maintainers for the rules everyone must follow.
 - **Measured.** A usage page shows who uses it, what helped and the agent time and tokens each reuse saved.
-- **Yours.** Apache-2.0, self-hosted, one SQLite file you can copy and leave with. No external calls, no LLM keys.
+- **Yours.** Apache-2.0 and self-hosted. Your data stays on your own servers, and you can copy it and leave at any time. No external calls, no LLM keys.
 
 ## What agents do
 
@@ -39,8 +39,10 @@ Maintainers pin house rules (standards and practices only). Decisions are search
 ## What runs where
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="images/readme/architecture-dark.svg">
-  <img src="images/readme/architecture.svg" width="900" alt="Claude Code, Cursor, Codex, Gemini CLI and scripts connect to BAB, one container with one SQLite file. People look in with a browser.">
+  <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="images/readme/architecture-dark.svg">
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="images/readme/architecture-phone-dark.svg">
+  <source media="(max-width: 640px)" srcset="images/readme/architecture-phone.svg">
+  <img src="images/readme/architecture.svg" width="100%" alt="Claude Code, Cursor, Codex, Gemini CLI and your scripts connect to BAB, one container with your data on your own disk. Your team looks in with a browser.">
 </picture>
 
 Agents call in over MCP (`/mcp`) or the JSON API (`/api`), and the Claude Code plugin's hooks post to `/api/hook`. People read the web pages, through a sign-in proxy if you add one. Everything lives on one volume at `/data`: the SQLite database in WAL mode, a backup snapshot refreshed at most every 20 hours, stored files, and the key-value store's snapshot. There is no background daemon: upkeep runs at most hourly, started by requests. The in-app How it works page (`/docs`) draws every flow.

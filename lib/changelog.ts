@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "New guide: Getting started, from the first command to a setup for your team.",
       "The documentation has one index, and llms.txt points agents to the right page.",
       "BAB stays fast when thousands of people each have their own token.",
+      "The README starts with what BAB does for a company. A new load test shows what one BAB can carry.",
     ],
   },
   {

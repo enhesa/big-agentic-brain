@@ -169,6 +169,12 @@ describe("the README", () => {
     ]) expect(known.has(id), id).toBe(true);
   });
 
+  it("says what BAB does for you, not which database it uses", () => {
+    expect(readme).not.toMatch(/sqlite|fts5/i);
+    const pitch = readme.slice(0, readme.indexOf("## Quick start"));
+    for (const word of ["company", "any machine", "**Plug and play.**", "**Secure.**", "**Reliable.**"]) expect(pitch).toContain(word);
+  });
+
   it("stays short: details are one click or one page away", () => {
     const visible = prose(readme)
       .replace(/<details>[\s\S]*?<\/details>/g, "")

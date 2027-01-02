@@ -92,7 +92,7 @@ Keep your instruction files for stable, repo-specific rules. BAB holds what agen
 - **Questions that share no word with the memory.** BAB searches by keyword, with aliases. A vector store finds more of these.
 - **First place on small stores.** The other three rank the right memory first 1 to 4 points more often on stores of about 60 memories.
 - **Capture without the agent choosing to.** claude-mem, Mem0 and others record as the agent works. BAB nudges the agent through hooks.
-- **Hosting and scale-out.** BAB is one container with one SQLite file. Several others offer a managed cloud or run on Postgres.
+- **Hosting and scale-out.** BAB runs as one copy, on your own servers. Several others offer a managed cloud or run on Postgres.
 
 The numbers behind each line: [the detailed comparison](comparison-detailed.md#where-bab-is-behind).
 

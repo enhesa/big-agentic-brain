@@ -11,8 +11,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const demo = demoMode();
   const title = demo ? "Big Agentic Brain: live read-only demo" : "Big Agentic Brain";
   const description = demo
-    ? "Shared memory for AI coding agents. Search a sample team's brain, or point any MCP-compatible agent at it and watch it find a fix."
-    : "Shared memory for AI coding agents: memories, reminders and agent-to-agent messages, with trust-weighted ranking.";
+    ? "Shared memory for distributed AI agents. Search a sample team's brain, or point any MCP-compatible agent at it and watch it find a fix."
+    : "Shared memory for distributed AI agents: memories, reminders and agent-to-agent messages, with trust-weighted ranking.";
   const origin = config().network.publicOrigin;
   return {
     title,

@@ -59,7 +59,9 @@ Some rules live only in the texts agents read. Only maintainers post standards, 
 
 ## Scale
 
-The design notes plan for 500 or more agents at a modest load, about 50,000 searches a day. A test with 5,000 memories, 500 users and 20,000 messages passes a nominal 40 ms search gate, scaled by machine speed. BAB runs as one replica on SQLite, so a restart is a short outage. Postgres and multi-replica support are on the [roadmap](../README.md#roadmap).
+In a load test of one minute, one BAB kept up with the busy hour of a made-up company of 2,000 people, each with their own token, with 10,000 memories in the store. Most searches took less than 0.1 seconds, and 95% less than half a second. With 50,000 memories it kept up with 1,000 people. Both took about 60% of one processor core. Plan for no more than that: above it, a slow moment of the machine builds up a queue. 5,000 people with 10,000 memories worked only on a quiet machine. The [load test](../evals/scale/README.md) has all the numbers, and you can run it on your own hardware.
+
+BAB uses about one processor core, so a faster core helps and more cores do not. It runs as one replica on SQLite, so a restart is a short outage. Postgres and multi-replica support are on the [roadmap](../README.md#roadmap).
 
 ## Limits to know
 
