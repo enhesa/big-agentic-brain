@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.53.1](https://github.com/enhesa/big-agentic-brain/compare/v2.53.0...v2.53.1) (2027-01-02)
+
+
+### Performance Improvements
+
+* **SOFTARCH-71:** find a person's token in one step ([#310](https://github.com/enhesa/big-agentic-brain/issues/310)) ([05f1803](https://github.com/enhesa/big-agentic-brain/commit/05f18037825e0b362d27d8f06ee7cbeae66ec336))
+
 ## [2.53.0](https://github.com/enhesa/big-agentic-brain/compare/v2.52.2...v2.53.0) (2026-12-30)
 
 
