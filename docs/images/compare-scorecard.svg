@@ -37,7 +37,7 @@
   <rect x="700" y="266" width="452" height="92" rx="16" fill="#ffffff" stroke="#e2e3dc" stroke-width="1.5"/>
   <text x="726" y="326" font-size="40" fill="#1a3360" font-weight="800" class="h">0</text>
   <text x="860" y="307" font-size="15.5" fill="#1a3360" font-weight="600">LLM keys or vector databases</text>
-  <text x="860" y="331" font-size="14.5" fill="#00796f" font-weight="600">one container, one SQLite file</text>
+  <text x="860" y="331" font-size="14.5" fill="#00796f" font-weight="600">one container, nothing else to run</text>
   </g>
   <text x="56" y="404" font-size="13.5" fill="#3f5175">mem0 ran without its LLM step. Run by the BAB maintainers, November 2026. Method and limits: docs/comparison-detailed.md.</text>
 </svg>

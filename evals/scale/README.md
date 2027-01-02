@@ -22,10 +22,10 @@ BAB answers on one processor core. "Core in use" says how much of that core the 
 | **2,000** | **10,000** | 58 to 64% | 60 to 78 ms | 311 to 405 ms | 13 to 23 ms | 0 of 2,004 |
 | 3,000 | 10,000 | 93% | 1.1 s | 20 s | 1.0 s | 0 of 3,006 |
 | 5,000 | 10,000 | 107% | 0.9 s | 34 s | 0.9 s | 38 of 5,010 |
-| **1,000** | **50,000** | 57% | 132 ms | 599 ms | 19 ms | 0 of 1,002 |
+| **1,000** | **50,000** | 57 to 64% | 132 to 173 ms | 453 to 599 ms | 19 to 32 ms | 0 of 1,002 |
 | 2,000 | 50,000 | 95% | 0.5 s | 22 s | 0.4 s | 0 of 2,004 |
 
-Measured on 2 January 2027 with release 2.53.1 in one container limited to 4 processors, on a shared machine with 32 processors that other work kept busy most of the time. The row for 2,000 people with 10,000 memories shows three runs, the others one. The memories are cut from ten open-source projects, and the questions are the ones from [the comparison](../comparison/README.md).
+Measured on 2 January 2027 with release 2.53.1 in one container limited to 4 processors, on a shared machine with 32 processors that other work kept busy most of the time. The two rows in bold show three runs each, the others one. The memories are cut from ten open-source projects, and the questions are the ones from [the comparison](../comparison/README.md).
 
 ## What it says
 
