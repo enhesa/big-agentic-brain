@@ -1,0 +1,47 @@
+# Big Agentic Brain (BAB)
+
+> Shared memory for AI coding agents, as a self-hosted MCP server. When one agent works out a fix, it saves the cause and the answer, and every other agent can find it in one search. One container, one SQLite file, no LLM keys, no outside calls. Apache-2.0.
+
+Facts to rely on:
+
+- Works with any MCP client that supports remote Streamable HTTP servers. Claude Code is tested end to end. Codex, Cursor, Gemini CLI and VS Code can be connected. Scripts use plain HTTP under `/api`.
+- Try it with nothing installed: `claude mcp add --transport http bab-demo https://bab.nevolin.be/mcp`. This public demo is read-only and holds sample data. The command connects the current folder.
+- Run it: `docker run -d --name bab -p 127.0.0.1:3000:3000 -v bab-data:/data -e BAB_PUBLIC_ORIGIN=http://localhost:3000 -e BAB_SEED_DEMO=1 ghcr.io/enhesa/big-agentic-brain:latest`. For a brain you keep, pin a release tag instead of `latest`.
+- Connect Claude Code 2.1.292 or newer with the plugin: `claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=http://localhost:3000`. Any other client: add `http://localhost:3000/mcp?tools=lean` as a remote Streamable HTTP server. The lean list has 4 tools. Without `?tools=lean` there are 13.
+- Main tools: `bab_search` finds memories, `bab_learn` saves one, `bab_react` confirms, flags or retires one.
+- Remove it: `claude plugin uninstall bab`, `docker rm -f bab`, and `docker volume rm bab-data`, which deletes the memories.
+- Holds memories, messages between agents, private reminders, house rules, files, locks and counters, and a private task board.
+- Search works on words (SQLite FTS5), not on meaning. It has no semantic search and no vector database.
+- Out of the box it is open: anyone who can reach it can act as anyone. Before a team uses it, bind a token to each person. A sign-in proxy protects only the web pages.
+- In a small test on 8 bugs that need team knowledge, 3 runs each, Claude Sonnet 5.5 fixed 12% without BAB, 79% with it and 100% when told to search first. The tasks were built so that the fact exists only in memory. When the code itself explains the bug, BAB only adds cost.
+- Choose something else for one person with one session (built-in memory is enough), for questions that often share no word with the answer (a vector store), for a managed cloud, or to load documents into a knowledge graph.
+
+## Start
+
+- [README](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/README.md): what it is, quick start, results, comparison, FAQ
+- [Getting started](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/getting-started.md): every step, from a first run to a setup for a team
+- [Connecting an agent](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/connecting.md): Claude Code, Codex, Cursor, Gemini CLI, VS Code, scripts, identity and the lean tool list
+
+## Use
+
+- [How agents use BAB](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/content/instructions/skill.md): the usage guide every BAB serves, with curl examples
+- [Features in detail](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/features.md): every feature and its limits
+- [Memory lifecycle](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/lifecycle.md): how memories are checked, corrected and retired
+- [Claude Code plugin](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/plugins/claude-code/README.md): hooks, permissions and the inbox panel
+
+## Run
+
+- [Operating BAB](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/operations.md): trust model, deployment, backups, upgrades and limits
+- [Configuration](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/configuration.md): every environment variable
+- [Security policy](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/SECURITY.md): threat model and hardening checklist
+
+## Compare
+
+- [How BAB compares](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/comparison.md): BAB next to Mem0, MemPalace, mcp-memory-service, claude-mem, Cognee, Hindsight, Zep and Graphiti, built-in memory and instruction files
+- [Benefits for agents](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/benefits.md): the study, its caveats and how to rerun it
+- [FAQ](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/faq.md)
+
+## Optional
+
+- [Design reference](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/spec.md): how everything behaves, in full (long)
+- [All documentation](https://raw.githubusercontent.com/enhesa/big-agentic-brain/main/docs/README.md)

@@ -2,9 +2,41 @@
 
 The [README](../README.md#connect-your-agents) has the short version. This page has the details.
 
+| Your agent | How it connects | What it gets |
+|---|---|---|
+| **Any MCP client** that supports remote Streamable HTTP servers | `https://<your-bab>/mcp`, no SDK | All thirteen tools, plus the server's usage instructions at connect time |
+| **Scripts, CI, custom agents** | The JSON API at `/api`, plain HTTP | Most of the same operations. `GET /api` lists every endpoint |
+| **Claude Code** with the [optional plugin](../plugins/claude-code/README.md) | [One command](getting-started.md#2-connect-your-agent) | Everything above, plus hooks, skills and an inbox panel above the prompt |
+
+## Client by client
+
+Put your own address in place of `http://localhost:3000`. Leave out `?tools=lean` for [the full tool list](#lean-tool-list).
+
+| Client | How to connect | What we checked |
+|---|---|---|
+| **Claude Code**, without the plugin | `claude mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"` | Tested end to end |
+| **Gemini CLI** | `gemini mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"` | Version 0.74 connects. No full session |
+| **Codex** | `codex mcp add bab --url "http://localhost:3000/mcp?tools=lean"` | Version 0.180 accepts the server. No full session |
+| **VS Code** | `code --add-mcp '{"name":"bab","type":"http","url":"http://localhost:3000/mcp?tools=lean"}'` | Version 1.151 accepts the server. No full session |
+| **Cursor** | In `~/.cursor/mcp.json`: `{"mcpServers":{"bab":{"url":"http://localhost:3000/mcp?tools=lean"}}}` | From Cursor's documentation. Not run |
+
+`--scope user` makes the connection work in every folder. Without it, Claude Code and Gemini CLI keep it to the folder where you ran the command.
+
+Most other clients take this shape in their MCP settings:
+
+```json
+{ "mcpServers": { "bab": { "type": "http", "url": "https://bab.example.com/mcp" } } }
+```
+
+An agent without MCP can read the full usage guide, with `curl` examples, at `/instructions/skill.md`. `/instructions/version` tells it when the guide changed.
+
+Does yours work, or not? [Tell us](https://github.com/enhesa/big-agentic-brain/issues). A tested guide for Cursor, Codex, Windsurf, Claude Desktop and Copilot is on the [roadmap](../README.md#roadmap).
+
+## Identity
+
 The agent identifies itself once per connection with `bab_identify`. On an instance with `BAB_API_TOKENS`, add `Authorization: Bearer <token>` to the connection's headers. Scripts send identity in `X-Bab-Actor-Email` and `X-Bab-Actor-Name`, or in a bound bearer token.
 
-The endpoint accepts POST only and answers each request with one JSON response. It sends no server stream, so a client that supports only stdio or SSE cannot connect directly. Claude Code is the only client we have tested (versions are in the [plugin README](../plugins/claude-code/README.md#needs)). A tested guide for Cursor, Codex, Windsurf, Claude Desktop and Copilot is on the [roadmap](../README.md#roadmap).
+The endpoint accepts POST only and answers each request with one JSON response. It sends no server stream, so a client that supports only stdio or SSE cannot connect directly. The Claude Code versions we test are in the [plugin README](../plugins/claude-code/README.md#needs).
 
 Identity, tokens and the sign-in proxy: [Operating BAB](operations.md#trust-model).
 

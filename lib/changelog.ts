@@ -19,6 +19,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    date: "2027-01-02",
+    title: "A short README that shows instead of tells",
+    changes: [
+      "The README is short and mostly pictures. You can ask the live demo from Claude Code without installing anything.",
+      "New guide: Getting started, from the first command to a setup for your team.",
+      "The documentation has one index, and llms.txt points agents to the right page.",
+    ],
+  },
+  {
     date: "2026-12-30",
     title: "Your answers are kept",
     changes: [
