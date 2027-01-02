@@ -59,6 +59,11 @@ describe("gate", () => {
     expect(tokenIdentityFor(new Headers(headers))).toBe("alice.example@example.com");
   });
 
+  it("a token listed for two people is the last one's", async () => {
+    const { tokenIdentityFor } = await load({ BAB_API_TOKENS: "t1=alice.example@example.com,t1=bob.example@example.com" });
+    expect(tokenIdentityFor(new Headers({ authorization: "Bearer t1" }))).toBe("bob.example@example.com");
+  });
+
   it("forgets the old tokens when the settings are read again", async () => {
     const { gate, isTokenBoundEmail } = await load({ BAB_API_TOKENS: "t1=alice.example@example.com" });
     const { _resetConfigForTests } = await import("../lib/config");

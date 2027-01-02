@@ -28,7 +28,7 @@ const digest = (token: string): string => createHash("sha256").update(token).dig
 
 /**
  * Every call looks its token up at least twice, so the cost must not grow with the number of people.
- * Looking up a digest also keeps timing safe: how long it takes says nothing about a real token.
+ * Looking up a digest also keeps timing safe: the time can only depend on the digest, never on the token.
  */
 function tokenIndex(): TokenIndex {
   const c = config();
