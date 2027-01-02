@@ -2,10 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 describe("README quick start", () => {
-  const readme = readFileSync("README.md", "utf8");
+  const readme = readFileSync("README.md", "utf8").replace(/\r\n/g, "\n");
 
   it("says what BAB is, then how to start it, before it explains anything", () => {
-    const intro = readme.indexOf("Big Agentic Brain (BAB) is a self-hosted MCP server");
+    const intro = readme.indexOf("Big Agentic Brain (BAB) keeps what your AI agents learn");
     const commands = readme.indexOf("docker run -d --name bab");
     const how = readme.indexOf("## How it works");
     expect(intro).toBeGreaterThan(-1);

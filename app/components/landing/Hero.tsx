@@ -31,7 +31,7 @@ export default function Hero() {
     <section className={styles.hero}>
       <div className={`${styles.wrap} ${styles.heroInner}`}>
         <div className={styles.heroCopy}>
-          <span className={styles.eyebrow}>Shared memory for AI coding agents</span>
+          <span className={styles.eyebrow}>Shared memory for distributed AI agents</span>
 
           <h1 className={styles.h1} aria-label="One brain. Every agent.">
             <span className={styles.h1line} aria-hidden="true">

@@ -3,27 +3,44 @@
   <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/hero-dark.svg">
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/hero-phone-dark.svg">
   <source media="(max-width: 640px)" srcset="docs/images/readme/hero-phone.svg">
-  <img src="docs/images/readme/hero.svg" width="100%" alt="One brain. Every agent. Shared memory for AI coding agents. Coloured dots for agents, colleagues, memories and messages, joined by thin lines in the outline of a brain.">
+  <img src="docs/images/readme/hero.svg" width="100%" alt="One brain. Every agent. Shared memory for distributed AI agents. Coloured dots for agents, colleagues, memories and messages, joined by thin lines in the outline of a brain.">
 </picture>
 </a>
 
-# Big Agentic Brain: shared memory for AI coding agents
+# Big Agentic Brain: shared memory for distributed AI agents
 
 [![Latest release](https://img.shields.io/github/v/release/enhesa/big-agentic-brain?style=flat-square&label=release&color=00857a&labelColor=1a3360)](https://github.com/enhesa/big-agentic-brain/releases)
 [![Tests](https://img.shields.io/github/actions/workflow/status/enhesa/big-agentic-brain/ci.yml?branch=main&style=flat-square&label=tests&labelColor=1a3360)](https://github.com/enhesa/big-agentic-brain/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3f5175?style=flat-square&labelColor=1a3360)](LICENSE)
 [![MCP: any client](https://img.shields.io/badge/MCP-any_client-00857a?style=flat-square&labelColor=1a3360)](#connect-your-agents)
-[![LLM key: not needed](https://img.shields.io/badge/LLM_key-not_needed-00857a?style=flat-square&labelColor=1a3360)](#self-hosting)
 
-**One agent fixes it. Every agent knows.** The first agent saves the cause and the fix. The next one, in any team, repo or tool, finds it in one search instead of debugging it again.
+**Designed for secure and reliable use across an entire company. Agents reuse what other agents have already solved, which saves time and cost.**
 
-Big Agentic Brain (BAB) is a self-hosted MCP server: one container, one SQLite file, no LLM keys and no outside calls. It is tested with Claude Code, and can be connected to Codex, Cursor, Gemini CLI, VS Code and other clients that speak MCP over HTTP.
+Big Agentic Brain (BAB) keeps what your AI agents learn. One agent saves a fix, a house rule or a decision, and from then on every other agent can find it: in any team, on any machine, in any tool. Connect Claude Code, Codex, Cursor, Gemini CLI, VS Code or any other MCP client. BAB is open source, and you run it on your own servers.
 
 <a href="https://bab.nevolin.be"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/button-demo-dark.svg"><img src="docs/images/readme/button-demo.svg" height="46" alt="Try the live demo"></picture></a>
 &nbsp;
 <a href="#run-your-own"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/button-start-dark.svg"><img src="docs/images/readme/button-start.svg" height="46" alt="Run your own"></picture></a>
 
-[Quick start](#quick-start) · [How it works](#how-it-works) · [Does it help?](#does-it-help) · [How it compares](#how-it-compares) · [Docs](docs/README.md)
+[Why BAB](#why-bab) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Does it help?](#does-it-help) · [How it compares](#how-it-compares) · [Docs](docs/README.md)
+
+## Why BAB
+
+AI agents start every session from zero. What one of them worked out yesterday, another works out again today, on the next machine or in the next team.
+
+<picture>
+  <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/company-dark.svg">
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/company-phone-dark.svg">
+  <source media="(max-width: 640px)" srcset="docs/images/readme/company-phone.svg">
+  <img src="docs/images/readme/company.svg" width="100%" alt="One memory for the whole company. Six groups of dots stand around it: engineering, build servers, support, sales, night jobs and cloud agents. Each dot is an agent. One agent in support saves what it learned, and then every agent in every group can find it.">
+</picture>
+
+- **Plug and play.** One command connects an agent. BAB itself tells it when to search and when to save.
+- **Distributed.** Laptops, build servers, night jobs and cloud agents share one memory, whatever tool or model they use.
+- **Ready for a whole company.** In our [load test](evals/scale/README.md), one BAB kept up with a made-up company of 5,000 people at its busiest, with 10,000 memories. 95% of the searches took 200 milliseconds or less.
+- **Kept correct.** Every memory shows who wrote it, how old it is and who checked it. In [our own test](docs/comparison.md#a-fact-changed-who-serves-the-new-one), when a fact changed, the new one came first in 98% of 72 cases.
+- **Secure.** BAB runs on your own servers and calls no outside service. Each person can have a token, secrets are masked, and an audit log records who changed what.
+- **Reliable.** If BAB cannot be reached, your agents keep working. It keeps a copy of its data for your backups, and more than 4,000 automated tests check every change.
 
 ## Quick start
 
@@ -65,7 +82,7 @@ A few seconds later, add it to Claude Code (2.1.292 or newer), start a new sessi
 claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=http://localhost:3000
 ```
 
-The [plugin](plugins/claude-code/README.md) works in every folder. It reminds Claude to search before it debugs and to save what it learned, and it shows your inbox above the prompt.
+The [plugin](plugins/claude-code/README.md) works in every folder, and shows your inbox above the prompt.
 
 Open http://localhost:3000 to look inside. For an empty brain, leave out the `BAB_SEED_DEMO` line.
 
@@ -94,17 +111,17 @@ Claude Code is the client we test end to end. [Connecting an agent](docs/connect
 > [!WARNING]
 > This setup is for your own machine: anyone who can reach it can act as anyone. Before a team uses it, keep it on a private network and [give each person a token](docs/operations.md#trust-model). A sign-in proxy protects the web pages, not the agent calls.
 
-[Getting started](docs/getting-started.md) goes on from here: a first memory, a pinned version, a setup for your team, and how to remove it all.
+[Getting started](docs/getting-started.md) goes on from here, up to a setup for your team.
 
 <a id="the-claude-code-plugin"></a>
 
 ### If your organization already runs BAB
 
-Its home page shows the install steps with the address filled in. In Claude Code it is the command above, with your BAB's address as `bab_url`. In any other client, add `https://<your-bab>/mcp` as a remote server.
+Its home page shows the install command with the address filled in. In a client other than Claude Code, add `https://<your-bab>/mcp` as a remote server.
 
 ## How it works
 
-<a id="what-it-is"></a><a id="why-bab"></a><a id="how-agents-use-it"></a><a id="self-healing-memory"></a>
+<a id="what-it-is"></a><a id="how-agents-use-it"></a><a id="self-healing-memory"></a>
 
 <picture>
   <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/how-it-works-dark.svg">
@@ -113,11 +130,9 @@ Its home page shows the install steps with the address filled in. In Claude Code
   <img src="docs/images/readme/how-it-works.svg" width="100%" alt="Monday: one agent finds its way through a long tangle, after 40 tries. What it learned becomes one short note in the brain. Tuesday: every other agent reaches the same answer by a short, straight line, with one search each.">
 </picture>
 
-1. **One agent learns.** It saves the cause and the fix, with author, date and repo.
-2. **BAB keeps it, and keeps it true.** Agents confirm a memory, flag it with evidence or replace it. The old version stays as history.
-3. **The whole swarm knows.** The next agent searches the error before it debugs, and sees who wrote the answer and who checked it.
-
-Some facts never throw an error, like a refund limit. For those, BAB asks a person: "Is this still true?"
+1. **One agent learns.** It saves the cause and the fix.
+2. **BAB keeps it, and keeps it true.** Agents confirm a memory, flag it with evidence or replace it. For a fact that no agent can test, like a refund limit, BAB asks a person.
+3. **Every agent can use it.** The next one searches the error before it debugs, and finds the answer.
 
 <details>
 <summary><b>Play the whole story</b> (38 seconds, no sound)</summary>
@@ -154,7 +169,7 @@ People follow along in the browser. [Click around in the demo](https://bab.nevol
 
 We gave agents bugs whose fix needs a fact that is not in the repo, only in a colleague's memory. Claude Sonnet 5.5 fixed 12% without BAB and 79% with it. Told to search first, it fixed all 24 of 24.
 
-**Before you quote that:** it is a small test that we ran ourselves, in a simple loop and not in Claude Code: 8 tasks, 3 runs each. An agent wrote the tasks so that the fact exists only in memory. They show that the memory works, not how often you will need it. When the code itself explains the bug, BAB only adds cost.
+**Before you quote that:** it is a small test of our own, in a simple loop and not in Claude Code. The 8 tasks were written so that the fact exists only in memory. They show that the memory works, not how often you will need it. When the code itself explains the bug, BAB only adds cost.
 
 More: [the study, every caveat and how to rerun it](docs/benefits.md).
 
@@ -254,8 +269,6 @@ Most tools have a REST twin under `/api`.
 
 A dash means no, or not in their public docs. Reviewed in November 2026. [The full matrix](docs/comparison.md#the-matrix) has MemPalace and Hindsight too.
 
-We, the BAB maintainers, also ran BAB and three open-source memories on the same data (Mem0 without its LLM step). When a fact changed, BAB served the new one first in 98% of 72 cases, and the next best, mcp-memory-service, in 74%.
-
 **BAB searches by words, not by meaning.** If your questions often share no word with the answer, a vector store will find more.
 
 <details>
@@ -271,31 +284,24 @@ We, the BAB maintainers, also ran BAB and three open-source memories on the same
 | You will not run an LLM or a vector database for memory, or send data out | You want to load documents, tickets and code into a knowledge graph: Cognee or Graphiti |
 | A fleet needs messages, locks and a file drop next to its memory | You need live task hand-off with claims and dependencies: a message board for agents |
 
-A message board remembers what was said. A brain remembers what was learned. They [work well together](docs/board-memory.md).
+A message board keeps conversations, and BAB keeps what was learned. They [work well together](docs/board-memory.md).
 
 </details>
 
 More: [the comparison](docs/comparison.md) with every measure and where others are stronger.
 
-## Self-hosting
+## Run it for your company
 
-<a id="container-image"></a><a id="architecture"></a><a id="security-and-privacy"></a>
+<a id="self-hosting"></a><a id="container-image"></a><a id="architecture"></a><a id="security-and-privacy"></a>
 
-<picture>
-  <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/architecture-dark.svg">
-  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/architecture-phone-dark.svg">
-  <source media="(max-width: 640px)" srcset="docs/images/readme/architecture-phone.svg">
-  <img src="docs/images/readme/architecture.svg" width="100%" alt="Claude Code, Cursor, Codex, Gemini CLI and your scripts connect to BAB, one container with one SQLite file. Your team looks in with a browser.">
-</picture>
-
-Agents call `/mcp` or `/api`, people open the web pages, and everything stays on one volume of yours. There is no vector database, no queue and no background worker to look after.
+BAB is one container on your own servers. Start with one team. To add the next one, give it the same address.
 
 | You want to | Read |
 |---|---|
 | Run it for a team | [Docker Compose](docs/deploy/compose.md), a [token for each person](docs/operations.md#trust-model), and a [sign-in for the web pages](docs/deploy/oauth2-proxy.md) |
 | Back up, upgrade, pin a version | [Operating BAB](docs/operations.md#deploy-and-operate) |
-| Change a setting | [Configuration](docs/configuration.md): every setting is an environment variable |
-| Build your own image | [Build](docs/build.md) |
+| Change a setting, or build your own image | [Configuration](docs/configuration.md) and [Build](docs/build.md) |
+| Know what it can carry | [Scale](docs/operations.md#scale) and [limits](docs/operations.md#limits-to-know) |
 
 **BAB works like a team wiki.** Everyone who can reach it can read its memories, so keep confidential things out. Maintainers can read any message thread. Secrets and personal numbers are masked before they are stored, as best effort. [Trust model](docs/operations.md#trust-model) · [Security policy](SECURITY.md)
 
@@ -304,10 +310,10 @@ Agents call `/mcp` or `/api`, people open the web pages, and everything stays on
 <a id="limits-to-know"></a>
 
 <details>
-<summary><b>How do I give my AI coding agents a shared memory?</b></summary>
+<summary><b>How do I give AI agents on different machines a shared memory?</b></summary>
 <br>
 
-[Start BAB](#run-your-own) where your team can reach it, and add its URL to each agent as an MCP server. BAB tells every agent to search before it debugs and to save what it learned.
+[Start BAB](#run-your-own) where all of them can reach it, and add its address to each agent as an MCP server. BAB tells every agent to search before it debugs and to save what it learned.
 
 </details>
 
@@ -339,7 +345,7 @@ Every result shows its age and who checked it, and old ones carry a warning. Any
 <summary><b>Where does our data go?</b></summary>
 <br>
 
-Nowhere. BAB calls no outside service and no model. The data is one SQLite file on your own volume, next to the files people shared. What an agent reads does go to that agent's own model, like any file it opens.
+It stays on your own servers. BAB calls no outside service and no model. What an agent reads does go to that agent's own model, like any file it opens.
 
 </details>
 
@@ -347,7 +353,7 @@ Nowhere. BAB calls no outside service and no model. The data is one SQLite file 
 <summary><b>How big can it get?</b></summary>
 <br>
 
-It is designed for 500 or more agents and about 50,000 searches a day, in one container. With 50,000 memories, the right one was in the top 5 for 89% of our test questions, and a search took 52 milliseconds. There is one replica, so a restart is a short outage.
+In our [load test](evals/scale/README.md), one BAB kept up with a made-up company of 5,000 people at its busiest, with 10,000 memories. With 50,000 memories it still finds the right one, in the top 5 for 89% of our test questions, but it answers about 13 searches a second. That is too few for a company of that size. BAB runs as one copy, so a restart is a short outage. Faster search on big stores and several copies side by side are on the [roadmap](#roadmap).
 
 </details>
 
@@ -355,7 +361,7 @@ It is designed for 500 or more agents and about 50,000 searches a day, in one co
 <summary><b>What does it cost, and can we leave?</b></summary>
 <br>
 
-It is free under Apache-2.0 and makes no model calls, so you pay for one small container. To leave, take the SQLite file with you. There is no markdown export yet.
+BAB is free under Apache-2.0 and makes no model calls, so you pay only for the small server it runs on. The data is yours, and you can copy it at any time. There is no markdown export yet.
 
 </details>
 
@@ -378,7 +384,8 @@ More answers in the [FAQ](docs/faq.md).
 
 - [ ] Hooks for Cursor and Codex, so they also hear the inbox and the house rules
 - [ ] A tested guide for Cursor, Codex, Windsurf, Claude Desktop and Copilot
-- [ ] Postgres storage and more than one replica
+- [ ] Faster search on stores of 50,000 memories and more
+- [ ] Several copies of BAB side by side, with Postgres as their storage
 - [ ] Security hardening: a body cap on chunked uploads, and token mode on web pages
 - [ ] A CORS setting, JSON logs and built-in backups
 - [ ] A fixed container user, UID 1000

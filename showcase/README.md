@@ -4,7 +4,7 @@ Two things are drawn here in code, in one style: the film, and the README's pict
 
 ## The README's pictures
 
-`readme-art.mjs` draws every SVG in `../docs/images/readme/`: the hero, the demo, how it works, the results, what runs where, the six small drawings and the buttons. Each one comes for GitHub's light and dark theme, and the big ones for a phone as well. The colours and shapes are the film's (`../lib/film-story.mjs`).
+`readme-art.mjs` draws every SVG in `../docs/images/readme/`: the hero, one memory for a whole company, the demo, how it works, the results, what runs where, the six small drawings and the buttons. Each one comes for GitHub's light and dark theme, and the big ones for a phone as well. The colours and shapes are the film's (`../lib/film-story.mjs`).
 
 ```bash
 node showcase/readme-art.mjs
