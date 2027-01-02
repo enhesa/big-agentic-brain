@@ -202,7 +202,7 @@ ${still(".ray,.lit,.first,.in,.hub,.note")}`;
 
 // ---------------------------------------------------------------- how it works
 
-const STEPS = [["One agent", "learns"], ["BAB", "keeps it"], ["The whole", "swarm knows"]];
+const STEPS = [["One agent", "learns"], ["BAB", "keeps it"], ["Every agent", "can use it"]];
 const STORY = ["Monday: 40 tries.", "One short note.", "Tuesday: one search each."];
 
 function howItWorks(c, phone) {
@@ -247,7 +247,7 @@ ${still(".way,.dot,.end,.hub,.note,.ray,.lit")}`;
   return picture(c, {
     w, h, css, body,
     title: "How BAB works",
-    desc: "1. One agent learns. Monday, 40 tries: a coral dot finds its way through a long tangle. 2. BAB keeps it: what the agent learned becomes one short note in the shared brain. 3. The whole swarm knows. Tuesday, one search each: every other agent reaches the same answer by a short, straight line.",
+    desc: "1. One agent learns. Monday, 40 tries: a coral dot finds its way through a long tangle. 2. BAB keeps it: what the agent learned becomes one short note in the shared brain. 3. Every agent can use it. Tuesday, one search each: every other agent reaches the same answer by a short, straight line.",
   });
 }
 
