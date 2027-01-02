@@ -51,6 +51,9 @@ async function seedUsers() {
   for (const id of [ALICE, BOB]) upsertUser({ id, email: id, name: id.split(".")[0], roles: [] });
 }
 
+/** SQLite's time string over a year from now. `mk` saves its memories today, so a fixed date here would stop being a year away. */
+const OVER_A_YEAR = new Date(Date.now() + 400 * 86_400_000).toISOString().slice(0, 19).replace("T", " ");
+
 let seq = 0;
 async function mk(over: Record<string, unknown> = {}) {
   await seedUsers();
@@ -344,12 +347,12 @@ describe("the inactivity sweep", () => {
   it("archives a learning or practice no agent read for a year, with an auto-archive row", async () => {
     const m = await mk();
     const p = await mk({ kind: "practice" });
-    expect(await sweep("2028-01-01 00:00:00")).toBe(2);
+    expect(await sweep(OVER_A_YEAR)).toBe(2);
     for (const x of [m, p]) {
       expect((await row(x.id)).status).toBe("archived");
       expect(await audits(x.id, "auto-archive")).toEqual([{ actor: "system", details: { reason: "inactive" } }]);
     }
-    expect(await sweep("2028-01-01 00:00:00")).toBe(0);
+    expect(await sweep(OVER_A_YEAR)).toBe(0);
   });
 
   it("keeps a memory an agent read inside the year", async () => {
@@ -380,7 +383,7 @@ describe("the inactivity sweep", () => {
 
   it("a restore restarts the clock, so the next sweep does not archive the memory again", async () => {
     const m = await mk();
-    await sweep("2028-01-01 00:00:00");
+    await sweep(OVER_A_YEAR);
     expect((await row(m.id)).status).toBe("archived");
     const { keepLearning } = await import("../lib/learnings");
     const { todayUtc } = await import("../lib/dates");
@@ -405,7 +408,7 @@ describe("the memory page says why a sweep archived a memory", () => {
   it("names inactivity, and says nothing special once someone else archived it later", async () => {
     const m = await mk({ title: "Quiet fact zrwhy", body: "A quiet fact zrwhyx" });
     const { sweepInactive } = await import("../lib/maintenance");
-    sweepInactive(await db(), "2028-01-01 00:00:00");
+    sweepInactive(await db(), OVER_A_YEAR);
     vi.doMock("next/headers", () => ({ headers: async () => new Headers() }));
     const { renderToReadableStream } = await import("react-dom/server.edge");
     const { default: DetailPage } = await import("../app/memory/[id]/page");
