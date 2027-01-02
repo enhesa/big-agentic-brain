@@ -1,37 +1,43 @@
 # Load test: one BAB for a whole company
 
-Can one BAB serve a company of 5,000 people? This test plays one minute of the busy hour of a made-up company against one throwaway BAB and times every answer.
+How many people can one BAB serve? This test plays one minute of the busy hour of a made-up company against one throwaway BAB. It times every answer, and measures how much processor time BAB needs.
 
 ## The busy hour
 
-- **5,000 people**, each with their own token.
-- **1,000 of them have an agent session open** at the same moment. The Claude Code plugin checks the inbox every 15 seconds on each computer, so that is 67 inbox checks a second.
-- **16 searches a second**: each open session searches about once a minute.
-- **One new memory every 2 seconds.**
+For every 1,000 people, each with their own token:
 
-That is the pace of 57,600 searches and 241,200 inbox checks an hour. Each call goes out when it is due, whether or not BAB keeps up, so a queue would show as slow answers. After that, 16 agents ask as fast as they can, to see where the limit is.
+- **200 have an agent session open** at the same moment. The Claude Code plugin checks the inbox every 15 seconds on each computer, so that is 13 inbox checks a second.
+- **3 searches a second**: each open session searches about once a minute.
+- **One new memory every 10 seconds.**
+
+Each call goes out when it is due, whether or not BAB keeps up, so a queue would show as slow answers. After that, 16 agents ask as fast as they can, to see where the limit is.
 
 ## Results
 
-| | 10,000 memories | 50,000 memories |
-|---|--:|--:|
-| Search, median | 40 ms | 2.2 s |
-| Search, 95% within | 199 ms | 57 s |
-| Inbox check, median | 20 ms | 2.2 s |
-| Inbox check, 95% within | 195 ms | 57 s |
-| New memory, median | 75 ms | 2.4 s |
-| New memory, 95% within | 337 ms | 59 s |
-| Calls that failed, of 5,010 | 0 | 1,059 |
-| Searches a second, flat out | 42 | 13 |
+BAB answers on one processor core. "Core in use" says how much of that core the minute took.
 
-Measured on 2 January 2027 with one container limited to 4 processors, on a shared machine. Use a release newer than 2.53.0. That one compared each call's token with every other token, and with 5,000 tokens and 10,000 memories it took 1.6 seconds at the median. The memories are cut from ten open-source projects, and the questions are the ones from [the comparison](../comparison/README.md).
+| People | Memories | Core in use | Search, median | Search, 95% within | Inbox check, median | Calls that failed |
+|--:|--:|--:|--:|--:|--:|--:|
+| 1,000 | 10,000 | 34% | 52 ms | 149 ms | 12 ms | 0 of 1,002 |
+| **2,000** | **10,000** | 58 to 64% | 60 to 78 ms | 311 to 405 ms | 13 to 23 ms | 0 of 2,004 |
+| 3,000 | 10,000 | 93% | 1.1 s | 20 s | 1.0 s | 0 of 3,006 |
+| 5,000 | 10,000 | 107% | 0.9 s | 34 s | 0.9 s | 38 of 5,010 |
+| **1,000** | **50,000** | 57% | 132 ms | 599 ms | 19 ms | 0 of 1,002 |
+| 2,000 | 50,000 | 95% | 0.5 s | 22 s | 0.4 s | 0 of 2,004 |
+
+Measured on 2 January 2027 with release 2.53.1 in one container limited to 4 processors, on a shared machine with 32 processors that other work kept busy most of the time. The row for 2,000 people with 10,000 memories shows three runs, the others one. The memories are cut from ten open-source projects, and the questions are the ones from [the comparison](../comparison/README.md).
 
 ## What it says
 
-- **5,000 people with 10,000 memories: yes.** Every call was answered, and no queue built up.
-- **5,000 people with 50,000 memories: not yet.** A search reads more as the store grows. One BAB then answers about 13 searches a second, and this busy hour asks for 16. Calls wait in line, and some time out.
+- **2,000 people with 10,000 memories: yes.** It kept up in every run, also while the machine was full.
+- **3,000 to 5,000 people with 10,000 memories: only on a quiet machine.** There it kept up with 5,000, with a median of 40 ms and no failed calls. On a busy machine it fell behind, and some calls waited in line for half a minute or more.
+- **1,000 people with 50,000 memories: yes. 2,000: no.** A search reads more as the store grows, so the same people need more of the core.
 - **More processors do not help today.** One BAB uses about one of them. A faster one does help.
 - **One BAB is one copy.** A restart is a short outage. Several copies side by side are on the [roadmap](../../README.md#roadmap).
+
+Plan with the core, not with the times: the times depend on what else the machine does. Keep it under about 60%, so that a slow moment does not build up a queue.
+
+Use release 2.53.1 or newer. Older ones compared each call's token with every other token, and in the test with 5,000 people more than a third of the calls then failed.
 
 ## What it does not say
 
@@ -39,7 +45,7 @@ The people, the pace and the memories are made up. The test runs for one minute,
 
 ## Run it
 
-You need Docker, Git, Python 3 and Bash. The first two commands build the stores from public repositories, as the comparison does. The last one starts a throwaway BAB, plays the hour and removes everything it made.
+You need Docker, Git, Python 3 and Bash. The first two commands build the stores from public repositories, as the comparison does. The last one starts a throwaway BAB, plays the minute and removes everything it made.
 
 ```bash
 python -I -X utf8 evals/comparison/tools/pool_datasets.py
@@ -51,6 +57,6 @@ To try another release, number of people or length in seconds: `bash evals/scale
 
 | File | What it does |
 |---|---|
-| `run.sh` | Starts the throwaway BAB and runs the other two |
+| `run.sh` | Starts the throwaway BAB, runs the other two and measures the processor time |
 | `company.mjs` | Makes the people, their tokens and the memories |
-| `hour.mjs` | Plays the busy hour and prints the times |
+| `hour.mjs` | Plays the minute and prints the times |

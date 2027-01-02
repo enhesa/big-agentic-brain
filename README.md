@@ -37,7 +37,7 @@ AI agents start every session from zero. What one of them worked out yesterday, 
 
 - **Plug and play.** One command connects an agent. BAB itself tells it when to search and when to save.
 - **Distributed.** Laptops, build servers, night jobs and cloud agents share one memory, whatever tool or model they use.
-- **Ready for a whole company.** In our [load test](evals/scale/README.md), one BAB kept up with a made-up company of 5,000 people at its busiest, with 10,000 memories. 95% of the searches took 200 milliseconds or less.
+- **Ready for a whole company.** In our [load test](evals/scale/README.md), one BAB kept up with a made-up company of 2,000 people at its busiest, with 10,000 memories. Most searches took less than 0.1 seconds.
 - **Kept correct.** Every memory shows who wrote it, how old it is and who checked it. In [our own test](docs/comparison.md#a-fact-changed-who-serves-the-new-one), when a fact changed, the new one came first in 98% of 72 cases.
 - **Secure.** BAB runs on your own servers and calls no outside service. Each person can have a token, secrets are masked, and an audit log records who changed what.
 - **Reliable.** If BAB cannot be reached, your agents keep working. It keeps a copy of its data for your backups, and more than 4,000 automated tests check every change.
@@ -353,7 +353,7 @@ It stays on your own servers. BAB calls no outside service and no model. What an
 <summary><b>How big can it get?</b></summary>
 <br>
 
-In our [load test](evals/scale/README.md), one BAB kept up with a made-up company of 5,000 people at its busiest, with 10,000 memories. With 50,000 memories it still finds the right one, in the top 5 for 89% of our test questions, but it answers about 13 searches a second. That is too few for a company of that size. BAB runs as one copy, so a restart is a short outage. Faster search on big stores and several copies side by side are on the [roadmap](#roadmap).
+In our [load test](evals/scale/README.md), one BAB kept up with 2,000 people and 10,000 memories, or with 1,000 people and 50,000 memories. Above that it fell behind when the machine was busy. Among 50,000 memories it still finds the right one, in the top 5 for 89% of our test questions. BAB runs as one copy, so a restart is a short outage. Faster search on big stores and several copies side by side are on the [roadmap](#roadmap).
 
 </details>
 
@@ -384,7 +384,7 @@ More answers in the [FAQ](docs/faq.md).
 
 - [ ] Hooks for Cursor and Codex, so they also hear the inbox and the house rules
 - [ ] A tested guide for Cursor, Codex, Windsurf, Claude Desktop and Copilot
-- [ ] Faster search on stores of 50,000 memories and more
+- [ ] Faster search and lighter inbox checks, so that one BAB serves more people
 - [ ] Several copies of BAB side by side, with Postgres as their storage
 - [ ] Security hardening: a body cap on chunked uploads, and token mode on web pages
 - [ ] A CORS setting, JSON logs and built-in backups

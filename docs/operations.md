@@ -59,7 +59,7 @@ Some rules live only in the texts agents read. Only maintainers post standards, 
 
 ## Scale
 
-In a load test of one minute, one BAB kept up with the busy hour of a made-up company of 5,000 people, each with their own token, with 10,000 memories in the store. Half of the searches took 40 milliseconds or less, and 95% took 200 or less. With 50,000 memories it answers about 13 searches a second at most, which is too few for that hour. The [load test](../evals/scale/README.md) has all the numbers, and you can run it on your own hardware.
+In a load test of one minute, one BAB kept up with the busy hour of a made-up company of 2,000 people, each with their own token, with 10,000 memories in the store. Most searches took less than 0.1 seconds, and 95% less than half a second. With 50,000 memories it kept up with 1,000 people. Both took about 60% of one processor core. Plan for no more than that: above it, a slow moment of the machine builds up a queue. 5,000 people with 10,000 memories worked only on a quiet machine. The [load test](../evals/scale/README.md) has all the numbers, and you can run it on your own hardware.
 
 BAB uses about one processor core, so a faster core helps and more cores do not. It runs as one replica on SQLite, so a restart is a short outage. Postgres and multi-replica support are on the [roadmap](../README.md#roadmap).
 
