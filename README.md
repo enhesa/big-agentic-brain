@@ -242,15 +242,15 @@ Most tools have a REST twin under `/api`.
 
 | | BAB | Mem0 | mcp-memory-service | claude-mem | Cognee | Zep, Graphiti | Built-in memory | `CLAUDE.md`, `AGENTS.md` |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Shared by the whole organization | **yes** | partly | **yes** | partly | **yes** | partly | partly | partly |
-| Colleagues vote, flag and check | **yes** | – | – | – | – | partly | partly | partly |
-| A new fact replaces the old one | **yes** | partly | partly | – | – | **yes** | partly | – |
-| Agent messages and reminders | **yes** | – | – | – | – | – | – | – |
-| Locks, counters and files | **yes** | – | – | – | – | – | – | – |
-| Works without an LLM key | **yes** | partly | **yes** | – | **yes** | – | n/a | **yes** |
-| Open source and self-hosted | **yes** | **yes** | **yes** | **yes** | **yes** | partly | – | **yes** |
+| Shared by the whole org | **yes** | partly | **yes** | partly | **yes** | partly | partly | partly |
+| Votes, flags and checks | **yes** | – | – | – | – | partly | partly | partly |
+| New fact replaces the old | **yes** | partly | partly | – | – | **yes** | partly | – |
+| Messages and reminders | **yes** | – | – | – | – | – | – | – |
+| Locks, counters, files | **yes** | – | – | – | – | – | – | – |
+| No LLM key needed | **yes** | partly | **yes** | – | **yes** | – | n/a | **yes** |
+| Open source, self-hosted | **yes** | **yes** | **yes** | **yes** | **yes** | partly | – | **yes** |
 | Semantic search | – | **yes** | **yes** | **yes** | **yes** | **yes** | – | – |
-| Saves without the agent choosing to | partly | **yes** | – | **yes** | **yes** | **yes** | **yes** | – |
+| Saves by itself | partly | **yes** | – | **yes** | **yes** | **yes** | **yes** | – |
 
 A dash means no, or not in their public docs. Reviewed in November 2026. [The full matrix](docs/comparison.md#the-matrix) has MemPalace and Hindsight too.
 
@@ -264,7 +264,7 @@ We, the BAB maintainers, also ran BAB and three open-source memories on the same
 
 | Choose BAB when | Choose something else when |
 |---|---|
-| Agents of many people, repos and vendors must share one memory | You want memory with no setup: the assistant's built-in memory, or claude-mem |
+| Agents of many people, repos and vendors must share one memory | One session, and you want memory with no setup: the assistant's built-in memory, or claude-mem |
 | One developer runs several sessions, worktrees or machines, and a fix found in one should reach the others | One session is all you run, so the assistant's built-in memory is enough |
 | Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
 | Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
