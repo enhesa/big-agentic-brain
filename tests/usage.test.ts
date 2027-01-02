@@ -1017,6 +1017,13 @@ describe("/usage page", () => {
     return { day, short, at: (sec: number) => `${day} 00:00:${String(sec).padStart(2, "0")}` };
   }
 
+  /** The first day the measured tiles count, as the page writes it: 27 Oct 2026, or the start of the 12 months once that is later. */
+  async function measuredSince(): Promise<string> {
+    const { MEASURED_SAVINGS_SINCE } = await import("../lib/usage");
+    const first = await weekOf(-51);
+    return first.day > MEASURED_SAVINGS_SINCE ? first.short : "27 Oct";
+  }
+
   /** The Clean-up card: each count's label and total. */
   function cleanUp(html: string): Record<string, number> {
     const card = html.slice(html.indexOf('aria-label="Memory clean-up per week'));
@@ -1185,18 +1192,22 @@ describe("/usage page", () => {
 
   it("shows quiet on an Upkeep tile, and archived unread, kept, restored and retired on the Clean-up card only", async () => {
     // A memory is quiet 270 days after 2026-10-07 at the earliest, so the page needs a clock past that.
+    // Never behind the real day: SQL's datetime('now') keeps the real clock.
+    const now = Math.max(Date.parse("2027-08-01T12:00:00Z"), Date.now());
+    const day = (ago: number) => new Date(now - ago * 86_400_000).toISOString().slice(0, 10);
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date("2027-08-01T12:00:00Z"));
+    vi.setSystemTime(new Date(now));
     try {
+      await row(A, "GET", `${day(280)} 08:00:00`, { path: "/memory" }); // the page starts at the oldest audit row
       await people(A);
-      await memory(A, { createdAt: "2026-11-01 09:00:00" });
-      await memory(A, { kind: "practice", createdAt: "2026-11-02 09:00:00" });
-      await memory(A, { createdAt: "2027-07-20 09:00:00" }); // saved lately: not quiet
+      await memory(A, { createdAt: `${day(273)} 09:00:00` });
+      await memory(A, { kind: "practice", createdAt: `${day(272)} 09:00:00` });
+      await memory(A, { createdAt: `${day(12)} 09:00:00` }); // saved lately: not quiet
       // A different number for each count, so a count fed from the wrong field shows.
-      for (const day of [20, 21, 22]) await row(A, "keep", `2027-07-${day} 10:00:00`, { entity: "learning" });
-      for (const day of [20, 21, 22, 23]) await row(A, "restored", `2027-07-${day} 11:00:00`, { entity: "learning" });
-      for (const day of [20, 21, 22, 23, 24]) await row(A, "retire", `2027-07-${day} 12:00:00`, { entity: "learning" });
-      await row("system", "auto-archive", "2027-07-22 10:00:00", { entity: "learning", details: { reason: "inactive" } });
+      for (const ago of [12, 11, 10]) await row(A, "keep", `${day(ago)} 10:00:00`, { entity: "learning" });
+      for (const ago of [12, 11, 10, 9]) await row(A, "restored", `${day(ago)} 11:00:00`, { entity: "learning" });
+      for (const ago of [12, 11, 10, 9, 8]) await row(A, "retire", `${day(ago)} 12:00:00`, { entity: "learning" });
+      await row("system", "auto-archive", `${day(10)} 10:00:00`, { entity: "learning", details: { reason: "inactive" } });
       const html = await render(MAINT);
       expect(html).toContain("Quiet 9+ months");
       expect(html).toMatch(/data-testid="upkeep-quiet"[^>]*>2</);
@@ -1602,11 +1613,12 @@ describe("/usage page", () => {
       db.prepare("INSERT INTO reuse_costs (learning_id, voter_id, kind, active_ms, tokens) VALUES (?, ?, 'helpful', ?, ?)").run(found, B, 1_800_000, 50_000);
       await vote(await memory(A), B, "kudos");
       const html = await render(B);
+      const since = await measuredSince();
       expect(html).toMatch(/data-testid="tile-time-saved"[^>]*>1.5 h</);
       expect(html).toMatch(/data-testid="tile-tokens-saved"[^>]*>1.2M</);
-      expect(html).toMatch(/data-testid="tile-time-saved-note"[^>]*>1 measured reuse since 27 Oct</);
-      expect(html).toMatch(/data-testid="tile-tokens-saved-note"[^>]*>1,200,000 tokens since 27 Oct</);
-      expect(html).toContain("Counted: 1 of 2 reuses since 27 Oct");
+      expect(html).toMatch(new RegExp(`data-testid="tile-time-saved-note"[^>]*>1 measured reuse since ${since}<`));
+      expect(html).toMatch(new RegExp(`data-testid="tile-tokens-saved-note"[^>]*>1,200,000 tokens since ${since}<`));
+      expect(html).toContain(`Counted: 1 of 2 reuses since ${since}`);
       expect(html).toContain("1 reuse of memories saved without a measured cost");
       expect(html).not.toContain("Measuring since");
     });
@@ -1630,8 +1642,9 @@ describe("/usage page", () => {
       }
       for (const sec of [1, 2]) await row(A, "create", `${prev} 09:00:0${sec}`, { entity: "learning" });
       const html = await render(B);
-      expect(html).toMatch(/data-testid="tile-time-saved"[^>]*>Measuring since 27 Oct</);
-      expect(html).toMatch(/data-testid="tile-tokens-saved"[^>]*>Measuring since 27 Oct</);
+      const since = await measuredSince();
+      expect(html).toMatch(new RegExp(`data-testid="tile-time-saved"[^>]*>Measuring since ${since}<`));
+      expect(html).toMatch(new RegExp(`data-testid="tile-tokens-saved"[^>]*>Measuring since ${since}<`));
       expect(html).toMatch(/data-testid="tile-time-saved-note"[^>]*>No reuse measured on both sides yet</);
       expect(html).toMatch(/data-testid="tile-search-helped"[^>]*>100%</);
       expect(html).toMatch(/data-testid="tile-helped-note"[^>]*>4 of 4, last 12 months</);
