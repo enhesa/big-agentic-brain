@@ -1,4 +1,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 async function load(env: Record<string, string | undefined>) {
   vi.resetModules();
@@ -47,6 +50,49 @@ describe("gate", () => {
   it("a bare token pins nothing", async () => {
     const { tokenIdentityFor } = await load({ BAB_API_TOKENS: "bare" });
     expect(tokenIdentityFor(new Headers({ authorization: "Bearer bare" }))).toBeNull();
+  });
+
+  it("a token listed bare and with an email is that person's", async () => {
+    const { gate, tokenIdentityFor } = await load({ BAB_API_TOKENS: "t1=alice.example@example.com,t1" });
+    const headers = { authorization: "Bearer t1" };
+    expect(gate(req("/mcp", { headers }))).toBeNull();
+    expect(tokenIdentityFor(new Headers(headers))).toBe("alice.example@example.com");
+  });
+
+  it("forgets the old tokens when the settings are read again", async () => {
+    const { gate, isTokenBoundEmail } = await load({ BAB_API_TOKENS: "t1=alice.example@example.com" });
+    const { _resetConfigForTests } = await import("../lib/config");
+    expect(isTokenBoundEmail(" Alice.Example@example.com ")).toBe(true);
+    vi.stubEnv("BAB_API_TOKENS", "t2=bob.example@example.com");
+    _resetConfigForTests();
+    expect(gate(req("/mcp", { headers: { authorization: "Bearer t1" } }))?.status).toBe(401);
+    expect(gate(req("/mcp", { headers: { authorization: "Bearer t2" } }))).toBeNull();
+    expect(isTokenBoundEmail("alice.example@example.com")).toBe(false);
+  });
+
+  it("finds a token among 5,000 people as fast as among 5", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "bab-tokens-"));
+    const email = (i: number) => `person.${String(i).replace(/\d/g, (d) => "abcdefghij"[Number(d)])}@example.com`;
+    try {
+      const fastest = async (people: number) => {
+        const file = path.join(dir, `${people}.txt`);
+        writeFileSync(file, Array.from({ length: people }, (_, i) => `t${i}=${email(i)}`).join("\n"));
+        const { tokenIdentityFor, isTokenBoundEmail } = await load({ BAB_API_TOKENS: "", BAB_API_TOKENS_FILE: file });
+        const last = email(people - 1);
+        const headers = new Headers({ authorization: `Bearer t${people - 1}` });
+        expect(tokenIdentityFor(headers)).toBe(last);
+        // The best of several rounds: a busy machine slows some of them, never all.
+        return Math.min(...Array.from({ length: 20 }, () => {
+          const start = performance.now();
+          for (let i = 0; i < 100; i++) tokenIdentityFor(headers), isTokenBoundEmail(last);
+          return performance.now() - start;
+        }));
+      };
+      const few = await fastest(5);
+      expect(await fastest(5000)).toBeLessThan(few * 10 + 1);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it("wrong token 401", async () => {
