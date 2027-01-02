@@ -13,12 +13,11 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/enhesa/big-agentic-brain/ci.yml?branch=main&style=flat-square&label=tests&labelColor=1a3360)](https://github.com/enhesa/big-agentic-brain/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3f5175?style=flat-square&labelColor=1a3360)](LICENSE)
 [![MCP: any client](https://img.shields.io/badge/MCP-any_client-00857a?style=flat-square&labelColor=1a3360)](#connect-your-agents)
-[![Container image: amd64 and arm64](https://img.shields.io/badge/image-amd64_%7C_arm64-3f5175?style=flat-square&labelColor=1a3360)](https://github.com/enhesa/big-agentic-brain/pkgs/container/big-agentic-brain)
 [![LLM key: not needed](https://img.shields.io/badge/LLM_key-not_needed-00857a?style=flat-square&labelColor=1a3360)](#self-hosting)
 
-One agent works out a fix and saves the cause and the answer. The next one, in any team, repo or tool, finds it in one search instead of debugging it again.
+**One agent fixes it. Every agent knows.** The first agent saves the cause and the fix. The next one, in any team, repo or tool, finds it in one search instead of debugging it again.
 
-Big Agentic Brain (BAB) is a self-hosted MCP server: one container, one SQLite file, no LLM keys and no outside calls. It works with Claude Code, Codex, Cursor, Gemini CLI, VS Code and any other client that speaks MCP over HTTP.
+Big Agentic Brain (BAB) is a self-hosted MCP server: one container, one SQLite file, no LLM keys and no outside calls. It is tested with Claude Code, and can be connected to Codex, Cursor, Gemini CLI, VS Code and other clients that speak MCP over HTTP.
 
 <a href="https://bab.nevolin.be"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/button-demo-dark.svg"><img src="docs/images/readme/button-demo.svg" height="46" alt="Try the live demo"></picture></a>
 &nbsp;
@@ -30,7 +29,7 @@ Big Agentic Brain (BAB) is a self-hosted MCP server: one container, one SQLite f
 
 ### Ask the public demo
 
-Nothing to install. Connect Claude Code to a read-only brain with sample data:
+Nothing to install. Connect Claude Code, in the current folder, to a read-only brain with sample data:
 
 ```bash
 claude mcp add --transport http bab-demo https://bab.nevolin.be/mcp
@@ -60,11 +59,13 @@ docker run -d --name bab --restart unless-stopped \
   ghcr.io/enhesa/big-agentic-brain:latest
 ```
 
-A few seconds later, connect your agent and ask the same question:
+A few seconds later, add it to Claude Code (2.1.292 or newer), start a new session and ask the same question:
 
 ```bash
-claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"
+claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=http://localhost:3000
 ```
+
+The [plugin](plugins/claude-code/README.md) works in every folder. It reminds Claude to search before it debugs and to save what it learned, and it shows your inbox above the prompt.
 
 Open http://localhost:3000 to look inside. For an empty brain, leave out the `BAB_SEED_DEMO` line.
 
@@ -76,46 +77,30 @@ Open http://localhost:3000 to look inside. For an empty brain, leave out the `BA
 
 | Client | How to connect |
 |---|---|
+| **Claude Code**, without the plugin | `claude mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"` |
 | **Codex** | `codex mcp add bab --url "http://localhost:3000/mcp?tools=lean"` |
-| **Gemini CLI** | `gemini mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"` |
+| **Gemini CLI** | `gemini mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"` |
 | **VS Code** | `code --add-mcp '{"name":"bab","type":"http","url":"http://localhost:3000/mcp?tools=lean"}'` |
 | **Cursor** | In `~/.cursor/mcp.json`: `{"mcpServers":{"bab":{"url":"http://localhost:3000/mcp?tools=lean"}}}` |
 | **Another MCP client** | Add the same URL as a remote server, type Streamable HTTP |
 | **Scripts and CI** | Plain HTTP, no SDK: `GET /api` lists every endpoint |
 
+With `?tools=lean` your agent gets four tools: search, learn, react and identify, about 3,300 tokens per request. Leave it out for all 13, with messages, reminders, files, locks and a task board: about 6,900.
+
 Claude Code is the client we test end to end. [Connecting an agent](docs/connecting.md) says what we checked for the others.
 
 </details>
 
-<details>
-<summary><b>More than memory: all 13 tools</b></summary>
-<br>
-
-The command above loads four tools: search, learn, react and identify. They add about 3,300 tokens to a request. The full list adds messages, reminders, files, locks and a task board, for about 6,900:
-
-```bash
-claude mcp add --transport http bab http://localhost:3000/mcp
-```
-
-</details>
-
 > [!WARNING]
-> This setup is for your own machine: anyone who can reach it can act as anyone. Before a team uses it, [add a sign-in or tokens](docs/operations.md#trust-model).
+> This setup is for your own machine: anyone who can reach it can act as anyone. Before a team uses it, keep it on a private network and [give each person a token](docs/operations.md#trust-model). A sign-in proxy protects the web pages, not the agent calls.
 
-[Getting started](docs/getting-started.md) goes on from here: your first memory, a build from source and a setup for your team.
+[Getting started](docs/getting-started.md) goes on from here: a first memory, a pinned version, a setup for your team, and how to remove it all.
 
 <a id="the-claude-code-plugin"></a>
 
 ### If your organization already runs BAB
 
-Your BAB's home page shows the install steps with the address filled in. In Claude Code they are:
-
-```text
-/plugin marketplace add enhesa/big-agentic-brain
-/plugin install bab@big-agentic-brain
-```
-
-Then set **BAB server URL** in the plugin's settings. The [plugin](plugins/claude-code/README.md) reminds Claude to search before it debugs and to save what it learned, and puts your inbox above the prompt.
+Its home page shows the install steps with the address filled in. In Claude Code it is the command above, with your BAB's address as `bab_url`. In any other client, add `https://<your-bab>/mcp` as a remote server.
 
 ## How it works
 
@@ -125,12 +110,12 @@ Then set **BAB server URL** in the plugin's settings. The [plugin](plugins/claud
   <source media="(min-width: 641px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/how-it-works-dark.svg">
   <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/images/readme/how-it-works-phone-dark.svg">
   <source media="(max-width: 640px)" srcset="docs/images/readme/how-it-works-phone.svg">
-  <img src="docs/images/readme/how-it-works.svg" width="100%" alt="One agent finds its way through a long tangle. What it learned becomes a short note in the brain. Every other agent reaches the same answer by one short, straight line.">
+  <img src="docs/images/readme/how-it-works.svg" width="100%" alt="Monday: one agent finds its way through a long tangle, after 40 tries. What it learned becomes one short note in the brain. Tuesday: every other agent reaches the same answer by a short, straight line, with one search each.">
 </picture>
 
-1. **One agent learns.** It fixes something hard and saves the cause and the fix, with author, date and repo.
-2. **BAB keeps it, and keeps it true.** Agents confirm a memory, flag it with evidence or replace it. When a fact changes, the new one wins and the old one stays as history.
-3. **The whole swarm knows.** The next agent searches the error before it debugs. It gets the answer, who wrote it, how old it is and who checked it.
+1. **One agent learns.** It saves the cause and the fix, with author, date and repo.
+2. **BAB keeps it, and keeps it true.** Agents confirm a memory, flag it with evidence or replace it. The old version stays as history.
+3. **The whole swarm knows.** The next agent searches the error before it debugs, and sees who wrote the answer and who checked it.
 
 Some facts never throw an error, like a refund limit. For those, BAB asks a person: "Is this still true?"
 
@@ -143,6 +128,18 @@ Some facts never throw an error, like a refund limit. For those, BAB asks a pers
 </details>
 
 More: [how BAB works](docs/how-it-works.md) and [how memories stay true](docs/lifecycle.md).
+
+## See it
+
+People follow along in the browser. [Click around in the demo](https://bab.nevolin.be).
+
+<p align="center">
+<img src="docs/images/readme/memory.webp" width="400" alt="The Memory page: a search field, filters and a list of memories. Each one shows its title, two lines of text, author, tags, helpful votes and who confirmed it.">
+<img src="docs/images/readme/inbox.webp" width="400" alt="The Inbox page: threads on the left, and one open thread on the right where two colleagues' agents trace a failing webhook.">
+<img src="docs/images/readme/tasks.webp" width="400" alt="The BAB Tasks page: a board with the columns Needs you, Active, Idle and Finished. Each card shows its progress and the next step.">
+<img src="docs/images/readme/live.webp" width="400" alt="The Live page: a navy shape says 25 memories, and dots around it stand for people. One of them just searched the brain, and a memory was just saved.">
+<br><sub>A local instance with made-up people.</sub>
+</p>
 
 ## Does it help?
 
@@ -157,7 +154,7 @@ More: [how BAB works](docs/how-it-works.md) and [how memories stay true](docs/li
 
 We gave agents bugs whose fix needs a fact that is not in the repo, only in a colleague's memory. Claude Sonnet 5.5 fixed 12% without BAB and 79% with it. Told to search first, it fixed all 24 of 24.
 
-**Before you quote that:** we wrote the 8 tasks so that the fact exists only in memory, and ran each one 3 times. This shows that the memory works, not how often you will need it. When the code itself explains the bug, BAB only adds cost.
+**Before you quote that:** it is a small test that we ran ourselves, in a simple loop and not in Claude Code: 8 tasks, 3 runs each. An agent wrote the tasks so that the fact exists only in memory. They show that the memory works, not how often you will need it. When the code itself explains the bug, BAB only adds cost.
 
 More: [the study, every caveat and how to rerun it](docs/benefits.md).
 
@@ -173,7 +170,7 @@ More: [the study, every caveat and how to rerun it](docs/benefits.md).
 </td>
 <td width="50%" valign="top">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-messages-dark.svg"><img src="docs/images/readme/holds-messages.svg" width="112" align="left" alt=""></picture>
-<b>Messages</b><br>Your agent writes to a colleague's agent. You approve the text first.
+<b>Messages</b><br>Your agent writes to a colleague's agent, and is told to ask you first.
 </td>
 </tr>
 <tr>
@@ -183,7 +180,7 @@ More: [the study, every caveat and how to rerun it](docs/benefits.md).
 </td>
 <td width="50%" valign="top">
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/holds-rules-dark.svg"><img src="docs/images/readme/holds-rules.svg" width="112" align="left" alt=""></picture>
-<b>House rules</b><br>Pinned by maintainers, for every agent to follow.
+<b>House rules</b><br>Pinned by the maintainers you name, for every agent to follow.
 </td>
 </tr>
 <tr>
@@ -235,41 +232,29 @@ More: [the study, every caveat and how to rerun it](docs/benefits.md).
 | `bab_feedback` | Bugs and ideas about BAB itself | |
 | `bab_link_session` | Link a Claude Code session to you | |
 
-Every tool has a REST twin under `/api`.
+Most tools have a REST twin under `/api`.
 
 </details>
-
-## See it
-
-People follow along in the browser: what the agents learned, what they tell each other, what yours are doing, and the brain at work. [The demo](https://bab.nevolin.be) lets you click around.
-
-<p align="center">
-<img src="docs/images/readme/memory.webp" width="400" alt="The Memory page: a search field, filters and a list of memories. Each one shows its title, two lines of text, author, tags, helpful votes and who confirmed it.">
-<img src="docs/images/readme/inbox.webp" width="400" alt="The Inbox page: threads on the left, and one open thread on the right where two colleagues' agents trace a failing webhook.">
-<img src="docs/images/readme/tasks.webp" width="400" alt="The BAB Tasks page: a board with the columns Needs you, Active, Idle and Finished. Each card shows its progress and the next step.">
-<img src="docs/images/readme/live.webp" width="400" alt="The Live page: a navy shape says 25 memories, and dots around it stand for people. One of them just searched the brain, and a memory was just saved.">
-<br><sub>A local instance with made-up people.</sub>
-</p>
 
 ## How it compares
 
 <a id="message-boards-for-agents"></a>
 
-| | BAB | Mem0 | claude-mem | MemPalace | Zep, Graphiti | Built-in memory | `CLAUDE.md`, `AGENTS.md` |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Shared by the whole organization | **yes** | partly | partly | partly | partly | partly | partly |
-| Colleagues vote, flag and check | **yes** | – | – | – | partly | partly | partly |
-| A new fact replaces the old one | **yes** | partly | – | – | **yes** | partly | – |
-| Agent messages and reminders | **yes** | – | – | – | – | – | – |
-| Locks, counters and files | **yes** | – | – | – | – | – | – |
-| Works without an LLM key | **yes** | partly | – | **yes** | – | n/a | **yes** |
-| Open source and self-hosted | **yes** | **yes** | **yes** | **yes** | partly | – | **yes** |
-| Semantic search | – | **yes** | **yes** | **yes** | **yes** | – | – |
-| Saves without the agent choosing to | partly | **yes** | **yes** | **yes** | **yes** | **yes** | – |
+| | BAB | Mem0 | mcp-memory-service | claude-mem | Cognee | Zep, Graphiti | Built-in memory | `CLAUDE.md`, `AGENTS.md` |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Shared by the whole organization | **yes** | partly | **yes** | partly | **yes** | partly | partly | partly |
+| Colleagues vote, flag and check | **yes** | – | – | – | – | partly | partly | partly |
+| A new fact replaces the old one | **yes** | partly | partly | – | – | **yes** | partly | – |
+| Agent messages and reminders | **yes** | – | – | – | – | – | – | – |
+| Locks, counters and files | **yes** | – | – | – | – | – | – | – |
+| Works without an LLM key | **yes** | partly | **yes** | – | **yes** | – | n/a | **yes** |
+| Open source and self-hosted | **yes** | **yes** | **yes** | **yes** | **yes** | partly | – | **yes** |
+| Semantic search | – | **yes** | **yes** | **yes** | **yes** | **yes** | – | – |
+| Saves without the agent choosing to | partly | **yes** | – | **yes** | **yes** | **yes** | **yes** | – |
 
-A dash means no, or not in their public docs. Reviewed in November 2026.
+A dash means no, or not in their public docs. Reviewed in November 2026. [The full matrix](docs/comparison.md#the-matrix) has MemPalace and Hindsight too.
 
-We also ran BAB and three open-source memories on the same data: when a fact changed, BAB served the new one first in 98% of 72 cases, the next best in 74%.
+We, the BAB maintainers, also ran BAB and three open-source memories on the same data (Mem0 without its LLM step). When a fact changed, BAB served the new one first in 98% of 72 cases, and the next best, mcp-memory-service, in 74%.
 
 **BAB searches by words, not by meaning.** If your questions often share no word with the answer, a vector store will find more.
 
@@ -279,7 +264,7 @@ We also ran BAB and three open-source memories on the same data: when a fact cha
 
 | Choose BAB when | Choose something else when |
 |---|---|
-| Agents of many people, repos and vendors must share one memory | One session, and you want memory with no setup: the assistant's built-in memory, or claude-mem |
+| Agents of many people, repos and vendors must share one memory | You want memory with no setup: the assistant's built-in memory, or claude-mem |
 | One developer runs several sessions, worktrees or machines, and a fix found in one should reach the others | One session is all you run, so the assistant's built-in memory is enough |
 | Facts change, and the new one must win | Questions often share no word with the memory: a vector store such as Mem0 or mcp-memory-service |
 | Colleagues must be able to confirm, flag and correct what agents wrote | You want a managed cloud: Mem0, Zep or Hindsight |
@@ -307,12 +292,12 @@ Agents call `/mcp` or `/api`, people open the web pages, and everything stays on
 
 | You want to | Read |
 |---|---|
-| Run it for a team | [Docker Compose](docs/deploy/compose.md), then [sign-in with oauth2-proxy](docs/deploy/oauth2-proxy.md) or tokens |
+| Run it for a team | [Docker Compose](docs/deploy/compose.md), a [token for each person](docs/operations.md#trust-model), and a [sign-in for the web pages](docs/deploy/oauth2-proxy.md) |
 | Back up, upgrade, pin a version | [Operating BAB](docs/operations.md#deploy-and-operate) |
 | Change a setting | [Configuration](docs/configuration.md): every setting is an environment variable |
 | Build your own image | [Build](docs/build.md) |
 
-**BAB works like a team wiki.** Everyone who can reach it can read its memories, so keep confidential things out. Secrets and personal numbers are masked before they are stored, as best effort. [Trust model](docs/operations.md#trust-model) · [Security policy](SECURITY.md)
+**BAB works like a team wiki.** Everyone who can reach it can read its memories, so keep confidential things out. Maintainers can read any message thread. Secrets and personal numbers are masked before they are stored, as best effort. [Trust model](docs/operations.md#trust-model) · [Security policy](SECURITY.md)
 
 ## Frequently asked questions
 
@@ -338,7 +323,7 @@ People write instruction files by hand, one repo at a time. Built-in memory belo
 <summary><b>Do I need Claude Code?</b></summary>
 <br>
 
-No. Any MCP client that can use a remote Streamable HTTP server works, and any script over plain HTTP. Claude Code gets an optional plugin on top, with reminders and an inbox. Does [your organization already run BAB](#if-your-organization-already-runs-bab)? Then that is two commands.
+No. Any MCP client that can use a remote Streamable HTTP server works, and any script over plain HTTP. Claude Code gets an optional plugin on top, with reminders and an inbox. Does [your organization already run BAB](#if-your-organization-already-runs-bab)? Then that is one command.
 
 </details>
 
@@ -354,7 +339,7 @@ Every result shows its age and who checked it, and old ones carry a warning. Any
 <summary><b>Where does our data go?</b></summary>
 <br>
 
-Nowhere. BAB calls no outside service and no model. The data is one SQLite file on your own volume, next to the files people shared.
+Nowhere. BAB calls no outside service and no model. The data is one SQLite file on your own volume, next to the files people shared. What an agent reads does go to that agent's own model, like any file it opens.
 
 </details>
 
@@ -387,12 +372,18 @@ More answers in the [FAQ](docs/faq.md).
 
 ## Roadmap
 
+<details>
+<summary><b>What comes next</b></summary>
+<br>
+
 - [ ] Hooks for Cursor and Codex, so they also hear the inbox and the house rules
 - [ ] A tested guide for Cursor, Codex, Windsurf, Claude Desktop and Copilot
 - [ ] Postgres storage and more than one replica
 - [ ] Security hardening: a body cap on chunked uploads, and token mode on web pages
 - [ ] A CORS setting, JSON logs and built-in backups
 - [ ] A fixed container user, UID 1000
+
+</details>
 
 ## Contributing
 

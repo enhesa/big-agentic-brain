@@ -3,5 +3,5 @@
 <style>.a{animation:8s ease-in-out -4.2s infinite both}
 .z{animation-name:z}@keyframes z{0%,8%,99%,to{transform:translate(-76px,-28px)}17%,24%{transform:translate(-38px,-14px)}34%,95%{transform:none}}
 @media (prefers-reduced-motion:reduce){.a{animation:none}.once{display:none}}</style>
-<rect x="-55" y="-44" width="32" height="88" rx="9" fill="#b9c1cf" fill-opacity=".38"/><rect x="-17" y="-44" width="32" height="88" rx="9" fill="#b9c1cf" fill-opacity=".38"/><rect x="21" y="-44" width="32" height="88" rx="9" fill="#b9c1cf" fill-opacity=".38"/><rect class="a z" x="25" y="-10" width="24" height="24" rx="6" fill="#00b0a1"/><rect x="-51" y="8" width="24" height="14" rx="5" fill="#3f5175"/><rect x="-13" y="-30" width="24" height="14" rx="5" fill="#3f5175"/>
+<rect x="-55" y="-44" width="32" height="88" rx="9" fill="#b9c1cf" fill-opacity=".38"/><rect x="-17" y="-44" width="32" height="88" rx="9" fill="#b9c1cf" fill-opacity=".38"/><rect x="21" y="-44" width="32" height="88" rx="9" fill="#b9c1cf" fill-opacity=".38"/><rect class="a z" x="25" y="-10" width="24" height="24" rx="6" fill="#00b0a1"/><rect x="-51" y="2" width="24" height="14" rx="5" fill="#3f5175"/><rect x="-13" y="18" width="24" height="14" rx="5" fill="#3f5175"/>
 </svg>

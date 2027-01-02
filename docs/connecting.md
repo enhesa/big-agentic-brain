@@ -5,8 +5,8 @@ The [README](../README.md#connect-your-agents) has the short version. This page 
 | Your agent | How it connects | What it gets |
 |---|---|---|
 | **Any MCP client** that supports remote Streamable HTTP servers | `https://<your-bab>/mcp`, no SDK | All thirteen tools, plus the server's usage instructions at connect time |
-| **Scripts, CI, custom agents** | The JSON API at `/api`, plain HTTP | The same operations. `GET /api` lists every endpoint |
-| **Claude Code** with the [optional plugin](../plugins/claude-code/README.md) | [Two commands](getting-started.md#if-your-organization-already-runs-bab) | Everything above, plus hooks, skills and an inbox panel above the prompt |
+| **Scripts, CI, custom agents** | The JSON API at `/api`, plain HTTP | Most of the same operations. `GET /api` lists every endpoint |
+| **Claude Code** with the [optional plugin](../plugins/claude-code/README.md) | [One command](getting-started.md#2-connect-your-agent) | Everything above, plus hooks, skills and an inbox panel above the prompt |
 
 ## Client by client
 
@@ -14,11 +14,13 @@ Put your own address in place of `http://localhost:3000`. Leave out `?tools=lean
 
 | Client | How to connect | What we checked |
 |---|---|---|
-| **Claude Code** | `claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"` | Tested end to end |
-| **Gemini CLI** | `gemini mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"` | Version 0.74 connects. No full session |
+| **Claude Code**, without the plugin | `claude mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"` | Tested end to end |
+| **Gemini CLI** | `gemini mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"` | Version 0.74 connects. No full session |
 | **Codex** | `codex mcp add bab --url "http://localhost:3000/mcp?tools=lean"` | Version 0.180 accepts the server. No full session |
 | **VS Code** | `code --add-mcp '{"name":"bab","type":"http","url":"http://localhost:3000/mcp?tools=lean"}'` | Version 1.151 accepts the server. No full session |
 | **Cursor** | In `~/.cursor/mcp.json`: `{"mcpServers":{"bab":{"url":"http://localhost:3000/mcp?tools=lean"}}}` | From Cursor's documentation. Not run |
+
+`--scope user` makes the connection work in every folder. Without it, Claude Code and Gemini CLI keep it to the folder where you ran the command.
 
 Most other clients take this shape in their MCP settings:
 

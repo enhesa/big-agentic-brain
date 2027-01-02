@@ -65,15 +65,26 @@ ${body}
 }
 
 const still = (names) => `@media (prefers-reduced-motion:reduce){${names}{animation:none}}`;
+/** A moment of a loop, as the percentage that @keyframes wants. */
+const moment = (loop) => (seconds) => `${Math.round((seconds / loop) * 1000) / 10}%`;
 
 // ---------------------------------------------------------------- hero
 
-/** The landing page's graph: agents and what they share, in the outline of a brain. */
+/**
+ * The landing page's graph: agents and what they share, in the outline of a brain.
+ * Each dot: place, radius, colour and, for most, a word with the side it stands on. No line may run through a word.
+ */
 const NODES = [
-  [150, 74, 11, "ink", "memory"], [216, 58, 6, "amber", "tag"], [286, 66, 8, "coral", "flag"], [346, 96, 6, "teal", "agent"], [384, 148, 7, "amber", "due"], [372, 204, 6, "ink", "repo"],
-  [318, 240, 7, "amber", "thread"], [252, 258, 9, "teal", "colleague"], [186, 268, 6, "teal", "search"], [150, 300, 6, "ink", "audit"], [142, 340, 7, "coral", "vote"], [84, 286, 8, "ink", "team"],
-  [62, 222, 6, "coral", "note"], [78, 142, 7, "teal", "agent"], [160, 140, 12, "ink", "message"], [232, 118, 13, "teal", "you"], [300, 152, 9, "amber", "reminder"], [238, 196, 6, "teal", "agent"],
+  [150, 74, 11, "ink", "memory", "above"], [216, 58, 6, "amber"], [286, 66, 8, "coral", "flag", "above"], [346, 96, 6, "teal", "agent", "right"], [384, 148, 7, "amber"], [372, 204, 6, "ink", "repo", "right"],
+  [318, 240, 7, "amber"], [252, 258, 9, "teal", "colleague", "below"], [186, 268, 6, "teal", "search", "above"], [150, 300, 6, "ink"], [142, 340, 7, "coral", "vote", "below"], [84, 286, 8, "ink", "team", "below"],
+  [62, 222, 6, "coral"], [78, 142, 7, "teal", "agent", "above", -1.1], [160, 140, 12, "ink", "message", "below", -1.6], [232, 118, 13, "teal", "you", "above"], [300, 152, 9, "amber", "reminder", "below", 1.6], [238, 196, 6, "teal", "agent", "below"],
 ];
+/** Where the word of a dot stands: its side, and a shift sideways in letter sizes. */
+const beside = (x, y, r, size, side, shift = 0) => ({
+  above: [x + shift * size, y - r - 9, "middle"],
+  below: [x + shift * size, y + r + size + 1, "middle"],
+  right: [x + r + 9, y + size * 0.35, "start"],
+})[side];
 const EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [9, 11], [11, 12], [12, 13], [13, 0], [13, 14], [14, 15], [15, 16], [16, 4], [14, 17], [17, 16], [8, 11]];
 /** Which edges carry a moving dot: edge, colour, seconds for one trip, seconds it has been under way. */
 const TRIPS = [[2, "teal", 4.6, 0], [6, "amber", 5.4, 2], [11, "teal", 4, 2.6], [14, "amber", 5, 0.8], [18, "teal", 4.8, 3.6]];
@@ -85,17 +96,18 @@ function hero(c, phone) {
   const [w, h] = phone ? [640, 800] : [1280, 560];
   const [mx, my] = phone ? [324, 572] : [980, 280];
   const at = ([x, y]) => [mx + (x - 223) * s, my + (y - 205) * s];
-  const size = phone ? 20 : 17;
-  const named = phone ? new Set([0, 2, 7, 11, 14, 15, 16]) : new Set(NODES.keys());
+  const size = phone ? 22 : 21;
+  const named = phone ? new Set([0, 2, 5, 7, 11, 14, 15]) : new Set(NODES.keys());
   const edge = ([a, b]) => `M${at(NODES[a]).map(n).join(" ")}L${at(NODES[b]).map(n).join(" ")}`;
   const dots = NODES.map((node, i) => {
     const [x, y] = at(node);
-    const label = named.has(i) ? plain(x, y + node[2] * s + size + 2, size, c.ink, node[4], 'text-anchor="middle" fill-opacity=".62"') : "";
+    const [lx, ly, anchor] = node[4] && named.has(i) ? beside(x, y, node[2] * s, size, node[5], node[6]) : [];
+    const label = anchor ? plain(lx, ly, size, c.ink, node[4], `text-anchor="${anchor}" fill-opacity=".8"`) : "";
     return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(node[2] * s)}" fill="${c[node[3]]}"/>${label}`;
   });
   const trips = TRIPS.map(([e, color, seconds, ahead]) => `<path class="go" pathLength="100" style="animation-duration:${seconds}s;animation-delay:-${ahead}s" d="${edge(EDGES[e])}" stroke="${c[color]}" stroke-width="8"/>`);
   const glows = SPOTLIGHT.map((k, i) => `<circle class="glow" style="animation-delay:${i * 2}s" cx="${n(at(NODES[k])[0])}" cy="${n(at(NODES[k])[1])}" r="${n((NODES[k][2] + 9) * s)}" fill="${c[NODES[k][3]]}"/>`);
-  const graph = `<path d="${phone ? egg(74, 388, 500, 386) : egg(726, 34, 512, 490)}" fill="${c.sand}"/>
+  const graph = `<path d="${phone ? egg(70, 366, 508, 410) : egg(726, 34, 512, 490)}" fill="${c.sand}"/>
 <path d="${EDGES.map(edge).join("")}" stroke="${c.steel}" stroke-opacity=".34" stroke-width="1.6"/>
 ${trips.join("")}${glows.join("")}
 ${dots.join("\n")}`;
@@ -119,9 +131,10 @@ ${plain(x, y + (phone ? 160 : 190), phone ? 30 : 32, c.steel, "Shared memory for
 // ---------------------------------------------------------------- how it works
 
 const STEPS = [["One agent", "learns"], ["BAB", "keeps it"], ["The whole", "swarm knows"]];
+const STORY = ["Monday: 40 tries.", "One short note.", "Tuesday: one search each."];
 
 function howItWorks(c, phone) {
-  const [w, h] = phone ? [640, 930] : [1280, 420];
+  const [w, h] = phone ? [640, 930] : [1280, 456];
   const hub = phone ? [456, 462] : [640, 196];
   const from = phone ? [456, 50] : [92, 196];
   // On a phone the same tangle runs downwards.
@@ -136,9 +149,9 @@ function howItWorks(c, phone) {
     return `M${n(hub[0] + Math.cos(a) * (size + 20))} ${n(hub[1] + Math.sin(a) * (size + 20))}L${px} ${py}`;
   });
   const captions = phone
-    ? [150, 440, 720].map((y, i) => `${say(44, y, 30, c.deep, `0${i + 1}`)}${STEPS[i].map((words, k) => say(44, y + 44 + k * 38, 35, c.ink, words, 'letter-spacing="-.4"')).join("")}`)
-    : [92, 540, 818].map((x, i) => `${say(x, 388, 28, c.deep, `0${i + 1}`)}${say(x + 46, 388, 30, c.ink, STEPS[i].join(" "))}`);
-  const late = (i) => `style="animation-delay:${n(i * 0.14 - 10.4)}s"`;
+    ? [150, 440, 720].map((y, i) => `${say(44, y, 30, c.deep, `0${i + 1}`)}${STEPS[i].map((words, k) => say(44, y + 44 + k * 38, 35, c.ink, words, 'letter-spacing="-.4"')).join("")}${plain(44, y + 120, 23, c.steel, STORY[i])}`)
+    : [92, 540, 818].map((x, i) => `${say(x, 388, 28, c.deep, `0${i + 1}`)}${say(x + 46, 388, 30, c.ink, STEPS[i].join(" "))}${plain(x + 46, 422, 23, c.steel, STORY[i])}`);
+  const late = (i) => `style="animation-delay:${n(i * 0.14 - 10)}s"`;
   const body = `<path class="way" pathLength="1" d="${way}" stroke="${c.ink}" stroke-width="5"/>
 <path class="dot" pathLength="1" d="${way}" stroke="${c.coral}" stroke-width="28"/>
 <circle class="end" cx="${end[0]}" cy="${end[1]}" r="14" fill="${c.coral}"/>
@@ -147,21 +160,22 @@ ${[86, 66, 40].map((length, i) => `<path class="note n${i}" pathLength="1" d="M$
 ${rays.map((d, i) => `<path class="ray" pathLength="1" ${late(i)} d="${d}" stroke="${c.teal}" stroke-width="3.5"/>`).join("")}
 ${swarm.map(([px, py], i) => `<circle cx="${px}" cy="${py}" r="14" fill="${c.ink}"/><circle class="lit" ${late(i)} cx="${px}" cy="${py}" r="14.5" fill="${c.amber}"/>`).join("")}
 ${captions.join("")}`;
-  // A loop of 14 seconds: the long way until 34%, the note until 48%, the short way for everybody until 62%.
-  const css = `.way,.dot,.end,.hub,.note,.ray,.lit{animation:14s ease-in-out -10.4s infinite both}.way,.note,.ray{stroke-dasharray:1 2}.dot{stroke-dasharray:0 2;opacity:0}.hub{transform-origin:${hub[0]}px ${hub[1]}px;animation-name:hub}
-.way{animation-name:way}.dot{animation-name:dot}.end{animation-name:end}.note{animation-name:note}.n1{animation-delay:-10.15s}.n2{animation-delay:-9.9s}.ray{animation-name:ray}.lit{animation-name:lit}
-@keyframes way{0%,3%{stroke-dashoffset:1;opacity:1}34%,95%{stroke-dashoffset:0;opacity:1}99%{stroke-dashoffset:0;opacity:0}to{stroke-dashoffset:1;opacity:0}}
-@keyframes dot{0%{stroke-dashoffset:0;opacity:0}2%,3%{stroke-dashoffset:0;opacity:1}34%{stroke-dashoffset:-1;opacity:1}34.1%,to{stroke-dashoffset:-1;opacity:0}}
-@keyframes end{0%,33.9%{opacity:0}34%,95%{opacity:1}99%,to{opacity:0}}
-@keyframes hub{0%,34%,44%,to{transform:none}38%{transform:scale(1.07)}}
-@keyframes note{0%,37%{stroke-dashoffset:1;opacity:0}37.1%{opacity:1;stroke-dashoffset:1}43%,95%{stroke-dashoffset:0;opacity:1}99%,to{stroke-dashoffset:0;opacity:0}}
-@keyframes ray{0%,48%{stroke-dashoffset:1;opacity:0}48.1%{stroke-dashoffset:1;opacity:1}53%,95%{stroke-dashoffset:0;opacity:1}99%,to{stroke-dashoffset:0;opacity:0}}
-@keyframes lit{0%,52%{opacity:0}55%,95%{opacity:1}99%,to{opacity:0}}
+  // A loop of 20 seconds: the long way for 4.8, the note by 6, the short way for everybody by 7.7, then a rest to look at it.
+  const at = moment(20);
+  const css = `.way,.dot,.end,.hub,.note,.ray,.lit{animation:20s ease-in-out -10s infinite both}.way,.note,.ray{stroke-dasharray:1 2}.dot{stroke-dasharray:0 2;opacity:0}.hub{transform-origin:${hub[0]}px ${hub[1]}px;animation-name:hub}
+.way{animation-name:way}.dot{animation-name:dot}.end{animation-name:end}.note{animation-name:note}.n1{animation-delay:-9.75s}.n2{animation-delay:-9.5s}.ray{animation-name:ray}.lit{animation-name:lit}
+@keyframes way{0%,${at(0.4)}{stroke-dashoffset:1;opacity:1}${at(4.8)},${at(19)}{stroke-dashoffset:0;opacity:1}${at(19.8)}{stroke-dashoffset:0;opacity:0}to{stroke-dashoffset:1;opacity:0}}
+@keyframes dot{0%{stroke-dashoffset:0;opacity:0}${at(0.3)},${at(0.4)}{stroke-dashoffset:0;opacity:1}${at(4.8)}{stroke-dashoffset:-1;opacity:1}${at(4.82)},to{stroke-dashoffset:-1;opacity:0}}
+@keyframes end{0%,${at(4.78)}{opacity:0}${at(4.8)},${at(19)}{opacity:1}${at(19.8)},to{opacity:0}}
+@keyframes hub{0%,${at(4.8)},${at(6.2)},to{transform:none}${at(5.4)}{transform:scale(1.07)}}
+@keyframes note{0%,${at(5.2)}{stroke-dashoffset:1;opacity:0}${at(5.22)}{opacity:1;stroke-dashoffset:1}${at(6)},${at(19)}{stroke-dashoffset:0;opacity:1}${at(19.8)},to{stroke-dashoffset:0;opacity:0}}
+@keyframes ray{0%,${at(6.7)}{stroke-dashoffset:1;opacity:0}${at(6.72)}{stroke-dashoffset:1;opacity:1}${at(7.4)},${at(19)}{stroke-dashoffset:0;opacity:1}${at(19.8)},to{stroke-dashoffset:0;opacity:0}}
+@keyframes lit{0%,${at(7.3)}{opacity:0}${at(7.7)},${at(19)}{opacity:1}${at(19.8)},to{opacity:0}}
 ${still(".way,.dot,.end,.hub,.note,.ray,.lit")}`;
   return picture(c, {
-    w, h, css, body, inter: false,
+    w, h, css, body,
     title: "How BAB works",
-    desc: "1. One agent learns: a coral dot finds its way through a long tangle. 2. BAB keeps it: what the agent learned becomes a short note in the shared brain. 3. The whole swarm knows: every other agent reaches the same answer by one short, straight line.",
+    desc: "1. One agent learns. Monday, 40 tries: a coral dot finds its way through a long tangle. 2. BAB keeps it: what the agent learned becomes one short note in the shared brain. 3. The whole swarm knows. Tuesday, one search each: every other agent reaches the same answer by a short, straight line.",
   });
 }
 
@@ -211,12 +225,14 @@ ${why.svg}
 ${swoosh}${fix.svg}
 ${spot(source.top, c.amber, "source")}${source.svg}
 ${plain(w / 2, h - (phone ? 30 : 34), phone ? 21 : 22, c.steel, phone ? "Claude Code on the public demo. Shortened." : "Claude Code, connected to the public demo. A recorded answer, shortened.", 'text-anchor="middle"')}`;
-  // A loop of 18 seconds: the question is typed until 14%, the search shows at 17%, the answer from 24%.
-  const appear = (name, at) => `.${name}{animation-name:${name}}@keyframes ${name}{0%,${at}%{opacity:0;transform:translateY(8px)}${at + 3}%,96%{opacity:1;transform:none}99%,to{opacity:0;transform:none}}`;
-  const css = `.type{animation:18s -12.6s infinite both}.in{animation:18s ease-out -12.6s infinite both}.draw{stroke-dasharray:1 2}
-${talk.ask.length > 1 ? "@keyframes t0{0%,2%{transform:scaleX(0)}8%,to{transform:none}}@keyframes t1{0%,8%{transform:scaleX(0)}15%,to{transform:none}}" : "@keyframes t0{0%,2%{transform:scaleX(0)}14%,to{transform:none}}"}.t0{animation-name:t0}.t1{animation-name:t1}
-${appear("call", 17)}${appear("why", 24)}${appear("fix", 30)}${appear("source", 36)}
-.draw{animation-name:draw}@keyframes draw{0%,34%{stroke-dashoffset:1;opacity:0}34.1%{stroke-dashoffset:1;opacity:1}39%,96%{stroke-dashoffset:0;opacity:1}99%,to{stroke-dashoffset:0;opacity:0}}
+  // A loop of 32 seconds: typed in 2.5, searched at 3, answered by 7. It starts answered and stays so for 23 seconds: time to read it.
+  const at = moment(32);
+  const appear = (name, from) => `.${name}{animation-name:${name}}@keyframes ${name}{0%,${at(from)}{opacity:0;transform:translateY(8px)}${at(from + 0.5)},${at(31)}{opacity:1;transform:none}${at(31.5)},to{opacity:0;transform:none}}`;
+  const typed = (name, from, to) => `.${name}{animation-name:${name}}@keyframes ${name}{0%,${at(from)}{transform:scaleX(0)}${at(to)},to{transform:none}}`;
+  const css = `.type{animation:32s -8s infinite both}.in{animation:32s ease-out -8s infinite both}.draw{stroke-dasharray:1 2}
+${talk.ask.length > 1 ? typed("t0", 0.4, 1.4) + typed("t1", 1.4, 2.7) : typed("t0", 0.4, 2.5)}
+${appear("call", 3)}${appear("why", 4.3)}${appear("fix", 5.4)}${appear("source", 6.5)}
+.draw{animation-name:draw}@keyframes draw{0%,${at(6.1)}{stroke-dashoffset:1;opacity:0}${at(6.12)}{stroke-dashoffset:1;opacity:1}${at(7)},${at(31)}{stroke-dashoffset:0;opacity:1}${at(31.5)},to{stroke-dashoffset:0;opacity:0}}
 ${still(".type,.in")}`;
   return picture(c, {
     w, h, css, body,
@@ -237,14 +253,16 @@ function results(c, phone) {
     const [x, tall] = [x0 + i * step, (share / 100) * full];
     const middle = x + wide / 2;
     const bar = `d="M${x} ${base}v${n(14 - tall)}q0-14 14-14h${wide - 28}q14 0 14 14v${n(tall - 14)}z" fill="${c[color]}"`;
-    return `<path ${bar} fill-opacity=".3"/><path class="bar" style="animation-delay:${n(0.5 + i * 0.35)}s" ${bar}/>
+    return `<path ${bar} fill-opacity=".3"/><path class="bar" style="animation-delay:${n(i * 0.3 - 3)}s" ${bar}/>
 ${say(middle, base - tall - 18, phone ? 58 : 64, c.ink, `${share}%`, 'text-anchor="middle" letter-spacing="-1"')}${plain(middle, base + 38, phone ? 21 : 23, c.steel, label, 'text-anchor="middle"')}`;
   });
   const [x, y] = phone ? [44, 74] : [92, 156];
   const words = `${say(x, y, 20, c.deep, "MEASURED", 'letter-spacing="3.2"')}
 ${["Bugs that need", "team knowledge,", "fixed."].map((line, i) => say(x - 2, y + 66 + i * (size + 6), size, c.ink, line, 'letter-spacing="-1"')).join("")}
 ${["Claude Sonnet 5.5, 24 runs per bar.", "Hidden tests graded every run."].map((line, i) => plain(x, y + (phone ? 232 : 258) + i * 33, phone ? 24 : 23, c.steel, line)).join("")}`;
-  const css = `.bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}
+  // Full bars for 15 seconds, then they grow once more.
+  const at = moment(18);
+  const css = `.bar{transform-box:fill-box;transform-origin:50% 100%;animation:grow 18s cubic-bezier(.2,.7,.2,1) infinite both}@keyframes grow{0%{transform:scaleY(0)}${at(1.6)},${at(17.5)}{transform:none}to{transform:scaleY(0)}}
 ${still(".bar")}`;
   return picture(c, {
     w, h, css, body: `${words}\n<path d="M${x0 - 24} ${base}h${step * 2 + wide + 48}" stroke="${c.ink}" stroke-width="3"/>\n${bars.join("\n")}`,
@@ -320,7 +338,7 @@ const GLYPHS = {
   files: (c) => glyph("Files and locks", 4, `${WRITE}.s{animation-name:s}.f{animation-name:f}@keyframes s{0%,3%,99%,to{transform:translate(14px,-8px)}9%,95%{transform:none}}@keyframes f{0%,3%,99%,to{transform:translate(-10px,4px)}9%,95%{transform:none}}`,
     `<rect class="a s" x="-48" y="-34" width="62" height="78" rx="10" fill="${c.sage}"/><g class="a f"><rect x="-18" y="-46" width="62" height="78" rx="10" fill="${c.ink}"/>${lines(-6, -24, 16, [38, 38, 22], c.paper, 4)}</g>`),
   tasks: (c) => glyph("Task board", 5, ".z{animation-name:z}@keyframes z{0%,8%,99%,to{transform:translate(-76px,-28px)}17%,24%{transform:translate(-38px,-14px)}34%,95%{transform:none}}",
-    `${[0, 1, 2].map((k) => `<rect x="${-55 + k * 38}" y="-44" width="32" height="88" rx="9" fill="${c.line}" fill-opacity=".38"/>`).join("")}<rect class="a z" x="25" y="-10" width="24" height="24" rx="6" fill="${c.teal}"/><rect x="-51" y="8" width="24" height="14" rx="5" fill="${c.steel}"/><rect x="-13" y="-30" width="24" height="14" rx="5" fill="${c.steel}"/>`),
+    `${[0, 1, 2].map((k) => `<rect x="${-55 + k * 38}" y="-44" width="32" height="88" rx="9" fill="${c.line}" fill-opacity=".38"/>`).join("")}<rect class="a z" x="25" y="-10" width="24" height="24" rx="6" fill="${c.teal}"/><rect x="-51" y="2" width="24" height="14" rx="5" fill="${c.steel}"/><rect x="-13" y="18" width="24" height="14" rx="5" fill="${c.steel}"/>`),
   rules: (c) => glyph("House rules", 3, `${WRITE}.p{animation-name:p}@keyframes p{0%,20%{transform:translateY(-26px);opacity:0}26%{transform:translateY(3px);opacity:1}29%,95%{transform:none;opacity:1}99%,to{transform:none;opacity:0}}`,
     `<g transform="rotate(-4)"><rect x="-40" y="-34" width="80" height="78" rx="8" fill="${c.amber}"/>${lines(-24, -4, 15, [48, 40, 26], "#1a3360", 4.5)}</g><circle class="a p" cx="2" cy="-36" r="12" fill="${c.coral}"/>`),
 };

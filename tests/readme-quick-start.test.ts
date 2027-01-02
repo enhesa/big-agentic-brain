@@ -12,8 +12,7 @@ describe("README quick start", () => {
     expect(commands).toBeGreaterThan(intro);
     expect(how).toBeGreaterThan(commands);
     const start = readme.slice(intro, how);
-    expect(start).toContain('claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"');
-    expect(start).toContain("claude mcp add --transport http bab http://localhost:3000/mcp");
+    expect(start).toContain("claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=http://localhost:3000\n");
     expect(start).toContain("](#quick-start)");
   });
 
@@ -36,10 +35,22 @@ describe("README quick start", () => {
     expect(own).toContain("act as anyone");
   });
 
-  it("uses the same commands as the getting started guide", () => {
-    const guide = readFileSync("docs/getting-started.md", "utf8").replace(/\r\n/g, "\n");
-    const run = readme.replace(/\r\n/g, "\n").match(/docker run -d --name bab[\s\S]*?:latest/)?.[0];
+  it("uses the same commands as the getting started and connecting guides", () => {
+    const text = (path: string) => readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+    const guides = text("docs/getting-started.md") + text("docs/connecting.md");
+    const run = text("README.md").match(/docker run -d --name bab[\s\S]*?:latest/)?.[0];
+    const connect = text("README.md").match(/\b(?:claude|codex|gemini|code) (?:plugin install|mcp add|--add-mcp)[^\n`]*localhost[^\n`]*/g) ?? [];
     expect(run).toBeTruthy();
-    expect(guide).toContain(run);
+    expect(connect.length).toBe(5);
+    for (const command of [run!, ...connect]) expect(guides).toContain(command);
+  });
+
+  it("connects every folder, not only the one where the command ran", () => {
+    for (const path of ["README.md", "llms.txt", "docs/getting-started.md", "docs/connecting.md"]) {
+      // Claude Code and Gemini CLI keep a connection to the current folder unless told otherwise.
+      for (const [command] of readFileSync(path, "utf8").matchAll(/(?:claude|gemini) mcp add[^\n`]*localhost[^\n`]*/g)) {
+        expect(command, path).toContain("--scope user");
+      }
+    }
   });
 });

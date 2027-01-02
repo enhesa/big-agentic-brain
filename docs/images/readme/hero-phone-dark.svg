@@ -9,26 +9,26 @@ text{font-family:Urbanist,'Segoe UI',Helvetica,Arial,sans-serif;font-weight:800}
 <clipPath id="sheet"><rect width="640" height="800" rx="28"/></clipPath>
 <g clip-path="url(#sheet)"><rect width="640" height="800" fill="#15294d"/></g>
 <rect x="1" y="1" width="638" height="798" rx="27" stroke="#2f4a7a" stroke-width="2"/>
-<path d="M309 388A265 169.8 0 0 1 574 557.8A280 216.2 0 0 1 294 774A220 193 0 0 1 74 581A235 193 0 0 1 309 388Z" fill="#1b335e"/>
+<path d="M308.8 366A269.2 180.4 0 0 1 578 546.4A284.5 229.6 0 0 1 293.5 776A223.5 205 0 0 1 70 571A238.8 205 0 0 1 308.8 366Z" fill="#1b335e"/>
 <path d="M245.2 430.5L316.4 413.2M316.4 413.2L392 421.9M392 421.9L456.8 454.3M456.8 454.3L497.9 510.4M497.9 510.4L484.9 570.9M484.9 570.9L426.6 609.8M426.6 609.8L355.3 629.2M355.3 629.2L284 640M284 640L245.2 674.6M245.2 674.6L236.5 717.8M245.2 674.6L173.9 659.5M173.9 659.5L150.1 590.4M150.1 590.4L167.4 504M167.4 504L245.2 430.5M167.4 504L256 501.8M256 501.8L333.7 478M333.7 478L407.2 514.8M407.2 514.8L497.9 510.4M256 501.8L340.2 562.3M340.2 562.3L407.2 514.8M284 640L173.9 659.5" stroke="#b8c4da" stroke-opacity=".34" stroke-width="1.6"/>
 <path class="go" pathLength="100" style="animation-duration:4.6s;animation-delay:-0s" d="M392 421.9L456.8 454.3" stroke="#00b0a1" stroke-width="8"/><path class="go" pathLength="100" style="animation-duration:5.4s;animation-delay:-2s" d="M426.6 609.8L355.3 629.2" stroke="#ffb700" stroke-width="8"/><path class="go" pathLength="100" style="animation-duration:4s;animation-delay:-2.6s" d="M173.9 659.5L150.1 590.4" stroke="#00b0a1" stroke-width="8"/><path class="go" pathLength="100" style="animation-duration:5s;animation-delay:-0.8s" d="M167.4 504L256 501.8" stroke="#ffb700" stroke-width="8"/><path class="go" pathLength="100" style="animation-duration:4.8s;animation-delay:-3.6s" d="M256 501.8L340.2 562.3" stroke="#00b0a1" stroke-width="8"/><circle class="glow" style="animation-delay:0s" cx="333.7" cy="478" r="23.8" fill="#00b0a1"/><circle class="glow" style="animation-delay:2s" cx="355.3" cy="629.2" r="19.4" fill="#00b0a1"/><circle class="glow" style="animation-delay:4s" cx="245.2" cy="430.5" r="21.6" fill="#fafaf7"/><circle class="glow" style="animation-delay:6s" cx="173.9" cy="659.5" r="18.4" fill="#fafaf7"/><circle class="glow" style="animation-delay:8s" cx="407.2" cy="514.8" r="19.4" fill="#ffb700"/><circle class="glow" style="animation-delay:10s" cx="392" cy="421.9" r="18.4" fill="#ff4423"/><circle class="glow" style="animation-delay:12s" cx="256" cy="501.8" r="22.7" fill="#fafaf7"/><circle class="glow" style="animation-delay:14s" cx="497.9" cy="510.4" r="17.3" fill="#ffb700"/><circle class="glow" style="animation-delay:16s" cx="150.1" cy="590.4" r="16.2" fill="#ff4423"/>
-<circle cx="245.2" cy="430.5" r="11.9" fill="#fafaf7"/><text x="245.2" y="464.4" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">memory</text>
+<circle cx="245.2" cy="430.5" r="11.9" fill="#fafaf7"/><text x="245.2" y="409.6" font-size="22" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".8">memory</text>
 <circle cx="316.4" cy="413.2" r="6.5" fill="#ffb700"/>
-<circle cx="392" cy="421.9" r="8.6" fill="#ff4423"/><text x="392" y="452.5" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">flag</text>
+<circle cx="392" cy="421.9" r="8.6" fill="#ff4423"/><text x="392" y="404.2" font-size="22" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".8">flag</text>
 <circle cx="456.8" cy="454.3" r="6.5" fill="#00b0a1"/>
 <circle cx="497.9" cy="510.4" r="7.6" fill="#ffb700"/>
-<circle cx="484.9" cy="570.9" r="6.5" fill="#fafaf7"/>
+<circle cx="484.9" cy="570.9" r="6.5" fill="#fafaf7"/><text x="500.4" y="578.6" font-size="22" fill="#fafaf7" class="i" text-anchor="start" fill-opacity=".8">repo</text>
 <circle cx="426.6" cy="609.8" r="7.6" fill="#ffb700"/>
-<circle cx="355.3" cy="629.2" r="9.7" fill="#00b0a1"/><text x="355.3" y="661" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">colleague</text>
+<circle cx="355.3" cy="629.2" r="9.7" fill="#00b0a1"/><text x="355.3" y="662" font-size="22" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".8">colleague</text>
 <circle cx="284" cy="640" r="6.5" fill="#00b0a1"/>
 <circle cx="245.2" cy="674.6" r="6.5" fill="#fafaf7"/>
 <circle cx="236.5" cy="717.8" r="7.6" fill="#ff4423"/>
-<circle cx="173.9" cy="659.5" r="8.6" fill="#fafaf7"/><text x="173.9" y="690.1" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">team</text>
+<circle cx="173.9" cy="659.5" r="8.6" fill="#fafaf7"/><text x="173.9" y="691.1" font-size="22" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".8">team</text>
 <circle cx="150.1" cy="590.4" r="6.5" fill="#ff4423"/>
 <circle cx="167.4" cy="504" r="7.6" fill="#00b0a1"/>
-<circle cx="256" cy="501.8" r="13" fill="#fafaf7"/><text x="256" y="536.8" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">message</text>
-<circle cx="333.7" cy="478" r="14" fill="#00b0a1"/><text x="333.7" y="514.1" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">you</text>
-<circle cx="407.2" cy="514.8" r="9.7" fill="#ffb700"/><text x="407.2" y="546.5" font-size="20" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".62">reminder</text>
+<circle cx="256" cy="501.8" r="13" fill="#fafaf7"/><text x="220.8" y="537.8" font-size="22" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".8">message</text>
+<circle cx="333.7" cy="478" r="14" fill="#00b0a1"/><text x="333.7" y="455" font-size="22" fill="#fafaf7" class="i" text-anchor="middle" fill-opacity=".8">you</text>
+<circle cx="407.2" cy="514.8" r="9.7" fill="#ffb700"/>
 <circle cx="340.2" cy="562.3" r="6.5" fill="#00b0a1"/>
 <text x="44" y="70" font-size="32" fill="#fafaf7">BAB</text><circle cx="113" cy="66" r="5" fill="#00b0a1"/><path d="M136 42v36" stroke="#56709e" stroke-width="2"/><text x="156" y="69" font-size="26" fill="#fafaf7" class="b">Big Agentic Brain</text>
 <text x="40" y="186" font-size="100" fill="#fafaf7" letter-spacing="-3">One brain.</text><path class="draw" pathLength="1" transform="translate(238.9 190.2) scale(1.2 1.4)" d="M4 13.5c32-7 71-9.5 118-7 25 1.3 47 3.6 74 7.5" stroke="#00b0a1" stroke-width="7"/>

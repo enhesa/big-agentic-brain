@@ -8,12 +8,20 @@ of what your agents are working on, is a separate opt-in plugin (`plugins/bab-ta
 
 ## Install
 
+In a terminal, with Claude Code 2.1.292 or newer and the address of your BAB:
+
+```
+claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=https://bab.example.com
+```
+
+Or inside Claude Code:
+
 ```
 /plugin marketplace add enhesa/big-agentic-brain
 /plugin install bab@big-agentic-brain
 ```
 
-Then open the plugin's settings and set:
+The plugin's settings:
 
 - `bab_url`: the origin of your BAB instance, for example `https://bab.example.com`, no trailing slash. Required.
 - `bab_token`: only when your instance sets `BAB_API_TOKENS`. See "API token" below.

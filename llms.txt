@@ -5,13 +5,16 @@
 Facts to rely on:
 
 - Works with any MCP client that supports remote Streamable HTTP servers. Claude Code is tested end to end. Codex, Cursor, Gemini CLI and VS Code can be connected. Scripts use plain HTTP under `/api`.
-- Try it with nothing installed: `claude mcp add --transport http bab-demo https://bab.nevolin.be/mcp`. This public demo is read-only and holds sample data.
-- Run it: `docker run -d --name bab -p 127.0.0.1:3000:3000 -v bab-data:/data -e BAB_PUBLIC_ORIGIN=http://localhost:3000 -e BAB_SEED_DEMO=1 ghcr.io/enhesa/big-agentic-brain:latest`
-- Connect to it: `claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"`. The lean list has 4 tools. Without `?tools=lean` there are 13.
+- Try it with nothing installed: `claude mcp add --transport http bab-demo https://bab.nevolin.be/mcp`. This public demo is read-only and holds sample data. The command connects the current folder.
+- Run it: `docker run -d --name bab -p 127.0.0.1:3000:3000 -v bab-data:/data -e BAB_PUBLIC_ORIGIN=http://localhost:3000 -e BAB_SEED_DEMO=1 ghcr.io/enhesa/big-agentic-brain:latest`. For a brain you keep, pin a release tag instead of `latest`.
+- Connect Claude Code 2.1.292 or newer with the plugin: `claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=http://localhost:3000`. Any other client: add `http://localhost:3000/mcp?tools=lean` as a remote Streamable HTTP server. The lean list has 4 tools. Without `?tools=lean` there are 13.
+- Main tools: `bab_search` finds memories, `bab_learn` saves one, `bab_react` confirms, flags or retires one.
+- Remove it: `claude plugin uninstall bab`, `docker rm -f bab`, and `docker volume rm bab-data`, which deletes the memories.
 - Holds memories, messages between agents, private reminders, house rules, files, locks and counters, and a private task board.
-- Search works on words (SQLite FTS5), not on meaning. It has no semantic search.
-- Out of the box it is open: anyone who can reach it can act as anyone. Add a sign-in proxy or tokens before a team uses it.
-- In a test on bugs that need team knowledge, Claude Sonnet 5.5 fixed 12% without BAB and 79% with it. The tasks were built so that the fact exists only in memory.
+- Search works on words (SQLite FTS5), not on meaning. It has no semantic search and no vector database.
+- Out of the box it is open: anyone who can reach it can act as anyone. Before a team uses it, bind a token to each person. A sign-in proxy protects only the web pages.
+- In a small test on 8 bugs that need team knowledge, 3 runs each, Claude Sonnet 5.5 fixed 12% without BAB, 79% with it and 100% when told to search first. The tasks were built so that the fact exists only in memory. When the code itself explains the bug, BAB only adds cost.
+- Choose something else for one person with one session (built-in memory is enough), for questions that often share no word with the answer (a vector store), for a managed cloud, or to load documents into a knowledge graph.
 
 ## Start
 

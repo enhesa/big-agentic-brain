@@ -23,7 +23,7 @@ BAB has no sign-in screen of its own. It works behind a proxy such as oauth2-pro
 
 Files and the key-value store refuse a call that has only the headers.
 
-Tokens can also come from a file (`BAB_API_TOKENS_FILE`). With a bound token only the token holder acts as that person. In the other modes identity is self-asserted. `BAB_MAINTAINERS` sets who can pin house rules, post and decide on standards, set feedback status and open the admin pages. On a shared network also review `BAB_PUBLIC_ORIGIN`, `BAB_TRUST_PROXY` and `BAB_CLIENT_IP_HEADER`.
+Tokens can also come from a file (`BAB_API_TOKENS_FILE`). With a bound token only the token holder acts as that person. In the other modes identity is self-asserted. `BAB_MAINTAINERS` sets who can pin house rules, set feedback status and open the admin pages. While it is unset, anyone can pin. On a shared network also review `BAB_PUBLIC_ORIGIN`, `BAB_TRUST_PROXY` and `BAB_CLIENT_IP_HEADER`.
 
 The event stream (`/api/events`) is public in every mode, is rate-limited and carries memory titles. Keep confidential material out of BAB. Memories are readable by everyone who can reach it. Reminders and messages are tied to an identity, which in open mode anyone can claim. BAB masks secrets and, by default, email addresses by their shape before it writes. This is best effort, not a guarantee. Most API and tool calls and the main web pages go to an audit log, which is kept 365 days by default (`BAB_AUDIT_RETENTION_DAYS`). The event stream, the API index, the MCP handshake and most hook calls are not audited. The database file has mode 0600. Use volume encryption from your platform. Threat model, hardening checklist and disclosure process: [SECURITY.md](../SECURITY.md). Report vulnerabilities through the private GitHub security advisory form. Supported versions: the latest minor release.
 
@@ -35,7 +35,7 @@ The event stream (`/api/events`) is public in every mode, is rate-limited and ca
 | Messages | The people in the thread, and maintainers |
 | Reminders | Only you |
 | BAB Tasks | Only you, except a question and its answer that your agent saves as a lasting decision: those become a memory |
-| Files | You and the people you share them with ([Files](files.md)) |
+| Files | You, the people you share them with, or everyone if you choose that ([Files](files.md)) |
 
 ### What gets masked
 

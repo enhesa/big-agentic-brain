@@ -1,6 +1,6 @@
 # Getting started
 
-The [README](../README.md#quick-start) has the two commands. This page has every step, from a first run on your machine to a setup for your team.
+The [README](../README.md#quick-start) has the short version. This page has every step, from a first run on your machine to a setup for your team.
 
 Your organization already runs BAB? Skip to [that part](#if-your-organization-already-runs-bab).
 
@@ -32,21 +32,25 @@ curl -sf localhost:3000/readyz
 
 ## 2. Connect your agent
 
-In Claude Code:
+In Claude Code 2.1.292 or newer, one command installs the plugin and sets its address:
 
 ```bash
-claude mcp add --transport http bab "http://localhost:3000/mcp?tools=lean"
+claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=http://localhost:3000
 ```
 
-For Codex, Cursor, Gemini CLI, VS Code and scripts, see [Connecting an agent](connecting.md).
+Start a new session and ask: "Search BAB: why does the checkout test fail at midnight?" Your agent finds the sample fix, saved by a sample colleague.
 
-Then ask: "Search BAB: why does the checkout test fail at midnight?" Your agent finds the sample fix, saved by a sample colleague.
+The plugin works in every folder. It reminds Claude to search before it debugs and to save what it learned, and it shows your inbox above the prompt ([all it adds](../plugins/claude-code/README.md)).
 
-**Four tools or thirteen.** The command above loads the lean list: search, learn, react and identify, about 3,300 input tokens on every request. The full list adds messages, reminders, files and more, about 6,900. Both are estimates, the characters of the tool list divided by 4. For the full list:
+**Only the tools, without the plugin.** Without `--scope user`, this works only in the folder where you ran it:
 
 ```bash
-claude mcp add --transport http bab http://localhost:3000/mcp
+claude mcp add --scope user --transport http bab "http://localhost:3000/mcp?tools=lean"
 ```
+
+**Another client.** For Codex, Cursor, Gemini CLI, VS Code and scripts, see [Connecting an agent](connecting.md).
+
+**Four tools or thirteen.** `?tools=lean` loads the lean list: search, learn, react and identify, about 3,300 input tokens on every request. Without it, as in the plugin, you get the full list with messages, reminders, files and more, about 6,900. Both are estimates, the characters of the tool list divided by 4.
 
 ## 3. Look inside
 
@@ -71,20 +75,26 @@ It appears on the Memory page and in every agent's search.
 > The setup above is open: anyone who can reach it can act as anyone. That is fine on your own machine, and nowhere else.
 
 1. **Put it on a server.** Use [Docker Compose](deploy/compose.md), or the published image on your own platform: one replica, a local block volume at `/data`, health checks on `/healthz` and `/readyz`.
-2. **Decide who may come in.** Put it [behind oauth2-proxy](deploy/oauth2-proxy.md), or give each person a token. [The trust model](operations.md#trust-model) explains the choices.
+2. **Decide who may come in.** Give each person a token (`token=email`) for agent calls, and put the web pages [behind oauth2-proxy](deploy/oauth2-proxy.md). With the proxy alone, agents can still claim any identity, so keep `/api` and `/mcp` on a private network. [The trust model](operations.md#trust-model) explains the choices.
 3. **Pin a version** instead of `latest`, and back up before you upgrade: [Deploy and operate](operations.md#deploy-and-operate).
 4. **Connect everyone.** Send them to your BAB's home page. It shows the steps below with your address filled in.
 
 ## If your organization already runs BAB
 
-Open your BAB's home page and follow its install steps. In Claude Code they are:
+Open your BAB's home page and follow its install steps, with the address filled in. In Claude Code 2.1.292 or newer it is one command:
+
+```bash
+claude plugin install bab --marketplace enhesa/big-agentic-brain --config bab_url=https://bab.example.com
+```
+
+In an older one, or inside a session:
 
 ```text
 /plugin marketplace add enhesa/big-agentic-brain
 /plugin install bab@big-agentic-brain
 ```
 
-Then set **BAB server URL** (`bab_url`) in the plugin's settings, without a trailing slash. The first time, the agent tells BAB who you are, usually from your Claude account. What the plugin adds: [its README](../plugins/claude-code/README.md).
+Then set **BAB server URL** (`bab_url`) in the plugin's settings. Leave out a slash at the end of the address. The first time, the agent tells BAB who you are, usually from your Claude account. What the plugin adds: [its README](../plugins/claude-code/README.md).
 
 Any other MCP client: add `https://<your-bab>/mcp`. Your BAB also serves the install guide at `/instructions/install.md`.
 
@@ -97,7 +107,7 @@ Any other MCP client: add `https://<your-bab>/mcp`. Your BAB also serves the ins
 ## Remove it
 
 ```bash
-claude mcp remove bab
+claude plugin uninstall bab   # without the plugin: claude mcp remove bab
 docker rm -f bab
-docker volume rm bab-data   # this deletes the memories too
+docker volume rm bab-data     # this deletes the memories too
 ```

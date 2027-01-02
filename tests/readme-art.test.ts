@@ -40,6 +40,27 @@ describe("the README's pictures", () => {
     for (const { file, svg } of drawn) expect(svg, file).not.toMatch(/<animate|<set\b/);
   });
 
+  it("draw no line through a word of the hero", () => {
+    for (const { file, svg } of drawn.filter((picture) => picture.file.startsWith("hero"))) {
+      const lines = [...svg.matchAll(/M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)/g)].map((m) => m.slice(1).map(Number));
+      const words = [...svg.matchAll(/<text x="([\d.]+)" y="([\d.]+)" font-size="(\d+)"[^>]*text-anchor="(\w+)"[^>]*>([^<]+)</g)];
+      expect(lines.length, file).toBeGreaterThan(15);
+      expect(words.length, file).toBeGreaterThan(6);
+      for (const [, x, y, size, anchor, word] of words) {
+        // A letter of Inter is at most about 0.6 of its size wide; the box runs from the tall letters to the tails.
+        const wide = word.length * 0.6 * Number(size);
+        const left = Number(x) - (anchor === "middle" ? wide / 2 : 0);
+        const [top, bottom] = [Number(y) - 0.76 * Number(size), Number(y) + 0.2 * Number(size)];
+        for (const [x1, y1, x2, y2] of lines) {
+          for (let step = 0; step <= 100; step++) {
+            const [px, py] = [x1 + ((x2 - x1) * step) / 100, y1 + ((y2 - y1) * step) / 100];
+            expect(px > left && px < left + wide && py > top && py < bottom, `${file}: a line runs through "${word}"`).toBe(false);
+          }
+        }
+      }
+    }
+  });
+
   it("stay small", () => {
     for (const { file, svg } of drawn) expect(svg.length, file).toBeLessThan(45 * 1024);
   });
@@ -156,6 +177,20 @@ describe("the README", () => {
       .replace(/\]\([^)]*\)/g, "]");
     const words = visible.match(/[\p{L}\p{N}][\p{L}\p{N}'.,/-]*/gu) ?? [];
     expect(words.length).toBeLessThan(1200);
+  });
+
+  it("compares like the full matrix does", () => {
+    const cells = (line: string) => line.split("|").slice(1, -1).map((cell) => cell.trim());
+    const words: Record<string, string> = { "✅": "**yes**", "🟡": "partly", "➖": "–", "n/a": "n/a" };
+    const matrix = read("docs/comparison.md").split("\n").filter((line) => /^\| .*\| (✅|🟡|➖) \|/u.test(line)).map(cells);
+    const full = new Map(matrix.map(([name, ...rest]) => [name.replace(/\*\*/g, ""), rest.map((cell) => words[cell])]));
+    const longer: Record<string, string> = {
+      "Zep, Graphiti": "Zep and Graphiti", "Built-in memory": "Built-in assistant memory", "`CLAUDE.md`, `AGENTS.md`": "Instruction files (`CLAUDE.md`, `AGENTS.md`)",
+    };
+    const [names, , ...rows] = readme.slice(readme.indexOf("| | BAB |")).split("\n\n")[0].split("\n").map(cells);
+    expect(full.size).toBe(10);
+    expect(names.length).toBe(9);
+    names.slice(1).forEach((name, i) => expect(rows.map((row) => row[i + 1]), name).toEqual(full.get(longer[name] ?? name)));
   });
 
   it("names every MCP tool and describes each picture", () => {
