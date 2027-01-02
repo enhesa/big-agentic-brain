@@ -1,5 +1,5 @@
-import { timingSafeEqual } from "node:crypto";
-import { config } from "./config";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { config, type BabConfig } from "./config";
 import { DEMO_WRITE_MESSAGE } from "./demo";
 import { isPublicPath } from "./public-paths";
 
@@ -15,20 +15,36 @@ export function bearer(h: Headers): string | null {
   return m ? m[1] : null;
 }
 
+interface TokenIndex {
+  of: BabConfig;
+  /** The email a token is pinned to, or null for a bare token, by the token's digest. */
+  byDigest: Map<string, string | null>;
+  emails: Set<string>;
+}
+
+let index: TokenIndex | null = null;
+
+const digest = (token: string): string => createHash("sha256").update(token).digest("base64");
+
+/**
+ * Every call looks its token up at least twice, so the cost must not grow with the number of people.
+ * Looking up a digest also keeps timing safe: the time can only depend on the digest, never on the token.
+ */
+function tokenIndex(): TokenIndex {
+  const c = config();
+  if (index?.of !== c) {
+    const byDigest = new Map<string, string | null>();
+    for (const t of c.tokens ?? []) byDigest.set(digest(t), null);
+    for (const [t, email] of c.tokenIdentities) byDigest.set(digest(t), email);
+    index = { of: c, byDigest, emails: new Set(c.tokenIdentities.values()) };
+  }
+  return index;
+}
+
 /** Where a presented token sits: a bare (access-only) token, a token pinned to an email, or unknown. */
 function lookup(presented: string): { known: boolean; email: string | null } {
-  const c = config();
-  let known = false;
-  let email: string | null = null;
-  // No early exit: every configured token is compared.
-  for (const t of c.tokens ?? []) if (safeEqual(presented, t)) known = true;
-  for (const [t, e] of c.tokenIdentities) {
-    if (safeEqual(presented, t)) {
-      known = true;
-      email = e;
-    }
-  }
-  return { known, email };
+  const email = tokenIndex().byDigest.get(digest(presented));
+  return { known: email !== undefined, email: email ?? null };
 }
 
 /** True when any API token is configured (token mode). */
@@ -59,9 +75,7 @@ export function tokenIdentityFor(h: Headers): string | null {
 
 /** True when `email` is the identity of a token=email entry: only a request carrying that token may act as them. */
 export function isTokenBoundEmail(email: string): boolean {
-  const e = email.trim().toLowerCase();
-  for (const bound of config().tokenIdentities.values()) if (bound === e) return true;
-  return false;
+  return tokenIndex().emails.has(email.trim().toLowerCase());
 }
 
 /** The refusal text for a request that claims a token-bound address without its token. */
